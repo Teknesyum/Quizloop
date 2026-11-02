@@ -101,6 +101,7 @@ export function Bank({
   const [rows, setRows] = useState<BankRow[] | null>(null)
   const [filter, setFilter] = useState<Filter>(initial ?? 'all')
   const [query, setQuery] = useState('')
+  const [starFilter, setStarFilter] = useState('all')
   const [active, setActive] = useState(0)
   const [open, setOpen] = useState<BankQuestion | null>(null)
   const [openChapter, setOpenChapter] = useState('')
@@ -162,9 +163,11 @@ export function Bank({
     return rows.filter(
       (r) =>
         (filter === 'all' || r.flagged) &&
+        (starFilter === 'all' ||
+          (starFilter === 'none' ? r.stars === null : r.stars === Number(starFilter))) &&
         (!q || fold(r.stem).includes(q) || fold(r.chapter ?? '').includes(q))
     )
-  }, [rows, filter, query])
+  }, [rows, filter, query, starFilter])
 
   const flaggedCount = rows?.filter((r) => r.flagged).length ?? 0
   const name = modules?.find((m) => m.id === moduleId)?.name ?? moduleId
@@ -330,6 +333,22 @@ export function Bank({
             onKeyDown={onSearchKey}
           />
         </label>
+        <label className="ql-stars-filter">
+          <span className="tk-hint">{t('stars.filter')}</span>
+          <select
+            className="tk-input"
+            value={starFilter}
+            onChange={(e) => setStarFilter(e.target.value)}
+          >
+            <option value="all">{t('stars.any')}</option>
+            {Array.from({ length: 10 }, (_, i) => 10 - i).map((n) => (
+              <option key={n} value={String(n)}>
+                {t('stars.count', { n, count: rows?.filter((r) => r.stars === n).length ?? 0 })}
+              </option>
+            ))}
+            <option value="none">{t('stars.none')}</option>
+          </select>
+        </label>
         <div className="ql-segment" role="radiogroup" aria-label={t('bank.filter')}>
           {(['all', 'flagged'] as const).map((f) => (
             <button
@@ -405,6 +424,7 @@ export function Bank({
                       <span>{t(`bank.status.${r.status}`)}</span>
                       <span>{r.chapter ?? t('chapters.unsorted')}</span>
                       <span>{t(`bank.kind.${r.kind}`)}</span>
+                      {r.stars !== null && <span className="ql-bank-stars">{`★ ${r.stars}`}</span>}
                       {r.flagged && (
                         <span className="ql-bank-flag">
                           {t(r.note ? 'bank.flagFaulty' : 'bank.flag')}

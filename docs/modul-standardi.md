@@ -83,6 +83,7 @@ anlatımıdır: soruyu hiç bilmeyen öğrenci okuduktan sonra o kavramın büt�
   Kuralı anlatır, bu sorunun şıkkını söylemez.
 - Uzun paragraf yok. Her madde (`- `) tek bilgi taşır; kilit sözcük `**…**` ile vurgulanır.
 - Kısaltma ilk geçtiği yerde açılır: `**ARDS** (akut solunum sıkıntısı sendromu)`.
+  Yaygın kısaltmalar (`DM`, `HT`) açılmaz; yaygın olmayan her kısaltma soruda, şıkta ve anlatımda ilk geçişte açılır.
 - Bölüm kartı ve konu anlatımı da aynı kurala uyar: maddeli, vurgulu, öz.
 
 **Anlatımın sırası**

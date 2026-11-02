@@ -1,3 +1,4 @@
+import { pushRecent } from '../mood'
 import { flushSync } from 'react-dom'
 import { create } from 'zustand'
 import { useApp } from './app'
@@ -38,6 +39,7 @@ interface SessionState extends Record<string, unknown> {
   moduleId: string | null
   total: number
   score: number
+  recent: number[]
   state: Phase
   shownAt: number
   flagged: boolean
@@ -81,139 +83,150 @@ async function once(job: () => Promise<void>): Promise<void> {
   }
 }
 
-export const useSession = create<SessionState>((set, get) => ({
-  sessionId: null,
-  moduleId: null,
-  total: 0,
-  score: 0,
-  state: { phase: 'idle' },
-  shownAt: 0,
-  flagged: false,
-  start: async (moduleId, chapter, partial) => {
-    set({ state: { phase: 'loading' }, moduleId, score: 0, flagged: false })
-    try {
-      const r = await window.quizloop.session.start(moduleId, chapter ?? null, partial ?? false)
-      set({
-        sessionId: r.sessionId,
-        total: r.total,
-        state: show(r.first),
-        shownAt: performance.now()
-      })
-    } catch (e) {
-      set({ state: { phase: 'failed', message: messageOf(e) } })
-    }
-  },
-  known: () =>
-    once(async () => {
-      const { state, sessionId } = get()
-      if (state.phase !== 'stem' || !sessionId) return
-      await window.quizloop.session.known(sessionId)
-      const r = await window.quizloop.session.reveal(sessionId)
-      if (r) {
-        set({ state: { phase: 'solved', q: state.q, known: true, wrong: {}, result: r } })
-        return
-      }
-      set({ state: { phase: 'choices', q: state.q, known: true, wrong: {} } })
-    }),
-  reveal: () =>
-    once(async () => {
-      const { state, sessionId } = get()
-      if (state.phase !== 'stem' || !sessionId) return
-      const r = await window.quizloop.session.reveal(sessionId)
-      if (r) {
-        set({ state: { phase: 'solved', q: state.q, known: state.known, wrong: {}, result: r } })
-        return
-      }
-      set({ state: { phase: 'choices', q: state.q, known: state.known, wrong: {} } })
-    }),
-  pick: (key) =>
-    once(async () => {
-      const { state, sessionId } = get()
-      if (!sessionId) return
-      if (state.phase !== 'choices') return
-      if (state.phase === 'choices' && state.wrong[key]) return
-      const wrong = state.phase === 'choices' ? state.wrong : {}
-      const r = await window.quizloop.session.answer(sessionId, key)
-      if (r.correct) {
-        set({
-          state: {
-            phase: 'solved',
-            q: state.q,
-            known: state.known && r.wrongPicks === 0,
-            wrong,
-            result: r
-          }
-        })
-      } else {
-        set({
-          state: {
-            phase: 'choices',
-            q: state.q,
-            known: false,
-            wrong: { ...wrong, [key]: r.explanation ?? '' },
-            last: key
-          }
-        })
-      }
-    }),
-  grade: (self) =>
-    once(async () => {
-      const { state, sessionId, shownAt } = get()
-      if (state.phase !== 'solved' || !sessionId) return
-      const g = await window.quizloop.session.grade(sessionId, self, performance.now() - shownAt)
-      if (g.next) {
-        const next = g.next
-        swap(() =>
-          set((s) => ({
-            score: s.score + g.scoreDelta,
-            state: show(next),
-            shownAt: performance.now(),
-            flagged: false
-          }))
-        )
-        return
-      }
-      set((s) => ({
-        score: s.score + g.scoreDelta,
-        state: { phase: 'graded', q: state.q, grade: g },
-        flagged: false
-      }))
-    }),
-  next: () => {
-    const { state } = get()
-    if (state.phase !== 'graded') return
-    const next = state.grade.next
-    if (!next) {
-      void get().end()
+export const useSession = create<SessionState>((set, get) => {
+  const gradeNow = async (self: SelfAssess): Promise<void> => {
+    const { state, sessionId, shownAt } = get()
+    if (state.phase !== 'solved' || !sessionId) return
+    const g = await window.quizloop.session.grade(sessionId, self, performance.now() - shownAt)
+    if (g.next) {
+      const next = g.next
+      swap(() =>
+        set((s) => ({
+          score: s.score + g.scoreDelta,
+          recent: pushRecent(s.recent, g.scoreDelta),
+          state: show(next),
+          shownAt: performance.now(),
+          flagged: false
+        }))
+      )
       return
     }
-    swap(() => set({ state: show(next), shownAt: performance.now() }))
-  },
-  flag: async (note?: string) => {
-    const { sessionId, state, flagged } = get()
-    if (flagged || !sessionId || !('q' in state)) return
-    set({ flagged: true })
-    try {
-      await window.quizloop.session.flag(sessionId, note)
-    } catch (e) {
-      set({ flagged: false })
-      throw e
-    }
-  },
-  end: () =>
-    once(async () => {
-      const { sessionId } = get()
-      if (!sessionId) return
-      const summary = await window.quizloop.session.end(sessionId)
-      set({ sessionId: null, state: { phase: 'summary', summary } })
-    }),
-  reset: () =>
-    set({
-      sessionId: null,
-      moduleId: null,
-      total: 0,
-      score: 0,
-      state: { phase: 'idle' },
+    set((s) => ({
+      score: s.score + g.scoreDelta,
+          recent: pushRecent(s.recent, g.scoreDelta),
+      state: { phase: 'graded', q: state.q, grade: g },
       flagged: false
-    })
-}))
+    }))
+  }
+
+  return {
+    sessionId: null,
+    moduleId: null,
+    total: 0,
+    score: 0,
+    recent: [],
+    state: { phase: 'idle' },
+    shownAt: 0,
+    flagged: false,
+    start: async (moduleId, chapter, partial) => {
+      set({ state: { phase: 'loading' }, moduleId, score: 0, recent: [], flagged: false })
+      try {
+        const r = await window.quizloop.session.start(moduleId, chapter ?? null, partial ?? false)
+        set({
+          sessionId: r.sessionId,
+          total: r.total,
+          state: show(r.first),
+          shownAt: performance.now()
+        })
+      } catch (e) {
+        set({ state: { phase: 'failed', message: messageOf(e) } })
+      }
+    },
+    known: () =>
+      once(async () => {
+        const { state, sessionId } = get()
+        if (state.phase !== 'stem' || !sessionId) return
+        await window.quizloop.session.known(sessionId)
+        const r = await window.quizloop.session.reveal(sessionId)
+        if (r) {
+          set({ state: { phase: 'solved', q: state.q, known: true, wrong: {}, result: r } })
+          return
+        }
+        set({ state: { phase: 'choices', q: state.q, known: true, wrong: {} } })
+      }),
+    reveal: () =>
+      once(async () => {
+        const { state, sessionId } = get()
+        if (state.phase !== 'stem' || !sessionId) return
+        const r = await window.quizloop.session.reveal(sessionId)
+        if (r) {
+          set({ state: { phase: 'solved', q: state.q, known: state.known, wrong: {}, result: r } })
+          return
+        }
+        set({ state: { phase: 'choices', q: state.q, known: state.known, wrong: {} } })
+      }),
+    pick: (key) =>
+      once(async () => {
+        const { state, sessionId } = get()
+        if (!sessionId) return
+        if (state.phase !== 'choices') return
+        if (state.phase === 'choices' && state.wrong[key]) return
+        const wrong = state.phase === 'choices' ? state.wrong : {}
+        const r = await window.quizloop.session.answer(sessionId, key)
+        if (r.correct) {
+          const knew = state.known && r.wrongPicks === 0
+          set({
+            state: {
+              phase: 'solved',
+              q: state.q,
+              known: knew,
+              wrong,
+              result: r
+            }
+          })
+          if (!knew) return
+          await new Promise((done) => window.setTimeout(done, 900))
+          await gradeNow(3)
+        } else {
+          set({
+            state: {
+              phase: 'choices',
+              q: state.q,
+              known: false,
+              wrong: { ...wrong, [key]: r.explanation ?? '' },
+              last: key
+            }
+          })
+        }
+      }),
+    grade: (self) => once(() => gradeNow(self)),
+    next: () => {
+      const { state } = get()
+      if (state.phase !== 'graded') return
+      const next = state.grade.next
+      if (!next) {
+        void get().end()
+        return
+      }
+      swap(() => set({ state: show(next), shownAt: performance.now() }))
+    },
+    flag: async (note?: string) => {
+      const { sessionId, state, flagged } = get()
+      if (flagged || !sessionId || !('q' in state)) return
+      set({ flagged: true })
+      try {
+        await window.quizloop.session.flag(sessionId, note)
+      } catch (e) {
+        set({ flagged: false })
+        throw e
+      }
+    },
+    end: () =>
+      once(async () => {
+        const { sessionId } = get()
+        if (!sessionId) return
+        const summary = await window.quizloop.session.end(sessionId)
+        set({ sessionId: null, state: { phase: 'summary', summary } })
+      }),
+    reset: () =>
+      set({
+        sessionId: null,
+        moduleId: null,
+        total: 0,
+        score: 0,
+        recent: [],
+        state: { phase: 'idle' },
+        flagged: false
+      })
+  }
+})

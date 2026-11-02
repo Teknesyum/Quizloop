@@ -6,6 +6,34 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.8.2] - 2026-11-02
+
+### Added
+
+- A Chapters button in a session lists the module's chapters; you leave the question only
+  if you pick one.
+- Every question has a Share button at the top right that sends the question with a
+  QuizLoop line.
+- Rate each question from 1 to 10 stars; the Bank can filter by rating, such as 7-star
+  questions.
+- An emoji next to the score follows how your last answers went.
+
+### Changed
+
+- Show book opens the page after a correct answer, fitted to the screen and centred
+  without scrolling.
+- Clicking QuizLoop at the top left ends the session and returns to the main menu.
+- Tables printed side by side share one width.
+- Share text capitalises after a colon and spaces the links apart.
+- The Tell button hides when a question has no explanation.
+- Menu items are separated by a thin line, chapter names in the Simple list are wider and
+  options open by default.
+- The up-to-date notice appears under the title bar.
+
+### Fixed
+
+- Marking I Know It no longer stalls the session.
+
 ## [0.8.1] - 2026-10-25
 
 ### Added

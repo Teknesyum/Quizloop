@@ -6,6 +6,33 @@ export interface NewsEntry {
 
 export const NEWS: NewsEntry[] = [
   {
+    version: '0.8.2',
+    tr: [
+      'Oturumda Bölümler düğmesi modülün bölümlerini listeliyor; yalnızca birini seçersen sorudan çıkarsın.',
+      'Her sorunun sağ üstünde Paylaş düğmesi var; soruyu QuizLoop imzasıyla gönderir.',
+      'Sorulara 1-10 yıldız verebilir, Soru Bankası’nda yıldıza göre süzebilirsin (örneğin 7 yıldızlı sorular).',
+      'Puanın yanındaki emoji son cevaplarının gidişatını gösteriyor.',
+      'Kitabı Göster, doğru cevaptan sonra sayfayı ekrana sığdırıp ortalayarak, kaydırmadan açıyor.',
+      'Sol üstteki QuizLoop yazısı oturumu bitirip ana menüye götürüyor.',
+      'Yan yana basılan tablolar aynı genişlikte.',
+      'Paylaş metninde iki noktadan sonra büyük harf, bağlantılar arasında boşluk var; açıklaması olmayan soruda Anlat düğmesi gizleniyor.',
+      'Üç nokta menüsünde maddeler ince çizgiyle ayrıldı, Basit listede bölüm adları genişledi, şıklar varsayılan olarak kendiliğinden açılıyor.',
+      'Güncelsiniz bildirimi başlık çubuğunun altında görünüyor; Biliyorum’a basınca oturumun takılması düzeltildi.'
+    ],
+    en: [
+      'The Chapters button in a session lists the module’s chapters; you leave the question only if you pick one.',
+      'Every question has a Share button at the top right that sends it with a QuizLoop line.',
+      'Rate questions from 1 to 10 stars and filter the Bank by rating, such as 7-star questions.',
+      'The emoji next to the score follows how your last answers went.',
+      'Show Book opens the page after a correct answer, fitted and centred without scrolling.',
+      'Clicking QuizLoop at the top left ends the session and returns to the main menu.',
+      'Tables printed side by side share one width.',
+      'Share text capitalises after a colon and spaces the links apart; the Tell button hides when a question has no explanation.',
+      'Menu items are separated by a thin line, chapter names in the Simple list are wider and options open by default.',
+      'The up-to-date notice appears under the title bar; marking I Know It no longer stalls the session.'
+    ]
+  },
+  {
     version: '0.8.1',
     tr: [
       'Kütüphane ve bölüm ekranında Detaylı ve Basit görünüm var; varsayılan Basit, yani eski liste.',

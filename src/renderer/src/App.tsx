@@ -30,6 +30,7 @@ import { refreshCatalogs } from './catalog'
 import { nextScale, scaleLabels } from './scale'
 import { applyTheme } from '@renderer/theme'
 import { useApp, type Route } from './store/app'
+import { useSession } from './store/session'
 import logo from '../../../resources/icon.png'
 import { FONT_SCALES, type InstallConfirm } from '@shared/ipc'
 
@@ -79,6 +80,21 @@ export default function App(): React.JSX.Element {
   const [changes, setChanges] = useState<InstallConfirm[]>([])
   const change = changes[0]
   useBookWarmup(route.name === 'session' || route.name === 'bank' ? route.moduleId : null)
+
+  useEffect(() => {
+    const onBrand = (e: MouseEvent): void => {
+      const hit = (e.target as Element | null)?.closest('.tk-titlebar__name, .tk-titlebar__logo')
+      if (!hit) return
+      void (async () => {
+        const live = useSession.getState()
+        if (live.sessionId) await live.end()
+        live.reset()
+        useApp.getState().go({ name: 'library' })
+      })()
+    }
+    document.addEventListener('click', onBrand)
+    return () => document.removeEventListener('click', onBrand)
+  }, [])
 
   const caps = window.quizloop.capabilities
   const tools = useUpdateTools()

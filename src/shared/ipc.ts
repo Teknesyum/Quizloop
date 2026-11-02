@@ -178,6 +178,7 @@ export interface BankRow {
   due: string | null
   flagged: boolean
   note: string | null
+  stars: number | null
 }
 
 export interface BankQuestion {
@@ -357,10 +358,12 @@ export const SHARE_URL = 'https://teknesyum.github.io/Quizloop/'
 export const DOWNLOAD_URL = `${SOURCE_URL}/releases/latest`
 export const PLAY_URL = 'https://play.google.com/store/apps/details?id=com.teknesyum.QuizLoop'
 export function shareMessage(text: string): string {
-  return `${String(text).slice(0, 300)}
+  return `${String(text).slice(0, 1200)}
 
 Android: ${PLAY_URL}
+
 Web: ${SHARE_URL}
+
 Windows · macOS · Linux: ${DOWNLOAD_URL}`
 }
 export type ShareResult = 'shared' | 'copied' | 'cancelled'
@@ -450,6 +453,10 @@ export interface QuizloopApi {
     set(moduleId: string, questionId: string, flagged: boolean, note?: string): Promise<void>
     export(moduleId: string): Promise<FlagExport>
   }
+  stars: {
+    set(moduleId: string, questionId: string, stars: number | null): Promise<void>
+    get(moduleId: string, questionId: string): Promise<number | null>
+  }
   update: {
     status(): Promise<UpdateStatus>
     check(): Promise<UpdateStatus>
@@ -523,6 +530,8 @@ export const CH = {
   catalogInstall: 'catalog:install',
   catalogRefresh: 'catalog:refresh',
   flagSet: 'flags:set',
+  starSet: 'stars:set',
+  starGet: 'stars:get',
   flagExport: 'flags:export',
   updateStatus: 'update:status',
   updateCheck: 'update:check',

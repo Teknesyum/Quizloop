@@ -227,6 +227,10 @@ export async function createShell(): Promise<QuizloopApi> {
       set: (id, qid, flagged, note) => c.flags.set(id, qid, flagged, note),
       export: async () => ({ ok: false })
     },
+    stars: {
+      set: (id, qid, stars) => c.stars.set(id, qid, stars),
+      get: (id, qid) => c.stars.get(id, qid)
+    },
     update: {
       status: async () => IDLE,
       check: async () => IDLE,

@@ -147,11 +147,28 @@ const m0004: Migration = {
   }
 }
 
+const m0005: Migration = {
+  async up(db: Kysely<unknown>) {
+    await db.schema
+      .createTable('star')
+      .addColumn('module_id', 'text', (c) => c.notNull())
+      .addColumn('question_id', 'text', (c) => c.notNull())
+      .addColumn('stars', 'integer', (c) => c.notNull())
+      .addColumn('ts', 'text', (c) => c.notNull())
+      .addPrimaryKeyConstraint('star_pk', ['module_id', 'question_id'])
+      .execute()
+  },
+  async down(db: Kysely<unknown>) {
+    await sql`drop table if exists ${sql.table('star')}`.execute(db)
+  }
+}
+
 export const migrations: Record<string, Migration> = {
   '0001_initial': m0001,
   '0002_card_chapter': m0002,
   '0003_module_fingerprint': m0003,
-  '0004_history': m0004
+  '0004_history': m0004,
+  '0005_stars': m0005
 }
 
 export const provider: MigrationProvider = {

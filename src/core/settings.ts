@@ -10,7 +10,7 @@ export const DEFAULT_SETTINGS: Settings = {
   fontScale: 1,
   autoUpdate: true,
   bookAuto: false,
-  autoChoices: false,
+  autoChoices: true,
   welcomeSeen: false,
   newsSeen: '',
   samplesUsed: false,

@@ -27,6 +27,18 @@ export function registerBank(core: Core): void {
       )
   )
 
+  ipcMain.handle(CH.starSet, (_e, moduleId: unknown, questionId: unknown, stars: unknown) =>
+    core.stars.set(
+      z.string().parse(moduleId),
+      z.string().parse(questionId),
+      z.number().int().min(1).max(10).nullable().parse(stars)
+    )
+  )
+
+  ipcMain.handle(CH.starGet, (_e, moduleId: unknown, questionId: unknown) =>
+    core.stars.get(z.string().parse(moduleId), z.string().parse(questionId))
+  )
+
   ipcMain.handle(CH.flagExport, async (e, moduleId: unknown): Promise<FlagExport> => {
     const id = z.string().parse(moduleId)
     const file = await core.flags.file(id)

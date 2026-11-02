@@ -4,6 +4,8 @@ import type { QuestionView, SelfAssess, SourceBook } from '@shared/ipc'
 import type { ChoiceKey } from '@shared/schema/question'
 import { bookLabel } from '@renderer/components/bookLabel'
 import { BookViewer } from '@renderer/components/BookViewer'
+import { ChapterPick } from '@renderer/components/ChapterPick'
+import { StarRating } from '@renderer/components/StarRating'
 import { FlagDialog } from '@renderer/components/FlagDialog'
 import { useTargetWarmup, viewPdfPage } from '@renderer/components/bookdoc'
 import { Solution } from '@renderer/components/Solution'
@@ -20,6 +22,7 @@ import { kaynakGoster, kitapta, kodGoster } from '@renderer/kaynak'
 import { KEYS } from '@renderer/keys'
 import { useApp } from '@renderer/store/app'
 import { useSession } from '@renderer/store/session'
+import { moodOf } from '@renderer/mood'
 import { Summary } from './Summary'
 
 function mark(md: string, term: string, wrap: string): string {
@@ -97,6 +100,8 @@ export function Session({
   const [telling, setTelling] = useState<string | null>(null)
   const [peek, setPeek] = useState<string | null>(null)
   const [flagging, setFlagging] = useState(false)
+  const [picking, setPicking] = useState(false)
+  const [starsFor, setStarsFor] = useState<{ id: string; n: number | null } | null>(null)
   const solvedRef = useRef<HTMLDivElement | null>(null)
   const speed = settings?.typerSpeed ?? 'normal'
   const bookAuto = settings?.bookAuto === true
@@ -194,6 +199,18 @@ export function Session({
   }, [state.phase])
 
   const liveQ = 'q' in state ? state.q : null
+  const liveId = liveQ?.questionId ?? null
+  const stars = starsFor && starsFor.id === liveId ? starsFor.n : null
+  useEffect(() => {
+    if (!liveId) return
+    let dead = false
+    void window.quizloop.stars.get(moduleId, liveId).then((n) => {
+      if (!dead) setStarsFor({ id: liveId, n })
+    })
+    return () => {
+      dead = true
+    }
+  }, [moduleId, liveId])
   useTargetWarmup(book, liveQ ? viewPdfPage(liveQ, book?.sayfaOfseti ?? 0) : null)
 
   const autoNext =
@@ -358,6 +375,18 @@ export function Session({
               ['Esc', 'session.hint.end']
             ]
   const known = 'known' in state && state.known
+  const shareQuestion = async (): Promise<void> => {
+    const lines = [plainText(q.stem.md)]
+    for (const c of q.choices) lines.push(`${c.key}) ${plainText(c.md)}`)
+    lines.push('', '— QuizLoop')
+    try {
+      const r = await window.quizloop.app.share(lines.join('\n'))
+      if (r === 'copied') toast('success', t('settings.shareCopied'))
+    } catch {
+      toast('danger', t('settings.shareFailed'))
+    }
+  }
+  const mood = moodOf(s.recent, s.score)
   const here = `${q.questionId}:${q.index}`
   const others = Object.fromEntries(
     Object.entries(solved?.distractors ?? {}).filter(([k]) => !wrong[k as ChoiceKey])
@@ -376,7 +405,7 @@ export function Session({
     <p className="tk-hint ql-why-hint">{t('session.whyTap')}</p>
   )
   const bookShown = bookAuto || peek === here
-  const tellButton = (
+  const tellButton = (q.anlatim?.length ?? 0) > 0 && (
     <button
       type="button"
       className={`tk-btn tk-btn-ghost ${showChoices ? 'ql-btn-sm' : ''}`}
@@ -391,6 +420,24 @@ export function Session({
     <section className="ql-screen ql-session">
       <header className="ql-session-bar ql-transition-in">
         <div className="ql-session-meta">
+          <button
+            type="button"
+            className="tk-btn tk-btn-ghost ql-btn-sm ql-share-q"
+            aria-label={t('session.shareQuestion')}
+            title={t('session.shareQuestion')}
+            onClick={() => void shareQuestion()}
+          >
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">
+              <path
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"
+              />
+            </svg>
+          </button>
           <span className="tk-mono">{t('session.left', { left: q.left })}</span>
           <span className={`tk-label ${open ? 'ql-badge-open' : 'ql-badge-choices'}`}>
             {open
@@ -413,10 +460,20 @@ export function Session({
           <span key={s.score} className="tk-mono ql-score ql-score-bump">
             {s.score}
           </span>
+          {mood && (
+            <span
+              className="ql-mood"
+              role="img"
+              aria-label={t('session.mood')}
+              title={t('session.mood')}
+            >
+              {mood}
+            </span>
+          )}
           <button
             type="button"
             className="tk-btn tk-btn-ghost ql-btn-sm"
-            onClick={() => go({ name: 'chapters', moduleId })}
+            onClick={() => setPicking(true)}
           >
             {t('session.back')}
           </button>
@@ -445,7 +502,7 @@ export function Session({
         />
         <Stem key={here} q={q} speed={speed} />
 
-        {showChoices && <div className="ql-tell">{tellButton}</div>}
+        {showChoices && tellButton && <div className="ql-tell">{tellButton}</div>}
 
         {!showChoices && (
           <div className="ql-actions">
@@ -468,10 +525,8 @@ export function Session({
         {telling === here && (
           <div className="ql-tell-body ql-transition-in">
             <span className="tk-label">{t('session.explainTitle')}</span>
-            {q.anlatim ? (
+            {q.anlatim && q.anlatim.length > 0 && (
               <Tell key={here} blocks={q.anlatim} assetBase={q.assetBase} book={book} />
-            ) : (
-              <p className="tk-hint">{t('session.explainNone')}</p>
             )}
           </div>
         )}
@@ -707,6 +762,13 @@ export function Session({
                   }
                 />
               )}
+            <StarRating
+              value={stars}
+              onChange={(n) => {
+                setStarsFor({ id: q.questionId, n })
+                void window.quizloop.stars.set(moduleId, q.questionId, n)
+              }}
+            />
             <div className="ql-grade">
               <span className="tk-label">{t('session.grade.title')}</span>
               <div className="ql-grade-row">
@@ -763,6 +825,18 @@ export function Session({
         ))}
       </p>
 
+      {picking && (
+        <ChapterPick
+          moduleId={moduleId}
+          current={chapter ?? null}
+          onClose={() => setPicking(false)}
+          onPick={(next) => {
+            setPicking(false)
+            if (next === (chapter ?? null)) return
+            go({ name: 'session', moduleId, chapter: next })
+          }}
+        />
+      )}
       {flagging && <FlagDialog onPick={sendFlag} onClose={() => setFlagging(false)} />}
     </section>
   )

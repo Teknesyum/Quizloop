@@ -21,6 +21,7 @@ const FOCUS_MIN = 1.15
 const KEEP = 8
 const SWIPE_MIN = 48
 const TAP_MAX = 10
+const INLINE_CHROME = 300
 const HOLD = '.ql-book-stage, .ql-bv-zoom, .ql-book-kesit, .ql-book-quote, button'
 
 interface Highlight {
@@ -463,13 +464,30 @@ export function BookViewer({
       const narrow = el.clientWidth < 720
       setSingle(narrow)
       const gutter = narrow ? 0 : 1
-      setLeafWidth(Math.max(0, Math.floor((el.clientWidth - gutter) / (narrow ? 1 : 2))))
+      const byWidth = Math.max(0, Math.floor((el.clientWidth - gutter) / (narrow ? 1 : 2)))
+      const room = Math.max(320, window.innerHeight - INLINE_CHROME)
+      setLeafWidth(inline && ratio > 0 ? Math.min(byWidth, Math.floor(room / ratio)) : byWidth)
     }
     measure()
     const ro = new ResizeObserver(measure)
     ro.observe(el)
-    return () => ro.disconnect()
-  }, [usePdf, failed])
+    window.addEventListener('resize', measure)
+    return () => {
+      ro.disconnect()
+      window.removeEventListener('resize', measure)
+    }
+  }, [usePdf, failed, inline, ratio])
+
+  const placedRef = useRef(false)
+  useEffect(() => {
+    if (!inline || placedRef.current || !doc || leafWidth <= 0) return
+    placedRef.current = true
+    const id = window.setTimeout(
+      () => scrimRef.current?.scrollIntoView({ block: 'center', behavior: 'auto' }),
+      120
+    )
+    return () => window.clearTimeout(id)
+  }, [inline, doc, leafWidth])
 
   const last = doc ? doc.numPages + base : (book?.pages ?? source.pages[1])
   const maxLeft = Math.max(lo, last - offset)

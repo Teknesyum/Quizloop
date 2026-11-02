@@ -15,7 +15,15 @@ import type {
   SourceBook,
   StatsOverview
 } from '@shared/ipc'
-import { flagFile, type FlagFile, moduleQuestion, moduleQuestions, setFlag } from './bank'
+import {
+  flagFile,
+  type FlagFile,
+  getStars,
+  moduleQuestion,
+  moduleQuestions,
+  setFlag,
+  setStars
+} from './bank'
 import { historyPage, recentSessions } from './history'
 import { Library } from './library'
 import { forgetModule, listModules, moduleChapters, resetModule } from './modules'
@@ -49,6 +57,10 @@ export interface Core {
   flags: {
     set(moduleId: string, questionId: string, flagged: boolean, note?: string): Promise<void>
     file(moduleId: string): Promise<FlagFile | null>
+  }
+  stars: {
+    set(moduleId: string, questionId: string, stars: number | null): Promise<void>
+    get(moduleId: string, questionId: string): Promise<number | null>
   }
   session: QuizloopApi['session']
   source: {
@@ -110,6 +122,11 @@ export function createCore(deps: CoreDeps): Core {
       set: (moduleId: string, questionId: string, flagged: boolean, note?: string) =>
         setFlag(ctx, moduleId, questionId, flagged, note),
       file: (moduleId: string) => flagFile(ctx, moduleId)
+    },
+    stars: {
+      set: (moduleId: string, questionId: string, stars: number | null) =>
+        setStars(ctx, moduleId, questionId, stars),
+      get: (moduleId: string, questionId: string) => getStars(ctx, moduleId, questionId)
     },
     session: {
       start: async (moduleId: string, chapter?: string | null, partial?: boolean) => {

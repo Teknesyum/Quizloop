@@ -75,12 +75,20 @@ export interface FlagTable {
   note: string | null
 }
 
+export interface StarTable {
+  module_id: string
+  question_id: string
+  stars: number
+  ts: string
+}
+
 export interface Database {
   module: ModuleTable
   card: CardTable
   review_log: ReviewLogTable
   session: SessionTable
   flag: FlagTable
+  star: StarTable
 }
 
 export type Card = Selectable<CardTable>

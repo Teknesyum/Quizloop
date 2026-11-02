@@ -69,6 +69,12 @@ export async function moduleQuestions(deps: BankDeps, moduleId: string): Promise
     .execute()
   const byQ = new Map(cards.map((c) => [c.question_id, c]))
   const flags = await flagsOf(db, moduleId)
+  const starRows = await db
+    .selectFrom('star')
+    .select(['question_id', 'stars'])
+    .where('module_id', '=', moduleId)
+    .execute()
+  const starOf = new Map(starRows.map((r) => [r.question_id, r.stars]))
   const out: BankRow[] = []
   for await (const q of iterateQuestions(ports, await readMeta(ports, root), false)) {
     if (q.deleted) continue
@@ -83,7 +89,8 @@ export async function moduleQuestions(deps: BankDeps, moduleId: string): Promise
       status: statusOf(c),
       due: c && c.state !== 0 && !c.retired_at ? c.due : null,
       flagged: Boolean(f),
-      note: f?.note ?? null
+      note: f?.note ?? null,
+      stars: starOf.get(q.id) ?? null
     })
   }
   return out
@@ -109,6 +116,52 @@ export async function moduleQuestion(
     tags: q.tags,
     assetBase: deps.assetBase(moduleId)
   }
+}
+
+export async function setStars(
+  deps: BankDeps,
+  moduleId: string,
+  questionId: string,
+  stars: number | null
+): Promise<void> {
+  const { db } = deps
+  if (stars === null) {
+    await db
+      .deleteFrom('star')
+      .where('module_id', '=', moduleId)
+      .where('question_id', '=', questionId)
+      .execute()
+    return
+  }
+  const value = Math.min(10, Math.max(1, Math.round(stars)))
+  await db
+    .insertInto('star')
+    .values({
+      module_id: moduleId,
+      question_id: questionId,
+      stars: value,
+      ts: deps.ports.now().toISOString()
+    })
+    .onConflict((oc) =>
+      oc
+        .columns(['module_id', 'question_id'])
+        .doUpdateSet({ stars: value, ts: deps.ports.now().toISOString() })
+    )
+    .execute()
+}
+
+export async function getStars(
+  deps: BankDeps,
+  moduleId: string,
+  questionId: string
+): Promise<number | null> {
+  const row = await deps.db
+    .selectFrom('star')
+    .select('stars')
+    .where('module_id', '=', moduleId)
+    .where('question_id', '=', questionId)
+    .executeTakeFirst()
+  return row?.stars ?? null
 }
 
 export async function setFlag(

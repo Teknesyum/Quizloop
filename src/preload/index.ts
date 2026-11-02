@@ -76,6 +76,11 @@ const api: QuizloopApi = {
       ipcRenderer.invoke(CH.flagSet, id, qid, flagged, note),
     export: (id: string) => ipcRenderer.invoke(CH.flagExport, id)
   },
+  stars: {
+    set: (id: string, qid: string, stars: number | null) =>
+      ipcRenderer.invoke(CH.starSet, id, qid, stars),
+    get: (id: string, qid: string) => ipcRenderer.invoke(CH.starGet, id, qid)
+  },
   update: {
     status: () => ipcRenderer.invoke(CH.updateStatus),
     check: () => ipcRenderer.invoke(CH.updateCheck),
