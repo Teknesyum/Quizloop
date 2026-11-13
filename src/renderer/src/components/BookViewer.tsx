@@ -465,8 +465,8 @@ export function BookViewer({
       setSingle(narrow)
       const gutter = narrow ? 0 : 1
       const byWidth = Math.max(0, Math.floor((el.clientWidth - gutter) / (narrow ? 1 : 2)))
-      const room = Math.max(320, window.innerHeight - INLINE_CHROME)
-      setLeafWidth(inline && ratio > 0 ? Math.min(byWidth, Math.floor(room / ratio)) : byWidth)
+      const room = inline ? Math.max(320, window.innerHeight - INLINE_CHROME) : el.clientHeight - 2
+      setLeafWidth(ratio > 0 && room > 0 ? Math.min(byWidth, Math.floor(room / ratio)) : byWidth)
     }
     measure()
     const ro = new ResizeObserver(measure)
