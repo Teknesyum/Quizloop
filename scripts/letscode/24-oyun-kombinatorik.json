@@ -1,0 +1,424 @@
+{
+  "chapter": "Oyun Teorisi ve Kombinatorik",
+  "concept": "oyun-kombinatorik",
+  "tell": "Sıralı iki kişilik oyunlarda her durum, sırası gelen oyuncu açısından ya kazanan ya kaybedendir. Sayma sorularında ise tekrar eden yapıları yakalayıp kapalı formüle ya da bir tabloya indirmek gerekir.\n\n- Bir durum, en az bir **kaybeden** duruma gidebiliyorsa kazanandır; hamle yoksa ya da bütün hamleler kazanan durumlara gidiyorsa kaybedendir.\n- **Nim**: yığın boyutlarının XOR'u 0 ise sırası gelen kaybeder; değilse XOR'u 0 yapan bir hamle vardır.\n- Birbirinden bağımsız oyunlar toplanınca her bileşenin **Grundy sayısı** XOR'lanır.\n- **Catalan** sayıları doğru parantez dizilerini, ikili ağaç şekillerini ve benzer yapıları sayar.\n- **İçerme-dışarma**: kesişimleri toplam ve çıkarmayı sırayla yaparak iki kez sayılanları düzeltir.",
+  "questions": [
+    {
+      "key": "tas-alma-dort",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan ile arkadaşı n taşlık bir yığınla oynuyor. Sırayla 1, 2 ya da 3 taş alıyorlar ve son taşı alan kazanıyor. Serkan ilk oynuyor ve ikisi de en iyi stratejiyi uyguluyor. Serkan'ın kazanıp kazanmadığını hangi kural belirler?",
+      "vurgu": [
+        "1, 2 ya da 3 taş",
+        "son taşı alan"
+      ],
+      "choices": [
+        "n 4'ün katı değilse ilk oyuncu kazanır; kalanı alıp 4'ün katına iner",
+        "n çiftse ilk oyuncu kazanır; her turda tek taş alarak sırayı çift tutar",
+        "n asalsa ikinci oyuncu kazanır; asal yığın bölünemediği için hamleler eşlenir",
+        "İlk oynayan, hangi n olursa olsun ilk hamlede 1 taş alarak üstünlük kurar"
+      ],
+      "why": [
+        "Çift ya da tek olması hamle kısıtıyla ilgili değil; 6 taşla ilk oyuncu kalan 4'ü bırakarak kazanır, 8 taşla kazanamaz",
+        "Asal sayıların bu oyunla bir bağı yok, 5 asal ama 4'ün katı olmayan her sayıda ilk oyuncu kazanır",
+        "n = 4 ise ilk oyuncu hangi hamleyi yaparsa yapsın rakip kalanı tamamlar"
+      ],
+      "steps": [
+        "Bir turda iki oyuncu birlikte tam 4 taş alabilir (x ve 4-x)",
+        "n % 4 sıfırsa rakip her hamleyi 4'e tamamlar, ilk oyuncu kaybeder",
+        "Değilse ilk oyuncu n % 4 taş alıp rakibe 4'ün katı bırakır"
+      ],
+      "complexity": "O(1) zaman ve alan",
+      "hint": "Kazanmak için hedef, rakibe 4'ün katı bırakmak.",
+      "code": [
+        {
+          "kod": "def ilk_kazanir(n):\n    kalan = n % 4",
+          "md": "**Kalan:** her turda iki oyuncu toplam en çok 4 taş alabileceğinden, 4'e göre kalan oyunun sonucunu belirler."
+        },
+        {
+          "kod": "    return kalan != 0",
+          "md": "**Karar:** kalan sıfırsa ilk oyuncu kaybeder; sıfır değilse rakibe 4'ün katı bırakacak bir hamle var."
+        },
+        {
+          "kod": "\n\ndef hamle(n):\n    return n % 4 or 1",
+          "md": "**Hamle:** kalan kadar taş alınır, kalan sıfırsa kazanılamaz ve herhangi bir hamle (1 taş) yapılır."
+        }
+      ]
+    },
+    {
+      "key": "kazanan-durum-tanimi",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan, hamleleri bir durum grafiğiyle verilen iki kişilik bir oyun tasarlıyor: hamle yapamayan oyuncu kaybediyor. Bir durumun, sırası gelen oyuncu için kazanan sayılması için hangi kural geçerli olmalı?",
+      "vurgu": [
+        "hamle yapamayan oyuncu kaybediyor",
+        "sırası gelen oyuncu"
+      ],
+      "choices": [
+        "Gidilebilen en az bir durum kaybedense bu durum kazanandır",
+        "Gidilebilen durumların hepsi kazananken bu durum da kazanandır",
+        "En çok hamlesi olan durum kazanandır; seçenek sayısı üstünlük sağlar",
+        "Başlangıca en yakın durum kazanandır; kısa yol oyunu çabuk bitirir"
+      ],
+      "why": [
+        "Bu durumda rakip her zaman kazanan durumlara geçeceği için sıra gelen oyuncu kaybeder",
+        "Hamle sayısı sonuçla doğrudan ilgili değil, önemli olan gidilen durumların niteliği",
+        "Başlangıçtan uzaklık sonucu belirlemez, yalnızca sonraki durumlar önemlidir"
+      ],
+      "steps": [
+        "Hamlesi olmayan durum kaybedendir",
+        "Bir durum, kaybeden bir duruma geçebiliyorsa kazanandır",
+        "Aksi halde kaybedendir; geriye doğru bellekleyerek hesapla"
+      ],
+      "complexity": "O(durum + geçiş sayısı) zaman",
+      "hint": "Hamle yoksa 'en az biri' koşulu sağlanmaz, durum kaybedendir.",
+      "code": [
+        {
+          "kod": "from functools import lru_cache\n\ndef kazanan_mi(gecis, baslangic):",
+          "md": "**Girdi:** gecis, her durumdan gidilebilen durumların listesini veren sözlüktür; durumlar tekrar ziyaret edildiği için sonuç bellekle saklanacak."
+        },
+        {
+          "kod": "    @lru_cache(None)\n    def kazan(d):",
+          "md": "**Bellekli işlev:** aynı durum birçok yoldan gelebilir; önbellek her durumu bir kez hesaplar."
+        },
+        {
+          "kod": "        return any(not kazan(s) for s in gecis[d])",
+          "md": "**Kural:** kaybeden bir duruma gidebiliyorsan kazanansın; hamle yoksa any boş döner ve durum kaybeden olur."
+        },
+        {
+          "kod": "\n    return kazan(baslangic)",
+          "md": "**Sorgu:** başlangıç durumunun sonucu, ilk oynayan oyuncunun kazanıp kazanmadığıdır."
+        }
+      ]
+    },
+    {
+      "key": "nim-xor",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit ile arkadaşı birkaç taş yığınıyla oynuyor. Sırası gelen oyuncu bir yığın seçip ondan istediği kadar (en az 1) taş alıyor; son taşı alan kazanıyor. Yığın boyutları baştan biliniyor. İlk oynayanın kazanıp kazanmadığını hızlıca nasıl söylersin?",
+      "vurgu": [
+        "istediği kadar",
+        "son taşı alan"
+      ],
+      "choices": [
+        "Yığın boyutlarının XOR'u sıfır değilse ilk oyuncu kazanır",
+        "Yığın boyutlarının toplamı çiftse ikinci oyuncu, tekse ilk oyuncu kazanır",
+        "En büyük yığın tekse ilk oyuncu kazanır; çiftse ikinci oyuncu kazanır",
+        "Yığın sayısı tekse ilk oyuncu kazanır; çiftse ikinci oyuncu kazanır"
+      ],
+      "why": [
+        "Toplamın paritesi sonucu belirlemez: 1, 2, 3 yığınlarında toplam çifttir ve ilk oyuncu kaybeder, 1 ve 3 yığınlarında da toplam çifttir ama ilk oyuncu kazanır",
+        "Tek bir yığının boyutu diğer yığınların durumunu temsil edemez",
+        "Yığın sayısı tek başına sonucu belirlemez; boyutlar asıl rolü oynar"
+      ],
+      "steps": [
+        "Tüm boyutların XOR'unu (nim toplamı) hesapla",
+        "XOR sıfırsa sırası gelen kaybeder, her hamle XOR'u bozar ve rakip düzeltir",
+        "Sıfır değilse XOR'u sıfır yapan bir hamle bulunur"
+      ],
+      "complexity": "O(yığın sayısı) zaman, O(1) alan",
+      "hint": "XOR sıfırken yapılan her hamle XOR'u sıfırdan çıkarır.",
+      "code": [
+        {
+          "kod": "from functools import reduce\nfrom operator import xor",
+          "md": "**Araçlar:** reduce bir dizi boyunca ikili işlemi birikimli uygular, xor bit düzeyinde dışlamalı veya işlemidir."
+        },
+        {
+          "kod": "\n\ndef ilk_kazanir(yiginlar):\n    x = reduce(xor, yiginlar, 0)",
+          "md": "**Nim toplamı:** tüm boyutları XOR'la; 0 başlangıç değeri boş listeyi de güvenle işler."
+        },
+        {
+          "kod": "    return x != 0",
+          "md": "**Karar:** sıfır dışı toplam, sıradaki oyuncunun toplamı sıfıra çeken bir hamle bulabileceğini gösterir."
+        }
+      ],
+      "devam": "nim-kazanan-hamle"
+    },
+    {
+      "key": "nim-kazanan-hamle",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Önceki soruda yığın boyutlarının XOR'u sıfırdan farklıysa ilk oyuncunun kazandığını bulduk. Mustafa Enes şimdi kazanmak için tam olarak hangi yığından kaç taş alması gerektiğini bilmek istiyor. Hamleyi nasıl bulursun?",
+      "vurgu": [
+        "hangi yığından kaç taş"
+      ],
+      "beklenen": "Tüm yığınların XOR'unu x olarak hesapla. x sıfırsa kazandıran hamle yoktur. Aksi halde a ^ x < a koşulunu sağlayan bir yığın a seç ve onu a ^ x değerine indir: a - (a ^ x) taş al. Bu hamleden sonra yeni XOR sıfır olur.",
+      "steps": [
+        "Tüm yığınların XOR'unu x al",
+        "x sıfırsa kazandıran hamle yok",
+        "a ^ x < a olan ilk yığını bul",
+        "O yığından a - (a ^ x) taş al"
+      ],
+      "complexity": "O(yığın sayısı) zaman, O(1) alan",
+      "code": [
+        {
+          "kod": "def kazanan_hamle(yiginlar):\n    x = 0\n    for a in yiginlar:\n        x ^= a",
+          "md": "**Nim toplamı:** tüm yığınların XOR'u; hamlenin hedefi bu değeri sıfıra indirmektir."
+        },
+        {
+          "kod": "    if x == 0:\n        return None",
+          "md": "**Kaybeden durum:** toplam zaten sıfırsa her hamle onu bozar, kazandıran hamle yoktur."
+        },
+        {
+          "kod": "    for i, a in enumerate(yiginlar):\n        if a ^ x < a:\n            return i, a - (a ^ x)",
+          "md": "**Hamleyi bul:** a ^ x < a ise yığın a ^ x değerine küçülebilir (taş alarak); bu yeni değer toplamı sıfırlar."
+        }
+      ]
+    },
+    {
+      "key": "tas-alma-kume-dp",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal'in oyununda n taşlık yığından her turda 1, 3 ya da 4 taş alınabiliyor; son taşı alan kazanıyor. Bu hamle kümesi için 4'ün katı kuralı çalışmıyor. n çok büyük olabiliyor. Hangi çözüm doğru ve verimli?",
+      "vurgu": [
+        "1, 3 ya da 4 taş",
+        "4'ün katı kuralı"
+      ],
+      "choices": [
+        "kazan[i], hamle h için kazan[i-h] yanlışsa doğrudur; tabloyu n'ye doldur",
+        "n % 4 sıfırsa ikinci oyuncu kazanır, aksi halde ilk; 4'ün katı kaybı belirler",
+        "Her durumda ilk oyuncu kazanır; ilk hamle avantajı hamle kümesine bağlı değildir",
+        "n tekse ilk oyuncu kazanır; tek hamle boyları tek sayıları kapatır"
+      ],
+      "why": [
+        "Hamle kümesi farklı olduğundan kayıp durumlar 4'ün katları değildir, örneğin 2 taşta ilk oyuncu kaybeder",
+        "2 taşla başlayan oyunda ilk oyuncu tek taş alır ve rakip kalan taşı alır, ilk oyuncu kaybeder",
+        "Tek ya da çift olması kuralı belirlemez; 9 tek olduğu halde ilk oyuncu kaybeder"
+      ],
+      "steps": [
+        "kazan[0] = yanlış (taş yoksa sıradaki oyuncu kaybeder)",
+        "kazan[i] doğru ancak kaybeden bir duruma (i-h) gidilebiliyorsa",
+        "Tabloyu sırayla doldur, istenen n'nin değerini oku"
+      ],
+      "complexity": "O(n * hamle sayısı) zaman, O(n) alan",
+      "hint": "Kayıp durumlar düzenli aralıklarla tekrar eder; bu düzen bulunursa n çok büyük olsa da çözülür.",
+      "code": [
+        {
+          "kod": "def kaybeden_durumlar(n, hamleler):\n    kazan = [False] * (n + 1)",
+          "md": "**Tablo:** kazan[i], i taş kalmışken sırası gelenin kazandığını söyler; kazan[0] yanlıştır çünkü hamle kalmamıştır."
+        },
+        {
+          "kod": "    for i in range(1, n + 1):\n        kazan[i] = any(i >= h and not kazan[i - h] for h in hamleler)",
+          "md": "**Geçiş:** kaybeden bir duruma götüren bir hamle varsa durum kazanandır; i >= h sınır dışına taşmayı engeller."
+        },
+        {
+          "kod": "    return [i for i in range(n + 1) if not kazan[i]]",
+          "md": "**Çıktı:** kaybeden durumları listeler; periyodik düzen bu listede kolayca fark edilir."
+        }
+      ]
+    },
+    {
+      "key": "catalan-parantez",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa'nın editörü n çift parantezden oluşan, her açılan parantezin doğru kapandığı kaç farklı dizi olduğunu sayacak. Örneğin n = 3 için beş dizi var. Hangi yaklaşım doğru ve hızlıdır?",
+      "vurgu": [
+        "n çift parantez",
+        "doğru kapandığı"
+      ],
+      "choices": [
+        "Yansıtmayla geçersizleri çıkar: C(2n, n) - C(2n, n+1)",
+        "2'nin 2n'inci kuvveti; her konum açma ya da kapama olabilir",
+        "n'nin faktöriyeli; her parantez çiftinin sıralanışını sayar",
+        "C(2n, n); n açma ve n kapamanın tüm yerleşimlerini sayar"
+      ],
+      "why": [
+        "Açma ve kapama sayısı eşit olmayan dizileri de sayar, değer çok büyür",
+        "Faktöriyel sıralama sayar, parantez yapısının sayımıyla ilgisi yoktur",
+        "Kapamanın açmayı geçtiği dizileri de içerdiğinden değer gereğinden büyüktür (n = 3 için 20)"
+      ],
+      "steps": [
+        "n açma ve n kapama içeren tüm dizi sayısı C(2n, n)",
+        "Bir önekte kapama sayısı açmayı aşarsa dizi geçersizdir",
+        "Geçersiz dizileri yansıtma ile n+1 açma içeren dizilerle eşle: C(2n, n+1)",
+        "Fark Catalan sayısıdır"
+      ],
+      "complexity": "O(n) zaman (çarpım hesabı), O(1) alan",
+      "hint": "n = 3 için 20 - 15 = 5 sonucunu elle kontrol et.",
+      "code": [
+        {
+          "kod": "from math import comb\n\ndef catalan(n):\n    toplam = comb(2 * n, n)",
+          "md": "**Tüm diziler:** n açma ve n kapamadan oluşan bütün dizilerin sayısı; geçerlilik henüz denetlenmiyor."
+        },
+        {
+          "kod": "    kotu = comb(2 * n, n + 1)",
+          "md": "**Geçersizler:** yansıtma ilkesiyle, bir önekte kapama fazlası olan dizilerin sayısı C(2n, n+1) olur."
+        },
+        {
+          "kod": "    return toplam - kotu",
+          "md": "**Fark:** geçerli dizi sayısı, tümünden geçersizlerin çıkarılmasıdır; bu değer n'inci Catalan sayısıdır."
+        }
+      ],
+      "devam": "ikili-agac-sayisi"
+    },
+    {
+      "key": "ikili-agac-sayisi",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Önceki soruda n çift parantezin dizilişlerini saymıştık. Serkan şimdi farklı bir soru soruyor: 1'den n'ye kadar n anahtarla kaç farklı ikili arama ağacı kurulabilir? Bunu bir DP ile nasıl sayarsın?",
+      "vurgu": [
+        "kaç farklı ikili arama ağacı"
+      ],
+      "beklenen": "dp[k], k anahtarlı farklı ağaç sayısıdır, dp[0] = 1. Kök olarak i. en küçük anahtarı seçince sol alt ağaçta i anahtar, sağda k-1-i anahtar kalır; bunlar bağımsız olduğundan çarpılır. dp[k] = toplam(dp[i] * dp[k-1-i]), i = 0..k-1. Bu özyineleme Catalan sayılarının tanımıdır, dolayısıyla cevap n'inci Catalan sayısıdır.",
+      "steps": [
+        "dp[0] = 1: boş ağaç tek bir şekildir",
+        "k anahtar için kökü seç, geri kalanları iki tarafa böl",
+        "Sol ve sağ sayıları çarp, tüm kök seçimlerinde topla",
+        "dp[n] cevaptır; özyineleme Catalan'ın kendisidir"
+      ],
+      "complexity": "O(n²) zaman, O(n) alan",
+      "code": [
+        {
+          "kod": "def agac_say(n):\n    dp = [1] + [0] * n",
+          "md": "**Taban:** boş ağaç tek biçimdir; diğer boyutlar sıfırla başlar ve sırayla doldurulur."
+        },
+        {
+          "kod": "    for k in range(1, len(dp)):",
+          "md": "**Boyut:** küçük ağaçlardan büyüklere ilerlenir, çünkü dp[k] kendinden küçük değerlere dayanır."
+        },
+        {
+          "kod": "        dp[k] = sum(dp[i] * dp[k - 1 - i] for i in range(k))",
+          "md": "**Kök seçimi:** sol ve sağ alt ağaçlar bağımsız seçildiği için sayılar çarpılır, tüm kök seçenekleri toplanır."
+        },
+        {
+          "kod": "    return dp[n]",
+          "md": "**Sonuç:** n anahtarlı farklı ağaç sayısı."
+        }
+      ]
+    },
+    {
+      "key": "icerme-disarma-bolunen",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan, 1 ile n arasında 3, 5 ya da 7'den en az birine bölünebilen kaç sayı olduğunu bulacak. n çok büyük olduğundan sayıları tek tek taramak istemiyor. Hangi yöntem doğru sonucu verir?",
+      "vurgu": [
+        "en az birine bölünebilen",
+        "tek tek taramak"
+      ],
+      "choices": [
+        "Katları topla, ikili ortak katları çıkar, üçlü ortak katı ekle",
+        "n/3 + n/5 + n/7 değerini topla; her bölenin katlarını ayrı ayrı say",
+        "n'yi 105'e böl ve üçle çarp; 105 bölenlerin ortak periyodudur",
+        "n/3 * n/5 * n/7 çarpımını al; her bölenin payını birleştir"
+      ],
+      "why": [
+        "Birden çok böleni olan sayılar birden çok kez sayılır, sonuç fazla çıkar",
+        "Sayılar eşit aralıkla dağılsa bile kalan kısım yok sayılır ve ortak katlar hesaba katılmaz",
+        "Çarpım olayların bağımsız olduğu varsayımıyla olasılık hesabıdır, sayma için geçerli değildir"
+      ],
+      "steps": [
+        "Tek bölen için n // b değerlerini topla",
+        "İkili kombinasyonlarda ortak katın (EKOK) katlarını çıkar",
+        "Üçlülerde tekrar ekle, işaret her adımda değişir",
+        "Alt küme boyutu k için işaret (-1)^(k+1)"
+      ],
+      "complexity": "O(2^b * log) zaman (b: bölen sayısı)",
+      "hint": "Bölenlerin aralarında asal olması EKOK'u çarpıma indirir, ama genel çözüm EKOK kullanır.",
+      "code": [
+        {
+          "kod": "from math import gcd\nfrom itertools import combinations\n\ndef say(n, bolenler):\n    toplam = 0",
+          "md": "**Hazırlık:** gcd ortak bölen hesabı için, combinations ise bölen alt kümelerini üretmek için içe aktarılır."
+        },
+        {
+          "kod": "    for k in range(1, len(bolenler) + 1):\n        for alt in combinations(bolenler, k):",
+          "md": "**Alt kümeler:** her boyuttaki bölen grubu için ortak katlar ayrı ayrı sayılır."
+        },
+        {
+          "kod": "            ekok = 1\n            for b in alt:\n                ekok = ekok * b // gcd(ekok, b)",
+          "md": "**EKOK:** gruptaki tüm bölenlere birlikte bölünen sayılar, EKOK'un katlarıdır; bölenler asal olmasa da doğru çalışır."
+        },
+        {
+          "kod": "            toplam += (-1) ** (k + 1) * (n // ekok)\n    return toplam",
+          "md": "**İşaretli toplam:** tek boyutlu gruplar eklenir, çift boyutlular çıkarılır; böylece her sayı tam bir kez sayılır."
+        }
+      ]
+    },
+    {
+      "key": "mektup-sorunu",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit n mektubu n zarfa rastgele koyuyor. Hiçbir mektubun kendi zarfında olmadığı kaç farklı yerleştirme vardır? n = 5 için sonuç 44. Genel n için hangi hesap doğrudur?",
+      "vurgu": [
+        "Hiçbir mektubun kendi zarfında olmadığı",
+        "n = 5"
+      ],
+      "choices": [
+        "İçerme-dışarma: toplam (-1)^k C(n,k)(n-k)!, k = 0..n",
+        "n! / 2; sıralamaların yarısında hiçbir mektup yerinde kalmaz",
+        "n! - n; her mektup için yerinde kaldığı bir yerleştirmeyi çıkarır",
+        "(n-1)!; bir mektubu sabitleyip kalan n-1 mektubu serbestçe diz"
+      ],
+      "why": [
+        "Yarı yarıya bölünmeye dayanak yok; n = 5 için 60 çıkar ve 44'ten uzaktır",
+        "Yalnızca n tane yerleştirmeyi çıkarır; en az bir mektubun yerinde olduğu çok daha fazla durum kalır",
+        "Bir mektubu sabitleyip kalanı dizmek diğer mektupların yerinde olmasını engellemez; n = 5 için 24 çıkar"
+      ],
+      "steps": [
+        "Tüm yerleştirmeler n! tanedir",
+        "En az k belirli mektubun yerinde olduğu yerleştirme: C(n,k) seçim * (n-k)! diziliş",
+        "İşaretleri değiştirerek topla: tek k çıkarılır, çift k eklenir",
+        "n = 5 için 120 - 120 + 60 - 20 + 5 - 1 = 44"
+      ],
+      "complexity": "O(n) zaman (çarpım hesabıyla)",
+      "hint": "Yaklaşık değer n!/e sayısına en yakın tam sayıdır.",
+      "code": [
+        {
+          "kod": "from math import comb, factorial\n\ndef hicbiri_yerinde_degil(n):\n    toplam = 0",
+          "md": "**Hazırlık:** comb seçim sayısını, factorial kalan dizilişleri sayar."
+        },
+        {
+          "kod": "    for k in range(n + 1):\n        secim = comb(n, k)",
+          "md": "**k sabit nokta:** yerinde olması zorunlu tutulan k mektubu seçmenin yol sayısı."
+        },
+        {
+          "kod": "        kalan = factorial(n - k)",
+          "md": "**Kalanlar:** diğer n-k mektup serbestçe dizilebilir; sabit noktaların fazladan olması da kabul edilir."
+        },
+        {
+          "kod": "        toplam += (-1) ** k * secim * kalan\n    return toplam",
+          "md": "**İşaretli toplam:** çift k eklenir, tek k çıkarılır; böylece birden çok sabit noktası olan düzenler fazladan sayılmaz."
+        }
+      ]
+    },
+    {
+      "key": "grundy-toplam",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Mustafa Enes'in oyununda birkaç taş yığını var ama kural nim'den farklı: bir yığından yalnızca 1 ya da 2 taş alınabiliyor. Sırası gelen, yığınlardan birini seçip kuralla taş alıyor; son hamleyi yapan kazanıyor. Yığınlar bağımsız oyunlar sayılabilir. Kazananı nasıl belirlersin?",
+      "vurgu": [
+        "yalnızca 1 ya da 2 taş",
+        "bağımsız oyunlar"
+      ],
+      "beklenen": "Her yığın bağımsız bir oyundur. Tek yığın için Grundy sayısı hesaplanır: g[0] = 0; g[i], i taştan hamlelerle ulaşılan durumların Grundy sayılarında bulunmayan en küçük negatif olmayan sayıdır (mex). Toplam oyunun Grundy sayısı, yığınların Grundy sayılarının XOR'udur. XOR sıfır dışıysa ilk oyuncu kazanır.",
+      "steps": [
+        "Tek yığın için g[i] = mex{ g[i-h] : h hamle }",
+        "Her yığının Grundy sayısını tablodan oku",
+        "Hepsini XOR'la",
+        "Sonuç sıfır dışıysa ilk oyuncu kazanır"
+      ],
+      "complexity": "O(max yığın * hamle sayısı + yığın sayısı) zaman",
+      "code": [
+        {
+          "kod": "def grundy(n, hamleler):\n    g = [0] * (n + 1)",
+          "md": "**Tablo:** g[i], i taşlık tek yığının Grundy sayısı; g[0] sıfırdır çünkü hamle yok."
+        },
+        {
+          "kod": "    for i in range(1, n + 1):\n        gorulen = {g[i - h] for h in hamleler if i >= h}",
+          "md": "**Ulaşılabilen değerler:** bir hamleyle gidilebilen durumların Grundy sayıları toplanır."
+        },
+        {
+          "kod": "        m = 0\n        while m in gorulen:\n            m += 1\n        g[i] = m\n    return g",
+          "md": "**mex:** görülmeyen en küçük negatif olmayan tam sayı seçilir; bu, durumun nim yığını eşdeğeridir."
+        },
+        {
+          "kod": "\n\ndef ilk_kazanir(yiginlar, hamleler):\n    g = grundy(max(yiginlar), hamleler)\n    x = 0",
+          "md": "**Birleştirme:** en büyük yığına kadar tablo bir kez hesaplanır ve her yığın için yeniden kullanılır."
+        },
+        {
+          "kod": "    for y in yiginlar:\n        x ^= g[y]\n    return x != 0",
+          "md": "**XOR:** bağımsız oyunların toplamı, Grundy sayılarının XOR'udur; sıfır dışı değer ilk oyuncuya kazanç sağlar."
+        }
+      ]
+    }
+  ]
+}

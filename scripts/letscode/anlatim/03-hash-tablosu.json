@@ -1,0 +1,178 @@
+[
+  {
+    "type": "text",
+    "md": "Hash tablosu (Python'da `dict` ve `set`) bir anahtarı **ortalama sabit sürede** bulur. \"Daha önce gördüm mü?\" sorusu ucuzlayınca iç içe aramalar **tek geçişe** iner."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 1: Ne Zaman Aklına Gelmeli\n\nProblem metninde şu sinyalleri gördüğünde hash tablosunu düşün:\n\n- Dizi **sırasız** ve \"toplamı/farkı hedef olan **eş**\" isteniyor; orijinal **konum** da gerekiyor.\n- \"**Daha önce görüldü mü**\", \"**tekrar** var mı\", \"listede **var mı**\" soruları.\n- \"**Aynı harflerden** mi oluşuyor\", \"harf düzeni aynı olanları **grupla**\", \"**en sık** geçen k tanesi\" → **sayma**.\n- \"Her harf hep **aynı** harfe karşılık gelsin\" → **eşleme tablosu** (iki yönlü).\n- \"Toplamı hedef olan **ardışık** parça\" ve değerler **negatif** olabiliyor → **önek toplamı + tablo**.\n- \"Sıralamadan, **O(n)**'de\" ya da kaba kuvvet O(n²) ve n büyük."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 2: Temel Fikir\n\nSabit'in dükkânındaki dolapta her çekmecenin üstünde bir **etiket** var; bir şeyi aramak için bütün dolabı karıştırmaz, etikete bakıp doğrudan çekmeceyi açar.\n\n- **Anahtar** etiket, **değer** çekmecedeki bilgidir (konum, sayı, liste).\n- İç içe döngünün iç kısmı \"ilerideki/gerideki elemanlar arasında **aradığım var mı**?\" sorusudur. Bunu tabloya sorunca iç döngü **tek adıma** iner.\n- Ana kalıp: diziyi **bir kez** gez; her elemanda önce **tabloya sor**, sonra elemanı **tabloya yaz**.\n- Bedeli: ek **O(n)** bellek. Zaman için alan harcanır.\n- Sanatın yarısı **anahtar seçimi**: tabloya ne yazarsan, ancak onu sorabilirsin."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 3: Adım Adım İz\n\nSırasız dizi `[7, 2, 9, 4, 5]`, toplamı **13** olan iki farklı konum aranıyor:\n\n- Her adımda önce tamamlayıcı (`13 - x`) tabloda aranır.\n- Bulunamazsa eleman konumuyla birlikte tabloya yazılır."
+  },
+  {
+    "type": "table",
+    "header": [
+      "i (x)",
+      "Aranan 13 - x",
+      "Tablo (sorudan önce)",
+      "Karar"
+    ],
+    "rows": [
+      [
+        "0 (7)",
+        "6",
+        "{ }",
+        "Yok → 7:0 yaz"
+      ],
+      [
+        "1 (2)",
+        "11",
+        "{7:0}",
+        "Yok → 2:1 yaz"
+      ],
+      [
+        "2 (9)",
+        "4",
+        "{7:0, 2:1}",
+        "Yok → 9:2 yaz"
+      ],
+      [
+        "3 (4)",
+        "9",
+        "{7:0, 2:1, 9:2}",
+        "Var, konumu 2 → cevap (2, 3)"
+      ]
+    ],
+    "caption": "Önce sorup sonra yazdığımız için bir eleman kendisiyle eşleşemez."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 4: Şablon Kod\n\n\"Önce sor, sonra yaz\" iskeleti:\n\n```python\ndef iki_toplam(dizi, hedef):\n    gorulen = {}\n    for i, x in enumerate(dizi):\n        if hedef - x in gorulen:\n            return gorulen[hedef - x], i\n        gorulen[x] = i\n    return None\n```\n\n- `gorulen = {}` → anahtar **değer**, karşılığı o değerin **konumu**.\n- `for i, x in enumerate(dizi)` → dizi yalnızca **bir kez** gezilir.\n- `if hedef - x in gorulen` → \"eşimi daha önce gördüm mü?\" sorusu, ortalama **O(1)**.\n- `return gorulen[hedef - x], i` → eşin konumu tablodan, kendi konumun döngüden gelir.\n- `gorulen[x] = i` → yazma **sorudan sonra**: eleman kendisiyle eşleşmez, aynı değerden iki tane varsa ikincisi birincisini bulur.\n\nSayma isteyen problemlerde aynı iskelette değer **konum** yerine **adet** olur: `say[x] = say.get(x, 0) + 1` ya da doğrudan `Counter(dizi)`."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 5: Sayma, Gruplama ve Eşleme\n\n**Harf sayısı karşılaştırma.** Sinyal: \"aynı harflerden, aynı sayıda\". Sıralayıp karşılaştırmak O(n log n); alfabe küçükse **26 kutulu sayaç** O(n):\n\n```python\ndef anagram_mi(a, b):\n    if len(a) != len(b):\n        return False\n    say = [0] * 26\n    for x, y in zip(a, b):\n        say[ord(x) - 97] += 1\n        say[ord(y) - 97] -= 1\n    return all(v == 0 for v in say)\n```\n\n- Bir metnin harfleri ötekini **karşılıyor mu**: `not (Counter(not_metni) - Counter(kaynak))`. Çıkarma yalnızca **eksik kalanları** bırakır.\n- Anagram yapmak için en az değişiklik: `sum((Counter(a) - Counter(b)).values())`, yani **fazla kalan** harflerin toplamı.\n\n**Gruplama anahtarı.** Sinyal: \"harf düzeni aynı olanları grupla\". Anahtar, grubun her üyesinde **aynı** çıkan bir imza olmalı: sıralı harfler (`\"\".join(sorted(k))`, O(L log L)) ya da daha hızlısı **26 sayılık demet** (O(L)). Liste anahtar olamaz, **demete** çevir:\n\n```python\nfrom collections import defaultdict\n\ndef grupla(kelimeler):\n    gruplar = defaultdict(list)\n    for k in kelimeler:\n        say = [0] * 26\n        for c in k:\n            say[ord(c) - 97] += 1\n        gruplar[tuple(say)].append(k)\n    return list(gruplar.values())\n```\n\n**Anagram kesitleri.** Sinyal: \"metinde desenin anagramı olan **her kesit**\". Desen boyunda **sabit pencere** kaydır; pencere sayacı desen sayacına eşitse başlangıcı kaydet:\n\n```python\nfrom collections import Counter\n\ndef anagram_baslangiclari(metin, desen):\n    m = len(desen)\n    hedef, pencere, sonuc = Counter(desen), Counter(), []\n    for i, c in enumerate(metin):\n        pencere[c] += 1\n        if i >= m:\n            pencere[metin[i - m]] -= 1\n            if pencere[metin[i - m]] == 0:\n                del pencere[metin[i - m]]\n        if pencere == hedef:\n            sonuc.append(i - m + 1)\n    return sonuc\n```\n\n**İki yönlü eşleme.** Sinyal: \"her harf hep aynı harfe gitsin, iki farklı harf aynı harfe gitmesin\". Tek tablo **yetmez**; ileri ve geri iki tablo tut. Aynı kod kelime listeleriyle de çalışır (`cumle.split()`):\n\n```python\ndef ayni_yapi(a, b):\n    if len(a) != len(b):\n        return False\n    ileri, geri = {}, {}\n    for x, y in zip(a, b):\n        if ileri.setdefault(x, y) != y or geri.setdefault(y, x) != x:\n            return False\n    return True\n```\n\n**Tekrarlı değerlerde çift sayma.** Konumu değil **adedi** tut; her eleman, kendinden önce gelen eşlerinin **sayısı** kadar çift ekler:\n\n```python\ndef cift_say(dizi, hedef):\n    gorulen, sayac = {}, 0\n    for x in dizi:\n        sayac += gorulen.get(hedef - x, 0)\n        gorulen[x] = gorulen.get(x, 0) + 1\n    return sayac\n```\n\n**Farkı k olan farklı çiftler.** Önce say; k sıfırsa **en az iki kez** geçen değerler, değilse `x + k` tabloda olan **farklı** x'ler:\n\n```python\nfrom collections import Counter\n\ndef fark_k_ciftleri(dizi, k):\n    say = Counter(dizi)\n    if k == 0:\n        return sum(1 for adet in say.values() if adet > 1)\n    return sum(1 for x in say if x + k in say)\n```\n\n**Ekle ve sorgula tasarımı.** Ekleme sık, sorgu seyrekse ekleme O(1) sayaç, sorgu tabloyu gezer. `y == x` ise o değerden **en az iki** tane olmalı:\n\n```python\nclass IkiToplam:\n    def __init__(self):\n        self.say = {}\n\n    def ekle(self, x):\n        self.say[x] = self.say.get(x, 0) + 1\n\n    def bul(self, v):\n        for x, adet in self.say.items():\n            y = v - x\n            if y in self.say and (y != x or adet > 1):\n                return True\n        return False\n```\n\n**Sıklığa göre seçme.** Önce say, sonra sırala:\n\n- **Kova sıralaması:** sıklık en fazla n olduğundan `kova[adet]` listeleri O(n) sıralama verir.\n- Yığınla (`heapq.nlargest(k, say, key=say.get)`) **O(n log k)**.\n- Eşit sıklıkta alfabetik sıra isteniyorsa anahtar `(-adet, kelime)`.\n- Harfleri sıklığa göre dizmek: `\"\".join(c * n for c, n in Counter(s).most_common())`.\n\n```python\nfrom collections import Counter\n\ndef en_sik_k(dizi, k):\n    say = Counter(dizi)\n    kova = [[] for _ in range(len(dizi) + 1)]\n    for x, adet in say.items():\n        kova[adet].append(x)\n    sonuc = []\n    for adet in range(len(dizi), 0, -1):\n        for x in kova[adet]:\n            if len(sonuc) == k:\n                return sonuc\n            sonuc.append(x)\n    return sonuc\n```\n\n```python\nfrom collections import Counter\n\ndef en_sik_k_alfabetik(kelimeler, k):\n    say = Counter(kelimeler)\n    return sorted(say, key=lambda w: (-say[w], w))[:k]\n```\n\n**Silerek benzersizi azaltmak.** Benzersiz değer sayısını en çok düşürmek için **en az geçen** değerleri önce bitir:\n\n```python\nfrom collections import Counter\n\ndef kalan_benzersiz(dizi, k):\n    adetler = sorted(Counter(dizi).values())\n    kalan = len(adetler)\n    for adet in adetler:\n        if k < adet:\n            break\n        k -= adet\n        kalan -= 1\n    return kalan\n```\n\n**Komşu değerler.** \"En büyük ile en küçük farkı tam 1\" gibi kurallarda sıra önemli değilse: her x için `say[x] + say[x + 1]`, yalnızca `x + 1` tabloda varsa."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 6: Önek Toplamı, Son Konum ve Zincirler\n\n**Önek toplamı + tablo.** Sinyal: \"toplamı hedef olan **ardışık** parça\", değerler negatif olabilir. `onek[j] - onek[i] = hedef` ise `i+1..j` parçası uygundur; yani her j'de \"**onek - hedef** daha önce görüldü mü?\" diye sor.\n\n- **Kaç tane** isteniyorsa tabloda önek → **adet** tut; başlangıçta `{0: 1}` (boş önek).\n\n```python\ndef hedef_parca_say(dizi, hedef):\n    gorulen, onek, sayac = {0: 1}, 0, 0\n    for x in dizi:\n        onek += x\n        sayac += gorulen.get(onek - hedef, 0)\n        gorulen[onek] = gorulen.get(onek, 0) + 1\n    return sayac\n```\n\n- **En uzun** isteniyorsa önek → **ilk görüldüğü konum** tut; başlangıçta `{0: -1}`. Sonradan gelen aynı önek **üzerine yazılmaz** (`setdefault`), çünkü en eski konum en uzun parçayı verir.\n\n```python\ndef en_uzun_hedef(dizi, hedef):\n    ilk, onek, en_iyi = {0: -1}, 0, 0\n    for i, x in enumerate(dizi):\n        onek += x\n        if onek - hedef in ilk:\n            en_iyi = max(en_iyi, i - ilk[onek - hedef])\n        ilk.setdefault(onek, i)\n    return en_iyi\n```\n\n- **Dönüşüm hilesi:** \"0 ve 1 sayısı eşit\" → 0'ları **-1** yap, toplamı **0** olan en uzun parçayı ara.\n- **Katı olma:** \"toplam k'nın katı\" → önek yerine **önek % k** tut; aynı kalan iki kez görülürse aradaki parça k'nın katıdır. Uzunluk şartı varsa ilk konumu sakla ve farkı kontrol et:\n\n```python\ndef k_kati_var(dizi, k):\n    ilk, onek = {0: -1}, 0\n    for i, x in enumerate(dizi):\n        onek = (onek + x) % k\n        if onek in ilk:\n            if i - ilk[onek] >= 2:\n                return True\n        else:\n            ilk[onek] = i\n    return False\n```\n\n**Son konum.** Sinyal: \"aynı değer en fazla k konum arayla\". Her değerin **son** görüldüğü konumu tut; yalnızca en yakını önemlidir:\n\n```python\ndef yakin_kopya(dizi, k):\n    son = {}\n    for i, x in enumerate(dizi):\n        if x in son and i - son[x] <= k:\n            return True\n        son[x] = i\n    return False\n```\n\n**Kovalar.** Sinyal: \"konum farkı en fazla k **ve** değer farkı en fazla t\". Değerleri `t + 1` genişlikli kovalara böl; aynı kovadaki iki değer kesin uyar, yalnızca **komşu kovaları** ayrıca kontrol et. Tabloda en fazla k kova kalsın:\n\n```python\ndef yakin_deger(dizi, k, t):\n    kova, w = {}, t + 1\n    for i, x in enumerate(dizi):\n        b = x // w\n        if b in kova:\n            return True\n        if b - 1 in kova and x - kova[b - 1] <= t:\n            return True\n        if b + 1 in kova and kova[b + 1] - x <= t:\n            return True\n        kova[b] = x\n        if i >= k:\n            del kova[dizi[i - k] // w]\n    return False\n```\n\n**Zincir başı.** Sinyal: \"art arda gelen değerlerden en uzun zincir, sıralamadan\". Hepsini kümeye at; yalnızca `x - 1` kümede **olmayan** x'ten saymaya başla. Her değer en fazla iki kez ziyaret edilir: **O(n)**.\n\n```python\ndef en_uzun_zincir(dizi):\n    kume = set(dizi)\n    en_iyi = 0\n    for x in kume:\n        if x - 1 not in kume:\n            y = x\n            while y + 1 in kume:\n                y += 1\n            en_iyi = max(en_iyi, y - x + 1)\n    return en_iyi\n```\n\n**Değer → en iyi sonuç.** Sinyal: \"ardışık iki elemanı farkı tam d olan en uzun **alt dizi**\" (yan yana olmak zorunda değil). Tabloda \"x ile biten en uzun zincir\" tut: `uzun[x] = uzun[x - d] + 1`.\n\n```python\ndef fark_d_en_uzun(dizi, d):\n    uzun = {}\n    for x in dizi:\n        uzun[x] = uzun.get(x - d, 0) + 1\n    return max(uzun.values(), default=0)\n```\n\n**İkiye bölme.** Sinyal: \"dört listeden birer eleman, toplam sıfır\". Dört döngü O(n⁴); ilk iki listenin **toplamlarını say**, son ikisinin her toplamı için eksiğini sor: **O(n²)**.\n\n```python\nfrom collections import Counter\n\ndef dortlu_sifir(a, b, c, e):\n    say = Counter(x + y for x in a for y in b)\n    return sum(say[-(x + y)] for x in c for y in e)\n```"
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 7: Karmaşıklık ve Karşılaştırma\n\nHash tablosu ve alternatifleri:"
+  },
+  {
+    "type": "table",
+    "header": [
+      "Yaklaşım",
+      "Zaman",
+      "Ek alan",
+      "Ne zaman"
+    ],
+    "rows": [
+      [
+        "İç içe döngüyle eş arama",
+        "O(n²)",
+        "O(1)",
+        "n çok küçük"
+      ],
+      [
+        "Sırala + iki işaretçi",
+        "O(n log n)",
+        "O(1) – O(n)",
+        "Konum gerekmiyor, bellek kısıtlı"
+      ],
+      [
+        "Tek geçiş + tablo (önce sor, sonra yaz)",
+        "O(n) ortalama",
+        "O(n)",
+        "Sırasız dizi, konum gerekiyor"
+      ],
+      [
+        "Sıralayıp karşılaştırma (anagram)",
+        "O(n log n)",
+        "O(n)",
+        "Alfabe büyük ya da bilinmiyor"
+      ],
+      [
+        "26 kutulu sayaç",
+        "O(n)",
+        "O(1)",
+        "Küçük, sabit alfabe"
+      ],
+      [
+        "Sayma + kova sıralaması",
+        "O(n)",
+        "O(n)",
+        "En sık k eleman, sıklık sırası"
+      ],
+      [
+        "Sayma + yığın",
+        "O(n log k)",
+        "O(n)",
+        "En sık k, k küçük"
+      ],
+      [
+        "Önek toplamı + tablo",
+        "O(n)",
+        "O(n)",
+        "Ardışık parça toplamı, negatifler var"
+      ],
+      [
+        "Zincir başından sayma",
+        "O(n)",
+        "O(n)",
+        "Ardışık değer zinciri, sıralama yasak"
+      ],
+      [
+        "İkiye bölme (dört liste)",
+        "O(n²)",
+        "O(n²)",
+        "Dört döngüyü ikiye indirmek"
+      ]
+    ],
+    "caption": "Hash işlemleri ortalama O(1); kötü durumda çakışmalar yüzünden yavaşlayabilir."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 8: Sık Hatalar\n\nHash tablosu kodunda tipik tuzaklar:"
+  },
+  {
+    "type": "hint",
+    "md": "**Önce yaz, sonra sor:** tabloyu baştan doldurup sonra eş ararsan, hedefin yarısı olan bir değer **kendisiyle** eşleşir. Ya tek geçişte önce sor ya da bulunan konumun kendi konumundan **farklı** olduğunu kontrol et."
+  },
+  {
+    "type": "hint",
+    "md": "**Değiştirilebilir anahtar:** liste ya da `dict` anahtar olamaz; sayaç dizisini `tuple(...)` ile **demete** çevir."
+  },
+  {
+    "type": "hint",
+    "md": "**Tek yönlü eşleme:** yalnızca ileri tablo tutarsan iki farklı harfin **aynı** harfe gitmesini yakalayamazsın. Uzunluk farkını da baştan kontrol et."
+  },
+  {
+    "type": "hint",
+    "md": "**Önek tablosunun başlangıcı:** boş öneki unutma. Sayarken `{0: 1}`, en uzunu ararken `{0: -1}`. Unutursan baştan başlayan parçalar **kaybolur**."
+  },
+  {
+    "type": "hint",
+    "md": "**İlk konumun üzerine yazmak:** en uzun parça aranırken aynı önek tekrar görüldüğünde konumu **güncelleme**; en eski konum en uzun parçayı verir. Son konum isteyen problemde ise tam tersi: **her seferinde güncelle**."
+  },
+  {
+    "type": "hint",
+    "md": "**Zincirde her elemandan saymak:** `x - 1` kontrolü olmadan her elemandan zincir yürütmek O(n²) olur. Tekrarlı değerleri de kümeyle ele."
+  },
+  {
+    "type": "hint",
+    "md": "**Sıfır ve kalan:** \"k'nın katı\" sorularında k = 0 ise `% 0` hata verir, ayrıca ele al. Python'da negatif sayının kalanı zaten negatif değildir; başka dillerde kalanı `(x % k + k) % k` ile düzelt."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 9: Mülakatta Nasıl Anlatırsın\n\n30 saniyelik ana hat kalıbı:\n\n- **Gözlem:** \"Kaba kuvvette iç döngü 'aradığım daha önce var mı?' diye bakıyor; bunu tabloya sorabilirim.\"\n- **Anahtar:** \"Tabloya şunu yazıyorum: değer → konum (ya da adet, ya da önek → ilk konum).\"\n- **Sıra:** \"Her elemanda önce soruyorum, sonra yazıyorum; böylece kendisiyle eşleşmiyor.\"\n- **Maliyet:** \"Tek geçiş: **O(n) ortalama zaman, O(n) alan**.\"\n- **Kenar durumları:** \"Tekrar eden değerler, boş girdi, negatif sayılar.\""
+  }
+]

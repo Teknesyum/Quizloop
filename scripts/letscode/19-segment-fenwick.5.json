@@ -1,0 +1,1012 @@
+{
+  "questions": [
+    {
+      "key": "e5-kuyruk-yeri",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa'nın okulunda yüz bin öğrenci sıraya girecek. Her öğrencinin boyu ve \"önümde kendimden uzun ya da eşit boyda kaç kişi olmalı\" bilgisi biliniyor. Bu bilgilere uyan bir sıralama kuracak ve en kötü durumda da O(n log n) çalışan bir yöntem arıyor. Hangisini seçmelidir?",
+      "vurgu": [
+        "önümde"
+      ],
+      "choices": [
+        "Boyu küçükten büyüğe işleyip eşit boyda önündeki sayısı büyük olanı öne almak, her öğrenciyi boş yuvaların k+1'incisine koymak ve boş yuva sayısını Fenwick ile tutmak",
+        "Boyu büyükten küçüğe işleyip her öğrenciyi sonuç listesinin k'inci konumuna araya sokmak; liste araya ekleme her adımda sonraki elemanları kaydırır ve toplam iş n karesine çıkar",
+        "Boyu küçükten büyüğe işleyip her öğrenci için boş yuvaları baştan sayarak k+1'inci boş yuvayı doğrusal taramayla bulmak ve sonucu o yuvaya yazmak",
+        "Öğrencileri önündeki kişi sayısına göre sıralayıp aynı sayıdakileri boya göre sıralamak ve sonucu bu sırayla listelemek, böylece her satır kendi koşulunu sağlar"
+      ],
+      "why": [
+        "Araya sokma doğru sıralamayı verir ama her ekleme kaydırma yaptığı için garanti edilen sınır aşılır.",
+        "Her öğrenci için baştan saymak da doğru yuvayı bulur ama sorgu başına doğrusal süre harcar.",
+        "Önündeki sayıya göre sıralamak, o sayının kimlerden oluştuğunu hesaba katmaz ve koşulları bozar."
+      ],
+      "steps": [
+        "Boya göre artan, eşit boyda önündeki sayıya göre azalan sırala",
+        "Fenwick'te her yuvayı 1 olarak başlat",
+        "k+1'inci boş yuvayı ikili inişle bul, öğrenciyi oraya koy ve yuvayı 0 yap"
+      ],
+      "complexity": "O(n log n) zaman, O(n) alan",
+      "hint": "Eşit boylar kendi aralarında önündeki sayısı büyük olandan başlayarak yerleşir; yoksa yuva numaraları kayar.",
+      "code": [
+        {
+          "kod": "class Fenwick:\n    def __init__(self, n):\n        self.n = n\n        self.t = [0] * (n + 1)\n        for i in range(1, n + 1):\n            self.t[i] += 1\n            j = i + (i & -i)\n            if j <= n:\n                self.t[j] += self.t[i]",
+          "md": "**Yuvalar:** her yuva başta boştur ve 1 sayılır; Fenwick doğrusal sürede kurulur, n ayrı ekleme çağrısına gerek kalmaz."
+        },
+        {
+          "kod": "    def al(self, i):\n        while i <= self.n:\n            self.t[i] -= 1\n            i += i & -i",
+          "md": "**Yuva doldurma:** yerleşen öğrencinin yuvası 1'den 0'a düşer; kalan boş sayısı ağaçta güncel kalır."
+        },
+        {
+          "kod": "    def bul(self, k):\n        pos = 0\n        bit = 1 << self.n.bit_length()\n        while bit:\n            nxt = pos + bit\n            if nxt <= self.n and self.t[nxt] < k:\n                pos = nxt\n                k -= self.t[nxt]\n            bit >>= 1\n        return pos + 1",
+          "md": "**k'inci boş yuva:** en yüksek bit kuvvetinden başlayan iniş, toplamı k'ya ulaşan ilk konumu O(log n) adımda bulur."
+        },
+        {
+          "kod": "def sirala(kisiler):\n    n = len(kisiler)\n    f = Fenwick(n)\n    sonuc = [None] * n\n    for h, k in sorted(kisiler, key=lambda p: (p[0], -p[1])):\n        yer = f.bul(k + 1)\n        sonuc[yer - 1] = (h, k)\n        f.al(yer)\n    return sonuc",
+          "md": "**Sıralama:** küçük boylar önce yerleşir; geriye kalan boş yuvaların hepsi onlardan uzun ya da eşit olanlara ait olduğu için k, boş yuva sırasına eşittir."
+        }
+      ],
+      "devam": "e5-josephus"
+    },
+    {
+      "key": "e5-josephus",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Bir önceki yerleştirme sorusundaki k'inci boş yuva fikrini şimdi başka bir yerde kullan. Serkan'ın oyununda n çocuk bir çemberde duruyor, 1. çocuktan başlayarak sayılıyor ve her k'inci çocuk çemberden çıkıyor; sayım çıkanın hemen ardından devam ediyor. n iki yüz bin olduğuna göre çocukların çıkış sırasını nasıl hesaplarsın?",
+      "vurgu": [
+        "her k'inci"
+      ],
+      "beklenen": "Beklenen cevap: Sıra istatistiği ağacı (Fenwick). Kalan çocukları 1 olarak tutan bir Fenwick kur; şu anki konumu kalan sayıya göre mod alarak ilerlet, çıkacak çocuğu k'inci dolu yuva olarak ikili inişle bul, ağaçtan sil. Her çıkış O(log n).",
+      "steps": [
+        "Tüm çocuklar dolu yuva olarak Fenwick'e girer",
+        "Konum = (konum + k - 1) mod kalan hesaplanır",
+        "Bu sıradaki dolu yuva ikili inişle bulunur, yazılır ve silinir"
+      ],
+      "complexity": "O(n log n) zaman, O(n) alan",
+      "code": [
+        {
+          "kod": "def josephus(n, k):\n    t = [0] * (n + 1)\n    for i in range(1, n + 1):\n        t[i] += 1\n        j = i + (i & -i)\n        if j <= n:\n            t[j] += t[i]",
+          "md": "**Kurulum:** her çocuk 1 sayılır; ağaç doğrusal sürede kurulur."
+        },
+        {
+          "kod": "    def bul(s):\n        pos = 0\n        bit = 1 << n.bit_length()\n        while bit:\n            nxt = pos + bit\n            if nxt <= n and t[nxt] < s:\n                pos = nxt\n                s -= t[nxt]\n            bit >>= 1\n        return pos + 1",
+          "md": "**k'inci dolu yuva:** toplamı istenen sıraya ulaşan ilk konumu bulan iniş, çıkan çocuğun gerçek numarasını verir."
+        },
+        {
+          "kod": "    def sil(i):\n        while i <= n:\n            t[i] -= 1\n            i += i & -i",
+          "md": "**Silme:** çıkan çocuğun yerine 0 yazılır; kalan sayım hep dolu yuvalar üzerinden yapılır."
+        },
+        {
+          "kod": "    sira = []\n    cur = 0\n    for kalan in range(n, 0, -1):\n        cur = (cur + k - 1) % kalan\n        yer = bul(cur + 1)\n        sira.append(yer)\n        sil(yer)\n    return sira",
+          "md": "**Döngü:** çıkanın yerine gelen çocuk aynı sıra numarasını alır, bu yüzden konum kalan sayıya göre mod alınarak ilerler."
+        }
+      ]
+    },
+    {
+      "key": "e5-one-al",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan'ın elinde 1'den m'ye kadar numaralı kartlar var. Her sorguda bir kartın şu anki sırasını söylüyor ve o kartı sıranın en başına alıyor. Kart sayısı da sorgu sayısı da yüz bin. Hangi yaklaşım iş görür?",
+      "vurgu": [
+        "en başına alıyor"
+      ],
+      "choices": [
+        "Her karta bir yuva numarası vermek, başa alınan karta her seferinde daha küçük yeni bir yuva açmak ve sırayı \"kendi yuvasına kadar dolu yuva sayısı\" olarak Fenwick ile bulmak",
+        "Kartları bir listede tutup her sorguda index ile arayıp çıkarmak ve listenin başına eklemek; arama ve baştan ekleme her sorguda elemanları kaydırır, iş yüz bin kez yüz bine çıkar",
+        "Her sorguda o karttan önceki kartları baştan sayıp sonra kartı en sona yazmak ve sayımı bir sayaçla düzeltmek; sayaç tüm kartların kaymasını yansıtmaz",
+        "Kartları sıralı bir diziye yerleştirip ikili arama ile kartı bulmak; arama sıra değiştikçe geçerliliğini yitirir ve her başa alma dizi bütünlüğünü bozar"
+      ],
+      "why": [
+        "Liste işlemleri doğru sonucu verir ama toplam süre bu boyutta kabul edilemez.",
+        "Sayaç ile düzeltme, başa gelen karttan öncekilerin kaydığını yanlış hesaplar.",
+        "İkili arama sıralı bir anahtar ister; kartların sırası her sorguda değiştiği için anahtar olamaz."
+      ],
+      "steps": [
+        "Başlangıçta kartlar q+1.. yuvalarında, başa almak için q'dan küçüğe doğru boş yuvalar ayrılır",
+        "Sıra = kendi yuvasına kadar olan dolu yuva sayısı - 1",
+        "Eski yuvayı boşalt, yeni yuvayı doldur"
+      ],
+      "complexity": "O((m + q) log(m + q)) zaman, O(m + q) alan",
+      "hint": "Baştan yer ayırmak için yuvaların önüne sorgu sayısı kadar boş yer bırak.",
+      "code": [
+        {
+          "kod": "def isle(m, sorgular):\n    q = len(sorgular)\n    n = m + q\n    t = [0] * (n + 1)\n    yer = {}\n    for c in range(1, m + 1):\n        yer[c] = q + c",
+          "md": "**Yerleşim:** ilk m yuvanın önüne q boş yuva bırakılır; başa alınan her kart bu boşluktan sağdan sola doğru yer alır."
+        },
+        {
+          "kod": "    def ekle(i, d):\n        while i <= n:\n            t[i] += d\n            i += i & -i\n    def say(i):\n        s = 0\n        while i > 0:\n            s += t[i]\n            i -= i & -i\n        return s\n    for c in range(1, m + 1):\n        ekle(yer[c], 1)",
+          "md": "**Yardımcılar:** dolu yuva sayısı Fenwick ile tutulur; bir kartın sırası kendi yuvasına kadar olan toplamdır."
+        },
+        {
+          "kod": "    sonuc = []\n    bos = q\n    for c in sorgular:\n        sonuc.append(say(yer[c]) - 1)\n        ekle(yer[c], -1)\n        yer[c] = bos\n        bos -= 1\n        ekle(yer[c], 1)\n    return sonuc",
+          "md": "**Sorgu:** sırayı oku, eski yuvayı boşalt, daha küçük numaralı yuvayı doldur; böylece kart her zaman diğerlerinin soluna geçer."
+        }
+      ]
+    },
+    {
+      "key": "e5-sirali-mi",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit'in dizisinde iki işlem var: bir elemanı yeni değerle değiştirmek ve \"l ile r arasındaki bölüm küçükten büyüğe sıralı mı?\" sorusunu cevaplamak. Dizi iki yüz bin eleman, işlem sayısı da iki yüz bin. Ne yaparsın?",
+      "vurgu": [
+        "sıralı mı"
+      ],
+      "choices": [
+        "Her komşu çift için \"soldaki sağdakinden büyük mü\" bilgisini Fenwick'te 0/1 tutmak; güncellemede iki komşu çifti yenilemek, sorguda (l, r] toplamının sıfır olup olmadığına bakmak",
+        "Her sorguda aralıktaki bütün komşu çiftleri soldan sağa gezmek ve bozulan çift bulununca durmak; en kötü durumda iş sorgu sayısı çarpı aralık uzunluğu kadar olur",
+        "Segment ağacında her düğümde yalnızca aralığın en küçük ve en büyük değerini tutup sorguda en küçüğün solda, en büyüğün sağ uçta olup olmadığına bakmak; bu bilgi sırayı belirlemez",
+        "Dizinin sıralı bir kopyasını tutup güncellemede kopyayı da düzeltmek ve sorguda aralığı kopyayla karşılaştırmak; kopyayı sıralı tutmak her güncellemede kaydırma ister"
+      ],
+      "why": [
+        "Doğrusal tarama doğru cevabı verir ama sorgu sayısı büyüdükçe süre sınırını aşar.",
+        "En küçük ve en büyük değerin uçlarda olması ortadaki elemanların sıralı olduğunu göstermez.",
+        "Sıralı kopya, değer sırasını tutar; konum sırasına bakan bir aralık sorusuna yanıt vermez."
+      ],
+      "steps": [
+        "Her i için ters[i] = 1 eğer a[i-1] > a[i]",
+        "Güncellemede i ve i+1 çiftlerini yeniden hesapla, fark Fenwick'e eklensin",
+        "Sorguda l+1..r arasındaki toplam 0 ise sıralıdır"
+      ],
+      "complexity": "O((n + q) log n) zaman, O(n) alan",
+      "hint": "Güncellenen konum iki çiftin ortak elemanıdır; yalnızca o iki çift etkilenir.",
+      "code": [
+        {
+          "kod": "def kur(a):\n    n = len(a)\n    t = [0] * (n + 1)\n    def ekle(i, d):\n        i += 1\n        while i <= n:\n            t[i] += d\n            i += i & -i\n    def say(i):\n        s = 0\n        i += 1\n        while i > 0:\n            s += t[i]\n            i -= i & -i\n        return s",
+          "md": "**Gösterge:** i. konum, kendisinden önceki elemandan küçükse 1 sayılır; Fenwick bu göstergelerin toplamını tutar."
+        },
+        {
+          "kod": "    def ters(i):\n        return 1 if 0 < i < n and a[i - 1] > a[i] else 0\n    for i in range(n):\n        ekle(i, ters(i))",
+          "md": "**Çift hesabı:** gösterge yalnızca komşu çiftten hesaplanır, bu yüzden yeni değerin etkilediği çiftler bellidir."
+        },
+        {
+          "kod": "    def ata(i, v):\n        for j in (i, i + 1):\n            if j < n:\n                ekle(j, -ters(j))\n        a[i] = v\n        for j in (i, i + 1):\n            if j < n:\n                ekle(j, ters(j))",
+          "md": "**Güncelleme:** değişen elemanın iki komşu çiftinin eski göstergesi çıkarılır, değer yazılır, yeni gösterge eklenir."
+        },
+        {
+          "kod": "    def sirali(l, r):\n        return say(r) - say(l) == 0\n    return ata, sirali",
+          "md": "**Sorgu:** (l, r] aralığında hiç bozuk çift yoksa dilim küçükten büyüğe sıralıdır; l'nin kendi çifti aralığa dahil değildir."
+        }
+      ]
+    },
+    {
+      "key": "e5-isaretli-toplam",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes'in dizisinde iki işlem var: bir elemanı değiştirmek ve \"a[l] - a[l+1] + a[l+2] - ... biçiminde işareti dönüşümlü toplam kaç?\" sorusu. Sorgu sayısı yüz bin. Hangi düzen yeterlidir?",
+      "vurgu": [
+        "işareti dönüşümlü"
+      ],
+      "choices": [
+        "Her elemanı konumunun çiftliğine göre işaretleyerek Fenwick'e koymak, sorguda aralığın toplamını alıp l tekse eksi ile çarpmak",
+        "Önek toplam dizisini her güncellemeden sonra baştan yeniden kurmak; her güncelleme bütün konumları yeniden yazar ve işlem sayısı kadar doğrusal iş birikir",
+        "Segment ağacında her düğüme yalnızca kendi aralığının işaretli toplamını koyup birleştirirken iki çocuğun değerini doğrudan toplamak; sağ çocuğun işareti sol uzunluğuna bağlıdır",
+        "Güncellemede farkı Fenwick'e işaretsiz eklemek ve sorguda aralığı baştan sona gezerek işareti anlık değiştirmek; gezinti her sorguda aralık uzunluğu kadar iş yapar"
+      ],
+      "why": [
+        "Baştan kurmak doğru çıkar ama güncelleme sayısı çarpı dizi uzunluğu kadar iş yükler.",
+        "Çocukların toplamı sol uzunluğunun çift mi tek mi olduğuna göre değişir; bu bilgi olmadan birleştirme hatalı olur.",
+        "Gezinti işaretleri doğru verir ama sorgu başına aralık kadar zaman harcar."
+      ],
+      "steps": [
+        "İşaret konumdan gelir: her eleman a[i] * (-1)^i olarak saklanır",
+        "Aralık toplamı bu değerlerin Fenwick toplamıdır",
+        "l tekse sonuç -1 ile çarpılır"
+      ],
+      "complexity": "O((n + q) log n) zaman, O(n) alan",
+      "hint": "İşaret konumdan gelir, sorgunun başlangıcından değil; l'nin çiftliği son adımda düzeltir.",
+      "code": [
+        {
+          "kod": "def kur(a):\n    n = len(a)\n    t = [0] * (n + 1)\n    def ekle(i, d):\n        i += 1\n        while i <= n:\n            t[i] += d\n            i += i & -i\n    def say(i):\n        s = 0\n        while i > 0:\n            s += t[i]\n            i -= i & -i\n        return s",
+          "md": "**Hazırlık:** işaret konumun çiftliğinden hesaplanır; böylece her güncelleme tek bir fark ekler."
+        },
+        {
+          "kod": "    for i in range(n):\n        ekle(i, a[i] * (-1) ** i)",
+          "md": "**Doldurma:** her eleman kendi işaretiyle ağaca girer."
+        },
+        {
+          "kod": "    def ata(i, v):\n        ekle(i, (v - a[i]) * (-1) ** i)\n        a[i] = v",
+          "md": "**Güncelleme:** işaretli fark eklenir; eski değer ayrıca tutulur ki fark doğru bulunsun."
+        },
+        {
+          "kod": "    def sorgu(l, r):\n        s = say(r + 1) - say(l)\n        return s if l % 2 == 0 else -s\n    return ata, sorgu",
+          "md": "**Sorgu:** toplam, aralığın ilk elemanı pozitif olacak biçimde çevrilir; tek başlangıçta sonuç ters çıkar, bu yüzden eksiyle çarpılır."
+        }
+      ]
+    },
+    {
+      "key": "e5-ortalama-alt",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal'in dizisinde ortalaması k'ya eşit ya da k'dan büyük olan ardışık alt dizilerin sayısı soruluyor. Dizi yüz binlerce elemandan oluşuyor ve sayılar negatif de olabilir. Hangi dönüşüm işini görür?",
+      "vurgu": [
+        "ortalaması"
+      ],
+      "choices": [
+        "Her elemandan k çıkarıp önek toplamlarını almak, her sağ uç için daha önce görülen önek toplamlarından kendisinden küçük ya da eşit olanları Fenwick ile saymak",
+        "Her elemandan k çıkarıp iki göstergeli pencereyle toplamı negatife düşene kadar sağa ve sola yürümek; negatif sayılar olduğu için pencere büyüdükçe toplam tek yönlü değişmez",
+        "Dizinin ortalamasını bulup ortalaması bu değerden küçük ya da büyük elemanlara göre alt dizileri gruplamak; bu gruplar alt dizinin ortalamasını belirlemez",
+        "Önek toplamlarını alıp aynı değerleri bir sözlükte saymak ve sağ uç başına tam eşit değerleri toplamak; eşitlik koşulu eşitsizliği karşılamaz"
+      ],
+      "why": [
+        "İki göstergeli pencere yalnızca elemanlar negatif olmadığında toplamın monoton değiştiğine dayanır.",
+        "Bir alt dizinin ortalaması, elemanlarının tek tek bir eşiğin üstünde olmasıyla belirlenmez.",
+        "Sözlükle eşit değer saymak yalnızca ortalaması k'ya tam eşit olanları verir, büyük olanları kaçırır."
+      ],
+      "steps": [
+        "b[i] = a[i] - k",
+        "p = b'nin önek toplamları (başa 0 ile)",
+        "p[j] - p[i] >= 0 olan i < j çiftlerini Fenwick ile say"
+      ],
+      "complexity": "O(n log n) zaman, O(n) alan",
+      "hint": "Ortalama koşulu, elemanlardan k çıkarılınca toplamın sıfırdan küçük olmaması anlamına gelir.",
+      "code": [
+        {
+          "kod": "from bisect import bisect_left\ndef say(a, k):\n    p = [0]\n    for x in a:\n        p.append(p[-1] + x - k)\n    deg = sorted(set(p))\n    n = len(deg)\n    t = [0] * (n + 1)",
+          "md": "**Dönüşüm:** her elemandan k çıkarılır; ortalama koşulu, alt dizi toplamının sıfır ya da pozitif olmasına döner."
+        },
+        {
+          "kod": "    def ekle(i):\n        while i <= n:\n            t[i] += 1\n            i += i & -i\n    def topla(i):\n        s = 0\n        while i > 0:\n            s += t[i]\n            i -= i & -i\n        return s",
+          "md": "**Yardımcılar:** önek değerleri sıkıştırılır, Fenwick bunların kaç kez görüldüğünü sayar."
+        },
+        {
+          "kod": "    toplam = 0\n    for v in p:\n        r = bisect_left(deg, v) + 1\n        toplam += topla(r)\n        ekle(r)\n    return toplam",
+          "md": "**Sayım:** her sağ uçta daha önce görülen küçük ya da eşit önekler eklenir, sonra kendisi ağaca girer; sıra bu yüzden önce sorgu sonra ekleme olur."
+        }
+      ],
+      "devam": "e5-medyan-alt"
+    },
+    {
+      "key": "e5-medyan-alt",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Aynı alt dizi sayma fikrini bu kez medyanla kur. Serkan'ın dizisinde, sıralanınca alt orta eleman (uzunluk çift ise ortadaki iki elemandan küçüğü) k'ya eşit ya da k'dan büyük olan ardışık alt dizileri sayması gerekiyor. Dizi iki yüz bin elemanlı. Nasıl yaparsın?",
+      "vurgu": [
+        "alt orta eleman"
+      ],
+      "beklenen": "Beklenen cevap: Medyan koşulu +1/-1 dönüşümüne iner. k ve üstü elemanlara +1, küçüklere -1 ver; alt dizinin medyanı k'ya eşit ya da büyükse toplam kesin pozitiftir. Önek toplamlarında p[j] - p[i] > 0 olan çiftleri Fenwick ile say (değerler -n..n aralığına kaydırılır).",
+      "steps": [
+        "Elemanları +1 (k ve üstü) ya da -1 (k altı) yap",
+        "Önek toplamlarını al",
+        "Fenwick ile p[i] < p[j] olan i < j çiftlerini say"
+      ],
+      "complexity": "O(n log n) zaman, O(n) alan",
+      "code": [
+        {
+          "kod": "def say(a, k):\n    n = len(a)\n    ofs = n + 1\n    t = [0] * (2 * n + 3)\n    m = len(t)",
+          "md": "**Kaydırma:** önek toplamı -n ile n arasında değişir; ağaç konumları pozitif olsun diye kaydırılır."
+        },
+        {
+          "kod": "    def ekle(i):\n        while i < m:\n            t[i] += 1\n            i += i & -i\n    def topla(i):\n        s = 0\n        while i > 0:\n            s += t[i]\n            i -= i & -i\n        return s",
+          "md": "**Yardımcılar:** Fenwick ile ekleme ve önek sayımı yapılır."
+        },
+        {
+          "kod": "    p = 0\n    ekle(p + ofs)\n    toplam = 0",
+          "md": "**Başlangıç:** boş önek 0 değerinde ağaca girer; böylece baştan başlayan alt diziler de sayılır."
+        },
+        {
+          "kod": "    for x in a:\n        p += 1 if x >= k else -1\n        toplam += topla(p + ofs - 1)\n        ekle(p + ofs)\n    return toplam",
+          "md": "**Sayım:** her sağ uçta kesin küçük önek sayısı toplama eklenir; medyan koşulu kesin pozitif toplam ister."
+        }
+      ]
+    },
+    {
+      "key": "e5-ic-ice",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan'ın n aralığı var ve hiçbir iki aralık birbirinin aynısı değil. Her aralık için, tamamen kendi içinde kalan başka kaç aralık olduğunu bulması gerekiyor. n iki yüz bin. Hangi tarama düzeni işe yarar?",
+      "vurgu": [
+        "tamamen kendi içinde"
+      ],
+      "choices": [
+        "Aralıkları başlangıca göre büyükten küçüğe (eşitlerde bitişe göre küçükten büyüğe) sıralayıp gezmek, sıkıştırılmış bitiş noktaları üzerinde Fenwick'ten kendi bitişi ve altındakileri saymak",
+        "Aralıkları başlangıca göre küçükten büyüğe sıralayıp gezmek ve her aralıkta bitişi kendi bitişinden küçük ya da eşit olanları saymak; bu sıra, içeride kalan değil kendisinden önce başlayan aralıkları sayar",
+        "Aralıkları uzunluklarına göre sıralayıp her aralık için daha kısa olan bütün aralıkları saymak; kısa olmak içinde kalmak anlamına gelmez, çünkü aralık dışa taşabilir",
+        "Her aralık için bütün diğerlerini karşılaştırıp ikili çiftleri tek tek denemek; yöntem doğrudur ama çift sayısı n karesine yaklaştığı için iki yüz binde süre aşılır"
+      ],
+      "why": [
+        "Önce başlayanları saymak kapsayanları bulur, kapsanan aralıkları değil.",
+        "Kısa bir aralık başka bir aralığın dışına taşabilir; uzunluk kapsamayı belirlemez.",
+        "İkili karşılaştırma doğru sonuç verir ama süresi n karesidir ve sınırı aşar."
+      ],
+      "steps": [
+        "Bitiş noktalarını sıkıştır",
+        "Başlangıca göre azalan (eşit başlangıçta bitişe göre artan) gez",
+        "Her aralıkta kendi bitişine kadar olan sayıyı oku, sonra bitişi ağaca ekle"
+      ],
+      "complexity": "O(n log n) zaman, O(n) alan",
+      "hint": "Şu an gezilen aralığın başlangıcı, daha önce işlenenlerin hepsinden küçük ya da eşittir; geriye yalnızca bitişi kontrol etmek kalır.",
+      "code": [
+        {
+          "kod": "from bisect import bisect_left\ndef icerdekiler(aralik):\n    n = len(aralik)\n    biti = sorted(set(r for _, r in aralik))\n    m = len(biti)\n    t = [0] * (m + 1)",
+          "md": "**Sıkıştırma:** bitiş noktaları küçük sıra numaralarına çevrilir; Fenwick bu numaralar üzerinde çalışır."
+        },
+        {
+          "kod": "    def ekle(i):\n        while i <= m:\n            t[i] += 1\n            i += i & -i\n    def say(i):\n        s = 0\n        while i > 0:\n            s += t[i]\n            i -= i & -i\n        return s",
+          "md": "**Yardımcılar:** ekleme ve önek sayımı standarttır."
+        },
+        {
+          "kod": "    sira = sorted(range(n), key=lambda i: (-aralik[i][0], aralik[i][1]))\n    sonuc = [0] * n\n    for i in sira:\n        r = bisect_left(biti, aralik[i][1]) + 1\n        sonuc[i] = say(r)\n        ekle(r)\n    return sonuc",
+          "md": "**Tarama:** başlangıcı büyük olanlar önce işlenir; böylece ağaçtaki her aralık bu aralığın içinde kalma adayı olur ve yalnızca bitiş sınırına bakılır. Eşit başlangıçta kısa bitişin önce gelmesi, uzun olanın kısayı saymasını sağlar."
+        }
+      ]
+    },
+    {
+      "key": "e5-iyi-uclu",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa'nın elinde 0'dan n-1'e kadar sayıların iki farklı sıralaması var. Üç değerin ikisinde de aynı sırayla, yani önce biri sonra diğeri sonra üçüncüsü olacak biçimde dizildiği üçlüleri sayması gerekiyor. n üç yüz bin. Hangi yol uygundur?",
+      "vurgu": [
+        "ikisinde de aynı sırayla"
+      ],
+      "choices": [
+        "Ortadaki değeri sabitlemek; iki sıralamada da önce gelenlerin sayısını Fenwick ile bulmak, sonra gelenlerin sayısını toplamlardan türetmek ve çarpımları toplamak",
+        "Üçlülerin üç değerini birden döngüyle seçip iki sıralamada da kontrol etmek; n küp çalışan bu yöntem n bu boyutta düşünülemez bile",
+        "Her değer için yalnızca birinci sıralamada kendinden önce gelenleri saymak ve iki sayının çarpımını toplamak; ikinci sıralamadaki koşul hiç denetlenmez",
+        "İki sıralamadaki konumları bir çift olarak ele alıp çiftleri sıralamak, sonra bu çiftler üzerinde en uzun artan alt diziyi bulmak; bu üçlü sayısını değil uzunluğu verir"
+      ],
+      "why": [
+        "Üç iç içe döngü doğru sayıyı verir ama süresi n küp olduğu için çalışmaz.",
+        "Yalnızca bir sıralamadaki öncelik, ikinci sıralamada aynı düzenin korunduğunu garanti etmez.",
+        "En uzun artan alt dizi tek bir zincir uzunluğunu bulur, üçlülerin sayısını değil."
+      ],
+      "steps": [
+        "B sıralamasındaki konumu yaz",
+        "A sırasıyla gez; Fenwick'ten B konumu daha küçük olanları say, bu sol sayıdır",
+        "Sağ sayı = B'de sağda kalanlar - A'da sağda kalıp B'de sol tarafta olanlar; sol * sağ topla"
+      ],
+      "complexity": "O(n log n) zaman, O(n) alan",
+      "hint": "Sağ tarafı doğrudan saymaya çalışma: B'de sağda olup A'da da sağda olanlar, toplam sağdakilerden A'da önce gelenler çıkarılarak bulunur.",
+      "code": [
+        {
+          "kod": "def uclu(a, b):\n    n = len(a)\n    pb = [0] * n\n    for i, v in enumerate(b):\n        pb[v] = i\n    t = [0] * (n + 1)",
+          "md": "**Konum tablosu:** ikinci sıralamadaki konumlar tek diziye yazılır; her değerin iki konumu artık biliniyor."
+        },
+        {
+          "kod": "    def ekle(i):\n        i += 1\n        while i <= n:\n            t[i] += 1\n            i += i & -i\n    def say(i):\n        s = 0\n        while i > 0:\n            s += t[i]\n            i -= i & -i\n        return s",
+          "md": "**Yardımcılar:** önek sayımı, B konumlarına göre daha önce işlenen değerleri sayar."
+        },
+        {
+          "kod": "    toplam = 0\n    for i, v in enumerate(a):\n        p = pb[v]\n        sol = say(p)\n        sag = (n - 1 - p) - (i - sol)\n        toplam += sol * sag\n        ekle(p)\n    return toplam",
+          "md": "**Ortadaki değer:** A'da önceden işlenenler arasından B'de de solda kalanlar sol sayıdır; sağ sayı, B'de sağda kalan değerlerden A'da solda olup B'de sağda kalanların çıkarılmasıyla bulunur ve iki sayı çarpılıp toplanır."
+        }
+      ]
+    },
+    {
+      "key": "e5-zarf",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit'in kutuları var; bir kutu yalnızca hem genişliği hem yüksekliği kesin olarak büyük olan başka bir kutuya sığıyor. En çok kaç kutu iç içe girer? Kutu sayısı yüz bin. En uzun artan alt dizi mantığına indirgerken kritik adım hangisidir?",
+      "vurgu": [
+        "kesin olarak büyük"
+      ],
+      "choices": [
+        "Kutuları genişliğe göre artan, genişlik eşitse yüksekliğe göre azalan sıralamak ve yüksekliklerin kesin artan en uzun alt dizisini bulmak",
+        "Kutuları genişliğe göre artan, genişlik eşitse yüksekliğe göre de artan sıralamak ve yüksekliklerin en uzun artan alt dizisini bulmak; aynı genişlikteki iki kutu aynı zincire girer",
+        "Kutuları yalnızca genişliğe göre sıralayıp yüksekliklerin en uzun azalmayan alt dizisini bulmak; eşit yükseklikler de zincire girer ve sayı fazla çıkar",
+        "Kutuları alanlarına göre sıralayıp alanların en uzun artan alt dizisini bulmak; alanı büyük olan kutu iki boyutta birden büyük olmak zorunda değildir"
+      ],
+      "why": [
+        "Eşit genişlikli kutular artan yükseklikle dizilirse yükseklik zinciri onları art arda seçebilir ve eşit genişlik kuralı çiğnenir.",
+        "Eşit yükseklik kesin büyüklük koşulunu sağlamaz; azalmayan zincir fazla sayar.",
+        "Alan iki boyutu tek sayıya çevirir ve kesin büyüklük koşulunu kaybeder."
+      ],
+      "steps": [
+        "Genişlikte artan, yükseklikte azalan sırala",
+        "Yüksekliklerde kesin artan en uzun alt diziyi bul",
+        "Kuyruk uçları dizisi ve ikili aramayla ya da Fenwick ile O(n log n)"
+      ],
+      "complexity": "O(n log n) zaman, O(n) alan",
+      "hint": "Eşit genişlikte yüksekliği azalan sıralamak, aynı genişlikli iki kutunun zincire birlikte girmesini engeller.",
+      "code": [
+        {
+          "kod": "from bisect import bisect_left\ndef en_cok(kutular):\n    sira = sorted(kutular, key=lambda k: (k[0], -k[1]))\n    uc = []",
+          "md": "**Sıralama:** genişlik artarken eşit genişliklerde yükseklik azalır; böylece eşit genişlikli iki kutu hiçbir artan yükseklik zincirine birlikte giremez."
+        },
+        {
+          "kod": "    for _, h in sira:\n        i = bisect_left(uc, h)\n        if i == len(uc):\n            uc.append(h)\n        else:\n            uc[i] = h",
+          "md": "**Kuyruk uçları:** her uzunluk için en küçük bitiş yüksekliği tutulur; kesin artan zincir için bisect_left kullanılır."
+        },
+        {
+          "kod": "    return len(uc)",
+          "md": "**Sonuç:** kuyruk uçları dizisinin uzunluğu en uzun zincirdir."
+        }
+      ],
+      "devam": "e5-agirlikli-lis"
+    },
+    {
+      "key": "e5-agirlikli-lis",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Az önceki zincir fikrini puanla birleştir. Ali Kemal'in dizisindeki her elemanın bir değeri ve bir puanı var; değerleri kesin artan bir alt dizi seçerken puanların toplamı en büyük olacak. Eleman sayısı iki yüz bin. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "puanların toplamı"
+      ],
+      "choices": [
+        "Değerleri sıkıştırıp, her elemanda kendisinden küçük değerlerdeki en iyi puan toplamını önek-maksimum Fenwick'ten okumak, kendi puanını ekleyip kendi değerine yazmak",
+        "Kuyruk uçları dizisini ikili aramayla güncelleyip uzunluk yerine puan toplamını izlemek; uçlar uzunluğa göre tutulduğu için puan toplamı bu düzende doğru karşılaştırılamaz",
+        "Önek toplam Fenwick'i kurup kendisinden küçük değerlerdeki bütün puanları toplamak; bütün küçükleri zincire almak, bir artan zincirde yalnızca seçilen elemanların toplamı olduğunu gözden kaçırır",
+        "Her elemanda yalnızca en son seçilen elemanı tutup puanı daha büyük olanı açgözlüce zincire eklemek; yerel seçim sonraki elemanların uyumunu bozabilir"
+      ],
+      "why": [
+        "Kuyruk uçları yalnızca uzunluğu tutar; ağırlıklı toplam için tek başına yetmez.",
+        "Küçük değerlerin hepsini toplamak aralarında artan sıra koşulu aramaz; yalnızca en iyi zinciri seçmek gerekir.",
+        "Açgözlü seçim bir sonraki elemanın hangi zincire bağlanacağını bilmeden karar verir ve optimumu kaçırabilir."
+      ],
+      "steps": [
+        "Değerleri sıkıştır",
+        "dp[i] = puan[i] + (kesin küçük değerlerdeki en büyük dp)",
+        "dp[i]'yi kendi değerinin konumuna yaz (maksimumla güncelle); cevap en büyük dp"
+      ],
+      "complexity": "O(n log n) zaman, O(n) alan",
+      "hint": "Fenwick burada toplam değil önek maksimumu tutar; yalnızca artan güncellemeler yapıldığı için geçerlidir.",
+      "code": [
+        {
+          "kod": "from bisect import bisect_left\ndef en_iyi(deger, puan):\n    d = sorted(set(deger))\n    m = len(d)\n    t = [0] * (m + 1)",
+          "md": "**Sıkıştırma:** değerler küçük sıra numaralarına çevrilir; Fenwick bu numaralar üzerinde çalışır."
+        },
+        {
+          "kod": "    def yaz(i, v):\n        while i <= m:\n            if t[i] < v:\n                t[i] = v\n            i += i & -i\n    def oku(i):\n        s = 0\n        while i > 0:\n            if t[i] > s:\n                s = t[i]\n            i -= i & -i\n        return s",
+          "md": "**Önek maksimumu:** ağaç toplam değil, önek içindeki en büyük zincir puanını tutar; puanlar pozitif olduğundan değerler yalnızca artar."
+        },
+        {
+          "kod": "    en = 0\n    for v, p in zip(deger, puan):\n        r = bisect_left(d, v) + 1\n        dp = p + oku(r - 1)\n        yaz(r, dp)\n        en = max(en, dp)\n    return en",
+          "md": "**Döngü:** kendisinden kesin küçük değerlerin en iyi zinciri okunur, kendi puanı eklenir ve sonuç kendi değerinin konumuna yazılır."
+        }
+      ]
+    },
+    {
+      "key": "e5-fark-lis",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan'ın dizisinde, komşu iki seçilen eleman arasındaki farkın en fazla d olduğu ve değerlerin kesin arttığı en uzun alt dizi aranıyor. Dizi iki yüz bin elemanlı ve değerler bir milyonu geçmiyor. Önceki uzunluk tablosunu hangi yapıyla sürdürürsün?",
+      "vurgu": [
+        "en fazla d"
+      ],
+      "choices": [
+        "Değer ekseni üzerinde bir segment ağacı tutmak; her elemanda (v-d ile v-1) değer aralığındaki en uzun zinciri aralık maksimumuyla okuyup bir ekleyerek v konumuna yazmak",
+        "Değer ekseni üzerinde önek-maksimum Fenwick'i tutup v-1'e kadar olan en uzun zinciri okumak; alt sınır olmadan d'den daha uzağa bağlanan eski zincirler de sayılır",
+        "Kuyruk uçları dizisini ikili aramayla tutup kesin artan zincir uzunluğunu bulmak ve fark koşulunu sonda kontrol edip uygun olmayan alt dizileri atmak; son kontrol zinciri değil tüm diziyi eler",
+        "Her eleman için kendisinden önceki bütün elemanlara bakıp farkı d'yi geçmeyenlerin en iyisini seçmek; her elemanda doğrusal tarama toplamda n karesine çıkar"
+      ],
+      "why": [
+        "Yalnızca üst sınıra bakan önek okuması, farkı d'den büyük olan zincirleri de içine alır.",
+        "Zincir uzunluğu fark koşuluyla birlikte tutulmadan sonradan süzülemez; bir zincirin içi bozuk olabilir.",
+        "Doğrusal tarama doğru çalışır ama iki yüz bin eleman için çok yavaştır."
+      ],
+      "steps": [
+        "dp[v] = v değerinde biten en uzun zincir",
+        "Her x için dp[x] = 1 + max(dp[x-d .. x-1])",
+        "Segment ağacına aralık maksimumu sorgusu ve nokta güncelleme yap"
+      ],
+      "complexity": "O(n log V) zaman, O(V) alan",
+      "hint": "Alt sınır olduğu için önek maksimumu yetmez; ağaç aralık maksimumunu cevaplamalı.",
+      "code": [
+        {
+          "kod": "def en_uzun(a, d):\n    m = max(a) + 1\n    n = 1\n    while n < m:\n        n *= 2\n    t = [0] * (2 * n)",
+          "md": "**Ağaç:** değer ekseni 2'nin kuvvetine tamamlanır; yapraklar o değerde biten en uzun zinciri tutar."
+        },
+        {
+          "kod": "    def sorgu(l, r):\n        en = 0\n        l += n\n        r += n + 1\n        while l < r:\n            if l & 1:\n                en = max(en, t[l])\n                l += 1\n            if r & 1:\n                r -= 1\n                en = max(en, t[r])\n            l >>= 1\n            r >>= 1\n        return en",
+          "md": "**Aralık maksimumu:** iteratif sorgu [l, r] kapalı aralığında en büyük zincir uzunluğunu O(log V) sürede verir."
+        },
+        {
+          "kod": "    def yaz(i, v):\n        i += n\n        t[i] = max(t[i], v)\n        i >>= 1\n        while i:\n            t[i] = max(t[2 * i], t[2 * i + 1])\n            i >>= 1",
+          "md": "**Yazma:** aynı değer birden çok kez gelebilir; yaprak yalnızca daha iyi bir uzunluk geldiğinde yükselir ve atalar yeniden hesaplanır."
+        },
+        {
+          "kod": "    cevap = 0\n    for x in a:\n        dp = 1 + sorgu(max(0, x - d), x - 1) if x > 0 else 1\n        yaz(x, dp)\n        cevap = max(cevap, dp)\n    return cevap",
+          "md": "**Döngü:** x-d ile x-1 arasındaki en iyi zincire bir eklenir; x=0 için geriye değer kalmadığından zincir tek elemandır."
+        }
+      ]
+    },
+    {
+      "key": "e5-atlama-dp",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal'in oyun tahtasında n hücre var ve her hücrenin bir puanı (negatif de olabilir). 0. hücreden başlayıp son hücreye ulaşacak; her hamlede en çok k hücre ileri sıçrayabiliyor ve indiği her hücrenin puanını alıyor. En büyük toplam puanı bulmak için dp[i] = puan[i] + önceki k hücredeki en iyi dp ilişkisini kuruyor; n bir milyon, k de büyük. Hızlandırma için ne yapar?",
+      "vurgu": [
+        "en çok k hücre"
+      ],
+      "choices": [
+        "Son k konumun dp'sinin en büyüğünü kayan pencereli bir yapıyla (azalan kuyruk ya da konuma göre aralık maksimumlu segment ağacı) hızlı almak",
+        "Her hücrede önceki k hücrenin hepsine bakıp en büyüğünü seçmek; her hücrede k adım olduğundan toplam iş n çarpı k olur ve k büyükse sınır aşılır",
+        "dp değerlerinin önek toplamını tutup önceki k hücrenin ortalamasını almak; ortalama en iyi sıçrama seçimini yansıtmaz",
+        "Puanı en büyük hücreye sıçramayı daima tercih etmek ve ancak onun menzili bitince yeniden karar vermek; yerel açgözlü seçim sonraki negatif hücreler yüzünden başarısız olabilir"
+      ],
+      "why": [
+        "Her hücrede k geriye bakmak doğru sonucu verir ama süre n çarpı k olur.",
+        "Ortalama, bir hücreye hangi önceki hücreden gelmenin en kârlı olduğunu söylemez.",
+        "Yerel açgözlü seçim, ilerideki negatif hücreler yüzünden geri dönülmez bir kayıp getirebilir."
+      ],
+      "steps": [
+        "dp[0] = puan[0]",
+        "dp[i] = puan[i] + max(dp[i-k .. i-1])",
+        "Aralık maksimumunu segment ağacından al, dp[i]'yi ağaca yaz"
+      ],
+      "complexity": "O(n log n) zaman, O(n) alan",
+      "hint": "Pencere sola kayan sabit uzunlukta bir aralıktır; sırasıyla hem segment ağacı hem azalan kuyruk işe yarar.",
+      "code": [
+        {
+          "kod": "def en_iyi(p, k):\n    n = len(p)\n    NEG = float(\"-inf\")\n    t = [NEG] * (2 * n)",
+          "md": "**Ağaç:** konum başına dp değeri tutulur; henüz hesaplanmamış konumlar eksi sonsuz olduğundan sorguları bozmaz."
+        },
+        {
+          "kod": "    def sorgu(l, r):\n        en = NEG\n        l += n\n        r += n + 1\n        while l < r:\n            if l & 1:\n                en = max(en, t[l])\n                l += 1\n            if r & 1:\n                r -= 1\n                en = max(en, t[r])\n            l >>= 1\n            r >>= 1\n        return en",
+          "md": "**Aralık maksimumu:** sorgu yalnızca son k konuma bakar; pencere sabit uzunlukta ve soldan sağa kaydığı için kapalı aralık okunur."
+        },
+        {
+          "kod": "    def yaz(i, v):\n        i += n\n        t[i] = v\n        while i > 1:\n            i >>= 1\n            t[i] = max(t[2 * i], t[2 * i + 1])",
+          "md": "**Güncelleme:** yaprağa yazıp yukarı doğru maksimum yeniden hesaplanır."
+        },
+        {
+          "kod": "    yaz(0, p[0])\n    for i in range(1, n):\n        yaz(i, p[i] + sorgu(max(0, i - k), i - 1))\n    return sorgu(n - 1, n - 1)",
+          "md": "**Döngü:** her hücre için dp, kendi puanı ile önceki k hücredeki en iyi dp'nin toplamıdır; cevap son hücrenin değeridir."
+        }
+      ]
+    },
+    {
+      "key": "e5-sepet",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes'in n tane sepeti ve n tane meyvesi var. Meyveler sırayla geliyor ve her meyve, kapasitesi kendisine yetecek en soldaki boş sepete konuyor; sepet bir kez kullanılınca kapanıyor. Hiçbir sepete yerleşemeyen meyve sayısı soruluyor, n iki yüz bin. Hangi yapı yeter?",
+      "vurgu": [
+        "en soldaki"
+      ],
+      "choices": [
+        "Kapasite maksimumlu segment ağacı kurmak; her meyve için kökten sol çocuk yetiyorsa sola, yetmiyorsa sağa inmek ve ulaşılan yaprağı sıfırlamak",
+        "Her meyve için sepetleri soldan sağa tek tek gezip ilk uygun olanı bulmak; sepetler doluştukça tarama uzar ve toplam iş n karesine yaklaşır",
+        "Sepetleri kapasiteye göre sıralayıp her meyve için ikili aramayla kapasitesi yeten en küçük sepeti seçmek; bu, en soldaki değil en küçük kapasiteli sepeti verir",
+        "Sepetlerin önek maksimumlarını bir kez hesaplayıp her meyvede ikili aramayla ilk yeten konumu bulmak; sepet kapanınca önek maksimumları artık geçerli kalmaz"
+      ],
+      "why": [
+        "Doğrusal tarama doğru çıkar ama iki yüz bin meyvede süre sınırını aşar.",
+        "Kapasiteye göre sıralamak sepetlerin konum sırasını kaybettirir ve soldaki koşulu ihlal eder.",
+        "Bir sepet kapanınca önek maksimumları eskir; tabloyu her seferinde yenilemek gerekir."
+      ],
+      "steps": [
+        "Yapraklar kapasiteler, düğümler çocuklarının maksimumu",
+        "Kök maksimumu meyveden küçükse meyve yerleşemez",
+        "Aksi hâlde sol çocuk yetiyorsa sola, yoksa sağa in; yaprağı 0 yap ve yukarıyı yenile"
+      ],
+      "complexity": "O(n log n) zaman, O(n) alan",
+      "hint": "Sol çocuğun yetmesi, en soldaki uygun sepetin orada olduğu anlamına gelir; sağa yalnızca sol yetmediğinde inilir.",
+      "code": [
+        {
+          "kod": "def yerlesemeyen(meyve, sepet):\n    n = len(sepet)\n    N = 1\n    while N < n:\n        N *= 2\n    t = [0] * (2 * N)\n    for i, c in enumerate(sepet):\n        t[N + i] = c\n    for i in range(N - 1, 0, -1):\n        t[i] = max(t[2 * i], t[2 * i + 1])",
+          "md": "**Kurulum:** yapraklar sepet kapasiteleridir; her iç düğüm kendi aralığındaki en büyük kapasiteyi bilir."
+        },
+        {
+          "kod": "    kalan = 0\n    for m in meyve:\n        if t[1] < m:\n            kalan += 1\n            continue\n        i = 1",
+          "md": "**Kök kontrolü:** kök maksimumu meyveden küçükse hiçbir sepet yetmez, meyve yerleşemeyenlere sayılır."
+        },
+        {
+          "kod": "        while i < N:\n            i = 2 * i if t[2 * i] >= m else 2 * i + 1\n        t[i] = 0",
+          "md": "**İniş:** sol çocuk yetiyorsa en soldaki uygun sepet orada olduğundan sola gidilir; yoksa sağa. Yaprağa varınca sepet kullanılmış olur."
+        },
+        {
+          "kod": "        i >>= 1\n        while i:\n            t[i] = max(t[2 * i], t[2 * i + 1])\n            i >>= 1\n    return kalan",
+          "md": "**Yenileme:** kapanan sepetin sıfırı ata düğümlere yansıtılır; sonraki meyveler güncel maksimumlarla karar verir."
+        }
+      ]
+    },
+    {
+      "key": "e5-takvim3",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan'ın takviminde etkinlikler [başlangıç, bitiş) aralığıyla tek tek ekleniyor ve her eklemeden sonra herhangi bir anda aynı anda sürmekte olan en çok etkinlik sayısı soruluyor. Zaman değerleri bir milyara kadar çıkıyor, etkinlik sayısı yirmi bin. Nasıl çözer?",
+      "vurgu": [
+        "aynı anda sürmekte"
+      ],
+      "choices": [
+        "Dinamik segment ağacında aralığı kalıcı etiketle artırmak; düğüm maksimumunu etiket artı çocukların maksimumu olarak yenilemek, cevabı kökten okumak",
+        "Her eklemede bütün eski etkinliklerle kesişimleri tek tek denemek ve en çok üst üste binen sayısını çift döngüyle bulmak; yirmi bin ekleme için iş n karesine çıkar",
+        "Zaman eksenini milyar uzunlukta bir dizi olarak ayırıp her ekleme için aralıktaki bütün hücreleri tek tek artırmak; hem bellek hem süre milyar mertebesine çıkar",
+        "Bitiş zamanlarını bir min-yığın içinde tutup yeni etkinlik başlayınca biten etkinlikleri yığından atmak; yığının boyu yalnızca sıralı gelen etkinliklerde doğru sayıyı verir"
+      ],
+      "why": [
+        "Çift döngü doğru çıkar ama süre eklenen etkinlik sayısının karesidir.",
+        "Her hücreyi tek tek artırmak bu zaman ekseni genişliğinde uygulanamaz.",
+        "Yığın yalnızca etkinlikler başlangıca göre sıralı geldiğinde doğrudur; rastgele sırada yanlış sayı verir."
+      ],
+      "steps": [
+        "Aralığa 1 ekle, aradaki düğümler yalnızca bir kez etiketlenir",
+        "Ata düğümlerde maksimum = etiket + max(çocuklar)",
+        "Cevap kökün maksimumu"
+      ],
+      "complexity": "O(log V) ekleme başına, O(n log V) alan",
+      "hint": "Etiketi aşağı itmek gerekmez; sorgu yalnızca kökü okur ve her düğüm kendi etiketini maksimuma ekler.",
+      "code": [
+        {
+          "kod": "from collections import defaultdict\nclass Takvim:\n    def __init__(self):\n        self.mx = defaultdict(int)\n        self.et = defaultdict(int)",
+          "md": "**Seyrek ağaç:** düğümler yalnızca dokunuldukça sözlükte oluşur; zaman ekseni bir milyar olsa da bellek eklenen etkinlik kadar büyür."
+        },
+        {
+          "kod": "    def _ekle(self, s, e, l, r, d):\n        if s > r or e < l:\n            return\n        if s <= l and r <= e:\n            self.mx[d] += 1\n            self.et[d] += 1\n            return",
+          "md": "**Tam kapsama:** aralığı tamamen kapsayan düğümde hem maksimum hem etiket bir artar; çocuklara inmeye gerek kalmaz."
+        },
+        {
+          "kod": "        m = (l + r) // 2\n        self._ekle(s, e, l, m, 2 * d)\n        self._ekle(s, e, m + 1, r, 2 * d + 1)\n        self.mx[d] = self.et[d] + max(self.mx[2 * d], self.mx[2 * d + 1])",
+          "md": "**Kısmi kapsama:** iki yarıya inilir ve düğümün maksimumu, kendi etiketi ile çocukların büyüğünün toplamı olarak yenilenir."
+        },
+        {
+          "kod": "    def ekle(self, bas, bit):\n        self._ekle(bas, bit - 1, 0, 10 ** 9, 1)\n        return self.mx[1]",
+          "md": "**Dışarıdan çağrı:** yarı açık aralık kapalı aralığa çevrilir; kökün maksimumu o ana kadarki en yoğun anı verir."
+        }
+      ],
+      "devam": "e5-aralik-modulu"
+    },
+    {
+      "key": "e5-aralik-modulu",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Takvimdeki yoğunluk sorusunun yakın akrabası bir aralık izleme sorusu: Sabit bir sayı doğrusunda [l, r) aralıklarını \"izlenen\" olarak ekliyor, bir aralığı izlemeden çıkarıyor ve \"bu aralığın tamamı şu an izleniyor mu?\" diye soruyor. Değerler bir milyara kadar çıkıyor. Nasıl tasarlarsın?",
+      "vurgu": [
+        "tamamı şu an izleniyor mu"
+      ],
+      "beklenen": "Beklenen cevap: Ayrık, sıralı aralıkları tutan bir yapı. Sıralı sınır noktaları listesinde çift konum açılış, tek konum kapanış olur; ekleme ve çıkarma bisect ile iki sınırı bulup aradaki noktaları yenisiyle değiştirir; sorgu iki sınırın tek parçaya düştüğüne bakar. Alternatif: atama etiketli dinamik segment ağacı.",
+      "steps": [
+        "Sınır noktaları sıralı bir listede tutulur: çift konum açılış, tek konum kapanış",
+        "Ekleme ve çıkarma, bisect ile bulunan iki konum arasındaki noktaları parite kuralına göre yenileriyle değiştirir",
+        "Sorgu, l'nin sağındaki ve r'nin solundaki konumların eşit ve tek olduğuna bakar"
+      ],
+      "complexity": "O(n) en kötü ekleme (liste kayması), O(log n) sorgu",
+      "code": [
+        {
+          "kod": "from bisect import bisect_left, bisect_right\nclass Modul:\n    def __init__(self):\n        self.a = []",
+          "md": "**Biçim:** liste çift uzunlukta sıralı noktalar tutar; ardışık iki nokta bir izlenen aralıktır, bu yüzden indeksin çift ya da tek olması içeride mi dışarıda mı olduğunu söyler."
+        },
+        {
+          "kod": "    def ekle(self, l, r):\n        i = bisect_left(self.a, l)\n        j = bisect_right(self.a, r)\n        yeni = []\n        if i % 2 == 0:\n            yeni.append(l)\n        if j % 2 == 0:\n            yeni.append(r)\n        self.a[i:j] = yeni",
+          "md": "**Ekleme:** l ve r'nin yerlerinden önceki ve sonraki aralıklar birleşir; aradaki eski noktalar silinir, yalnızca dışarıda kalan uçlar eklenir."
+        },
+        {
+          "kod": "    def cikar(self, l, r):\n        i = bisect_left(self.a, l)\n        j = bisect_right(self.a, r)\n        yeni = []\n        if i % 2 == 1:\n            yeni.append(l)\n        if j % 2 == 1:\n            yeni.append(r)\n        self.a[i:j] = yeni",
+          "md": "**Çıkarma:** aynı hesap tersinden yapılır; içeride kalan uçlar yeni sınır olur."
+        },
+        {
+          "kod": "    def sorgu(self, l, r):\n        i = bisect_right(self.a, l)\n        j = bisect_left(self.a, r)\n        return i == j and i % 2 == 1",
+          "md": "**Sorgu:** l ile r arasında hiç sınır yoksa ve l izlenen bir aralığın içindeyse bütün aralık izleniyordur."
+        }
+      ]
+    },
+    {
+      "key": "e5-harf-maskesi",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal'in küçük harflerden oluşan bir metni var. İki işlem: bir konumdaki harfi değiştirmek ve \"l ile r arasında kaç farklı harf var?\" sorusunu cevaplamak. Metin yüz binlerce karakter, işlem sayısı da yüz binlerce. Hangisini uygularsın?",
+      "vurgu": [
+        "kaç farklı harf"
+      ],
+      "choices": [
+        "Segment ağacında her düğümde o aralıkta bulunan harfleri 26 bitlik bir maske olarak tutmak, birleştirmede iki çocuğun maskesinin VEYA'sını almak ve sorguda bit sayısını okumak",
+        "Segment ağacında her düğümde farklı harf sayısını tutup birleştirmede iki çocuğun sayısını toplamak; iki çocukta ortak olan harf iki kez sayılır",
+        "Her harf için ayrı bir Fenwick ağacı tutup sorguda yirmi altı ağaçtan toplamları okuyarak sıfırdan büyük olanları saymak; bu yöntem yirmi altı kat bellek ve zaman maliyeti getirir",
+        "Önek farklı harf sayılarını bir dizide saklayıp sorguda sağ uç değerinden sol uç değerini çıkarmak; farklı eleman sayısı çıkarma ile bulunamaz"
+      ],
+      "why": [
+        "Ortak harfler çifte sayılır; sayı toplamı gerçek farklı harf sayısını aşar.",
+        "Yirmi altı ağaç çalışır ama gereksiz yere pahalıdır ve maske yaklaşımı hem daha kısa hem daha hızlıdır.",
+        "Çıkarma yalnızca toplanabilir niceliklerde işe yarar; farklı sayısı toplanabilir değildir."
+      ],
+      "steps": [
+        "Yaprak = 1 << (harf - 'a')",
+        "Düğüm = sol maskesi | sağ maskesi",
+        "Sorguda aralığın maskelerini birleştir ve bit sayısını al"
+      ],
+      "complexity": "O(log n) işlem başına, O(n) alan",
+      "hint": "VEYA işlemi birleşmelidir ve tekrarları kendiliğinden eler; bu yüzden sayı yerine küme tutulur.",
+      "code": [
+        {
+          "kod": "def kur(s):\n    n = len(s)\n    t = [0] * (2 * n)\n    for i, c in enumerate(s):\n        t[n + i] = 1 << (ord(c) - 97)\n    for i in range(n - 1, 0, -1):\n        t[i] = t[2 * i] | t[2 * i + 1]",
+          "md": "**Kurulum:** her harf bir bit olur; bir düğümün maskesi iki çocuğunun VEYA'sıdır, bu yüzden aynı harfin tekrarı sayıyı değiştirmez."
+        },
+        {
+          "kod": "    def ata(i, c):\n        i += n\n        t[i] = 1 << (ord(c) - 97)\n        while i > 1:\n            i >>= 1\n            t[i] = t[2 * i] | t[2 * i + 1]",
+          "md": "**Güncelleme:** yaprağın yeni maskesi atanır ve yol boyunca yukarı doğru VEYA yeniden hesaplanır."
+        },
+        {
+          "kod": "    def say(l, r):\n        m = 0\n        l += n\n        r += n + 1\n        while l < r:\n            if l & 1:\n                m |= t[l]\n                l += 1\n            if r & 1:\n                r -= 1\n                m |= t[r]\n            l >>= 1\n            r >>= 1\n        return bin(m).count(\"1\")\n    return ata, say",
+          "md": "**Sorgu:** aralığı kaplayan düğümlerin maskeleri birleştirilir ve açık bitlerin sayısı farklı harf sayısını verir."
+        }
+      ]
+    },
+    {
+      "key": "e5-fonksiyon-bilesim",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit'in elinde f_i(x) = a_i * x + b_i biçiminde n tane doğrusal fonksiyon var (hepsi M modunda). İki işlem: i. fonksiyonu değiştirmek ve \"l'den r'ye kadar fonksiyonları sırayla (önce l, sonra l+1 ... en son r) bir x değerine uygula, sonuç kaç?\" sorusu. Hangi düzen doğru çalışır?",
+      "vurgu": [
+        "sırayla"
+      ],
+      "choices": [
+        "Her düğümde aralığın bileşke (a, b) çiftini tutmak, birleştirmeyi sırayı koruyarak (sol önce) yapmak ve sorguda sol ve sağ birikimi ayrı tutup sonda birleştirmek",
+        "Segment ağacında her düğümde a'ların çarpımını ve b'lerin toplamını ayrı tutmak; bileşke fonksiyonun sabit terimi, araya giren çarpanlara bağlı olduğundan toplamla bulunamaz",
+        "Fenwick ağacında a'ların çarpımını ve b'lerin toplamını önek olarak tutup aralık bileşkesini bölme ve çıkarmayla elde etmek; çarpma sıralı etki ettiği için çıkarma ile geri alınamaz",
+        "Sorguda aralıktaki fonksiyonları soldan sağa tek tek uygulamak ve yalnızca güncellemeyi hızlı tutmak; sorgu başına aralık uzunluğu kadar iş yapılır"
+      ],
+      "why": [
+        "Çarpımlar ve toplamlar ayrı tutulduğunda b'lerin hangi çarpanlarla büyüdüğü kaybolur.",
+        "Bileşkede sıra önemlidir; önek yapısıyla ve çıkarmayla bu sıra geri kurulamaz.",
+        "Tek tek uygulamak doğru ama sorgu başına doğrusal olduğundan yavaştır."
+      ],
+      "steps": [
+        "Düğüm (a, b): önce sol, sonra sağ uygulanırsa a = sa * la, b = sa * lb + sb",
+        "İteratif sorguda sol sonuç sola eklenir, sağ sonuç başa eklenir (sıra kaymasın)",
+        "Son bileşkeyi x'e uygula"
+      ],
+      "complexity": "O(log n) sorgu, O(n) alan",
+      "hint": "Çarpma değişmeli olsa da fonksiyon bileşkesi değişmeli değildir; soldan ve sağdan gelen birikim ayrı tutulur.",
+      "code": [
+        {
+          "kod": "M = 998244353\ndef birles(p, q):\n    return (q[0] * p[0] % M, (q[0] * p[1] + q[1]) % M)",
+          "md": "**Birleştirme:** önce p, sonra q uygulanırsa bileşke q(p(x)) olur; yeni çarpan q.a * p.a, yeni sabit q.a * p.b + q.b'dir."
+        },
+        {
+          "kod": "def kur(f):\n    n = len(f)\n    t = [(1, 0)] * (2 * n)\n    for i in range(n):\n        t[n + i] = f[i]\n    for i in range(n - 1, 0, -1):\n        t[i] = birles(t[2 * i], t[2 * i + 1])",
+          "md": "**Kurulum:** boş fonksiyon (1, 0) birim elemandır; düğümler çocuklarını sırayla birleştirir."
+        },
+        {
+          "kod": "    def ata(i, v):\n        i += n\n        t[i] = v\n        while i > 1:\n            i >>= 1\n            t[i] = birles(t[2 * i], t[2 * i + 1])",
+          "md": "**Güncelleme:** yaprak değişince yol boyunca bileşkeler yeniden kurulur."
+        },
+        {
+          "kod": "    def sorgu(l, r, x):\n        sol = (1, 0)\n        sag = (1, 0)\n        l += n\n        r += n + 1\n        while l < r:\n            if l & 1:\n                sol = birles(sol, t[l])\n                l += 1\n            if r & 1:\n                r -= 1\n                sag = birles(t[r], sag)\n            l >>= 1\n            r >>= 1\n        a, b = birles(sol, sag)\n        return (a * x + b) % M\n    return ata, sorgu",
+          "md": "**Sorgu:** sol uçtan gelen düğümler sola, sağ uçtan gelen düğümler sağ birikimin önüne eklenir; iki birikim sonda sırayla birleşir."
+        }
+      ]
+    },
+    {
+      "key": "e5-carpim-sifir",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa'nın dizisinde iki işlem var: bir elemanı değiştirmek ve \"l ile r arasındaki sayıların çarpımının M'ye göre kalanı\" sorusu. Elemanlar sıfır olabilir, M asal olmak zorunda değil. Yüz bin işlem var. Hangi yapı güvenlidir?",
+      "vurgu": [
+        "sıfır olabilir"
+      ],
+      "choices": [
+        "Çarpımı birleştirme işlemi olarak kullanan bir segment ağacı: her düğüm iki çocuğunun çarpımını M'ye göre tutar, sorguda aralığı kaplayan düğümlerin çarpımı alınır",
+        "Önek çarpımları için Fenwick tutup sorguda sağ uç önek çarpımını sol uçtan önceki önek çarpımının modüler tersiyle çarpmak; sıfır elemanın tersi yoktur, M asal değilse çoğu sayının da tersi olmayabilir",
+        "Sorgu başına aralıktaki sayıların logaritmalarını toplayıp sonra üstelini almak; kayan nokta hataları büyük sayılarda kalanı bozar ve sıfırın logaritması tanımsızdır",
+        "Hiç güncelleme olmayacağını varsayıp önek çarpım dizisi kurmak ve her sorguda bölmek; güncellemede önek dizisinin geri kalanı da değişir"
+      ],
+      "why": [
+        "Ters almak sıfır ve asal olmayan modda çalışmaz; yöntem bu girdiyle yanlış sonuç verir.",
+        "Logaritma yaklaşımı kalanı tam değil kabaca hesaplar ve sıfırı hiç ele alamaz.",
+        "Önek çarpım dizisi güncelleme sonrası bayatlar; her değişiklik tüm sağ tarafını bozar."
+      ],
+      "steps": [
+        "Çarpım toplanabilir değil, birleştirilebilir bir işlemdir",
+        "Segment ağacında düğüm = sol * sağ mod M",
+        "Sorguda aralığı kaplayan düğümleri çarp"
+      ],
+      "complexity": "O(log n) işlem başına, O(n) alan",
+      "hint": "Çarpmanın tersi gerekmez; bu yüzden sıfır ya da asal olmayan mod sorun çıkarmaz.",
+      "code": [
+        {
+          "kod": "def kur(a, M):\n    n = len(a)\n    t = [1] * (2 * n)\n    for i, x in enumerate(a):\n        t[n + i] = x % M\n    for i in range(n - 1, 0, -1):\n        t[i] = t[2 * i] * t[2 * i + 1] % M",
+          "md": "**Birim eleman:** çarpma için başlangıç 1'dir; boş yer çarpımı bozmaz."
+        },
+        {
+          "kod": "    def ata(i, v):\n        i += n\n        t[i] = v % M\n        while i > 1:\n            i >>= 1\n            t[i] = t[2 * i] * t[2 * i + 1] % M",
+          "md": "**Güncelleme:** yaprak yenilenir, yol boyunca çocukların çarpımı yeniden alınır; eski değerin tersi hiç gerekmez."
+        },
+        {
+          "kod": "    def carpim(l, r):\n        s = 1\n        l += n\n        r += n + 1\n        while l < r:\n            if l & 1:\n                s = s * t[l] % M\n                l += 1\n            if r & 1:\n                r -= 1\n                s = s * t[r] % M\n            l >>= 1\n            r >>= 1\n        return s\n    return ata, carpim",
+          "md": "**Sorgu:** aralığı kaplayan düğümlerin çarpımı M'ye göre alınır; sıfır içeren bir aralık doğal olarak sıfır verir."
+        }
+      ]
+    },
+    {
+      "key": "e5-karekok-guncelle",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Ali Kemal'in dizisinde iki işlem var: \"l ile r arasındaki her elemanı kendi karekökünün tabanıyla değiştir\" ve \"l ile r arasındaki toplam kaç?\". Elemanlar bir milyara kadar çıkabiliyor, işlem sayısı yüz binlerce. Aralık güncellemesi tembel etiketle yazılamadığına göre süreyi nasıl sınırlarsın?",
+      "vurgu": [
+        "karekökünün tabanıyla"
+      ],
+      "beklenen": "Beklenen cevap: Amortize analiz. Bir sayı karekök alındıkça çok hızlı 1'e (ya da 0'a) iner; bir milyara kadar her eleman en fazla altı kez değişir. Değeri 1'in altında kalan elemanlar atlanır: segment ağacında \"hepsi 1 ya da daha küçük\" düğümlerine inilmez ya da bir sonraki hâlâ büyük elemanı gösteren işaretçi (DSU) kullanılır. Toplamlar nokta güncellemeli Fenwick ile tutulur.",
+      "steps": [
+        "Hiçbir eleman bir milyardan beri altı karekökten fazla büyük kalmaz",
+        "Değeri ≤ 1 olanları atlayan işaretçiler (ya da en büyüğü tutan segment ağacı) kur",
+        "Yalnızca hâlâ büyük elemanlara tek tek in, değişen farkı Fenwick'e ekle"
+      ],
+      "complexity": "O((n + q) log n + n log log V) zaman, O(n) alan",
+      "code": [
+        {
+          "kod": "from math import isqrt\ndef kur(a):\n    n = len(a)\n    t = [0] * (n + 1)\n    def ekle(i, d):\n        i += 1\n        while i <= n:\n            t[i] += d\n            i += i & -i\n    def say(i):\n        s = 0\n        while i > 0:\n            s += t[i]\n            i -= i & -i\n        return s\n    for i, x in enumerate(a):\n        ekle(i, x)",
+          "md": "**Fenwick:** toplamlar nokta güncellemeyle tutulur; her değişen elemanın farkı eklenir."
+        },
+        {
+          "kod": "    nxt = list(range(n + 2))\n    def bul(i):\n        r = i\n        while nxt[r] != r:\n            r = nxt[r]\n        while nxt[i] != r:\n            nxt[i], i = r, nxt[i]\n        return r\n    for i, x in enumerate(a):\n        if x <= 1:\n            nxt[i] = i + 1",
+          "md": "**İşaretçiler:** değeri 0 ya da 1 olan eleman bir daha değişmez; bul, sağdaki ilk hâlâ değişebilir elemana atlar ve yolu kısaltır."
+        },
+        {
+          "kod": "    def karekok(l, r):\n        i = bul(l)\n        while i <= r:\n            y = isqrt(a[i])\n            ekle(i, y - a[i])\n            a[i] = y\n            if y <= 1:\n                nxt[i] = i + 1\n            i = bul(i + 1)",
+          "md": "**Karekök:** yalnızca değişebilir elemanlara tek tek uğranır; 1'e inen eleman sonraki aramalardan dışarıda kalır."
+        },
+        {
+          "kod": "    def topla(l, r):\n        return say(r + 1) - say(l)\n    return karekok, topla",
+          "md": "**Sorgu:** aralık toplamı iki önek farkıdır; amortize iş, eleman başına en fazla altı değişiklikle sınırlıdır."
+        }
+      ]
+    },
+    {
+      "key": "e5-mod-guncelle",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan'ın dizisinde üç işlem var: \"l ile r arasındaki her elemanı m'ye bölümünden kalanla değiştir\", \"bir elemanı v yap\" ve \"l ile r arasındaki toplam\". İşlem sayısı yüz binlerce. Mod işleminin tembel etiketle yazılamadığını fark etti. Hangi yaklaşım toplam süreyi sınırlar?",
+      "vurgu": [
+        "kalanla değiştir"
+      ],
+      "choices": [
+        "Düğümde toplam ve en büyüğü tutmak; en büyüğü m'den küçük düğümü atlamak, değilse yapraklara inmek (büyük eleman her mod işleminde en az yarıya iner)",
+        "Her düğüme \"mod m\" etiketi bırakıp çocuklara tembel yaymak; iki farklı mod etiketi tek etikete birleştirilemez ve etiketten toplam hesaplanamaz",
+        "Fenwick ile aralığa toplu fark ekleyerek elemanları azaltmak; her eleman farklı miktarda düştüğü için ortak bir fark yoktur",
+        "Her mod işleminde aralıktaki bütün elemanları tek tek gezip m'ye göre kalanı almak; m'den küçük elemanlar için bile iş yapıldığından en kötü durumda her işlem n adım sürer"
+      ],
+      "why": [
+        "Mod etiketleri üst üste bindiğinde sonuç yalnızca son mod'a indirgenemez ve toplamı bulmaya yetmez.",
+        "Elemanların düşüşü birbirinden bağımsızdır; ortak bir fark değeri bulunamaz.",
+        "Doğrusal gezinti doğru sonuç verir ama m'den küçük elemanlara boşuna uğrar ve en kötü durumu sınırlayamaz."
+      ],
+      "steps": [
+        "Düğümde toplam ve en büyük tut",
+        "Mod işleminde en büyüğü m'den küçük düğümü atla; yaprağa inince değeri m ile al",
+        "Her gerçek değişiklikte değer en az yarıya düştüğü için toplam iş sınırlı kalır"
+      ],
+      "complexity": "O((n + q) log n log V) amortize zaman, O(n) alan",
+      "hint": "x mod m < x/2 olduğundan bir eleman en fazla log V kez büyük kalır.",
+      "code": [
+        {
+          "kod": "def kur(a):\n    n = len(a)\n    sm = [0] * (4 * n)\n    mx = [0] * (4 * n)\n    def kurul(d, l, r):\n        if l == r:\n            sm[d] = mx[d] = a[l]\n            return\n        o = (l + r) // 2\n        kurul(2 * d, l, o)\n        kurul(2 * d + 1, o + 1, r)\n        sm[d] = sm[2 * d] + sm[2 * d + 1]\n        mx[d] = max(mx[2 * d], mx[2 * d + 1])\n    kurul(1, 0, n - 1)",
+          "md": "**Kurulum:** her düğüm aralığın toplamını ve en büyük değerini bilir; en büyük değer atlama kararını verir."
+        },
+        {
+          "kod": "    def mod(d, l, r, ql, qr, m):\n        if qr < l or r < ql or mx[d] < m:\n            return\n        if l == r:\n            sm[d] = mx[d] = mx[d] % m\n            return\n        o = (l + r) // 2\n        mod(2 * d, l, o, ql, qr, m)\n        mod(2 * d + 1, o + 1, r, ql, qr, m)\n        sm[d] = sm[2 * d] + sm[2 * d + 1]\n        mx[d] = max(mx[2 * d], mx[2 * d + 1])",
+          "md": "**Mod:** aralığın en büyüğü m'den küçükse hiçbir eleman değişmez ve düğüm atlanır; aksi hâlde yaprağa kadar inilir."
+        },
+        {
+          "kod": "    def ata(d, l, r, i, v):\n        if l == r:\n            sm[d] = mx[d] = v\n            return\n        o = (l + r) // 2\n        if i <= o:\n            ata(2 * d, l, o, i, v)\n        else:\n            ata(2 * d + 1, o + 1, r, i, v)\n        sm[d] = sm[2 * d] + sm[2 * d + 1]\n        mx[d] = max(mx[2 * d], mx[2 * d + 1])",
+          "md": "**Atama:** bir elemanın değerinin yenilenmesi yol boyunca toplamı ve en büyüğü günceller; yeni büyük değer ileride yine mod'a girebilir."
+        },
+        {
+          "kod": "    def topla(d, l, r, ql, qr):\n        if qr < l or r < ql:\n            return 0\n        if ql <= l and r <= qr:\n            return sm[d]\n        o = (l + r) // 2\n        return topla(2 * d, l, o, ql, qr) + topla(2 * d + 1, o + 1, r, ql, qr)\n    return (lambda l, r, m: mod(1, 0, n - 1, l, r, m),\n            lambda i, v: ata(1, 0, n - 1, i, v),\n            lambda l, r: topla(1, 0, n - 1, l, r))",
+          "md": "**Toplam:** sorgu standart aralık toplamıdır; mod işlemi her seferinde yalnızca gerçekten değişen yapraklara dokunur."
+        }
+      ]
+    },
+    {
+      "key": "e5-sifirinci",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan'ın 0 ve 1'lerden oluşan dizisi bir milyon uzunlukta. İki işlem var: bir konumdaki biti ters çevirmek ve \"soldan k'ıncı sıfır hangi konumda?\" sorusu. Hangi yapı uygundur?",
+      "vurgu": [
+        "k'ıncı sıfır"
+      ],
+      "choices": [
+        "Her düğümde aralıktaki sıfır sayısını tutmak; kökten inerken sol çocukta k sıfır varsa sola, yoksa k'dan o sayıyı düşüp sağa gitmek",
+        "Sıfır konumlarını sıralı bir listede tutup k-1'inci elemanı okumak; bit ters çevrilince listeye ekleme ya da silme sonraki elemanları kaydırır ve işlem başına doğrusal iş çıkar",
+        "Sıfır sayısı önek dizisini tutup bir bit çevrildiğinde yalnızca o konumun değerini düzeltmek; önek dizisinde çevrilen konumdan sonraki bütün hücreler birlikte değişir",
+        "Her sorguda diziyi baştan tarayıp k'ıncı sıfırda durmak; tarama uzunluğu dizi uzunluğuyla büyür ve sorgu sayısı büyüyünce süre dolar"
+      ],
+      "why": [
+        "Sıralı listede ekleme ve silme kaydırma getirir; sorgu hızlı olsa da güncelleme yavaş kalır.",
+        "Önek dizisinde tek bir hücreyi düzeltmek yetmez; sağdaki tüm hücreler etkilenir.",
+        "Baştan tarama doğru cevabı verir ama süre sorgu sayısıyla dizi uzunluğunun çarpımı kadardır."
+      ],
+      "steps": [
+        "Yaprak = 1 - bit; düğüm = sol + sağ",
+        "Çevirmede yaprağı tersle ve yukarıyı yenile",
+        "k'ıncı sıfır için kökten in: sol sayısı < k ise k -= sol, sağa git"
+      ],
+      "complexity": "O(log n) işlem başına, O(n) alan",
+      "hint": "Ağacı tam ikili yapmak için uzunluğu 2'nin kuvvetine tamamla; eklenen yapraklar sıfır sayılmaz.",
+      "code": [
+        {
+          "kod": "def kur(bit):\n    n = 1\n    while n < len(bit):\n        n *= 2\n    t = [0] * (2 * n)\n    for i, b in enumerate(bit):\n        t[n + i] = 1 - b\n    for i in range(n - 1, 0, -1):\n        t[i] = t[2 * i] + t[2 * i + 1]",
+          "md": "**Kurulum:** yaprak sıfır olan konumda 1 tutar; düğümler aralıktaki sıfır sayısını toplar. Uzunluk 2'nin kuvvetine tamamlanırken eklenen yapraklar 0 kalır."
+        },
+        {
+          "kod": "    def cevir(i):\n        i += n\n        t[i] ^= 1\n        while i > 1:\n            i >>= 1\n            t[i] = t[2 * i] + t[2 * i + 1]",
+          "md": "**Çevirme:** yaprak tersine döner (sıfır ise bir, bir ise sıfır sayılır), yukarıdaki toplamlar yeniden hesaplanır."
+        },
+        {
+          "kod": "    def bul(k):\n        i = 1\n        while i < n:\n            i *= 2\n            if t[i] < k:\n                k -= t[i]\n                i += 1\n        return i - n\n    return cevir, bul",
+          "md": "**İniş:** her adımda sol çocuğun sıfır sayısı k'dan küçükse aranan sıfır sağdadır ve k o kadar azalır; yaprağa varınca konum bulunur."
+        }
+      ]
+    },
+    {
+      "key": "e5-aritmetik-ekle",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Mustafa Enes'in dizisi başta sıfırlardan oluşuyor. İki işlem var: \"l ile r arasındaki konumlara sırayla a, a+d, a+2d, ... ekle\" ve \"i. konumun şu anki değeri kaç?\". İşlem sayısı yüz binlerce. İlk işlem düz bir ekleme olmadığına göre hangi hileyi kullanırsın?",
+      "vurgu": [
+        "sırayla a, a+d, a+2d"
+      ],
+      "beklenen": "Beklenen cevap: Eklenen değeri konumun doğrusal fonksiyonu olarak yaz: konum i için a + d*(i-l) = (a - d*l) + d*i. İki ayrı fark dizisi (iki Fenwick) tut: biri sabit terimi, öbürü i'nin katsayısını aralığa ekler. Nokta değeri = sabit önek + katsayı önek * i.",
+      "steps": [
+        "Her konuma eklenen miktarı sabit + katsayı * i biçiminde yaz",
+        "İki aralık-ekle nokta-sorgu Fenwick'i tut (sabit için, katsayı için)",
+        "Sorguda sabit önek ile katsayı önek * i toplanır"
+      ],
+      "complexity": "O(log n) işlem başına, O(n) alan",
+      "code": [
+        {
+          "kod": "def kur(n):\n    c = [0] * (n + 2)\n    e = [0] * (n + 2)\n    def ekle(t, i, v):\n        i += 1\n        while i <= n + 1:\n            t[i] += v\n            i += i & -i\n    def say(t, i):\n        s = 0\n        i += 1\n        while i > 0:\n            s += t[i]\n            i -= i & -i\n        return s",
+          "md": "**İki ağaç:** biri sabit terimi, diğeri konum katsayısını tutar; her ikisi de fark dizisi mantığıyla çalışır."
+        },
+        {
+          "kod": "    def aralik(l, r, a, d):\n        ekle(c, l, a - d * l)\n        ekle(c, r + 1, -(a - d * l))\n        ekle(e, l, d)\n        ekle(e, r + 1, -d)",
+          "md": "**Aralık:** başlangıçta eklenir, aralığın bitişinden sonra aynı miktar çıkarılır; böylece yalnızca [l, r] etkilenir."
+        },
+        {
+          "kod": "    def deger(i):\n        return say(c, i) + say(e, i) * i\n    return aralik, deger",
+          "md": "**Okuma:** nokta değeri iki önek toplamından hesaplanır; katsayı önek toplamı konumla çarpılır."
+        }
+      ]
+    },
+    {
+      "key": "e5-polinom-hash",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Sabit'in elinde bir metin var. İki işlem: bir konumdaki harfi değiştirmek ve \"l ile r arasındaki parça palindrom mu?\" sorusu. Metin iki yüz bin karakter, işlem sayısı da iki yüz bin. Her sorguda parçayı tek tek karşılaştırmak yetmiyorsa nasıl çözersin?",
+      "vurgu": [
+        "palindrom mu"
+      ],
+      "beklenen": "Beklenen cevap: Polinom özet (hash) ile Fenwick. İleri özet Σ c_i·B^i ve geri özet Σ c_i·B^(n-1-i) iki Fenwick'te tutulur; harf değişimi iki ağaca fark ekler. Sorguda parçanın ileri ve geri özetleri çıkarılıp B'nin uygun kuvvetleriyle çapraz çarpılarak karşılaştırılır; eşitse palindromdur (yüksek olasılıkla).",
+      "steps": [
+        "İleri ve geri polinom özetini iki Fenwick'te tut",
+        "Harf değişiminde iki ağaca da fark ekle",
+        "Parçanın ileri ve geri özetlerini B^(n-1-r) ve B^l ile çapraz çarparak karşılaştır"
+      ],
+      "complexity": "O(log n) işlem başına, O(n) alan",
+      "code": [
+        {
+          "kod": "M = (1 << 61) - 1\nB = 911382323\ndef kur(s):\n    n = len(s)\n    us = [1] * (n + 1)\n    for i in range(1, n + 1):\n        us[i] = us[i - 1] * B % M\n    ileri = [0] * (n + 1)\n    geri = [0] * (n + 1)\n    def ekle(t, i, v):\n        i += 1\n        while i <= n:\n            t[i] = (t[i] + v) % M\n            i += i & -i\n    def say(t, i):\n        r = 0\n        while i > 0:\n            r = (r + t[i]) % M\n            i -= i & -i\n        return r",
+          "md": "**Kuvvetler ve ağaçlar:** B'nin kuvvetleri bir kez hesaplanır; iki Fenwick toplamları büyük bir modda tutar."
+        },
+        {
+          "kod": "    s = list(s)\n    for i, c in enumerate(s):\n        ekle(ileri, i, ord(c) * us[i])\n        ekle(geri, i, ord(c) * us[n - 1 - i])",
+          "md": "**Kurulum:** her harf ileri ağaca B^i, geri ağaca B^(n-1-i) katsayısıyla girer."
+        },
+        {
+          "kod": "    def ata(i, c):\n        fark = ord(c) - ord(s[i])\n        ekle(ileri, i, fark * us[i] % M)\n        ekle(geri, i, fark * us[n - 1 - i] % M)\n        s[i] = c",
+          "md": "**Güncelleme:** harf farkı iki ağaca kendi katsayısıyla eklenir; metnin kopyası güncel kalır."
+        },
+        {
+          "kod": "    def palindrom(l, r):\n        f = (say(ileri, r + 1) - say(ileri, l)) % M\n        g = (say(geri, r + 1) - say(geri, l)) % M\n        return f * us[n - 1 - r] % M == g * us[l] % M\n    return ata, palindrom",
+          "md": "**Karşılaştırma:** iki özet farklı kuvvetlerle ölçeklendiği için bölmek yerine çapraz çarpılır; eşitlik parçanın tersine eşit olduğunu gösterir."
+        }
+      ]
+    },
+    {
+      "key": "e5-boyanan-alan",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Furkan bir duvarı günlük boyuyor: i. gün [bas, bit) aralığını boyuyor, daha önce boyalı yerleri yeniden boyamıyor. Her gün için o gün yeni boyanan alan uzunluğu isteniyor. Aralıklar on milyon uzunluğunda bir çizgi üzerinde, gün sayısı elli bin. Her günü kaba kuvvetle boyamadan nasıl çözersin?",
+      "vurgu": [
+        "yeniden boyamıyor"
+      ],
+      "beklenen": "Beklenen cevap: Boyanmış hücreleri atlayan \"sonraki boyanmamış hücre\" işaretçileri (DSU). Her gün aralığın başından başlayıp sıradaki boyanmamış hücreye atlanır, boyanan hücre bir sonrakine bağlanır. Her hücre bir kez boyandığı için toplam iş çizgi uzunluğu ve gün sayısıyla sınırlıdır. Alternatif: atama etiketli segment ağacı.",
+      "steps": [
+        "Boyanan hücreyi bir sonraki hücreye işaretle",
+        "Günün başlangıcından sıradaki boyanmamış hücreye atla, say ve işaretle",
+        "Her hücre bir kez boyandığı için toplam iş sınırlı kalır"
+      ],
+      "complexity": "O((V + n) α) zaman (V boyanan hücre sayısı)",
+      "code": [
+        {
+          "kod": "def boyama(gunler):\n    sonraki = {}\n    def bul(x):\n        r = x\n        while r in sonraki:\n            r = sonraki[r]\n        while x in sonraki and sonraki[x] != r:\n            sonraki[x], x = r, sonraki[x]\n        return r",
+          "md": "**İşaretçiler:** boyanmış hücre kendinden sonraki hücreye bağlanır; bul, zincirin sonundaki ilk boyanmamış hücreyi bulur ve yolu kısaltır."
+        },
+        {
+          "kod": "    sonuc = []\n    for bas, bit in gunler:\n        say = 0\n        x = bul(bas)",
+          "md": "**Gün başı:** günün başlangıç hücresi doğrudan ilk boyanmamış hücreye taşınır; boyalı bölge tek adımda atlanır."
+        },
+        {
+          "kod": "        while x < bit:\n            sonraki[x] = x + 1\n            say += 1\n            x = bul(x + 1)\n        sonuc.append(say)\n    return sonuc",
+          "md": "**Boyama:** her boyanan hücre bir daha ziyaret edilmez; günün sonucu bu sırada sayılan hücrelerdir."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1002 @@
+{
+  "questions": [
+    {
+      "key": "e3-uzun-kopya-karma",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Ali Kemal'in elinde bir milyon harfe kadar bir dizgi var ve dizgide en az iki kez geçen (çakışmaya izin var) en uzun alt dizginin kendisini istiyor; yalnızca uzunluğu yetmiyor. Bütün alt dizgileri tutmak mümkün değil. Nasıl çözersin?",
+      "vurgu": [
+        "kendisini istiyor"
+      ],
+      "beklenen": "Beklenen cevap: Uzunluğa göre ikili arama ve kayan karma. Bir uzunluk tekrar ediyorsa daha kısaları da eder, bu yüzden koşul tek yönlüdür. Verilen L için pencere karmalarını sözlükte karma -> başlangıç diye tutarım; aynı karma tekrar görülünce iki parçayı gerçekten karşılaştırarak çakışmayı elerim. Başarılı her L'de bulunan parçayı saklar, aramayı uzatırım.",
+      "steps": [
+        "Uzunluk için ikili arama kur",
+        "Her L'de kayan karmayla pencereleri sözlüğe yaz",
+        "Aynı karma görülünce parçaları doğrudan karşılaştırıp çakışmayı ele",
+        "Başarılı L'de parçayı sakla ve L'yi büyüt"
+      ],
+      "complexity": "O(n log n) zaman, O(n) alan",
+      "hint": "Karma eşitliğini kanıt saymak yerine parçayı karşılaştırmak, yanlış sonucu önler.",
+      "code": [
+        {
+          "kod": "def bul(s, L):\n    B, M = 131, (1 << 61) - 1\n    h = 0\n    for c in s[:L]:\n        h = (h * B + ord(c)) % M\n    us = pow(B, L - 1, M)\n    gorulen = {h: 0}",
+          "md": "**İlk pencere:** ilk L harfin karması hesaplanır ve konumuyla sözlüğe girer; üs, çıkan harfin ağırlığıdır."
+        },
+        {
+          "kod": "    for i in range(1, len(s) - L + 1):\n        h = ((h - ord(s[i - 1]) * us) * B + ord(s[i + L - 1])) % M\n        j = gorulen.get(h)\n        if j is not None and s[j:j + L] == s[i:i + L]:\n            return i\n        gorulen.setdefault(h, i)\n    return -1",
+          "md": "**Kayma ve doğrulama:** karma eşitse parçalar gerçekten karşılaştırılır; böylece çakışma yanlış sonuç üretmez."
+        },
+        {
+          "kod": "def en_uzun_kopya(s):\n    lo, hi, en = 1, len(s) - 1, ''",
+          "md": "**Aralık:** tekrar eden parça dizginin kendisinden kısa olur; en iyi sonuç başlangıçta boştur."
+        },
+        {
+          "kod": "    while lo <= hi:\n        mid = (lo + hi) // 2\n        i = bul(s, mid)\n        if i >= 0:\n            en = s[i:i + mid]\n            lo = mid + 1\n        else:\n            hi = mid - 1\n    return en",
+          "md": "**İkili arama:** başarılı uzunlukta parça saklanır ve daha uzunu denenir; başarısızsa kısaltılır."
+        }
+      ]
+    },
+    {
+      "key": "e3-karma-modul",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan'ın kayan karma kodu 31 tabanı ve 2^32 modülüyle yazılmış. Yarışma sunucusu, bu kuruluma özel hazırlanmış ve çok sayıda çakışma üreten girdiler veriyor. Hangi önlem en sağlam savunmadır?",
+      "vurgu": [
+        "özel hazırlanmış"
+      ],
+      "choices": [
+        "Çalışma anında rastgele seçilen taban ve büyük ya da çift modül kullanmak; karma eşleşince gerçek karşılaştırmayla doğrulamak",
+        "Modülü 2'nin kuvveti seçmek, çünkü bit işlemleriyle hızlı olur ve çakışmayı kısa sürede azaltır; tabanı da sabit tutmak",
+        "Tabanı alfabe büyüklüğüne en yakın küçük sayıya indirmek ve modülü küçük tutmak, böylece değerler küçük kalır ve çakışma azalır",
+        "Karma eşit çıkınca deseni bulunmuş saymak ve doğrulamayı atlamak, çünkü çakışma zaten çok nadir görülen bir durumdur"
+      ],
+      "why": [
+        "Yüksek bitler atıldığından özel girdilerle çakışma kolayca üretilir; sabit taban da bilinen bir hedeftir.",
+        "Küçük taban ve küçük modül olası karma sayısını azaltır ve çakışma artar.",
+        "Özel hazırlanmış girdiler çakışmayı kasıtlı üretir; doğrulamayı atlamak yanlış eşleşme demektir."
+      ],
+      "steps": [
+        "Taban ve modülü çalışma anında rastgele seç",
+        "Mümkünse iki karma bir arada kullan",
+        "Karma eşitse gerçek karşılaştırmayla doğrula"
+      ],
+      "complexity": "Ortalama O(n + m) zaman",
+      "hint": "Rastgele taban, sabit tabana kurulmuş saldırıları etkisiz kılar.",
+      "code": [
+        {
+          "kod": "import random\nM1, M2 = (1 << 61) - 1, 1000000007\nB1 = random.randrange(256, M1 - 1)\nB2 = random.randrange(256, M2 - 1)",
+          "md": "**Rastgele taban:** girdiyi hazırlayan kişi tabanı önceden bilemez; iki ayrı modül çakışma olasılığını çarpımsal küçültür."
+        },
+        {
+          "kod": "def karma(s):\n    a = b = 0\n    for c in s:\n        a = (a * B1 + ord(c)) % M1\n        b = (b * B2 + ord(c)) % M2\n    return a, b",
+          "md": "**Çift karma:** her dizgi iki sayıyla temsil edilir; ikisi birden eşitse yanlış eşleşme olasılığı çok düşer."
+        },
+        {
+          "kod": "def ara(metin, desen):\n    m = len(desen)\n    sonuc = []\n    if m > len(metin):\n        return sonuc\n    hd = karma(desen)\n    hm = karma(metin[:m])\n    u1 = pow(B1, m - 1, M1)\n    u2 = pow(B2, m - 1, M2)",
+          "md": "**Hazırlık:** desenin karması, ilk pencerenin karması ve çıkan harfin ağırlıkları hesaplanır."
+        },
+        {
+          "kod": "    for i in range(len(metin) - m + 1):\n        if hm == hd and metin[i:i + m] == desen:\n            sonuc.append(i)\n        if i + m < len(metin):\n            c, d = ord(metin[i]), ord(metin[i + m])\n            hm = (((hm[0] - c * u1) * B1 + d) % M1, ((hm[1] - c * u2) * B2 + d) % M2)\n    return sonuc",
+          "md": "**Doğrulama ve kayma:** karma eşitse gerçek karşılaştırma yapılır; sonra eski harf çıkarılıp yeni harf eklenir."
+        }
+      ]
+    },
+    {
+      "key": "e3-alt-dizgi-esit",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes bir milyon harfe kadar bir dizgi üzerinde yüz bin sorgu yanıtlayacak. Her sorgu iki aralık veriyor: s[a:b] ile s[c:d] aynı metin mi? Her sorguyu sabit zamanda yanıtlamak istiyor. Hangi hazırlık bunu sağlar?",
+      "vurgu": [
+        "sabit zamanda"
+      ],
+      "choices": [
+        "Önek karmalarını ve taban kuvvetlerini bir kez çıkarıp her aralığın karmasını h[r] - h[l] · B^(r - l) ile bulmak, iki karmayı karşılaştırmak",
+        "Her sorguda iki aralığı harf harf karşılaştırmak; ortalamada erken uyuşmazlık çıkacağından toplam iş yeterince küçük kalır ve hazırlığa gerek duyulmaz",
+        "Önek karmalarını çıkarıp aralık karmasını doğrudan h[r] - h[l] diye almak, çünkü fark aralığın değerini verir",
+        "Önek harf sayımlarını tutup iki aralığın sayımlarının eşit olmasına bakmak; sayımlar aynıysa aralıklar aynıdır"
+      ],
+      "why": [
+        "En kötü durumda her sorgu aralık uzunluğu kadar iş yapar; yüz bin sorguda bu çok pahalıdır.",
+        "Soldaki öneğin katkısı taban kuvvetiyle çarpılmadan çıkarılamaz; fark, aralığın gerçek karmasını vermez.",
+        "Sayımlar harflerin sırasını bilmez; farklı sıralı aralıklar da aynı sayıma sahip olabilir."
+      ],
+      "steps": [
+        "Önek karma dizisini ve taban kuvvetlerini hazırla",
+        "Aralık karmasını önek farkından çıkar",
+        "Uzunlukları ve karmaları karşılaştır"
+      ],
+      "complexity": "O(n) hazırlık, sorgu başına O(1)",
+      "hint": "Çıkarma sonrası negatif değeri modla düzeltmeyi unutma.",
+      "code": [
+        {
+          "kod": "def hazirla(s):\n    B, M = 131, (1 << 61) - 1\n    h, u = [0], [1]",
+          "md": "**Dizgiler:** h önek karmalarını, u taban kuvvetlerini tutar."
+        },
+        {
+          "kod": "    for c in s:\n        h.append((h[-1] * B + ord(c)) % M)\n        u.append(u[-1] * B % M)",
+          "md": "**Birikim:** her önek karması bir öncekinden tek adımda türer."
+        },
+        {
+          "kod": "    def karma(l, r):\n        return (h[r] - h[l] * u[r - l]) % M",
+          "md": "**Aralık karması:** soldaki öneğin katkısı, aralık uzunluğu kadar kaydırılmış hâliyle çıkarılır."
+        },
+        {
+          "kod": "    return lambda a, b, c, d: b - a == d - c and karma(a, b) == karma(c, d)",
+          "md": "**Sorgu:** uzunluklar farklıysa doğrudan yanlış; eşitse karmalar karşılaştırılır."
+        }
+      ]
+    },
+    {
+      "key": "e3-palindrom-sorgu",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Serkan bir milyon harflik s dizgisi için, her biri s[l:r] aralığının palindrom olup olmadığını soran iki yüz bin sorguyu yanıtlayacak. Her sorguda aralığı çevirip karşılaştırmak çok yavaş. Hazırlıkla sorguyu nasıl sabit zamana indirirsin?",
+      "vurgu": [
+        "iki yüz bin sorguyu"
+      ],
+      "beklenen": "Beklenen cevap: İleri ve ters önek karmaları. Dizginin hem kendisi hem tersi için önek karmalarını çıkarırım. s[l:r] palindromsa, aralığın ileri karması ile tersindeki karşılığın (ters dizgide [n - r, n - l) aralığı) karması eşittir. İki karma O(1)'de hesaplanır. Çakışmaya karşı büyük modül ya da çift karma kullanırım.",
+      "steps": [
+        "Dizginin ve tersinin önek karmalarını çıkar",
+        "s[l:r] aralığının ileri karmasını hesapla",
+        "Ters dizgide [n - r, n - l) aralığının karmasını hesapla",
+        "İkisi eşitse palindrom kabul et"
+      ],
+      "complexity": "O(n) hazırlık, sorgu başına O(1)",
+      "hint": "Tersin aralığı, indeksleri aynalayarak bulunur.",
+      "code": [
+        {
+          "kod": "def hazirla(s):\n    B, M = 131, (1 << 61) - 1\n    t = s[::-1]\n    n = len(s)\n    u = [1] * (n + 1)\n    hs = [0] * (n + 1)\n    ht = [0] * (n + 1)",
+          "md": "**Diziler:** s için ve tersi t için ayrı önek karmaları tutulur; u taban kuvvetleridir."
+        },
+        {
+          "kod": "    for i in range(n):\n        u[i + 1] = u[i] * B % M\n        hs[i + 1] = (hs[i] * B + ord(s[i])) % M\n        ht[i + 1] = (ht[i] * B + ord(t[i])) % M",
+          "md": "**Birikim:** iki önek dizisi aynı döngüde doğrusal sürede dolar."
+        },
+        {
+          "kod": "    def pal(l, r):\n        a = (hs[r] - hs[l] * u[r - l]) % M\n        b = (ht[n - l] - ht[n - r] * u[r - l]) % M\n        return a == b\n    return pal",
+          "md": "**Sorgu:** s[l:r] aralığının tersi, t dizgisinde [n - r, n - l) aralığıdır; iki karma eşitse aralık kendi tersine eşittir."
+        }
+      ]
+    },
+    {
+      "key": "e3-tekrar-dna",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit, bir DNA dizisinde (yalnızca A, C, G, T) birden fazla kez geçen bütün on harflik parçaları listelemek istiyor. Dizi on binlerce harf uzunluğunda. Hangi yaklaşım uygundur?",
+      "vurgu": [
+        "on harflik parçaları"
+      ],
+      "choices": [
+        "Her on harflik pencereyi bir kümeye koymak; daha önce görülmüşse sonuç kümesine almak",
+        "Her pencere çiftini harf harf karşılaştırmak ve eşleşenleri toplamak, hiçbir yapı tutmamak",
+        "Yalnızca ilk on harfi başka yerlerde aramak ve geri kalan pencereleri hiç dikkate almamak",
+        "Her pencerenin harf sayımını çıkarıp sayımı aynı olanları tekrar eden parça saymak ve listelemek"
+      ],
+      "why": [
+        "Pencere sayısının karesi kadar karşılaştırma gerekir ve on binlerce harfte yavaştır.",
+        "Dizinin diğer pencereleri de tekrar edebilir; yalnızca ilk parça tüm tekrarları kapsamaz.",
+        "Sayımı aynı olan pencereler aynı harflerden oluşsa da sıraları farklı olabilir; yani aynı parça olmak zorunda değildir."
+      ],
+      "steps": [
+        "Her başlangıçtan on harflik dilim al",
+        "Kümede varsa tekrar edenler kümesine ekle",
+        "Yoksa görülenlere ekle"
+      ],
+      "complexity": "O(n) zaman (pencere uzunluğu sabit), O(n) alan",
+      "hint": "Dört harfli alfabede her harf iki bitle gösterilebilir; on harf yirmi bit eder.",
+      "code": [
+        {
+          "kod": "def tekrar_dna(s):\n    gorulen = set()\n    tekrar = set()",
+          "md": "**Kümeler:** görülen pencereler ve en az iki kez görülenler ayrı tutulur; sonuç kümesi aynı parçayı üçüncü kez eklemez."
+        },
+        {
+          "kod": "    for i in range(len(s) - 9):\n        p = s[i:i + 10]",
+          "md": "**Pencereler:** on harflik her dilim bir adayıdır; son pencere len(s) - 10 konumunda başlar."
+        },
+        {
+          "kod": "        if p in gorulen:\n            tekrar.add(p)\n        gorulen.add(p)\n    return sorted(tekrar)",
+          "md": "**Kontrol:** ikinci görüşte tekrar kümesine alınır; dört harfli alfabe iki bit/harfle sayıya çevrilirse bellek de azalır."
+        }
+      ]
+    },
+    {
+      "key": "e3-birlesik-kelimeler",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Mustafa'nın elinde bir s metni ve hepsi aynı uzunlukta kelimelerden oluşan bir liste var. Listedeki bütün kelimelerin, her biri tam bir kez ve herhangi bir sırada, araya başka harf girmeden art arda yazıldığı alt dizgilerin başlangıç konumlarını istiyor. Her konumu baştan denemek çok yavaş. Nasıl çözersin?",
+      "vurgu": [
+        "tam bir kez"
+      ],
+      "beklenen": "Beklenen cevap: Kelime adımıyla kayan pencere. Kelime uzunluğu w ise s'yi w farklı ofsetten, w'şer harf sıçrayarak kelimelere böler ve her ofset için kelimeler üzerinde bir pencere kaydırırım. Pencerede bir kelimenin sayısı hedefi aşarsa soldan kelime atarım; listede olmayan kelimede pencereyi sıfırlarım. Pencere k kelime olunca başlangıç sonuçtur. O(n · w).",
+      "steps": [
+        "Kelime uzunluğu w, toplam kelime sayısı k, hedef sayaç",
+        "Her ofset (0..w - 1) için w'şer atlayarak kelimelere ayır",
+        "Kelimeler üzerinde pencere kaydır; fazlalık olursa soldan at",
+        "Listede olmayan kelimede pencereyi sıfırla; k kelime olunca başlangıcı kaydet"
+      ],
+      "complexity": "O(n · w) zaman, O(k · w) alan",
+      "hint": "Ofset döngüsü, kelime sınırına denk gelmeyen başlangıçları da yakalar.",
+      "code": [
+        {
+          "kod": "def birlesik(s, kel):\n    from collections import Counter\n    w, k = len(kel[0]), len(kel)\n    hedef = Counter(kel)\n    sonuc = []",
+          "md": "**Hazırlık:** kelime uzunluğu, adedi ve her kelimeden kaç tane gerektiği."
+        },
+        {
+          "kod": "    for of in range(w):\n        sol = of\n        pen = Counter()\n        say = 0",
+          "md": "**Ofsetler:** başlangıç w farklı hizadan olabileceğinden her hiza için ayrı bir pencere kurulur."
+        },
+        {
+          "kod": "        for sag in range(of, len(s) - w + 1, w):\n            x = s[sag:sag + w]\n            if x in hedef:\n                pen[x] += 1\n                say += 1\n                while pen[x] > hedef[x]:\n                    pen[s[sol:sol + w]] -= 1\n                    sol += w\n                    say -= 1",
+          "md": "**Pencereyi büyüt:** kelime hedefi aşarsa soldan kelime çıkarılır; böylece pencere hep geçerli kalır."
+        },
+        {
+          "kod": "                if say == k:\n                    sonuc.append(sol)\n                    pen[s[sol:sol + w]] -= 1\n                    sol += w\n                    say -= 1\n            else:\n                pen.clear()\n                say = 0\n                sol = sag + w\n    return sorted(sonuc)",
+          "md": "**Karar:** k kelime dolunca başlangıç kaydedilir ve pencere bir kelime kaydırılır; listede olmayan kelime pencereyi sıfırlar."
+        }
+      ]
+    },
+    {
+      "key": "e3-kucuk-dongu-kaydirma",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan bir dizginin döngüsel kaydırmaları arasında sözlük sırasına göre en küçüğünü bulmak istiyor. Dizgi bir milyon harfe kadar; bütün kaydırmaları üretip sıralamak mümkün değil. Hangi yaklaşım doğrusal zamanda çalışır?",
+      "vurgu": [
+        "sözlük sırasına göre en küçüğünü"
+      ],
+      "choices": [
+        "İki aday başlangıcı karşılaştırılır; k harf eşitken uyuşmazlıkta büyük olan aday k + 1 ileri atlar",
+        "Dizginin en küçük harfinin ilk geçtiği konumdan başlayan kaydırmayı en küçük kabul edip aramayı orada bitirmek",
+        "Dizgiyi iki katına çıkarıp ilk n harflik pencereyi almak; ikiye katlamak sıralamayı kendiliğinden sağlar",
+        "Bütün kaydırmaları sıralamak yerine yalnızca ilk harfe göre gruplayıp her grubun ilk üyesini seçmek"
+      ],
+      "why": [
+        "En küçük harf birden fazla yerde olabilir ve bunlar arasında seçim yapmak için ilerisi karşılaştırılmalıdır.",
+        "İki katlı dizgi yalnızca kaydırmaları pencere olarak içerir, hangisinin en küçük olduğunu söylemez.",
+        "Aynı ilk harfli kaydırmalar arasından seçim ikinci harften itibaren belirlenir; ilk üye en küçük olmayabilir."
+      ],
+      "steps": [
+        "i = 0, j = 1, k = 0",
+        "k harf eşitken ilerle",
+        "Uyuşmazlıkta büyük olan adayı k + 1 ileri at",
+        "Kalan adayın başlangıcından dizgiyi döndür"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "hint": "Her uyuşmazlıkta adaylardan biri en az k + 1 ilerler; toplam iş doğrusaldır.",
+      "code": [
+        {
+          "kod": "def en_kucuk_kaydirma(s):\n    n = len(s)\n    i, j, k = 0, 1, 0",
+          "md": "**Adaylar:** iki aday başlangıç ve o ana kadar eşit çıkan uzunluk tutulur."
+        },
+        {
+          "kod": "    while i < n and j < n and k < n:\n        a, b = s[(i + k) % n], s[(j + k) % n]\n        if a == b:\n            k += 1\n            continue",
+          "md": "**Eşitlik:** adaylar aynı harfi gösteriyorsa karşılaştırma bir harf ilerler."
+        },
+        {
+          "kod": "        if a > b:\n            i += k + 1\n        else:\n            j += k + 1\n        if i == j:\n            j += 1\n        k = 0",
+          "md": "**Atlama:** uyuşmazlıkta büyük olan adayın ve eşit uzunluktaki bütün başlangıçlarının en küçük olamayacağı kesin; k + 1 adım atlanır."
+        },
+        {
+          "kod": "    b = min(i, j)\n    return s[b:] + s[:b]",
+          "md": "**Sonuç:** yaşayan aday en küçük kaydırmanın başlangıcıdır."
+        }
+      ]
+    },
+    {
+      "key": "e3-en-buyuk-sonek",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit, bir dizginin sözlük sırasına göre en büyük alt dizgisini arıyor. Dizgi yüz bin harfe kadar. Alt dizgilerin hepsini sıralamak çok yavaş. Hangi gözlem ve yöntem doğrudur?",
+      "vurgu": [
+        "en büyük alt dizgisini"
+      ],
+      "choices": [
+        "İki aday başlangıcı karşılaştırıp küçük olanı eşit uzunluk kadar atlatmak; sonuç her zaman bir sonektir",
+        "En büyük harfin ilk geçtiği konumdan başlayan sonek her zaman en büyüktür, bu konumdan sonrası değerlendirilmez",
+        "Bütün sonekleri çıkarıp sıralamak ve sonuncuyu almak; sonek sayısı dizgi uzunluğu kadardır ve karşılaştırma ucuzdur",
+        "En büyük harfin son geçtiği konumdan başlayan soneği almak, çünkü sondaki harfler ayrıca karşılaştırmaya girmez"
+      ],
+      "why": [
+        "Aynı en büyük harf birden çok yerde olabilir; aralarından hangisinin büyük olduğu devamına bağlıdır.",
+        "Sonekler sıralanırken karşılaştırmalar uzun olabilir ve toplam kare zamana çıkar.",
+        "Son geçiş çoğunlukla kısa bir sonek verir; sonraki harfler büyük olan başka bir sonek bırakabilir."
+      ],
+      "steps": [
+        "Her alt dizginin uzantısı daha büyüktür, bu yüzden aday sonek olur",
+        "i = 0, j = 1, k = 0",
+        "Eşitken k artar; uyuşmazlıkta küçük olan adayı k + 1 ileri at",
+        "Yaşayan adaydan sona kadar olan parçayı döndür"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "hint": "En küçük kaydırmanın karşıtıdır: küçük olan aday atılır.",
+      "code": [
+        {
+          "kod": "def en_buyuk_sonek(s):\n    n = len(s)\n    i, j, k = 0, 1, 0",
+          "md": "**Adaylar:** i ve j iki sonek başlangıcıdır; k, ortak uzunluktur."
+        },
+        {
+          "kod": "    while j + k < n:\n        if s[i + k] == s[j + k]:\n            k += 1\n        elif s[i + k] < s[j + k]:\n            i = max(i + k + 1, j)\n            j = i + 1\n            k = 0",
+          "md": "**i küçük:** i adayı ve onun eşit uzunluktaki uzantıları elenir; yeni aday j'den sonra başlar."
+        },
+        {
+          "kod": "        else:\n            j += k + 1\n            k = 0\n    return s[i:]",
+          "md": "**j küçük:** j adayı elenir; ilerleyen aday daha büyük olabilir."
+        }
+      ]
+    },
+    {
+      "key": "e3-sira-kuyrugu",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal'in oyununda bir dizgi var ve her hamlede ilk k harften birini seçip dizginin sonuna taşıyabiliyor. Hamle sayısı sınırsız. Elde edilebilecek sözlük sırasına göre en küçük dizgiyi bulmak istiyor. Hangi çözüm doğrudur?",
+      "vurgu": [
+        "ilk k harften"
+      ],
+      "choices": [
+        "k = 1 iken en küçük döngüsel kaydırmayı almak; k ≥ 2 iken harfleri sıralamak, çünkü her sıra elde edilir",
+        "k ne olursa olsun harfleri sıralamak, çünkü her hamle bir harfi yerine koyabildiğinden ulaşılabilen en küçük dizgi hep sıralıdır",
+        "k'ya bakmadan en küçük döngüsel kaydırmayı almak; harfleri sona taşıyan her hamle bir kaydırma sayılır ve başka bir düzen elde edilemez",
+        "k = 1 iken harfleri sıralamak ve k ≥ 2 iken en küçük döngüsel kaydırmayı almak; seçenek arttıkça düzen daha kısıtlı olur"
+      ],
+      "why": [
+        "k = 1 iken ilk harften başka seçenek yoktur; sıralı hâle ulaşılamaz, örneğin \"cba\" yalnızca döner.",
+        "k ≥ 2 iken iki harfin yerini değiştirmek mümkün olur ve bu da herhangi bir sıralamaya götürür; kaydırmayla sınırlı kalınmaz.",
+        "Seçenek arttıkça kısıt azalır, çoğalır; tersi söylenemez."
+      ],
+      "steps": [
+        "k = 1 için hamleler yalnızca bir kaydırma üretir",
+        "k = 1 ise bütün kaydırmaların en küçüğünü al",
+        "k ≥ 2 ise komşu iki harfin yerini değiştirmek mümkün, yani sıralama yapılabilir",
+        "Sıralı hâli döndür"
+      ],
+      "complexity": "O(n) zaman (k = 1 için en küçük kaydırma doğrusal), O(n log n) (k ≥ 2 için sıralama)",
+      "hint": "k = 2 yeterlidir: sıralama için komşu iki harfin yerini değiştirmek gerekir.",
+      "code": [
+        {
+          "kod": "def en_kucuk_dizgi(s, k):\n    if k > 1:\n        return ''.join(sorted(s))",
+          "md": "**Çok seçenek:** ilk iki harften seçim yapılabildiği için komşu harfler yer değiştirebilir; bütün sıralamalar elde edilir."
+        },
+        {
+          "kod": "    n = len(s)\n    en = s",
+          "md": "**Tek seçenek:** yalnızca ilk harfi sona taşımak mümkündür; dizgi sadece döner."
+        },
+        {
+          "kod": "    for i in range(1, n):\n        en = min(en, s[i:] + s[:i])\n    return en",
+          "md": "**Kaydırmalar:** n kaydırmanın en küçüğü seçilir; daha hızlısı için en küçük kaydırma algoritması kullanılır."
+        }
+      ]
+    },
+    {
+      "key": "e3-dongusel-sayi",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Mustafa, bir dizginin n adet döngüsel kaydırmasından kaç tanesinin birbirinden farklı olduğunu soruyor; örneğin \"abab\" için iki tane. Dizgi bir milyon harfe kadar. Kaydırmaları tek tek üretip kümeye atmak çok pahalı. Nasıl çözersin?",
+      "vurgu": [
+        "kaç tanesinin"
+      ],
+      "beklenen": "Beklenen cevap: Önek tablosuyla en küçük periyot. p = n - pi[n - 1] aday periyottur. p, n'yi tam bölüyorsa dizgi p uzunluklu parçanın tekrarından oluşur ve farklı kaydırma sayısı p'dir; bölmüyorsa dizgi periyodik değildir ve n kaydırmanın hepsi farklıdır.",
+      "steps": [
+        "Önek tablosunu çıkar",
+        "p = n - pi[n - 1] hesapla",
+        "p, n'yi tam bölüyorsa p, değilse n döndür"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "Boş dizgi için önce ayrı bir durum düşün.",
+      "code": [
+        {
+          "kod": "def onek(t):\n    pi = [0] * len(t)\n    for i in range(1, len(t)):\n        k = pi[i - 1]\n        while k and t[i] != t[k]:\n            k = pi[k - 1]\n        if t[i] == t[k]:\n            k += 1\n        pi[i] = k\n    return pi",
+          "md": "**Önek tablosu:** her konumda hem önek hem sonek olan en uzun kısa parçanın uzunluğunu verir."
+        },
+        {
+          "kod": "def kac_kaydirma(s):\n    n = len(s)\n    p = n - onek(s)[-1]",
+          "md": "**Aday periyot:** dizginin kendisinden en uzun sınırını çıkarmak, dizginin kendi kendine hizalanması için gereken en küçük kaydırmayı verir."
+        },
+        {
+          "kod": "    return p if n % p == 0 else n",
+          "md": "**Tam bölünme:** periyot dizgiyi tam bölmüyorsa kaydırma dizgiyi döndürmez; bölüyorsa p kaydırmadan sonra aynı dizgi gelir."
+        }
+      ]
+    },
+    {
+      "key": "e3-sonek-dizisi-fikir",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit, \"sonek dizisi\" kavramını ilk kez duyuyor. Bir dizginin sonek dizisi tam olarak nedir ve neden işe yarar?",
+      "vurgu": [
+        "sonek dizisi"
+      ],
+      "choices": [
+        "Soneklerin başlangıç konumlarını sonekler sözlük sırasına dizen tablodur; aynı önekliler yan yana gelir",
+        "Dizginin bütün alt dizgilerinin uzunluğa göre sıralanmış listesidir; kısa olanlar başa gelir ve arama bu sıraya göre yapılır",
+        "Sonekleri uzunluk sırasına göre, kısa olan önce olacak biçimde dizen ve konumları saklayan bir tablodur",
+        "Dizginin harflerini sıralayıp her harfin ilk geçtiği konumu tutan bir tablodur ve arama bu tabloda yapılır"
+      ],
+      "why": [
+        "Alt dizgiler sonek sayısından çok fazladır ve uzunluk sırası ortak önekleri komşu yapmaz.",
+        "Uzunluk sırası ortak önekleri yan yana getirmez; sözlük sırası bunu sağlar.",
+        "Harf tablosu yalnızca tek harfleri ilgilendirir; uzun ortak parçaları göstermez."
+      ],
+      "steps": [
+        "Dizginin tüm soneklerini düşün",
+        "Sonekleri sözlük sırasına diz",
+        "Konumları sakla; ortak öneklerle başlayanlar komşu olur"
+      ],
+      "complexity": "Basit kuruluş O(n² log n), gelişmiş kuruluş O(n log n)",
+      "hint": "Gerçek uygulamalarda sıralama, karşılaştırma yerine ikiye katlama ile yapılır.",
+      "code": [
+        {
+          "kod": "def sonek_dizisi(s):\n    n = len(s)",
+          "md": "**Uzunluk:** n sonek vardır, her konumdan bir tane."
+        },
+        {
+          "kod": "    sonekler = [(s[i:], i) for i in range(n)]\n    sonekler.sort()",
+          "md": "**Sıralama:** soneklerin kendisi sözlük sırasına dizilir; eşitlik olmaz çünkü uzunlukları farklıdır."
+        },
+        {
+          "kod": "    return [i for _, i in sonekler]",
+          "md": "**Konumlar:** yalnızca başlangıç konumları saklanır; sonek metni gerektiğinde dilimle alınır."
+        }
+      ],
+      "devam": "e3-farkli-alt-dizgi"
+    },
+    {
+      "key": "e3-farkli-alt-dizgi",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Furkan elindeki bir dizginin içindeki FARKLI alt dizgilerin sayısını soruyor; aynı metni veren farklı konumlar tek sayılır. Dizgi yüz bin harfe kadar; alt dizgileri kümeye atmak mümkün değil. Sonek dizisini kurduktan sonra nasıl hesaplarsın?",
+      "vurgu": [
+        "FARKLI alt dizgilerin"
+      ],
+      "beklenen": "Beklenen cevap: Sonek dizisi ve komşu soneklerin ortak önek uzunluğu. Her sonekten çıkan alt dizgiler öneklerdir, toplam n · (n + 1) / 2 tanedir. Sıralı komşu iki sonek arasındaki ortak önek uzunluğu kadar önek bir önceki sonekte zaten sayılmıştır. Cevap, n(n + 1)/2 eksi komşu ortak önek uzunluklarının toplamıdır.",
+      "steps": [
+        "Sonek dizisini kur",
+        "Komşu soneklerin ortak önek uzunluklarını bul",
+        "Toplam alt dizgi sayısından bunların toplamını çıkar"
+      ],
+      "complexity": "O(n log n) zaman (sonek dizisi ve LCP doğrusal ya da log'lu kurulursa)",
+      "hint": "Sıralı olmayan sonekler arasında ortak önek bu şekilde hesaplanamaz.",
+      "code": [
+        {
+          "kod": "def farkli(s):\n    n = len(s)\n    sa = sorted(range(n), key=lambda i: s[i:])\n    toplam = n * (n + 1) // 2",
+          "md": "**Hazırlık:** her sonek n - i tane önek verir; hepsini sayınca n(n + 1)/2 eder. Sıralama burada basit tutulmuştur."
+        },
+        {
+          "kod": "    for a, b in zip(sa, sa[1:]):\n        h = 0\n        while a + h < n and b + h < n and s[a + h] == s[b + h]:\n            h += 1",
+          "md": "**Ortak önek:** sıralı komşu iki sonekin ortak başlangıcı bulunur; Kasai yöntemiyle bu iş doğrusal olur."
+        },
+        {
+          "kod": "        toplam -= h\n    return toplam",
+          "md": "**Çıkarma:** ortak başlangıçtaki önekler bir önceki sonek tarafından zaten sayılmıştır."
+        }
+      ]
+    },
+    {
+      "key": "e3-kasai-azalt",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes, sonek dizisini çıkardıktan sonra sıralı komşu sonekler arasındaki ortak önek uzunluklarını doğrusal sürede bulan Kasai yöntemini inceliyor. Yöntem soneği konum sırasıyla gezip önceki ortak uzunluğu yalnızca bir azaltarak devam ediyor. Bu neden doğrudur ve neden hızlıdır?",
+      "vurgu": [
+        "yalnızca bir azaltarak"
+      ],
+      "choices": [
+        "s[i:] soneği komşusuyla h harf ortaksa s[i + 1:] soneği komşusuyla en az h - 1 harf ortaktır; h toplamda en çok 2n kez değişir",
+        "Her sonek ötekilerden bağımsızdır; azaltmak yalnızca taşmayı önler ve sonuç her konumda yine sıfırdan başlanarak bulunur",
+        "Ortak uzunluk konum ilerledikçe hep büyür, bu yüzden bir azaltıp devam etmek sonucu her zaman büyütür ve karşılaştırma yapılmaz",
+        "Komşu soneklerin ortak uzunluğu her zaman bir önceki konumdakiyle aynıdır, bu yüzden hiç karşılaştırma yapmadan kopyalamak yeter"
+      ],
+      "why": [
+        "Soneklerin sıralamadaki komşuları değişse de ortak başlangıç bir harf kısalarak sürer; bağımsız değildir ve sıfırdan başlamak gereksiz yere pahalıdır.",
+        "Ortak uzunluk konum ilerledikçe düzensiz iner ve çıkar; hep büyümez.",
+        "Uzunluk komşudan komşuya değişir; kopyalamak yanlış değerler verir."
+      ],
+      "steps": [
+        "Sonek sıralamasını (rank) tersle",
+        "Konumları sırayla gez; komşuyla ortak uzunluğu h'den başlat",
+        "Eşit oldukça h'yi büyüt",
+        "Bir sonraki konuma h - 1 ile geç"
+      ],
+      "complexity": "O(n) zaman",
+      "hint": "En ilk sırada olan sonekin komşusu olmadığı için h sıfırlanır.",
+      "code": [
+        {
+          "kod": "def kasai(s, sa):\n    n = len(s)\n    rank = [0] * n\n    for r, p in enumerate(sa):\n        rank[p] = r\n    lcp = [0] * n\n    h = 0",
+          "md": "**Sıra tablosu:** her konumun sıralamadaki yeri; lcp[r], sa[r] ile sa[r - 1] arasındaki ortak uzunluktur."
+        },
+        {
+          "kod": "    for i in range(n):\n        if rank[i] > 0:\n            j = sa[rank[i] - 1]\n            while i + h < n and j + h < n and s[i + h] == s[j + h]:\n                h += 1\n            lcp[rank[i]] = h",
+          "md": "**Genişlet:** komşu sonekle h'den itibaren karşılaştırılır; yalnızca ilerleme gerektiğinde harf bakılır."
+        },
+        {
+          "kod": "            if h > 0:\n                h -= 1\n        else:\n            h = 0\n    return lcp",
+          "md": "**Bir azalt:** bir sonraki sonek ilk harfi kaybettiği için ortak uzunluk en çok bir azalır; h toplamda doğrusal kez hareket eder."
+        }
+      ]
+    },
+    {
+      "key": "e3-tekrar-sonek",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan, bir dizginin içinde en az iki yerde geçen (çakışma serbest) en uzun alt dizgiyi sonek dizisi ve komşu soneklerin ortak önek uzunluklarıyla bulmak istiyor. Cevap nasıl okunur?",
+      "vurgu": [
+        "en az iki yerde"
+      ],
+      "choices": [
+        "Komşu sonekler arasındaki ortak önek uzunluklarının en büyüğü uzunluğu verir; o iki soneğin ortak başlangıcı cevaptır",
+        "Sonek dizisindeki ilk ve son sonekin ortak başlangıcına bakmak; uçtaki sonekler en benzer olanlardır",
+        "En uzun soneği alıp kendisinden bir harf kısa olan sonekle ortak başlangıcını bulmak ve sonucu bununla vermek",
+        "Her sonekin tersini sıralayıp bu sıradaki en uzun ortak sonu aramak, çünkü ortak başlangıç yerine ortak son yeterlidir"
+      ],
+      "why": [
+        "Sıralamada uçlardaki sonekler birbirine en çok benzeyen değil, en uzak olanlardır.",
+        "İki ardışık sonek yalnızca bir harf farkıyla sıralamada komşu olmaz; ortak başlangıçları da genelde kısadır.",
+        "Ters sonekler yeni bir sıralama kurar ve cevaba doğrudan götürmez; ortak başlangıç gereklidir."
+      ],
+      "steps": [
+        "Sonek dizisini kur",
+        "Komşu soneklerin ortak önek uzunluklarını hesapla",
+        "En büyüğünü ve bulunduğu soneği seç"
+      ],
+      "complexity": "O(n log n) zaman",
+      "hint": "Çakışmasız tekrar isteniyorsa ortak uzunluk konum farkıyla sınırlanır.",
+      "code": [
+        {
+          "kod": "def en_uzun_tekrar(s):\n    n = len(s)\n    sa = sorted(range(n), key=lambda i: s[i:])\n    en = ''",
+          "md": "**Sıralama:** en uzun tekrar eden parça sıralamada yan yana düşen iki sonekin ortak başlangıcıdır."
+        },
+        {
+          "kod": "    for a, b in zip(sa, sa[1:]):\n        h = 0\n        while a + h < n and b + h < n and s[a + h] == s[b + h]:\n            h += 1",
+          "md": "**Komşu karşılaştırma:** iki soneğin ortak başlangıç uzunluğu bulunur; sıralı olmayan çiftleri taramak gerekmez."
+        },
+        {
+          "kod": "        if h > len(en):\n            en = s[a:a + h]\n    return en",
+          "md": "**En iyi:** en uzun ortak başlangıç saklanır; çakışan konumlar da kabul edilir."
+        }
+      ]
+    },
+    {
+      "key": "e3-aho-fikir",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal bir metinde yüz tane yasaklı kelimeyi aynı anda aramak istiyor. Her kelime için metni baştan sona ayrı tarama çok yavaş kalıyor. Aho-Corasick fikri tam olarak neyi değiştirir?",
+      "vurgu": [
+        "yüz tane yasaklı kelimeyi"
+      ],
+      "choices": [
+        "Kelimeleri tek önek ağacında toplar, uyuşmazlıkta hata bağıyla atlar; metin tek geçişte taranır",
+        "Her kelime için ayrı bir KMP tablosu kurup metni her tabloyla ayrı geçmek; her kelime hızlı arandığı için toplam süre de azalır",
+        "Kelimeleri sıralayıp metindeki her pencere için sıralı listede ikili arama yapmak; böylece kelime sayısı süreyi etkilemez",
+        "Metnin sonek ağacını kurup her kelimeyi bu ağaçta tek tek aramak; bu yöntem kelime sayısıyla orantılı süre harcar"
+      ],
+      "why": [
+        "Her kelime için metni baştan sona taramak, kelime sayısı kadar geçiş demektir; asıl yavaşlık buradadır.",
+        "Pencereler farklı uzunluktaki kelimelerle uyuşmaz ve ikili arama bunu çözmez.",
+        "Sonek ağacı da geçerli bir araçtır ama bu soru kelimeleri ağaca koyup metni tek geçişte taramayı sorar."
+      ],
+      "steps": [
+        "Bütün kelimelerle önek ağacı kur",
+        "Genişlik öncelikli sırayla hata bağlarını bağla",
+        "Metni tek geçişte tara, her adımda ağaçta ilerle ya da hata bağına dön"
+      ],
+      "complexity": "O(toplam kelime uzunluğu + metin + eşleşme sayısı)",
+      "hint": "KMP'nin birden çok kelimeye genellemesi olarak düşünülebilir.",
+      "code": [
+        {
+          "kod": "def kur(desenler):\n    gec, fail, bit = [{}], [0], [[]]\n    for d in desenler:\n        v = 0\n        for c in d:\n            if c not in gec[v]:\n                gec.append({})\n                fail.append(0)\n                bit.append([])\n                gec[v][c] = len(gec) - 1\n            v = gec[v][c]\n        bit[v].append(d)",
+          "md": "**Önek ağacı:** ortak başlangıçlı kelimeler aynı yolu paylaşır; kelimenin bittiği düğüm işaretlenir."
+        },
+        {
+          "kod": "    from collections import deque\n    q = deque(gec[0].values())\n    while q:\n        u = q.popleft()\n        for c, v in gec[u].items():\n            f = fail[u]\n            while f and c not in gec[f]:\n                f = fail[f]\n            fail[v] = gec[f].get(c, 0)\n            bit[v] = bit[v] + bit[fail[v]]\n            q.append(v)\n    return gec, fail, bit",
+          "md": "**Hata bağları:** genişlik öncelikli sırayla, her düğümün bağı ebeveyninin bağ zincirinde aynı harfli ilk düğümdür; bitiş listeleri de bağdan aktarılır."
+        },
+        {
+          "kod": "def tara(metin, gec, fail, bit):\n    v = 0\n    sonuc = []\n    for i, c in enumerate(metin):\n        while v and c not in gec[v]:\n            v = fail[v]\n        v = gec[v].get(c, 0)\n        for d in bit[v]:\n            sonuc.append((i - len(d) + 1, d))\n    return sonuc",
+          "md": "**Tek geçiş:** uyuşmazlıkta hata bağına dönülür, metin imleci geri gitmez; her düğümdeki bitiş listesi eşleşmeleri verir."
+        }
+      ],
+      "devam": "e3-yasakli-kelime"
+    },
+    {
+      "key": "e3-yasakli-kelime",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Mustafa Enes bir metindeki yasaklı kelimelerin geçtiği bütün yerleri yıldız karakterine çevirecek (çakışan ya da iç içe geçen yasaklı kelimelerin kapsadığı harflerin hepsi yıldız olacak). Metin bir milyon harf, yasaklı kelimelerin toplam uzunluğu yüz bin. Nasıl çözersin?",
+      "vurgu": [
+        "bütün yerleri yıldız"
+      ],
+      "beklenen": "Beklenen cevap: Aho-Corasick. Yasaklı kelimelerden önek ağacı ve hata bağlarını kurarım; her düğümde, o düğümde ya da hata zincirinde biten en uzun kelimenin uzunluğunu saklarım. Metni tek geçişte tararken her konumda bu uzunluk sıfırdan büyükse kapsadığı aralığı bir fark dizisiyle işaretlerim. Sonunda fark dizisinin toplamı pozitif olan yerler yıldız olur.",
+      "steps": [
+        "Yasaklı kelimelerden önek ağacı ve hata bağlarını kur",
+        "Her düğümde zincirdeki en uzun bitiş uzunluğunu sakla",
+        "Tararken her eşleşmenin aralığını fark dizisine işle",
+        "Önek toplamı pozitif olan yerleri yıldızla"
+      ],
+      "complexity": "O(toplam kelime uzunluğu + metin uzunluğu)",
+      "hint": "Aralıkları tek tek işaretlemek en kötü durumda kareye çıkar; fark dizisi bunu önler.",
+      "code": [
+        {
+          "kod": "def sansur(metin, yasak):\n    gec, fail, uz = [{}], [0], [0]\n    for d in yasak:\n        v = 0\n        for c in d:\n            if c not in gec[v]:\n                gec.append({})\n                fail.append(0)\n                uz.append(0)\n                gec[v][c] = len(gec) - 1\n            v = gec[v][c]\n        uz[v] = len(d)",
+          "md": "**Önek ağacı:** kelimenin bittiği düğüm, kelimenin uzunluğunu saklar."
+        },
+        {
+          "kod": "    from collections import deque\n    q = deque(gec[0].values())\n    while q:\n        u = q.popleft()\n        for c, v in gec[u].items():\n            f = fail[u]\n            while f and c not in gec[f]:\n                f = fail[f]\n            fail[v] = gec[f].get(c, 0)\n            uz[v] = max(uz[v], uz[fail[v]])\n            q.append(v)",
+          "md": "**Hata bağları:** genişlik öncelikli kurulur; düğüm, zincirdeki daha kısa kelimelerin de içinde olduğundan en uzun bitişi devralır."
+        },
+        {
+          "kod": "    fark = [0] * (len(metin) + 1)\n    v = 0\n    for i, c in enumerate(metin):\n        while v and c not in gec[v]:\n            v = fail[v]\n        v = gec[v].get(c, 0)\n        if uz[v]:\n            fark[i - uz[v] + 1] += 1\n            fark[i + 1] -= 1",
+          "md": "**Tarama:** her konumda biten en uzun yasaklı kelimenin aralığı fark dizisine işlenir; daha kısa kelimeler zaten bu aralığın içindedir."
+        },
+        {
+          "kod": "    sonuc = []\n    toplam = 0\n    for i, c in enumerate(metin):\n        toplam += fark[i]\n        sonuc.append('*' if toplam > 0 else c)\n    return ''.join(sonuc)",
+          "md": "**Yıldızlama:** önek toplamı pozitifse konum en az bir yasaklı kelimeyle kapsanmıştır."
+        }
+      ]
+    },
+    {
+      "key": "e3-karakter-akisi",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan, harfleri tek tek gelen bir akışta her yeni harften sonra \"akışın son harfleri, listedeki kelimelerden biriyle bitiyor mu\" sorusunu yanıtlayacak. Kelimeler baştan bilinir, akış çok uzundur. Hangi yapı uygundur?",
+      "vurgu": [
+        "son harfleri"
+      ],
+      "choices": [
+        "Kelimeleri tersine önek ağacına koymak; son harflerden geriye yürümek, en uzun kelime kadar harf tutmak",
+        "Gelen bütün akışı saklayıp her sorguda kelimeleri baştan sona akışın içinde aramak; bellek yeterlidir",
+        "Kelimeleri olduğu gibi önek ağacına koyup akışın ilk harfinden itibaren ilerlemek ve akış boyunca durumu korumak",
+        "Yalnızca gelen son harfi kelimelerin son harfleriyle karşılaştırmak; uyuşan olursa doğru dönmek"
+      ],
+      "why": [
+        "Akış büyüdükçe her sorgu pahalanır; yalnızca en uzun kelimeye yetecek harf tutulur.",
+        "Önek ağacında yürümek akışın başına bağlıdır; sorular ise akışın sonu için sorulur.",
+        "Yalnızca son harf eşleşmesi kelimenin tamamını doğrulamaz."
+      ],
+      "steps": [
+        "Kelimeleri tersine çevirip ağaca koy",
+        "Son en uzun kelime uzunluğu kadar harfi tut",
+        "Her harften sonra en son harften geriye doğru ağaçta yürü",
+        "Bitiş işaretine ulaşırsan doğru dön"
+      ],
+      "complexity": "Sorgu başına O(en uzun kelime)",
+      "hint": "Kelimeleri ters çevirmek, akışın sonunu ağacın köküne getirir.",
+      "code": [
+        {
+          "kod": "from collections import deque\nclass Akis:\n    def __init__(self, kelimeler):\n        self.kok = {}\n        self.uz = max(map(len, kelimeler))\n        self.son = deque(maxlen=self.uz)",
+          "md": "**Hazırlık:** akıştan yalnızca en uzun kelime kadar son harf tutulur; eskisi kendiliğinden düşer."
+        },
+        {
+          "kod": "        for w in kelimeler:\n            d = self.kok\n            for c in reversed(w):\n                d = d.setdefault(c, {})\n            d['$'] = True",
+          "md": "**Ters ağaç:** kelimeler sondan başa eklenir; akışın son harfi ağacın kökünden başlayan yolun ilk adımı olur."
+        },
+        {
+          "kod": "    def sorgu(self, c):\n        self.son.append(c)\n        d = self.kok\n        for x in reversed(self.son):\n            d = d.get(x)\n            if d is None:\n                return False\n            if '$' in d:\n                return True\n        return False",
+          "md": "**Sorgu:** son harften geriye yürünür; bir bitiş işaretine rastlanırsa o kelime akışın sonuyla eşleşmiştir."
+        }
+      ]
+    },
+    {
+      "key": "e3-hata-bagi",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan Aho-Corasick'te hata bağlarını düğümlerin ağaca eklenme sırasıyla kuruyor ve bazı girdilerde bağlar yanlış çıkıyor. Bir çocuğun bağını, ebeveyninin bağ zincirinde aynı harfi taşıyan düğümden bulmaya çalışıyor. Düzeltme nedir?",
+      "vurgu": [
+        "eklenme sırasıyla"
+      ],
+      "choices": [
+        "Düğümleri derinliğe göre genişlik öncelikli sırayla işlemek; çocuğun bağı ebeveyninin bağ zincirindeki aynı harfli ilk düğüm olur",
+        "Her düğümün bağını doğrudan kökün aynı harfle başlayan çocuğuna vermek; böylece zincir hiç gezilmez ve sıra önemsiz olur",
+        "Bağı yalnızca derinliği bir olan düğümler için kurmak, daha derin düğümlerin bağını boş bırakıp aramada kökten başlamak",
+        "Bağları ağaca ekleme sırasının tersiyle kurmak; son eklenen desen önce işlendiğinde zincir kendiliğinden oturur ve sonuç doğru olur"
+      ],
+      "why": [
+        "Bu yöntem derin düğümlerde daha uzun bir sonek eşleşmesi varsa onu kaçırır.",
+        "Bağsız düğümlerde uyuşmazlıkta kökten başlamak, uzun kısmi eşleşmeleri atar ve bazı eşleşmeler kaçar.",
+        "Ters sıra da ebeveyni hazır olmayan düğümler üretir; ebeveynin bağı önce bulunmuş olmalıdır."
+      ],
+      "steps": [
+        "Kök çocuklarının bağı köktür",
+        "Genişlik öncelikli sırayla düğümü çıkar",
+        "Çocuk için ebeveynin bağından başlayıp aynı harfi arayarak zincirde gerile",
+        "Bulunan düğüm çocuğun bağıdır"
+      ],
+      "complexity": "O(toplam kelime uzunluğu · alfabe) ya da O(toplam)",
+      "hint": "Sıra derinliğe göre olmalıdır; ebeveynin bağı çocuktan önce hazır olur.",
+      "code": [
+        {
+          "kod": "def hata_baglari(gec):\n    from collections import deque\n    fail = [0] * len(gec)\n    q = deque(gec[0].values())",
+          "md": "**Başlangıç:** kökün çocuklarının bağı köktür; sıra bunlarla başlar."
+        },
+        {
+          "kod": "    while q:\n        u = q.popleft()\n        for c, v in gec[u].items():\n            f = fail[u]\n            while f and c not in gec[f]:\n                f = fail[f]",
+          "md": "**Zincir:** çocuğun bağı için ebeveynin bağından başlanır; ebeveyn daha sığ olduğundan bağı daha önce kurulmuştur."
+        },
+        {
+          "kod": "            fail[v] = gec[f].get(c, 0)\n            q.append(v)\n    return fail",
+          "md": "**Bağ:** aynı harfle devam eden düğüm bulunursa bağ odur, yoksa kökte kalınır."
+        }
+      ]
+    },
+    {
+      "key": "e3-cikti-baglantisi",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes'in desenleri \"he\", \"she\", \"his\", \"hers\" ve metni \"ushers\". Aho-Corasick taramasında \"she\" düğümüne varıldığında \"he\" de bulunmuş sayılmalı; ama düğüm yalnızca \"she\" desenini bitiriyor ve \"he\" kaçıyor. Bu sorun nasıl çözülür?",
+      "vurgu": [
+        "\"he\" kaçıyor"
+      ],
+      "choices": [
+        "Her düğümde hata zincirindeki ilk desen bitiren düğüme çıktı bağı tutup eşleşmede bu bağları izlemek",
+        "Yalnızca düğümün kendi desenini bildirmek, çünkü iç içe duran desenler ağaçta başka bir yoldan zaten ayrıca bulunur ve kaçmaz",
+        "Metni her desen için ayrı ayrı baştan taramak, böylece iç içe desenler sorun olmaktan çıkar ve ağaca gerek kalmaz",
+        "Yalnızca en uzun deseni bildirip daha kısa olanları yok saymak, çünkü uzun desen kısa olanları kapsar ve aynı bilgiyi taşır"
+      ],
+      "why": [
+        "\"ushers\" metninde \"he\" ayrı bir yol izlemez; \"she\" yolundan geçerken zaten bitmiş olur ve ayrı bulunmaz.",
+        "Bu, Aho-Corasick'in temel kazancını yok eder ve süre desen sayısıyla katlanır.",
+        "Kısa desenin bulunduğu bilgisi de istenir; atlamak eksik sonuç verir."
+      ],
+      "steps": [
+        "Her düğümün hata zincirinde ilk desen bitiren düğümü bul",
+        "Bunu çıktı bağı olarak sakla",
+        "Eşleşmede düğümden başlayıp çıktı bağlarını izleyerek hepsini bildir"
+      ],
+      "complexity": "O(toplam desen + metin + eşleşme sayısı)",
+      "hint": "Çıktı bağı olmadan zincirin her düğümüne bakmak, eşleşme sayısından bağımsız olarak yavaşlık yaratabilir.",
+      "code": [
+        {
+          "kod": "def kur(desenler):\n    gec, fail, bit = [{}], [0], [None]\n    for d in desenler:\n        v = 0\n        for c in d:\n            if c not in gec[v]:\n                gec.append({})\n                fail.append(0)\n                bit.append(None)\n                gec[v][c] = len(gec) - 1\n            v = gec[v][c]\n        bit[v] = d",
+          "md": "**Ağaç:** desenin bittiği düğüme desen yazılır; diğer düğümlerde boştur."
+        },
+        {
+          "kod": "    uzak = [0] * len(gec)\n    from collections import deque\n    q = deque(gec[0].values())\n    while q:\n        u = q.popleft()\n        for c, v in gec[u].items():\n            f = fail[u]\n            while f and c not in gec[f]:\n                f = fail[f]\n            fail[v] = gec[f].get(c, 0)\n            uzak[v] = fail[v] if bit[fail[v]] else uzak[fail[v]]\n            q.append(v)",
+          "md": "**Çıktı bağı:** hata bağı desen bitiriyorsa bağ odur, bitirmiyorsa onun çıktı bağı devralınır; böylece zincirde yalnızca desen bitirenler bağlanır."
+        },
+        {
+          "kod": "    return gec, fail, bit, uzak\ndef tara(metin, gec, fail, bit, uzak):\n    v = 0\n    sonuc = []\n    for i, c in enumerate(metin):\n        while v and c not in gec[v]:\n            v = fail[v]\n        v = gec[v].get(c, 0)\n        u = v if bit[v] else uzak[v]",
+          "md": "**Başlangıç düğümü:** mevcut düğüm desen bitiriyorsa oradan, bitirmiyorsa çıktı bağından başlanır."
+        },
+        {
+          "kod": "        while u:\n            sonuc.append((i - len(bit[u]) + 1, bit[u]))\n            u = uzak[u]\n    return sonuc",
+          "md": "**Zincirle bildirim:** iç içe bütün desenler çıktı bağlarıyla sırayla bildirilir."
+        }
+      ]
+    },
+    {
+      "key": "e3-dizgi-birlestirme",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal'in programı yüz bin küçük parçayı bir değişmez dizgiye art arda += ile ekleyerek tek metin oluşturuyor. Süre beklenenden çok uzun. Neden ve nasıl düzeltilir?",
+      "vurgu": [
+        "+= ile ekleyerek"
+      ],
+      "choices": [
+        "Her += yeni bir dizgi kopyası üretir; parçaları listede toplayıp sonda tek seferde join ile birleştirmek",
+        "Her += yalnızca yeni parçayı sona yazar, yavaşlık başka yerdedir; birleştirme sırasını değiştirmek yeterlidir ve bir kopya olmaz",
+        "Parçaları sondan başa doğru eklemek; bu sırada kopyalama yapılmaz ve toplam süre kendiliğinden doğrusal hâle gelir",
+        "Her parçayı eklemeden önce dizgiyi sıkıştırıp sonra açmak, böylece her adımda kopyalanan miktar küçülür ve süre azalır"
+      ],
+      "why": [
+        "Değişmez dizgide ekleme her seferinde yeni bir dizgi doğurur; yavaşlık tam bu yüzden başlar.",
+        "Sondan başa ya da baştan sona eklemek kopya miktarını değiştirmez; yeni dizgi hep yaratılır.",
+        "Sıkıştırıp açmak ek iş getirir ve birleştirme maliyetini çözmez."
+      ],
+      "steps": [
+        "Parçaları bir listeye ekle",
+        "Döngü sonrasında tek join çağrısı yap",
+        "Her parça yalnızca bir kez kopyalanır"
+      ],
+      "complexity": "O(toplam uzunluk) zaman",
+      "hint": "Kimi çalıştırıcılar += işlemini yerinde uzatabilir ama bu güvence değildir.",
+      "code": [
+        {
+          "kod": "def birlestir(parcalar):\n    liste = []",
+          "md": "**Liste:** parçalar kopyalanmadan referansla tutulur."
+        },
+        {
+          "kod": "    for p in parcalar:\n        liste.append(p)",
+          "md": "**Ekleme:** listeye eklemek ortalama sabit zamanlıdır, dizgi kopyası doğmaz."
+        },
+        {
+          "kod": "    return ''.join(liste)",
+          "md": "**Tek birleştirme:** join önce toplam uzunluğu bulur, sonra bir kez yer ayırıp bütün parçaları yerleştirir."
+        }
+      ],
+      "devam": "e3-toplam-maliyet"
+    },
+    {
+      "key": "e3-toplam-maliyet",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Aynı programda her parça tek harf ve n parça var; metin değişmez dizgilerle, her adımda += kullanılarak oluşturuluyor ve her += işlemi o ana kadarki dizgiyi kopyalıyor. Toplamda yaklaşık kaç harf kopyalanır?",
+      "vurgu": [
+        "her += işlemi"
+      ],
+      "choices": [
+        "Yaklaşık 1 + 2 + ... + n, yani n² / 2 harf; süre n'nin karesiyle büyür",
+        "Yaklaşık n harf, çünkü her ekleme yalnızca yeni gelen harfi yazar; süre n ile orantılıdır ve fark edilmez",
+        "Yaklaşık n · log n harf, çünkü dizgi uzunluğu her adımda ikiye katlanır ve kopya miktarı buna göre büyür",
+        "Yaklaşık n harf kopyalanır ama bellekte aynı anda n² harf tutulur; süre doğrusal, bellek kare olur"
+      ],
+      "why": [
+        "Her adımda yalnızca yeni harf değil, o ana kadarki dizginin tamamı kopyalanır.",
+        "Uzunluk her adımda bir artar, ikiye katlanmaz.",
+        "Eski dizgiler kopyadan sonra bırakılır; bellek kare olmaz ama kopya miktarı kare olur."
+      ],
+      "steps": [
+        "i. adımda i harf kopyalanır",
+        "Toplam 1 + 2 + ... + n",
+        "Bu toplam n² / 2'ye yakındır"
+      ],
+      "complexity": "O(n²) zaman, join ile O(n)",
+      "hint": "n = 100000 için bu yaklaşık beş milyar harftir.",
+      "code": [
+        {
+          "kod": "def kopya_maliyeti(parcalar):\n    toplam = 0\n    uzunluk = 0",
+          "md": "**Sayaçlar:** o ana kadarki uzunluk ve toplam kopyalanan harf tutulur."
+        },
+        {
+          "kod": "    for p in parcalar:\n        uzunluk += len(p)\n        toplam += uzunluk",
+          "md": "**Her adım:** yeni dizgi uzunluğu kadar harf yazılır, çünkü eski içerik de kopyalanır."
+        },
+        {
+          "kod": "    return toplam",
+          "md": "**Sonuç:** 1 harflik n parça için n(n + 1)/2 çıkar; join'de bu sayı yalnızca toplam uzunluktur."
+        }
+      ]
+    },
+    {
+      "key": "e3-satir-biriktirme",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Sabit, bir milyon günlük satırı üreten bir döngü yazıyor ve çıktıyı tek bir dizgi olarak döndürmesi gerekiyor. += ile ekleyen sürüm bazı çalıştırıcılarda çok yavaş kalıyor; bazılarında ise hızlı görünüyor. Bunun nedeni ne ve neyi tercih etmeli?",
+      "vurgu": [
+        "bazılarında ise hızlı"
+      ],
+      "beklenen": "Beklenen cevap: Dizgiler değişmezdir, += her adımda yeni dizgi ve kopya doğurur; toplam süre kare olur. Bazı çalıştırıcılar (örneğin tek referanslı dizgilerde) bunu yerinde uzatarak gizler ama bu güvence değildir ve başka yerleşimlerde bozulur. Güvenli yol, satırları listede toplayıp sonda join ile birleştirmek ya da bir yazıcı tamponuna (StringIO) yazmaktır. O(toplam uzunluk).",
+      "steps": [
+        "+= her adımda dizgi kopyalar, kare zaman",
+        "Kimi çalıştırıcılar bunu yerinde uzatır ama garanti yoktur",
+        "Listede topla ve sonda join et ya da tampon kullan"
+      ],
+      "complexity": "O(toplam uzunluk) zaman",
+      "hint": "Satırlar zaten bir listede ise '\\n'.join(liste) aynı işi görür.",
+      "code": [
+        {
+          "kod": "import io\ndef gunluk(satirlar):\n    tampon = io.StringIO()",
+          "md": "**Tampon:** bellekte büyüyen bir yazıcıdır; her yazma sona eklenir, eski içerik kopyalanmaz."
+        },
+        {
+          "kod": "    for s in satirlar:\n        tampon.write(s)\n        tampon.write('\\n')",
+          "md": "**Yazma:** satır ve satır sonu, tampona eklenir; her işlem ortalama sabit zamanlıdır."
+        },
+        {
+          "kod": "    return tampon.getvalue()",
+          "md": "**Teslim:** tek seferde bütün içerik bir dizgi olarak alınır."
+        }
+      ]
+    },
+    {
+      "key": "e3-en-cok-tekrar",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit, s metninde w kelimesinin art arda bitişik yazılmış hâlinin (w, w w, w w w, ...) bir alt dizgi olarak en çok kaç kez tekrar edebildiğini bilmek istiyor. Metin ve kelime kısa. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "art arda bitişik"
+      ],
+      "choices": [
+        "w'yu k kez art arda yazıp s içinde aramak; bulunduğu sürece k'yı artırmak, son başarılı k cevaptır",
+        "s içinde w'nin toplam kaç kez geçtiğini sayıp doğrudan cevap vermek; bitişik olup olmadığına bakmak gerekmez",
+        "w'yu s'nin uzunluğu kadar art arda yazıp s'nin bu uzun dizgide geçip geçmediğine bakmak ve sonucu ona göre vermek",
+        "w'nin ilk geçtiği konumdan sonrasını ayırıp geri kalan kısımda aynı işlemi bir kez daha yapmak ve sonucu toplamak"
+      ],
+      "why": [
+        "Toplam geçiş sayısı, bitişik tekrar sayısından büyük olabilir; \"ab x ab\" örneği ikisini ayırır.",
+        "Uzun yazılmış dizginin s'nin içinde geçmesi imkânsızdır; yönü ters kurulmuş olur.",
+        "Aralarda başka harfler olan geçişler toplanır ve bitişik tekrar sayısı bozulur."
+      ],
+      "steps": [
+        "k = 0",
+        "w'nin (k + 1) katını s içinde ara",
+        "Bulunuyorsa k'yı artır",
+        "Bulunmayınca k'yı döndür"
+      ],
+      "complexity": "O(|s| · k) zaman",
+      "hint": "Tekrar sayısı k için dizgi bulunamıyorsa k + 1 için de bulunamaz.",
+      "code": [
+        {
+          "kod": "def en_cok(s, w):\n    k = 0",
+          "md": "**Sayaç:** bitişik tekrar sayısı sıfırdan başlar."
+        },
+        {
+          "kod": "    while w * (k + 1) in s:\n        k += 1",
+          "md": "**Deneme:** k + 1 kez yazılmış hâl s'nin içinde bulunuyorsa k + 1 mümkündür; bir kez bulunamayınca daha uzunu da bulunamaz."
+        },
+        {
+          "kod": "    return k",
+          "md": "**Sonuç:** son başarılı k cevaptır; hiç bulunamazsa sıfırdır."
+        }
+      ]
+    },
+    {
+      "key": "e3-ortak-onek",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan'ın elinde bir dizgi listesi var ve hepsinin ortak başlangıcı olan en uzun parçayı istiyor. Liste büyük, her dizgi uzun. Hangi yaklaşım hem kısa hem etkilidir?",
+      "vurgu": [
+        "ortak başlangıcı"
+      ],
+      "choices": [
+        "Sözlük sırasına göre en küçük ve en büyük dizgiyi bulup yalnızca bu ikisinin ortak başlangıcını almak",
+        "İlk iki dizginin ortak başlangıcını bulup kalan dizgilere hiç bakmamak, çünkü sonuç bu ikiliye bağlıdır ve ötekiler etkilemez",
+        "Bütün dizgileri art arda birleştirip içinde en sık tekrar eden başlangıç parçasını bulmak ve onu sonuç saymak",
+        "En kısa dizginin tamamını cevap saymak, çünkü ortak başlangıç en fazla onun kadar uzun olabilir ve hep ona eşittir"
+      ],
+      "why": [
+        "Üçüncü ya da sonraki dizgi başlangıcı daha kısa tutabilir; hepsine bakılmalıdır.",
+        "Birleştirilmiş dizginin sık tekrar eden başlangıcı, dizgilerin ortak başlangıcıyla ilgisizdir.",
+        "En kısa dizgi ortak başlangıç olmak zorunda değildir; ilk harfler farklı olabilir."
+      ],
+      "steps": [
+        "En küçük ve en büyük dizgiyi bul",
+        "İkisini harf harf karşılaştır",
+        "İlk farkta dur, buraya kadar olan parçayı döndür"
+      ],
+      "complexity": "O(toplam uzunluk) zaman",
+      "hint": "Sıralı listede ortak başlangıç, uçların ortak başlangıcına eşittir.",
+      "code": [
+        {
+          "kod": "def ortak(k):\n    if not k:\n        return ''",
+          "md": "**Boş liste:** ortak başlangıç boştur."
+        },
+        {
+          "kod": "    a, b = min(k), max(k)\n    i = 0",
+          "md": "**İki uç:** sözlük sırasındaki en küçük ve en büyük dizgi, aradaki bütün dizgilerin ortak başlangıcını sınırlar."
+        },
+        {
+          "kod": "    while i < len(a) and a[i] == b[i]:\n        i += 1\n    return a[:i]",
+          "md": "**Karşılaştırma:** iki uç ayrıştığı yerde bütün liste ayrışmıştır; oraya kadarki parça sonuçtur."
+        }
+      ]
+    },
+    {
+      "key": "e3-bir-duzenleme",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes iki dizginin tam bir düzenleme (bir harf ekleme, silme ya da değiştirme) uzaklığında olup olmadığını kontrol edecek; sıfır düzenleme (aynı dizgi) sayılmaz. Dizgiler uzun. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "tam bir düzenleme"
+      ],
+      "choices": [
+        "Uzunluk farkı ikiyi aşarsa yanlış; ilk farkta eşit uzunlukta kalanı karşılaştırmak, değilse uzundan bir harf atmak",
+        "Farklı konumları sayıp tam bire eşitse doğru dönmek; ekleme ve silme için ayrıca bir şey yapmaya gerek yoktur ve kayma olmaz",
+        "Harf sayımlarını çıkarıp farkın bire eşit olup olmadığına bakmak; sıralamanın bu soruya etkisi yoktur ve karşılaştırma gerekmez",
+        "İki dizgiyi de sıralayıp farklı konum sayısına bakmak; bir fark çıkıyorsa tek düzenleme vardır ve sonuç doğrudur"
+      ],
+      "why": [
+        "Ekleme ya da silmede harfler kayar ve konum sayımı çok fazla fark verir.",
+        "Sayım farkı sıralamayı hesaba katmaz; harfleri yeniden dizerek de aynı sonuca varılabilir ama bu bir düzenleme sayılmaz.",
+        "Sıralamak harfleri yerinden eder ve düzenleme türünü bozar."
+      ],
+      "steps": [
+        "Uzunluk farkı > 1 ise yanlış",
+        "Kısa olanı a, uzun olanı b yap",
+        "İlk farkı bul; eşit uzunlukta kalanı karşılaştır, değilse b'den bir harf atla",
+        "Hiç fark yoksa uzunluklar farklıysa doğru"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "hint": "Aynı iki dizgi için sonuç yanlış olmalıdır.",
+      "code": [
+        {
+          "kod": "def bir_duzenleme(a, b):\n    if abs(len(a) - len(b)) > 1:\n        return False\n    if len(a) > len(b):\n        a, b = b, a",
+          "md": "**Ön kontrol:** uzunluk farkı ikiden büyükse tek düzenleme yetmez; a her zaman kısa olandır."
+        },
+        {
+          "kod": "    for i in range(len(a)):\n        if a[i] != b[i]:",
+          "md": "**İlk fark:** ortak başlangıç geçilir, ilk uyuşmazlıkta tek hak kullanılır."
+        },
+        {
+          "kod": "            if len(a) == len(b):\n                return a[i + 1:] == b[i + 1:]\n            return a[i:] == b[i + 1:]\n    return len(a) != len(b)",
+          "md": "**Kalan:** eşit uzunlukta değiştirme, değilse uzun olandan bir harf atılır; hiç fark yoksa uzunluklar farklıysa sondaki bir harf eklemedir."
+        }
+      ]
+    }
+  ]
+}

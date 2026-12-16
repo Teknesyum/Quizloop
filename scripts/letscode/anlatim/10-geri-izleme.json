@@ -1,0 +1,176 @@
+[
+  {
+    "type": "text",
+    "md": "Geri izleme, çözümü adım adım kurarken her adımda bir seçim yapıp ilerlemek, çıkmaza girince **son seçimi geri alıp** sıradakini denemektir. Tüm olasılıkları sistemli ve tekrarsız gezmenin yoludur."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 1: Ne Zaman Aklına Gelmeli\nProblem metninde şu sinyalleri görürsen geri izleme düşün:\n- **\"Tümünü listele\"**, \"bütün olası...\", \"kaç farklı yerleştirme\" → tek cevap değil, çözüm kümesi isteniyor.\n- **\"Alt küme\", \"kombinasyon\", \"sıralama / dizilim\"** → seçim ağacının dalları.\n- **\"Toplamı tam hedef olan\"** → kalan toplamı taşıyan geri izleme + **budama**.\n- **\"Hiçbiri çakışmasın\"**, \"aynı satır/sütun/çapraz olmasın\" → kısıtlı yerleştirme.\n- **\"Izgarada komşu hücrelerle kelime izle\"**, \"aynı hücre iki kez kullanılamaz\" → işaretle, dene, işareti kaldır.\n- **\"Geçersizleri baştan üretme\"** → kuralı her adımda kontrol eden geri izleme.\n- **Küçük n** (genelde 20 ve altı) → üstel çözüm kabul ediliyor demektir."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 2: Temel Fikir\nSerkan'ın labirentte çıkış aradığını düşün:\n- Her kavşakta bir yön **seçer** ve ilerler.\n- Çıkmaza girince son kavşağa **geri döner**, orada verdiği kararı siler ve sıradaki yönü dener.\n- Bir kavşağın tüm yönleri bitince bir önceki kavşağa döner. Böylece hiçbir yol atlanmaz, hiçbiri iki kez denenmez.\n- Bu gezinti bir **karar ağacıdır**: kök boş çözüm, her dal bir seçim, her yaprak tam bir aday.\n- **Budama:** Furkan bir yolun çıkışa çıkmayacağını erken anlarsa (ör. toplam hedefi aştı) o dalın altını hiç gezmez.\n- Tek bir `yol` listesi paylaşılır; seçim eklenir, dönüşte çıkarılır. Bu yüzden her dal temiz bir durumla başlar."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 3: Adım Adım İz\nÖrnek: `[1, 2, 3]` dizisinin tüm alt kümeleri. `geri(bas)` her çağrıda yolu kaydeder, sonra `bas`tan itibaren her elemanı dener."
+  },
+  {
+    "type": "table",
+    "header": [
+      "Adım",
+      "Çağrı",
+      "yol",
+      "Karar"
+    ],
+    "rows": [
+      [
+        "1",
+        "geri(0)",
+        "[]",
+        "Kaydet. i=0 → 1'i ekle."
+      ],
+      [
+        "2",
+        "geri(1)",
+        "[1]",
+        "Kaydet. i=1 → 2'yi ekle."
+      ],
+      [
+        "3",
+        "geri(2)",
+        "[1, 2]",
+        "Kaydet. i=2 → 3'ü ekle."
+      ],
+      [
+        "4",
+        "geri(3)",
+        "[1, 2, 3]",
+        "Kaydet. Döngü boş; dön, 3'ü çıkar."
+      ],
+      [
+        "5",
+        "geri(2) devam",
+        "[1, 2]",
+        "Döngü bitti; dön, 2'yi çıkar."
+      ],
+      [
+        "6",
+        "geri(1) devam",
+        "[1]",
+        "i=2 → 3'ü ekle, geri(3): [1, 3] kaydedilir; 3 ve 1 çıkarılır."
+      ],
+      [
+        "7",
+        "geri(0) devam",
+        "[]",
+        "i=1 → 2'yi ekle: [2], [2, 3] kaydedilir."
+      ],
+      [
+        "8",
+        "geri(0) devam",
+        "[]",
+        "i=2 → 3'ü ekle: [3] kaydedilir. Toplam 8 alt küme."
+      ]
+    ],
+    "caption": "Sonuç: [], [1], [1,2], [1,2,3], [1,3], [2], [2,3], [3]; 2³ = 8."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 4: Şablon Kod\nSeç, özyinele, geri al:\n```python\ndef alt_kumeler(a):\n    sonuc, yol = [], []\n\n    def geri(bas):\n        sonuc.append(yol[:])\n        for i in range(bas, len(a)):\n            yol.append(a[i])\n            geri(i + 1)\n            yol.pop()\n\n    geri(0)\n    return sonuc\n```\n- `sonuc, yol = [], []` → `yol` o anki kısmi çözümdür; bütün çağrılar **aynı listeyi** paylaşır.\n- `sonuc.append(yol[:])` → **kopya** kaydedilir; `yol`un kendisi sonradan değişecek.\n- `for i in range(bas, len(a))` → yalnızca `bas`tan sonrakiler denenir; böylece [1, 2] ve [2, 1] ayrı üretilmez.\n- `yol.append(a[i])` → **seç**.\n- `geri(i + 1)` → **özyinele**; aynı eleman bir daha kullanılmasın diye bir sonrakinden devam edilir.\n- `yol.pop()` → **geri al**; döngünün sonraki turu temiz durumla başlar."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 5: Sıralama, Kombinasyon ve Tekrar\nSinyal: **sıra önemli mi**, **aynı eleman tekrar kullanılabilir mi**, **girdide tekrar var mı**. Şablondan farkı yalnızca döngünün nereden başladığı ve neyin atlandığı.\n- **Sıralama (permütasyon):** sıra önemli olduğu için her konumda **tüm** elemanlar denenir; kullanılanlar bir işaret dizisinde tutulur ve dönüşte işaret de geri alınır. n farklı eleman için n! dizilim çıkar.\n```python\ndef siralamalar(a):\n    sonuc, yol = [], []\n    kullanildi = [False] * len(a)\n\n    def geri():\n        if len(yol) == len(a):\n            sonuc.append(yol[:])\n            return\n        for i in range(len(a)):\n            if kullanildi[i]:\n                continue\n            kullanildi[i] = True\n            yol.append(a[i])\n            geri()\n            yol.pop()\n            kullanildi[i] = False\n\n    geri()\n    return sonuc\n```\n- **Hedef toplam:** kalan toplam parametreyle taşınır; `kalan == 0` bir çözümdür.\n- **Tekrar serbestse** özyinelemeye aynı `i` verilir (aynı eleman yeniden seçilebilir); serbest değilse `i + 1`.\n- **Budama:** aday dizisi sıralı ve pozitifse, `kalan`ı aşan ilk adaydan sonrakiler de aşar; `break` ile döngü kesilir.\n- **Girdide tekrar varsa:** sıralanmış dizide **aynı döngü seviyesinde** öncekiyle aynı değeri atla (`i > bas` koşulu derinlikte aynı değeri kullanmayı engellemez, yalnızca aynı seviyede ikinci kez başlatmayı engeller).\n```python\ndef toplamlar(adaylar, hedef, tekrar_serbest):\n    adaylar = sorted(adaylar)\n    sonuc, yol = [], []\n\n    def geri(bas, kalan):\n        if kalan == 0:\n            sonuc.append(yol[:])\n            return\n        for i in range(bas, len(adaylar)):\n            if adaylar[i] > kalan:\n                break\n            if not tekrar_serbest and i > bas and adaylar[i] == adaylar[i - 1]:\n                continue\n            yol.append(adaylar[i])\n            geri(i if tekrar_serbest else i + 1, kalan - adaylar[i])\n            yol.pop()\n\n    geri(0, hedef)\n    return sonuc\n```"
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 6: Kısıtlı Yerleştirme ve Izgara\nSinyal: **kural her adımda sınanabiliyor**, **çakışma yasak**, **hücre iki kez kullanılamaz**.\n- **Kurala göre üretim:** geçersizleri üretip elemek yerine her adımda yalnızca kurala uyan seçimi dene. Dengeli parantezde açık sayısı n'den azsa açık, kapalı sayısı açıktan azsa kapalı eklenebilir.\n```python\ndef dengeli(n):\n    sonuc = []\n\n    def geri(s, acik, kapali):\n        if len(s) == 2 * n:\n            sonuc.append(s)\n            return\n        if acik < n:\n            geri(s + \"(\", acik + 1, kapali)\n        if kapali < acik:\n            geri(s + \")\", acik, kapali + 1)\n\n    geri(\"\", 0, 0)\n    return sonuc\n```\n- **Satır satır yerleştirme:** her satıra bir taş koyulur, böylece satır çakışması kendiliğinden olmaz. Sütun ve iki çapraz yönü kümelerde tutulur: aynı çaprazdaki hücrelerin `r - c` değeri, öbür çaprazdakilerin `r + c` değeri aynıdır. Kontrol O(1) olur; dönüşte üç kümeden de çıkarılır.\n```python\ndef yerlestir(n):\n    sutun, cap1, cap2 = set(), set(), set()\n    sayi = 0\n\n    def geri(r):\n        nonlocal sayi\n        if r == n:\n            sayi += 1\n            return\n        for c in range(n):\n            if c in sutun or r - c in cap1 or r + c in cap2:\n                continue\n            sutun.add(c); cap1.add(r - c); cap2.add(r + c)\n            geri(r + 1)\n            sutun.remove(c); cap1.remove(r - c); cap2.remove(r + c)\n\n    geri(0)\n    return sayi\n```\n- **Izgarada iz sürme:** her hücre başlangıç adayıdır. Kullanılan hücre geçici bir işaretle kapatılır, dört komşuda sıradaki harf aranır, **dönüşte işaret kaldırılır** ki başka bir yol o hücreyi kullanabilsin.\n```python\ndef izgarada_var(izgara, kelime):\n    R, C = len(izgara), len(izgara[0])\n\n    def geri(r, c, i):\n        if i == len(kelime):\n            return True\n        if not (0 <= r < R and 0 <= c < C) or izgara[r][c] != kelime[i]:\n            return False\n        harf, izgara[r][c] = izgara[r][c], \"*\"\n        bulundu = any(geri(r + dr, c + dc, i + 1) for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)))\n        izgara[r][c] = harf\n        return bulundu\n\n    return any(geri(r, c, 0) for r in range(R) for c in range(C))\n```"
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 7: Karmaşıklık ve Karşılaştırma\nGeri izlemede maliyet çoğunlukla çözüm sayısı kadar üsteldir; mülakatta bu sınırı söylemek beklenir:"
+  },
+  {
+    "type": "table",
+    "header": [
+      "Problem türü",
+      "Zaman",
+      "Alan",
+      "Ne zaman"
+    ],
+    "rows": [
+      [
+        "Alt kümeler",
+        "O(n · 2^n)",
+        "O(n) yol + çıktı",
+        "Her eleman için al/alma kararı."
+      ],
+      [
+        "Sıralamalar",
+        "O(n · n!)",
+        "O(n) yol + çıktı",
+        "Sıra önemli, her eleman bir kez."
+      ],
+      [
+        "Hedef toplam kombinasyonları",
+        "Üstel, budama ile çok azalır",
+        "O(hedef / en küçük) derinlik",
+        "Kalan toplam taşınır, sıralı girdide break."
+      ],
+      [
+        "Dengeli parantez",
+        "Çözüm sayısı × n (Catalan sayısı)",
+        "O(n)",
+        "Kurala uyan dallar üretilir."
+      ],
+      [
+        "Satır satır yerleştirme",
+        "O(n!) civarı",
+        "O(n)",
+        "Çakışma kümelerle O(1) sınanır."
+      ],
+      [
+        "Izgarada kelime izi",
+        "O(R · C · 3^L)",
+        "O(L)",
+        "L kelime uzunluğu; geri dönüş yönü yasak."
+      ],
+      [
+        "Tümünü üretip sonra elemek",
+        "Geri izlemeden kötü",
+        "Çok fazla",
+        "Kaçın; kuralı ve tekrarı üretirken uygula."
+      ]
+    ],
+    "caption": "Çıktının kendisi üstel boyuttaysa daha hızlı bir yol yoktur; budama yalnızca boşa giden dalları keser."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 8: Sık Hatalar\nGeri izleme hataları genelde durumu geri almakla ilgilidir:"
+  },
+  {
+    "type": "hint",
+    "md": "**Kopya almamak:** `sonuc.append(yol)` aynı listeyi defalarca ekler; geri alma onu sonunda boşaltır ve tüm çıktı aynı (çoğunlukla boş) görünür. `yol[:]` yaz."
+  },
+  {
+    "type": "hint",
+    "md": "**Geri almayı unutmak:** `append` karşısında `pop`, `add` karşısında `remove`, işaret karşısında işaret kaldırma olmalı. Biri eksikse sonraki dallar kirli durumla başlar."
+  },
+  {
+    "type": "hint",
+    "md": "**Yanlış başlangıç dizini:** kombinasyonda döngü `bas`tan başlamazsa aynı küme farklı sıralarla tekrar üretilir; permütasyonda ise baştan başlamak doğrudur."
+  },
+  {
+    "type": "hint",
+    "md": "**Tekrar atlamada yanlış koşul:** `i > 0` yazarsan derinlikte aynı değeri kullanmak da engellenir ve geçerli çözümler kaybolur; doğru koşul `i > bas`. Önce diziyi sıralamayı unutma."
+  },
+  {
+    "type": "hint",
+    "md": "**Budamayı sırasız dizide `break` ile yapmak:** büyük bir aday kalanı aşsa da sonrakiler küçük olabilir. `break` ancak sıralı ve pozitif adaylarda güvenlidir."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 9: Mülakatta Nasıl Anlatırsın\n30 saniyelik ana hat kalıbı:\n- **Karar ağacı:** \"Her adımda şu seçimleri yapıyorum; derinlik şuna kadar iniyor.\"\n- **Şablon:** \"Seç, özyinele, geri al; tam çözümde yolun kopyasını kaydederim.\"\n- **Tekrar ve budama:** \"Sıralayıp aynı seviyede aynı değeri atlarım; kalan sıfırın altına inen dalı keserim.\"\n- **Maliyet:** \"Çözüm sayısı üstel (2^n ya da n!), her çözümü kopyalamak O(n); alan derinlik kadar.\""
+  }
+]

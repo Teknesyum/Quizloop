@@ -1,0 +1,444 @@
+{
+  "chapter": "Dizgi Algoritmaları",
+  "concept": "dizgi",
+  "tell": "Dizgi soruları, aynı karşılaştırmayı tekrar tekrar yapmamayı öğretir. Her yöntem, \"buraya kadar eşleşen kısım\" hakkında bilgiyi saklar ve bir sonraki adımda yeniden kullanır.\n\n- **KMP**: desenin önek tablosu, uyuşmazlıkta metinde geri gitmeden kaç harfin hâlâ eşleştiğini söyler.\n- **Z dizisi**: her konumda dizgiyle kendi öneki arasındaki en uzun ortak kısım.\n- **Kayan karma (Rabin-Karp)**: pencere kayarken karma değeri O(1)'de güncellenir; karma çakışması doğrulama gerektirir.\n- **Palindrom genişletme**: her merkezden iki yana büyüt; çift ve tek uzunluk ayrı merkezlerdir.\n- **Anagram grupları**: harflerin sıralı hâli ya da sayım vektörü ortak anahtardır.",
+  "questions": [
+    {
+      "key": "desen-ara",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit, bir milyon harflik bir metinde yüz bin harflik bir desenin geçtiği bütün yerleri bulmak istiyor. Her konumda desenin başından karşılaştırmak çok yavaş kalıyor. Hangi yaklaşım uygundur?",
+      "vurgu": [
+        "bütün yerleri"
+      ],
+      "choices": [
+        "KMP: önek tablosuyla uyuşmazlıkta metinde geri gitmeden deseni kaydırmak",
+        "Her konumda desenin başından karşılaştırıp ilk uyuşmazlıkta bir sonraki konuma geçmek",
+        "Desendeki harf sayımını metindeki her pencerenin sayımıyla karşılaştırıp tutan pencereleri eşleşme saymak",
+        "Metni ters çevirip desenin ilk harfini arayarak bulunan her yeri eşleşme başlangıcı saymak"
+      ],
+      "why": [
+        "İlk uyuşmazlıkta geçmek bile tekrarlı harflerde en kötü durumda metin uzunluğu çarpı desen uzunluğu kadar işlem gerektirir.",
+        "Harf sayımı yalnızca harflerin aynı olduğunu söyler, sırasını doğrulamaz; sayımı tutan her pencere yanlış eşleşme olur.",
+        "Ters çevirmek eşleşme konumlarını bulmaya yardım etmez; ilk harfin geçtiği yer desenin tamamının eşleştiğini göstermez."
+      ],
+      "steps": [
+        "Desen için önek tablosunu hesapla",
+        "Metni soldan sağa tara, eşleşen uzunluğu tut",
+        "Uyuşmazlıkta eşleşen uzunluğu tabloya göre kısalt",
+        "Uzunluk desen boyuna ulaşınca konumu kaydet"
+      ],
+      "complexity": "O(n + m) zaman, O(m) alan",
+      "hint": "Metin imleci hiçbir zaman geri gitmez.",
+      "code": [
+        {
+          "kod": "def onek(s):\n    pi = [0] * len(s)\n    k = 0",
+          "md": "**Önek tablosu:** `pi[i]`, desenin ilk i+1 harfinde hem önek hem sonek olan en uzun parçanın uzunluğudur; `k` o anki eşleşme uzunluğunu izler."
+        },
+        {
+          "kod": "    for i in range(1, len(s)):\n        while k and s[i] != s[k]:\n            k = pi[k - 1]\n        if s[i] == s[k]:\n            k += 1\n        pi[i] = k\n    return pi",
+          "md": "**Tabloyu kur:** uyuşmazlıkta `k = pi[k-1]` ile geri düşülür, baştan başlamak yerine; böylece tablo doğrusal sürede kurulur. Harf tutarsa `k` bir artar ve kaydedilir."
+        },
+        {
+          "kod": "def kmp_ara(metin, desen):\n    pi = onek(desen)\n    k = 0\n    sonuc = []",
+          "md": "**Aramaya hazırlık:** tablo bir kez kurulur, `k` metinde şu ana kadar eşleşen desen uzunluğudur ve bulunan başlangıç indeksleri `sonuc`ta toplanır."
+        },
+        {
+          "kod": "    for i, c in enumerate(metin):\n        while k and c != desen[k]:\n            k = pi[k - 1]\n        if c == desen[k]:\n            k += 1",
+          "md": "**Metni tara:** uyuşmazlıkta desenin tablosuyla geriye düşülür, metin indeksi asla geri gitmez; bu yüzden milyon harflik metinde O(n + m) kalır."
+        },
+        {
+          "kod": "        if k == len(desen):\n            sonuc.append(i - k + 1)\n            k = pi[k - 1]\n    return sonuc",
+          "md": "**Tam eşleşme:** `k` desen uzunluğuna ulaşınca başlangıç indeksi kaydedilir ve `pi` ile devam edilir; örtüşen eşleşmeler de kaçmaz."
+        }
+      ]
+    },
+    {
+      "key": "anagram-grup",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal bir kelime listesinde birbirinin harf düzenlemesi olan kelimeleri aynı gruba koymak istiyor; örneğin \"listen\", \"silent\" ve \"enlist\" birlikte olmalı. Liste uzun. Nasıl yaparsın?",
+      "vurgu": [
+        "aynı gruba"
+      ],
+      "choices": [
+        "Her kelimenin harflerini sıralayıp çıkan hâli anahtar yapan bir sözlükte gruplamak",
+        "Her kelime çiftini birbiriyle harf harf karşılaştırıp eşleşenleri ortak bir gruba toplamak",
+        "Kelimeleri yalnızca uzunluklarına göre gruplayıp aynı uzunluktakileri aynı grup saymak",
+        "Kelimeleri ilk harflerine göre gruplayıp aynı harfle başlayanları aynı grup saymak"
+      ],
+      "why": [
+        "Çift sayısı kelime sayısının karesiyle büyüdüğü için uzun listede yavaştır.",
+        "Aynı uzunlukta olan kelimeler birbirinin düzenlemesi olmak zorunda değildir.",
+        "İlk harfi aynı olan kelimeler farklı harflerden oluşabilir."
+      ],
+      "steps": [
+        "Her kelime için ortak anahtarı üret",
+        "Anahtarı sözlükte listeye bağla",
+        "Sözlüğün değerlerini grup olarak döndür"
+      ],
+      "complexity": "O(N · k log k) zaman, k kelime uzunluğu",
+      "hint": "Harf sayısı sabitse sayım vektörü sıralamadan hızlıdır.",
+      "code": [
+        {
+          "kod": "def grupla(kelimeler):\n    g = {}",
+          "md": "**Sözlük:** anahtar, kelimenin harflerinin sıralı hâlidir; anagramlar aynı anahtarı üretir."
+        },
+        {
+          "kod": "    for k in kelimeler:\n        g.setdefault(''.join(sorted(k)), []).append(k)",
+          "md": "**Anahtara göre grupla:** her kelime sıralı harf anahtarının listesine eklenir; `setdefault` anahtar yoksa boş liste açar."
+        },
+        {
+          "kod": "    return list(g.values())",
+          "md": "**Grupları döndür:** sözlüğün değerleri anagram gruplarıdır."
+        }
+      ]
+    },
+    {
+      "key": "palindrom-say",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa 5000 harfe kadar bir dizgide kaç tane palindrom alt dizgi olduğunu sayacak. Alt dizgiler farklı konumlardan geliyorsa ayrı sayılıyor. Hangi yaklaşım yeterlidir ve eksiksizdir?",
+      "vurgu": [
+        "5000"
+      ],
+      "choices": [
+        "Her harf ve harf çifti merkezinden eşleştiği sürece iki yana genişleterek saymak",
+        "Bütün alt dizgileri üretip her birini ters çevirerek karşılaştırmak, eşit olanları saymak",
+        "Yalnızca her harfi merkez alıp eşleştiği sürece iki yana genişleterek tek uzunluklu olanları saymak",
+        "Harfleri sıralayıp çift sayıda geçenleri saymak ve bunları palindrom adayı kabul etmek"
+      ],
+      "why": [
+        "Alt dizgi sayısı ve her birinin uzunluğu birlikte bu boyutta çok yavaştır.",
+        "Çift uzunluklu palindromlar, örneğin \"abba\", hiç sayılmaz.",
+        "Harf sayıları palindromun sırasını bilmeden anlamlı bir sonuç vermez."
+      ],
+      "steps": [
+        "Tek ve çift uzunluk için toplam 2n-1 merkez belirle",
+        "Her merkezden sol ve sağ eşit olduğu sürece genişlet",
+        "Her başarılı genişleme bir palindromdur, sayacı artır"
+      ],
+      "complexity": "O(n²) zaman, O(1) alan",
+      "hint": "Çift uzunluklu palindrom, iki harf arasındaki boşluktan başlar.",
+      "code": [
+        {
+          "kod": "def palindrom_say(s):\n    n = len(s)\n    say = 0",
+          "md": "**Hazırlık:** `n` dizgi uzunluğu, `say` bulunan palindromlar."
+        },
+        {
+          "kod": "    for m in range(2 * n - 1):\n        l = m // 2\n        r = l + m % 2",
+          "md": "**2n-1 merkez:** palindromun merkezi bir harf (tek uzunluk) ya da iki harfin arası (çift uzunluk) olabilir; `m` bunları tek döngüde sayar. `l` ve `r` merkezi çevreleyen ilk iki konumdur."
+        },
+        {
+          "kod": "        while l >= 0 and r < n and s[l] == s[r]:\n            say += 1\n            l -= 1\n            r += 1",
+          "md": "**Merkezden dışarı genişlet:** uçlar eşitse bir palindrom daha bulunur ve aralık büyür. Tutmadığı an dışarıda hiçbir palindrom kalmaz, çünkü içi palindrom olmayan bir şey dışarıdan palindrom olamaz."
+        },
+        {
+          "kod": "    return say",
+          "md": "**Sonuç:** O(n^2) süreyle, n = 5000 için yeterli hızda toplam sayı."
+        }
+      ]
+    },
+    {
+      "key": "kayan-karma",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan uzun bir metinde bir deseni karma değeriyle aramak istiyor. Metindeki her pencere için karmayı baştan hesaplamak desen uzunluğu kadar zaman alıyor. Nasıl hızlandırırsın ve hangi önlemi alırsın?",
+      "vurgu": [
+        "karmayı baştan"
+      ],
+      "choices": [
+        "Karmayı kayarken O(1)'de güncellemek; eşit çıkınca gerçek karşılaştırmayla doğrulamak",
+        "Her pencerede karmayı baştan hesaplamaya devam edip yalnızca karma karşılaştırmasını ve doğrulamayı hızlandırmak",
+        "Pencere karması desenin karmasına eşit çıkınca gerçek harf karşılaştırmasına girmeden doğrudan eşleşme saymak",
+        "Karma olarak penceredeki harflerin kod toplamını kullanmak; kayarken çıkanı çıkarıp gireni eklemek yeter"
+      ],
+      "why": [
+        "Pencere başına desen uzunluğu kadar iş yapmaya devam etmek asıl yavaşlığı çözmez; hesap pahalı kalır.",
+        "Farklı dizgiler aynı karma değerine sahip olabilir, doğrulama olmazsa yanlış eşleşme çıkar.",
+        "Aynı harflerle farklı sıralar aynı toplamı verir, çakışma çok olur; güncelleme hızlı olsa da karma zayıf kalır."
+      ],
+      "steps": [
+        "Desenin ve ilk pencerenin karmasını hesapla",
+        "Kaydırırken eski harfi çıkar, tabanla çarp, yeni harfi ekle",
+        "Karma eşitse gerçek karşılaştırma yap"
+      ],
+      "complexity": "Ortalama O(n + m) zaman, en kötü O(n · m)",
+      "hint": "Çıkarma sonrasında negatif değeri modla düzeltmeyi unutma.",
+      "code": [
+        {
+          "kod": "def rabin_karp(metin, desen):\n    B = 257\n    M = (1 << 61) - 1",
+          "md": "**Taban ve modül:** polinom karma için taban `B` ve büyük bir asal modül `M = 2^61 - 1`; çakışma ihtimali çok küçüktür. `m` desen uzunluğudur."
+        },
+        {
+          "kod": "    m = len(desen)\n    if m > len(metin):\n        return []",
+          "md": "**Desen metinden uzunsa:** eşleşme imkânsızdır, boş liste dönülür."
+        },
+        {
+          "kod": "    hd = hm = 0\n    for i in range(m):\n        hd = (hd * B + ord(desen[i])) % M\n        hm = (hm * B + ord(metin[i])) % M",
+          "md": "**İlk pencere:** desenin ve metnin ilk `m` harfinin karması aynı yöntemle hesaplanır."
+        },
+        {
+          "kod": "    us = pow(B, m - 1, M)\n    sonuc = []",
+          "md": "**Çıkarılacak çarpan ve sonuç:** `B^(m-1)` pencereden çıkan ilk harfin ağırlığıdır; eşleşen indeksler `sonuc`ta toplanır."
+        },
+        {
+          "kod": "    for i in range(len(metin) - m + 1):\n        if hm == hd and metin[i:i + m] == desen:\n            sonuc.append(i)",
+          "md": "**Karma eşitse doğrula:** çakışmalar mümkün olduğundan karma tutunca metin parçası gerçek desenle karşılaştırılır; böylece yanlış pozitif sonuca sızmaz."
+        },
+        {
+          "kod": "        if i + m < len(metin):\n            hm = ((hm - ord(metin[i]) * us) * B + ord(metin[i + m])) % M\n    return sonuc",
+          "md": "**Pencereyi kaydır:** eski harf çıkarılır, tabanla çarpılır, yeni harf eklenir; her kayma O(1)'dir."
+        }
+      ]
+    },
+    {
+      "key": "z-ayrac",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes deseni Z dizisiyle aramak istiyor. Z dizisi, her konumdan başlayan parçanın dizginin kendi önekiyle en uzun ortak kısmını verir. Desen ile metni tek dizgide birleştirirken araya özel bir ayraç koyuyor. Bu ayraç ne işe yarar ve eşleşme nasıl okunur?",
+      "vurgu": [
+        "özel bir ayraç"
+      ],
+      "choices": [
+        "Ayraç Z değerinin desen uzunluğunu aşmasını önler; metinde Z değeri desen uzunluğuna eşit konumlar eşleşmedir",
+        "Ayraç yalnızca okunabilirlik içindir; Z değeri desen uzunluğundan büyük ya da eşit olan konumlar eşleşmedir",
+        "Ayraç, metindeki harflerin sayısını sabit tutar; Z değeri sıfır olan, yani önekle hiç örtüşmeyen konumlar eşleşmedir",
+        "Ayraç desenin tersini saklar; Z değeri bire eşit olan, yani ilk harfi tutan konumlar eşleşmedir"
+      ],
+      "why": [
+        "Ayraç olmadan metin kısmı desenle sınırsız eşleşebilir, değer desen uzunluğunu aşar.",
+        "Sıfır eşleşme olmadığını gösterir, eşleşmeyi değil.",
+        "Ayracın böyle bir görevi yoktur ve bir değeri tek harf eşleşmesini gösterir."
+      ],
+      "steps": [
+        "Desen, ayraç ve metni birleştir",
+        "Birleşik dizginin Z dizisini hesapla",
+        "Z değeri desen uzunluğuna eşit konumları metin indeksine çevir"
+      ],
+      "complexity": "O(n + m) zaman, O(n + m) alan",
+      "hint": "Ayraç, desen ve metinde hiç geçmeyen bir karakter olmalı.",
+      "code": [
+        {
+          "kod": "def z_dizisi(s):\n    n = len(s)\n    z = [0] * n\n    l = r = 0",
+          "md": "**Z dizisi:** `z[i]`, `i` konumundan başlayan parçanın dizginin başıyla ortak önek uzunluğudur; `[l, r)` bilinen en sağdaki eşleşme penceresidir."
+        },
+        {
+          "kod": "    for i in range(1, n):\n        if i < r:\n            z[i] = min(r - i, z[i - l])",
+          "md": "**Pencereyi yeniden kullan:** `i` pencerenin içindeyse `z[i-l]` zaten bilinen bir alt sınırdır; `r - i` ile kırpılır. Bu sayede yeniden karşılaştırma azalır."
+        },
+        {
+          "kod": "        while i + z[i] < n and s[z[i]] == s[i + z[i]]:\n            z[i] += 1\n        if i + z[i] > r:\n            l, r = i, i + z[i]",
+          "md": "**Genişlet ve pencereyi ilerlet:** alt sınırdan sonra harfler tutuyor oldukça genişletilir; daha sağa ulaşılırsa pencere güncellenir. Her harf en çok bir kez genişletildiğinden süre doğrusaldır."
+        },
+        {
+          "kod": "    return z\ndef z_ara(metin, desen):",
+          "md": "**Dizgiyi hazırla:** Z dizisi hazır, ardından arama fonksiyonu başlar."
+        },
+        {
+          "kod": "    s = desen + '#' + metin\n    z = z_dizisi(s)\n    m = len(desen)\n    return [i - m - 1 for i in range(m + 1, len(s)) if z[i] == m]",
+          "md": "**Desen # metin:** ayraç `#` hiçbir Z değerinin desenden uzun olmasına izin vermez; bir konumda `z == m` ise o konum desenin metindeki eşleşmesidir ve başlangıç indeksi ayraç payı çıkarılarak bulunur."
+        }
+      ],
+      "devam": "onek-hata"
+    },
+    {
+      "key": "onek-hata",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan aynı aramayı KMP ile yapıyor ama önek tablosu \"aabaaab\" dizgisi için yanlış çıkıyor. Kodunda uyuşmazlık olduğunda eşleşen uzunluğu yalnızca bir azaltıyor. Doğru düzeltme nedir?",
+      "vurgu": [
+        "yalnızca bir azaltıyor"
+      ],
+      "choices": [
+        "Uyuşmazlıkta uzunluğu önceki konumun önek değerine düşürüp aynı harfle yeniden denemek",
+        "Uyuşmazlıkta uzunluğu sıfırlayıp tarama konumunu dizginin başına geri almak",
+        "Uyuşmazlıkta uzunluğu ikiye bölüp kalan değerle aynı harfi yeniden denemek",
+        "Uyuşmazlıkta o konumun önek değerini sıfır yazıp uzunluğu da sıfırlayarak sonraki konuma geçmek"
+      ],
+      "why": [
+        "Sıfırlamak, daha kısa ama geçerli bir önek eşleşmesini kaçırır.",
+        "İkiye bölmenin dizginin yapısıyla bir ilgisi yoktur.",
+        "Daha kısa geçerli eşleşmeler varsa onları da yok eder."
+      ],
+      "steps": [
+        "Mevcut eşleşen uzunluğu k olarak tut",
+        "Uyuşmazlıkta k'yi pi[k-1] değerine çek, döngüde tekrar dene",
+        "Eşleşirse k'yi artır ve pi[i]'ye yaz"
+      ],
+      "complexity": "O(m) zaman",
+      "hint": "Önek tablosu hesabı, KMP'nin kendisi gibi çalışır; aynı geri düşme mantığı gerekir.",
+      "code": [
+        {
+          "kod": "def onek_duzgun(s):\n    pi = [0] * len(s)",
+          "md": "**Tablo ve döngü:** `pi[0]` her zaman 0'dır; döngü 1'den başlar."
+        },
+        {
+          "kod": "    for i in range(1, len(s)):\n        k = pi[i - 1]",
+          "md": "**Önceki değerden başla:** `k`, `pi[i-1]` ile başlamalıdır, yani bir önceki konumda eşleşen önek uzunluğuyla. Her konumda 0'dan başlamak tabloyu yanlış ve yavaş yapar; 'aabaaab' gibi dizgilerde hata bu yüzden ortaya çıkar."
+        },
+        {
+          "kod": "        while k > 0 and s[i] != s[k]:\n            k = pi[k - 1]",
+          "md": "**Geri düş:** uyuşmazlıkta `k = pi[k-1]` ile daha kısa bir önek denenir; `k > 0` koşulu 0'ın altına inmeyi önler."
+        },
+        {
+          "kod": "        if s[i] == s[k]:\n            k += 1\n        pi[i] = k",
+          "md": "**Tutuyorsa uzat:** eşleşirse `k` artar ve konumun değeri olarak kaydedilir."
+        },
+        {
+          "kod": "    return pi",
+          "md": "**Tabloyu döndür:** tüm konumların değeri doldurulduğunda tablo KMP aramasında geri düşüş noktaları olarak kullanılır."
+        }
+      ]
+    },
+    {
+      "key": "donel-kayma",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit iki dizgiden birinin diğerinin döngüsel kaydırması olup olmadığını bilmek istiyor; örneğin \"abcde\" ve \"cdeab\" böyle. Uzunluklar büyük. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "döngüsel kaydırması"
+      ],
+      "choices": [
+        "Uzunluklar eşitse ilk dizgiyi kendisiyle birleştirip ikincisini içinde KMP ile aramak",
+        "İki dizginin harf sayılarını karşılaştırıp aynı harflerden oluştuklarını doğrulamak",
+        "Olası bütün kaydırmaları tek tek üretip her birini ikinci dizgiyle harf harf karşılaştırmak",
+        "İkinci dizgiyi ters çevirip ilk dizgiyle yan yana karşılaştırmak, eşitse kaydırma saymak"
+      ],
+      "why": [
+        "Aynı harflerden oluşan ama kaydırma olmayan dizgilerde de eşit çıkar.",
+        "Kaydırma sayısı dizgi uzunluğu kadar olduğundan toplam iş uzunluğun karesiyle büyür.",
+        "Ters çevirme kaydırma ilişkisini korumaz."
+      ],
+      "steps": [
+        "Uzunlukları karşılaştır",
+        "Birinci dizgiyi iki kez art arda yaz",
+        "İkinci dizgiyi birleşik dizgide ara"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "Birleşik dizgide her kaydırma bir alt dizgi olarak yer alır.",
+      "code": [
+        {
+          "kod": "def donel_mi(s, t):",
+          "md": "**Uzunluk kontrolü:** farklı uzunluktaki dizgiler asla döngüsel kaydırma olamaz; bu hızlı ön eleme ayrıca altdizgi aramasının yanlış pozitif vermesini önler."
+        },
+        {
+          "kod": "    return len(s) == len(t) and t in s + s",
+          "md": "**Kendiyle birleştir:** `s + s` dizginin tüm döngüsel kaydırmalarını altdizgi olarak içerir; `t` bu birleşik dizginin içinde bulunuyorsa kaydırmadır."
+        }
+      ]
+    },
+    {
+      "key": "en-uzun-ortak",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Ali Kemal'in elinde yüz bin harfe kadar iki dizgi var ve ikisinde de geçen en uzun alt dizginin uzunluğunu istiyor. Tablo doldurmak uzunlukların çarpımı kadar bellek ve zaman gerektiriyor. Nasıl yaparsın?",
+      "beklenen": "Beklenen cevap: Uzunluğa göre ikili arama. Bir uzunluk L için iki dizginin bütün L uzunluklu pencerelerinin kayan karmalarını bir kümede topla, kesişim varsa L mümkündür. Mümkünlük uzunlukla tek yönlü olduğundan arama çalışır; karma çakışması için doğrulama ya da büyük modül kullan.",
+      "steps": [
+        "Uzunluğun mümkün olma durumu küçükten büyüğe tek yönlüdür, ikili arama kur",
+        "Verilen uzunluk için her iki dizginin pencere karmalarını kayan karmayla çıkar",
+        "Karma kümelerinin kesişimi boş değilse uzunluk mümkündür",
+        "Çakışmayı azaltmak için büyük bir modül kullan ya da doğrula"
+      ],
+      "complexity": "O((n + m) log(min(n, m))) zaman",
+      "code": [
+        {
+          "kod": "def hashler(s, L):\n    B = 131\n    M = (1 << 61) - 1\n    if L > len(s):\n        return set()",
+          "md": "**Karma için sabitler:** taban `B`, büyük modül `M`; uzunluk dizgiden büyükse boş küme döner."
+        },
+        {
+          "kod": "    h = 0\n    for c in s[:L]:\n        h = (h * B + ord(c)) % M",
+          "md": "**İlk pencerenin karması:** ilk `L` harfin polinom karması hesaplanır."
+        },
+        {
+          "kod": "    us = pow(B, L - 1, M)\n    kume = {h}\n    for i in range(L, len(s)):\n        h = ((h - ord(s[i - L]) * us) * B + ord(s[i])) % M\n        kume.add(h)",
+          "md": "**Pencereyi kaydır:** çıkan harf `us` ile çıkarılır, kalan tabanla çarpılır, yeni harf eklenir; her uzunluk-`L` parçanın karması kümeye girer ve tüm tarama doğrusaldır."
+        },
+        {
+          "kod": "    return kume\ndef en_uzun_ortak(a, b):\n    lo, hi = 0, min(len(a), len(b))",
+          "md": "**Kümeyi döndür ve aramaya hazırlan:** karma kümesi döner; ikili aramanın aralığı 0 ile kısa dizginin uzunluğu arasındadır."
+        },
+        {
+          "kod": "    while lo < hi:\n        mid = (lo + hi + 1) // 2\n        if hashler(a, mid) & hashler(b, mid):\n            lo = mid\n        else:\n            hi = mid - 1\n    return lo",
+          "md": "**Uzunluk üzerinde ikili arama:** uzunluk `mid` için iki dizginin karma kümeleri kesişiyorsa ortak parça vardır ve daha uzunu denenir; yoksa daha kısa. Ortak parça uzunluğu tekdüze (monoton) olduğundan ikili arama çalışır."
+        }
+      ]
+    },
+    {
+      "key": "merkez-palindrom",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa, bir milyon harfe kadar bir dizgideki en uzun palindrom alt dizgiyi doğrusal zamanda bulmak istiyor. Her merkezden baştan genişletmek çok yavaş kalıyor. Hangi yaklaşım doğrusal zamanda çalışır?",
+      "vurgu": [
+        "bir milyon harfe"
+      ],
+      "choices": [
+        "Manacher: en uzak palindromun merkez ve sınırıyla yeni yarıçapı aynalayarak başlatmak",
+        "Her merkezden genişletip ilk uyuşmazlıkta durmak; önceki merkezlerin bulgularını kullanmadan",
+        "Dizgiyi ters çevirip asıl dizgiyle arasındaki en uzun ortak alt dizgiyi tabloyla bulmak",
+        "Bütün alt dizgileri üretip her birini ters çevrilmiş hâliyle karşılaştırmak ve en uzun eşit olanı seçmek"
+      ],
+      "why": [
+        "En kötü durumda, örneğin tek harften oluşan dizgide, işlem sayısı uzunluğun karesine ulaşır.",
+        "Tablo doldurma iki dizgi uzunluğunun çarpımı kadar zaman ve bellek ister.",
+        "Alt dizgi sayısı uzunluğun karesiyle büyür."
+      ],
+      "steps": [
+        "Dizgiye ayraç ekleyip tek ve çift palindromu birleştir",
+        "Bilinen en sağdaki palindromun merkezi ve sınırını tut",
+        "Yeni merkezin yarıçapını aynadaki merkezle başlat, sonra genişlet"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "Sınır dışına çıkan genişlemeler toplamda sınırın ilerlemesiyle sınırlıdır.",
+      "code": [
+        {
+          "kod": "def manacher_en_uzun(s):\n    t = '^#' + '#'.join(s) + '#$'\n    p = [0] * len(t)\n    c = r = 0",
+          "md": "**Ayraçlı dizgi:** harfler arasına `#` konunca tek ve çift uzunluklu palindromlar aynı biçime gelir; `^` ve `$` sınır nöbetçisidir. `c` ve `r` bilinen en sağdaki palindromun merkezi ve sağ ucudur."
+        },
+        {
+          "kod": "    for i in range(1, len(t) - 1):\n        if i < r:\n            p[i] = min(r - i, p[2 * c - i])",
+          "md": "**Aynayı kullan:** `i` mevcut palindromun içindeyse yarıçapı, merkeze göre simetrik konumdan başlar (`p[2*c-i]`) ve `r - i` ile kırpılır."
+        },
+        {
+          "kod": "        while t[i + 1 + p[i]] == t[i - 1 - p[i]]:\n            p[i] += 1\n        if i + p[i] > r:\n            c, r = i, i + p[i]",
+          "md": "**Genişlet:** alt sınırdan sonra yalnızca gerçekten uzayan harfler karşılaştırılır; sağa taşarsa merkez güncellenir. Her harf en çok birkaç kez bakıldığından süre doğrusaldır."
+        },
+        {
+          "kod": "    m = max(range(len(p)), key=lambda i: p[i])\n    b = (m - p[m]) // 2\n    return s[b:b + p[m]]",
+          "md": "**En büyüğü al:** en büyük yarıçaplı merkez seçilir ve ayraçlı dizideki konumu özgün dizginin başlangıç indeksine çevrilerek palindrom kesilir."
+        }
+      ]
+    },
+    {
+      "key": "en-kucuk-periyot",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Furkan bir dizginin, daha kısa bir parçanın birkaç kez art arda yazılmasıyla oluşup oluşmadığını ve oluşuyorsa en kısa parçanın uzunluğunu bilmek istiyor. Nasıl yaparsın?",
+      "beklenen": "Beklenen cevap: KMP önek tablosunu hesapla. Uzunluk n, son önek değeri pi ise aday periyot n - pi olur. n bu adaya tam bölünüyorsa periyot odur, bölünmüyorsa dizgi tekrardan oluşmaz ve periyot n kabul edilir.",
+      "steps": [
+        "KMP önek tablosunu çıkar",
+        "Aday periyot: dizgi uzunluğu eksi son önek değeri",
+        "Uzunluk bu adaya tam bölünüyorsa cevap odur, değilse dizgi tekrarlı değildir"
+      ],
+      "complexity": "O(n) zaman",
+      "code": [
+        {
+          "kod": "def en_kucuk_periyot(s):\n    n = len(s)\n    pi = [0] * n\n    k = 0",
+          "md": "**Önek tablosu:** `pi[i]` önekle soneki aynı olan en uzun parçanın uzunluğudur; `k` eşleşme uzunluğunu izler."
+        },
+        {
+          "kod": "    for i in range(1, n):\n        while k and s[i] != s[k]:\n            k = pi[k - 1]",
+          "md": "**Uyuşmazlıkta geri düş:** daha kısa bir önek denenir; tablo doğrusal sürede kurulur."
+        },
+        {
+          "kod": "        if s[i] == s[k]:\n            k += 1\n        pi[i] = k",
+          "md": "**Tutuyorsa uzat:** eşleşen uzunluk artar ve kaydedilir."
+        },
+        {
+          "kod": "    p = n - pi[-1]\n    return p if n % p == 0 else n",
+          "md": "**Periyot:** `n - pi[-1]` aday periyot uzunluğudur; dizgi bu parçanın tam katlarıysa (`n % p == 0`) o uzunluk, değilse dizginin kendisi en küçük periyottur."
+        }
+      ]
+    }
+  ]
+}

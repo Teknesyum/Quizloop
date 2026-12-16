@@ -1,0 +1,1033 @@
+{
+  "questions": [
+    {
+      "key": "e2-vurus-sayaci",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa'nın radyo sitesi, son 5 dakikada (300 saniye) kaç tıklama geldiğini göstermek istiyor. Elinde iki işlem var: hit(t) tıklamayı kaydeder, say(t) o ana kadarki son 300 saniyedeki tıklamaları verir. Zaman damgaları artan sırada gelir, bir saniyede binlerce tıklama olabilir ve bellek günler boyunca büyümemelidir. Hangi tasarımı seçersin?",
+      "vurgu": [
+        "bellek günler boyunca büyümemelidir"
+      ],
+      "choices": [
+        "300 gözlü dairesel dizi: her gözde damga ve sayı tut, sorguda pencerede kalanları topla",
+        "Her tıklamayı bir listeye ekle ve sorguda pencere içinde kalan kayıtları baştan sona say",
+        "Toplam tıklamayı tek bir sayaçta tut ve sorgu gelince bu sayaçtan eski zamanların payını çıkar",
+        "Her saniye için sözlükte ayrı bir anahtar aç ve sorguda son 300 anahtarı sırayla ara"
+      ],
+      "why": [
+        "Liste sonsuza kadar büyür ve sorgu maliyeti tıklama sayısına bağlıdır",
+        "Hangi tıklamanın ne zaman geldiği sayaçta tutulmadığı için çıkarılacak miktar bilinemez",
+        "Eski anahtarlar silinmediği sürece sözlük her gün büyümeye devam eder"
+      ],
+      "steps": [
+        "Saniyeyi 300'e göre mod alıp bir göze eşle",
+        "Gözdeki damga farklıysa o göz eskidir: damgayı yenile, sayıyı sıfırla",
+        "Sorguda yalnızca damgası t'den 300'den az geride olan gözleri topla"
+      ],
+      "complexity": "hit O(1), say O(300) = O(1) zaman, O(300) sabit alan",
+      "hint": "Sadece indeksi bakmak yetmez: göz eskiyse damgayı da kontrol et.",
+      "code": [
+        {
+          "kod": "class VurusSayaci:\n    def __init__(self):\n        self.zaman = [0] * 300\n        self.sayi = [0] * 300",
+          "md": "**Hazırlık:** 300 gözlü iki dizi: biri gözün hangi saniyeye ait olduğunu, diğeri o saniyedeki tıklamayı tutar; bellek sabit kalır."
+        },
+        {
+          "kod": "    def hit(self, t):\n        i = t % 300\n        if self.zaman[i] != t:\n            self.zaman[i] = t\n            self.sayi[i] = 0\n        self.sayi[i] += 1",
+          "md": "**Kayıt:** göz damgası farklıysa içindeki sayı 300 saniye öncesine aittir; üzerine yazılır, böylece eski veri ayrıca silinmek zorunda kalmaz."
+        },
+        {
+          "kod": "    def say(self, t):\n        return sum(c for z, c in zip(self.zaman, self.sayi) if t - z < 300)",
+          "md": "**Sorgu:** damgası pencerenin içinde kalan gözler toplanır; eski ama henüz ezilmemiş gözler `t - z < 300` koşuluyla dışarıda bırakılır."
+        }
+      ]
+    },
+    {
+      "key": "e2-dairesel-kuyruk",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan'ın yayın uygulaması sabit k kapasiteli bir kuyruk istiyor: enQueue, deQueue, Front, isEmpty ve isFull işlemleri O(1) olacak ve kuyruk dolduğunda dizi büyütülmeyecek. Furkan, kuyruğu dairesel bir diziyle kurarken 'boş' ile 'dolu' durumlarının karışmasından çekiniyor. Hangi tasarım bu karışıklığı çözer?",
+      "vurgu": [
+        "'boş' ile 'dolu' durumlarının karışmasından"
+      ],
+      "choices": [
+        "Baş indeksini ve eleman sayısını tut; ekleme yeri (baş + sayı) mod k ile bulunur",
+        "Yalnızca baş ve son indeksi tut, ikisi eşit olduğunda kuyruğun boş olduğunu söyle",
+        "Her çıkarmada kalan tüm elemanları bir sola kaydır, baş hep sıfırıncı yerde kalsın",
+        "Dizi dolunca kapasiteyi iki katına çıkar ve elemanları yeni dizinin başına doğru taşı"
+      ],
+      "why": [
+        "Dolu kuyrukta da baş ve son eşit olabilir, iki durum ayırt edilemez",
+        "Her çıkarma elemanlarla orantılı iş yapar, O(1) şartı bozulur",
+        "Kapasite sabit olmalı, büyütmek tanımı bozar ve isFull hiç doğru olmaz"
+      ],
+      "steps": [
+        "Dizi k uzunlukta, baş ve sayı iki değişken",
+        "Ekleme (baş + sayı) % k konumuna yazar, sayı artar",
+        "Çıkarma başı bir ilerletir (mod k) ve sayıyı azaltır; doluluk sayı == k ile bakılır"
+      ],
+      "complexity": "Her işlem O(1) zaman, O(k) alan",
+      "hint": "Baş = son iki ayrı durumu da temsil edebilir; bir değişken daha ya da bir boş göz ayır.",
+      "code": [
+        {
+          "kod": "class DaireselKuyruk:\n    def __init__(self, k):\n        self.a = [0] * k\n        self.k = k\n        self.bas = 0\n        self.sayi = 0",
+          "md": "**Durum:** `bas` ve `sayi` birlikte tüm durumu tanımlar; ayrı bir `son` indeksi tutmaya gerek kalmaz."
+        },
+        {
+          "kod": "    def enQueue(self, x):\n        if self.sayi == self.k:\n            return False\n        self.a[(self.bas + self.sayi) % self.k] = x\n        self.sayi += 1\n        return True",
+          "md": "**Ekleme:** doluluk sayıyla kesin olarak anlaşılır; yeni eleman son elemandan sonraki gözün yerine, mod ile dizi başına sararak yazılır."
+        },
+        {
+          "kod": "    def deQueue(self):\n        if self.sayi == 0:\n            return False\n        self.bas = (self.bas + 1) % self.k\n        self.sayi -= 1\n        return True",
+          "md": "**Çıkarma:** eleman silinmez, sadece baş ilerler; göz sonradan üzerine yazılacağı için kaydırma gerekmez."
+        },
+        {
+          "kod": "    def Front(self):\n        return -1 if self.sayi == 0 else self.a[self.bas]\n\n    def isEmpty(self):\n        return self.sayi == 0\n\n    def isFull(self):\n        return self.sayi == self.k",
+          "md": "**Sorgular:** üç sorgu da sayacı okur, bu yüzden boş ve dolu durumlar asla karışmaz."
+        }
+      ],
+      "devam": "e2-orta-kuyruk"
+    },
+    {
+      "key": "e2-orta-kuyruk",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Önceki soruda sabit kapasiteli kuyruk kurmuştun. Şimdi Serkan'ın ürettiği yeni bir kuyruk türü var: pushFront, pushMiddle, pushBack ve popFront, popMiddle, popBack. Orta konum, eleman sayısı çift ise iki ortanın öndeki olarak sayılır. Kuyruk sınırsız büyüyebilir ve sekiz işlemin hepsi O(1) olmalıdır. Hangi yapıyı kurarsın ve ortadaki işlemleri nasıl çözersin?",
+      "vurgu": [
+        "iki ortanın öndeki"
+      ],
+      "beklenen": "Kuyruk iki çift uçlu kuyruğa (deque) bölünür: ön yarı ve arka yarı. Boyutlar her işlemden sonra dengede tutulur: arka yarı ön yarıdan ya eşit ya da bir fazladır. Orta konuma ekleme ve çıkarma iki yarının birleştiği yerde yapılır, sonra denge bir eleman taşıyarak onarılır. Her işlem en fazla bir taşıma yaptığı için O(1) kalır.",
+      "steps": [
+        "Kuyruğu ön ve arka olmak üzere iki deque'ye böl",
+        "Değişmez: ön yarı <= arka yarı <= ön yarı + 1",
+        "Uç işlemleri ilgili deque'nin ucunda, orta işlemleri birleşim yerinde yap",
+        "Her işlemden sonra en fazla bir eleman taşıyarak dengeyi onar"
+      ],
+      "complexity": "Her işlem O(1) zaman, O(n) alan",
+      "hint": "Tek deque'de ortaya erişmek O(n) olurdu; ortayı iki yarının sınırı yap.",
+      "code": [
+        {
+          "kod": "from collections import deque\n\nclass OrtaKuyruk:\n    def __init__(self):\n        self.on = deque()\n        self.arka = deque()",
+          "md": "**Yapı:** iki deque, kuyruğun ön ve arka yarısını tutar; orta konum her zaman iki yarının birleşiminde olur."
+        },
+        {
+          "kod": "    def _dengele(self):\n        if len(self.on) > len(self.arka):\n            self.arka.appendleft(self.on.pop())\n        elif len(self.arka) > len(self.on) + 1:\n            self.on.append(self.arka.popleft())",
+          "md": "**Denge:** her işlem boyutları en fazla bir eleman bozar; tek taşıma değişmezi geri getirir, ortanın nerede olduğu da hep bilinir."
+        },
+        {
+          "kod": "    def pushFront(self, x):\n        self.on.appendleft(x)\n        self._dengele()\n\n    def pushBack(self, x):\n        self.arka.append(x)\n        self._dengele()\n\n    def pushMiddle(self, x):\n        if len(self.on) == len(self.arka):\n            self.arka.appendleft(x)\n        else:\n            self.on.append(x)\n        self._dengele()",
+          "md": "**Ekleme:** orta ekleme, çift uzunlukta arka yarının başına, tek uzunlukta ön yarının sonuna yapılır; böylece yeni eleman ortada kalır."
+        },
+        {
+          "kod": "    def popFront(self):\n        if not self.on and not self.arka:\n            return -1\n        x = self.on.popleft() if self.on else self.arka.popleft()\n        self._dengele()\n        return x\n\n    def popBack(self):\n        if not self.arka:\n            return -1\n        x = self.arka.pop()\n        self._dengele()\n        return x\n\n    def popMiddle(self):\n        if not self.arka:\n            return -1\n        x = self.on.pop() if len(self.on) == len(self.arka) else self.arka.popleft()\n        self._dengele()\n        return x",
+          "md": "**Çıkarma:** çift uzunlukta öndeki orta ön yarının sonundadır, tek uzunlukta arka yarının başındadır; her çıkıştan sonra denge onarılır."
+        }
+      ]
+    },
+    {
+      "key": "e2-gezinti-gecmisi",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit, tarayıcı geçmişi sınıfı yazıyor: visit(url) yeni sayfaya gider ve ileri geçmişi siler, back(adım) en fazla o kadar geri gider, forward(adım) en fazla o kadar ileri gider; ikisi de ulaşılan sayfanın adresini döndürür. Aynı adres geçmişte birden çok kez bulunabilir. Hangi tasarım uygundur?",
+      "vurgu": [
+        "ileri geçmişi siler"
+      ],
+      "choices": [
+        "Adresleri bir dizide ve geçerli indeksi ayrı tut; visit sonrasını keser, back/forward indeksi sınırlara kırpar",
+        "Tek bir yığına adresleri it ve geri gitmek için her adımda yığından çıkar, ileri için ikinci yığın kullanma",
+        "Adresi anahtar, sayfa numarasını değer yapan bir sözlük kur ve geri gidince numarayı bir azalt, ileri gidince bir artır",
+        "Sona eklenen tek yönlü bağlı liste kur, geri gitmek için baştan yürü ve visit'te ileri geçmişi hiç silme"
+      ],
+      "why": [
+        "Çıkarılan sayfalar kaybolur, ileri gitmenin yolu kalmaz",
+        "Aynı adres tekrar edince anahtarlar çakışır ve sıra bozulur",
+        "İleri geçmiş silinmediği için visit sonrası forward yanlış sayfaya götürür"
+      ],
+      "steps": [
+        "Adres dizisi ve geçerli indeks tut",
+        "visit: indeksten sonrasını kes, yeni adresi ekle, indeksi sona al",
+        "back: indeks - adım, 0'a kırp; forward: indeks + adım, son indekse kırp"
+      ],
+      "complexity": "visit amorti O(1), back ve forward O(1) zaman",
+      "hint": "Sınır kırpmayı unutursan geçmiş dışına taşarsın.",
+      "code": [
+        {
+          "kod": "class Gecmis:\n    def __init__(self, ana):\n        self.s = [ana]\n        self.i = 0",
+          "md": "**Durum:** adres dizisi ve geçerli indeks; ileri ve geri hareket yalnızca indeksi oynatır."
+        },
+        {
+          "kod": "    def visit(self, url):\n        del self.s[self.i + 1:]\n        self.s.append(url)\n        self.i += 1",
+          "md": "**Yeni sayfa:** ileri geçmiş bu noktada geçersizleşir, bu yüzden dizinin geri kalanı kesilir."
+        },
+        {
+          "kod": "    def back(self, adim):\n        self.i = max(0, self.i - adim)\n        return self.s[self.i]\n\n    def forward(self, adim):\n        self.i = min(len(self.s) - 1, self.i + adim)\n        return self.s[self.i]",
+          "md": "**Gezinme:** adım sayısı ne kadar büyük olursa olsun indeks dizinin sınırları içinde kalır; döngüye gerek yoktur."
+        }
+      ]
+    },
+    {
+      "key": "e2-sirali-akis",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal'in veri toplama servisi n kayıttan oluşan bir akış alıyor. Kayıtlar (numara, değer) çifti olarak karışık sırayla geliyor. Her insert çağrısından sonra, o ana kadar ardışık biçimde tamamlanmış ve henüz verilmemiş değerler kesintisiz bir grup olarak sıralı verilmeli; boşluk varsa boş liste dönmeli. Hangi tasarımı seçersin?",
+      "vurgu": [
+        "kesintisiz bir grup"
+      ],
+      "choices": [
+        "n gözlü diziye değeri numarasına yaz ve 'sıradaki' işaretçisini dolu oldukça ilerleterek topla",
+        "Gelen her değeri, sırası gelmiş olsa da olmasa da hemen tek elemanlı grup olarak döndür",
+        "Her insert sonrası tüm diziyi sırala ve en baştan tüm değerleri yeniden listeleyip döndür",
+        "Değerleri bir min-yığına at ve her insert sonrasında yığının tepesindeki değeri, sırası ne olursa olsun dışarı ver"
+      ],
+      "why": [
+        "Önceki numaralar henüz gelmemişken sıralı akış bozulur",
+        "Önceden verilmiş değerler tekrarlanır ve işlem maliyeti gereksiz büyür",
+        "Sırası gelmemiş değer de çıkar, boşluk kuralı çiğnenir"
+      ],
+      "steps": [
+        "n gözlü dizi ve 'sıradaki' işaretçisi",
+        "insert numarasına değeri yaz",
+        "İşaretçiden başlayıp dolu gözler bittiğinde dur ve toplananı döndür"
+      ],
+      "complexity": "Tüm insert çağrıları toplamı O(n) zaman, O(n) alan",
+      "hint": "Sıradaki işaretçisi asla geri gitmez; toplam iş n ile sınırlıdır.",
+      "code": [
+        {
+          "kod": "class SiraliAkis:\n    def __init__(self, n):\n        self.a = [None] * (n + 1)\n        self.p = 1",
+          "md": "**Yapı:** numaralar 1'den başladığı için dizi bir fazla uzun açılır; `p` henüz verilmemiş ilk numarayı gösterir."
+        },
+        {
+          "kod": "    def insert(self, no, deger):\n        self.a[no] = deger\n        grup = []",
+          "md": "**Yerleştirme:** değer geliş sırasından bağımsız olarak kendi numarasındaki göze yazılır."
+        },
+        {
+          "kod": "        while self.p < len(self.a) and self.a[self.p] is not None:\n            grup.append(self.a[self.p])\n            self.p += 1\n        return grup",
+          "md": "**Grup:** işaretçi yalnızca ileri gider, bu yüzden her göz tüm çağrılar boyunca en fazla bir kez verilir."
+        }
+      ]
+    },
+    {
+      "key": "e2-ayirik-kume",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit, hazır küme kütüphanesi kullanmadan bir HashSet sınıfı yazıyor: add, remove ve contains işlemleri. Anahtarlar herhangi bir 32 bit tamsayı olabilir, anahtar sayısı önceden bilinmiyor. Hangi tasarım ortalama O(1) verir?",
+      "vurgu": [
+        "herhangi bir 32 bit tamsayı"
+      ],
+      "choices": [
+        "Sabit sayıda kova aç, anahtarı kova sayısına göre mod al ve kovada kısa bir liste tut",
+        "2^32 uzunluğunda bir mantıksal dizi aç ve anahtarı doğrudan dizinin indeksi olarak kullan",
+        "Tüm anahtarları sıralı bir dizide tut, contains için ikili arama, add için araya ekleme yap",
+        "Anahtarları tek bir listeye ekle, contains ve remove için listeyi baştan sona tara"
+      ],
+      "why": [
+        "Bellek milyarlarca göze çıkar, pratik değildir",
+        "Sıralı tutmak için her eklemede elemanlar kayar, ekleme doğrusal olur",
+        "Her işlem anahtar sayısı kadar iş yapar, ortalama O(1) olmaz"
+      ],
+      "steps": [
+        "Anahtarı kova sayısına mod alarak kovaya eşle",
+        "Kova içinde anahtar var mı diye kısa listeyi tara",
+        "Yük çok artarsa kova sayısını büyütüp yeniden dağıt"
+      ],
+      "complexity": "Ortalama O(1) zaman, O(n + kova sayısı) alan",
+      "hint": "İki anahtar aynı kovaya düşebilir; kovada eşitliği kontrol etmeden başarılı sayma.",
+      "code": [
+        {
+          "kod": "class Kume:\n    def __init__(self):\n        self.m = 769\n        self.kovalar = [[] for _ in range(self.m)]",
+          "md": "**Kovalar:** asal bir kova sayısı seçmek anahtarları daha düzgün dağıtır; her kova kısa bir listedir."
+        },
+        {
+          "kod": "    def add(self, x):\n        k = self.kovalar[x % self.m]\n        if x not in k:\n            k.append(x)",
+          "md": "**Ekleme:** anahtar kovada zaten varsa tekrar eklenmez, çünkü küme tekrarsızdır."
+        },
+        {
+          "kod": "    def remove(self, x):\n        k = self.kovalar[x % self.m]\n        if x in k:\n            k.remove(x)\n\n    def contains(self, x):\n        return x in self.kovalar[x % self.m]",
+          "md": "**Silme ve arama:** yalnızca ilgili kovaya bakılır; dağılım iyi olduğunda kova uzunluğu küçük kalır."
+        }
+      ]
+    },
+    {
+      "key": "e2-maks-yigin",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes'in borsa panosunda bir yığın var: push, pop, top, peekMax ve popMax (yığındaki en büyük elemanı bul ve çıkar; eşit büyüklerde en üsttekini). Tüm işlemlerin en fazla O(log n) olması isteniyor. 'Her elemanla o ana kadarki maksimumu sakla' yöntemi popMax için yetmiyor. Hangi tasarımı seçersin?",
+      "vurgu": [
+        "popMax",
+        "en üsttekini"
+      ],
+      "choices": [
+        "Elemanlara artan numara ver; yığın ve maksimum yığını tut, çıkanı numarasıyla silindi say, üste gelenleri at",
+        "İki yığın kullan: biri veri, diğeri o ana kadarki maksimum; popMax'ta veriyi boşaltıp yeniden doldur",
+        "Maksimumu tek bir değişkende sakla ve her pop sonrasında bütün yığını baştan sona tarayıp değişkeni yeniden hesapla",
+        "Yığını her ekleme sonrası büyükten küçüğe sıralı tut ve popMax için en baştaki elemanı çıkar"
+      ],
+      "why": [
+        "popMax doğrusal olur, O(log n) sınırı aşılır",
+        "Her pop sonrası tarama doğrusal iş yapar",
+        "Sıralı tutmak LIFO sırasını bozar ve top yanlış cevap verir"
+      ],
+      "steps": [
+        "Her push bir numara alır, yığına (değer, numara) girer",
+        "Maksimum yığını (-değer, -numara) ile en büyük, eşitte en yeni olanı tepede tutar",
+        "pop ve popMax numarayı silindi kümesine ekler",
+        "top ve peekMax tepedeki silinmişleri atar, sonra okur"
+      ],
+      "complexity": "Tüm işlemler amorti O(log n) zaman, O(n) alan",
+      "hint": "Eşit büyüklerde en yeni olanı çıkarmak için numarayı da sırala.",
+      "code": [
+        {
+          "kod": "import heapq\n\nclass MaksYigin:\n    def __init__(self):\n        self.yigin = []\n        self.heap = []\n        self.silindi = set()\n        self.no = 0",
+          "md": "**Yapı:** düz yığın sırayı, heap ise büyüklüğü bilir; ikisi de aynı numaralı kayıtları paylaşır."
+        },
+        {
+          "kod": "    def push(self, x):\n        self.no += 1\n        self.yigin.append((x, self.no))\n        heapq.heappush(self.heap, (-x, -self.no))",
+          "md": "**Ekleme:** heap'te eksi işaretli değer en büyüğü, eksi işaretli numara eşitlikte en yeniyi öne çıkarır."
+        },
+        {
+          "kod": "    def _yigin_temizle(self):\n        while self.yigin and self.yigin[-1][1] in self.silindi:\n            self.yigin.pop()\n\n    def _heap_temizle(self):\n        while self.heap and -self.heap[0][1] in self.silindi:\n            heapq.heappop(self.heap)",
+          "md": "**Tembel silme:** bir yapıdan silinen kayıt diğerinde fiziksel olarak durur; üste gelince atılır, her kayıt en fazla bir kez atıldığı için maliyet amortidir."
+        },
+        {
+          "kod": "    def pop(self):\n        self._yigin_temizle()\n        x, no = self.yigin.pop()\n        self.silindi.add(no)\n        return x\n\n    def top(self):\n        self._yigin_temizle()\n        return self.yigin[-1][0]",
+          "md": "**Pop ve top:** yığının tepesi okunmadan önce temizlenir; çıkan kayıt silindi kümesine girer, heap'teki kopyası sonradan atılır."
+        },
+        {
+          "kod": "    def peekMax(self):\n        self._heap_temizle()\n        return -self.heap[0][0]\n\n    def popMax(self):\n        self._heap_temizle()\n        x, no = heapq.heappop(self.heap)\n        self.silindi.add(-no)\n        return -x",
+          "md": "**Maksimum:** heap'in tepesi bize en büyük ve en üstteki kaydı verir; çıkarılan kayıt yığında tembelce silinir."
+        }
+      ],
+      "devam": "e2-frekans-yigini"
+    },
+    {
+      "key": "e2-frekans-yigini",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Önceki soruda yığından en büyük elemanı çıkarmıştın. Şimdi Furkan'ın yığını farklı bir ölçüt istiyor: push(x) elemanı ekler, pop() yığındaki en sık geçen elemanı çıkarır ve döndürür; en sık geçenler arasında eşitlik varsa yığının tepesine en yakın olanı seçer. Her iki işlem O(1) olmalıdır. Yapıyı nasıl kurarsın?",
+      "vurgu": [
+        "en sık geçen",
+        "tepesine en yakın"
+      ],
+      "beklenen": "İki sözlük yeter: her değerin geçme sayısını tutan sayaç sözlüğü ve her frekans düzeyi için o düzeye ulaşan elemanları sırayla biriktiren bir yığın sözlüğü. En yüksek frekansı bir değişkende izlenir. push sayacı artırır ve elemanı yeni düzeyin yığınına koyar; pop en yüksek düzeyin yığınından çeker, o yığın boşalırsa en yüksek frekansı bir azaltır. Eşitlikte en yeni elemanın seçilmesi yığının LIFO yapısından gelir.",
+      "steps": [
+        "Değer -> frekans sözlüğü tut",
+        "Frekans -> yığın sözlüğü tut; eleman her frekans düzeyine bir kez girer",
+        "push frekansı artırır, elemanı yeni düzeyin yığınına ekler, en yüksek frekansı günceller",
+        "pop en yüksek düzeyin tepesini çıkarır, yığın boşalırsa en yüksek frekansı azaltır"
+      ],
+      "complexity": "push ve pop O(1) zaman, O(n) alan",
+      "hint": "Elemanı frekans düzeylerinden silme; her düzeyde bir kopya bırak.",
+      "code": [
+        {
+          "kod": "class FrekansYigini:\n    def __init__(self):\n        self.sayi = {}\n        self.grup = {}\n        self.en = 0",
+          "md": "**Yapı:** `sayi` değerin kaç kez bulunduğunu, `grup` her frekans düzeyindeki elemanları geliş sırasıyla, `en` en yüksek düzeyi tutar."
+        },
+        {
+          "kod": "    def push(self, x):\n        f = self.sayi.get(x, 0) + 1\n        self.sayi[x] = f\n        self.grup.setdefault(f, []).append(x)\n        self.en = max(self.en, f)",
+          "md": "**Ekleme:** eleman her yeni frekansa çıktığında o düzeyin yığınına bir kopya daha girer; alt düzeylerdeki kopyalar yerinde kalır."
+        },
+        {
+          "kod": "    def pop(self):\n        x = self.grup[self.en].pop()\n        if not self.grup[self.en]:\n            self.en -= 1\n        self.sayi[x] -= 1\n        return x",
+          "md": "**Çıkarma:** en yüksek düzeyin tepesi hem en sık geçeni hem eşitlikte en yeniyi verir; düzey boşalınca bir alt düzeye geçilir."
+        }
+      ]
+    },
+    {
+      "key": "e2-kisa-adres-sayac",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit'in kısa bağlantı servisi iki işlem sunuyor: encode(uzunAdres) kısa bir kod üretir, decode(kod) uzun adresi geri verir. Aynı uzun adres iki kez gelirse aynı kod dönmeli, farklı iki adres asla aynı kodu almamalı. Hangi tasarım çakışmayı kesin olarak engeller?",
+      "vurgu": [
+        "asla aynı kodu almamalı"
+      ],
+      "choices": [
+        "Her yeni adrese artan sayaç ver, 62'lik tabanda yaz ve iki yönlü sözlükle eşle",
+        "Adresin hash değerinin ilk 6 karakterini kod olarak kullan ve çakışmaları hiç kontrol etme",
+        "Her adres için rastgele 6 karakterlik kod üret ve hiçbir kaydı saklamadan olduğu gibi döndür",
+        "Adresin uzunluğunu, ilk harfini ve son harfini birleştirerek kısa kodu oluştur ve döndür"
+      ],
+      "why": [
+        "Farklı adresler aynı hash önekini paylaşabilir, çakışma garanti dışıdır",
+        "Hiçbir kayıt tutulmadığı için decode kodu çözemez",
+        "Aynı uzunlukta ve aynı harfle başlayan farklı adresler aynı kodu alır"
+      ],
+      "steps": [
+        "Adres -> kod sözlüğüne bak, varsa aynısını döndür",
+        "Yoksa sayacı artır ve değeri 62'lik tabanda çevir",
+        "Kod -> adres sözlüğüne de yazarak decode'u O(1) yap"
+      ],
+      "complexity": "encode ve decode O(uzunluk) zaman, O(n) alan",
+      "hint": "Rastgele ve hash tabanlı kodlarda çakışma kontrolü şarttır; sayaçta gerekmez.",
+      "code": [
+        {
+          "kod": "import string\n\nclass KisaAdres:\n    A = string.digits + string.ascii_letters\n\n    def __init__(self):\n        self.sayac = 0\n        self.ileri = {}\n        self.geri = {}",
+          "md": "**Alfabe:** 62 karakter, sayıyı kısa yazmak içindir; iki sözlük encode ve decode yönlerini ayrı ayrı hızlı tutar."
+        },
+        {
+          "kod": "    def _kodla(self, n):\n        s = \"\"\n        while True:\n            n, r = divmod(n, 62)\n            s = self.A[r] + s\n            if n == 0:\n                return s",
+          "md": "**Çevirme:** sayı 62'lik tabanda yazılır; bu gösterim benzersiz bir sayının benzersiz bir koda dönüşmesini garanti eder."
+        },
+        {
+          "kod": "    def encode(self, uzun):\n        if uzun in self.ileri:\n            return self.ileri[uzun]\n        self.sayac += 1\n        kod = self._kodla(self.sayac)\n        self.ileri[uzun] = kod\n        self.geri[kod] = uzun\n        return kod\n\n    def decode(self, kod):\n        return self.geri[kod]",
+          "md": "**Eşleme:** tekrarlayan adres aynı kodu alır; yeni adres yeni sayaçla yeni kodu alır, bu yüzden çakışma olamaz."
+        }
+      ]
+    },
+    {
+      "key": "e2-puan-tablosu",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan'ın oyununda bir puan tablosu var: addScore(oyuncu, puan) oyuncunun toplam puanına ekler (oyuncu yoksa oluşturur), top(K) en yüksek K oyuncunun puan toplamını verir, reset(oyuncu) oyuncunun puanını sıfırlayıp tablodan çıkarır. addScore çok sık, top ise nadir çağrılıyor. Hangi tasarım uygundur?",
+      "vurgu": [
+        "addScore çok sık",
+        "top ise nadir"
+      ],
+      "choices": [
+        "Oyuncu -> puan sözlüğü tut; top çağrısında değerlerden en büyük K'yı yığınla seçip topla",
+        "Yalnızca o anki en yüksek K oyuncuyu sakla ve tablonun dışına düşenleri hemen unut",
+        "Her addScore sonrası tüm oyuncuları puana göre sıralı bir dizide yeniden düzenle",
+        "Her addScore'da yeni bir kayıt ekle ve oyuncunun toplamını top sırasında listeden hesapla"
+      ],
+      "why": [
+        "Alttaki bir oyuncu yükselip tabloya girebilir, bilgisi kaybolmuş olur",
+        "Sık çağrılan addScore her seferinde pahalı sıralama yapar",
+        "Aynı oyuncunun kayıtları birikir, reset ve top her seferinde tüm geçmişi tarar"
+      ],
+      "steps": [
+        "Sözlük addScore ve reset'i O(1) yapar",
+        "top için değerlerden K'lık bir min-yığın ya da seçme kullan",
+        "K tanesinin toplamını döndür"
+      ],
+      "complexity": "addScore ve reset O(1), top O(n log K) zaman",
+      "hint": "Okuma nadirse maliyeti okumaya yükle.",
+      "code": [
+        {
+          "kod": "import heapq\n\nclass PuanTablosu:\n    def __init__(self):\n        self.p = {}",
+          "md": "**Depo:** oyuncu başına tek toplam; sık çağrılan işlemler yalnızca sözlüğe dokunur."
+        },
+        {
+          "kod": "    def addScore(self, oyuncu, puan):\n        self.p[oyuncu] = self.p.get(oyuncu, 0) + puan\n\n    def reset(self, oyuncu):\n        self.p.pop(oyuncu, None)",
+          "md": "**Güncelleme:** puan eklenir, sıfırlama oyuncuyu tamamen kaldırır; sıralama bakımı yapılmaz."
+        },
+        {
+          "kod": "    def top(self, k):\n        return sum(heapq.nlargest(k, self.p.values()))",
+          "md": "**Sorgu:** sıralama maliyeti yalnızca nadir çağrılan işleme yüklenir; `nlargest` K boyutlu bir yığınla çalışır."
+        }
+      ]
+    },
+    {
+      "key": "e2-takvim-cakisma",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa'nın toplantı odası takvimi book(baslangic, bitis) çağrısını alıyor; aralık yarı açık [baslangic, bitis) sayılır. Yeni rezervasyon, daha önce kabul edilmiş herhangi biriyle çakışıyorsa reddedilmeli, aksi halde kabul edilmelidir. Zaman değerleri 10^9'a kadar çıkabiliyor ve rezervasyon sayısı çok. Hangi tasarımı seçersin?",
+      "vurgu": [
+        "yarı açık",
+        "10^9'a kadar"
+      ],
+      "choices": [
+        "Kabul edilenleri başlangıca göre sıralı tut; ikili aramayla yeri bul, yalnızca iki komşuyla çakışmaya bak",
+        "Her saniyeyi bir bayrak dizisinde işaretle ve yeni aralıktaki saniyelerin hepsinin boş olup olmadığını tek tek kontrol et",
+        "Yeni aralığı yalnızca en son kabul edilen rezervasyonla karşılaştır ve gerisine hiç bakma",
+        "Başlangıç zamanlarını bir kümede tut ve aynı başlangıç zamanı varsa yeni rezervasyonu reddet"
+      ],
+      "why": [
+        "10^9 uzunluğunda dizi bellekte tutulamaz",
+        "Eski bir aralıkla çakışma sessizce kaçırılır",
+        "Farklı başlangıçlı ama iç içe geçen aralıklar kabul edilir"
+      ],
+      "steps": [
+        "Aralıkları başlangıca göre sıralı dizide tut",
+        "Yeni aralığın ekleneceği yeri ikili aramayla bul",
+        "Önceki aralığın bitişi > yeni başlangıç ya da sonraki aralığın başlangıcı < yeni bitiş ise çakışma vardır"
+      ],
+      "complexity": "Arama O(log n), dizi ekleme O(n) zaman; O(n) alan",
+      "hint": "Sıralı yapıda yalnızca iki komşuya bakman yeter.",
+      "code": [
+        {
+          "kod": "import bisect\n\nclass Takvim:\n    def __init__(self):\n        self.a = []",
+          "md": "**Yapı:** `(başlangıç, bitiş)` çiftleri başlangıca göre sıralı bir listede durur."
+        },
+        {
+          "kod": "    def book(self, bas, bit):\n        i = bisect.bisect_left(self.a, (bas, bit))",
+          "md": "**Konum:** ikili arama yeni aralığın sıralı yerini bulur; yalnızca bu noktadaki iki komşu çakışma ihtimali taşır."
+        },
+        {
+          "kod": "        if i > 0 and self.a[i - 1][1] > bas:\n            return False\n        if i < len(self.a) and self.a[i][0] < bit:\n            return False\n        self.a.insert(i, (bas, bit))\n        return True",
+          "md": "**Kontrol:** öncekinin bitişi yeni başlangıçtan büyükse ya da sonrakinin başlangıcı yeni bitişten küçükse aralıklar kesişir; yarı açık aralıkta eşitlik çakışma değildir."
+        }
+      ],
+      "devam": "e2-ayrik-aralik"
+    },
+    {
+      "key": "e2-ayrik-aralik",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Önceki soruda aralıkları sıralı tuttun. Şimdi Furkan'ın servisi tamsayılardan oluşan bir akış okuyor: addNum(x) sayıyı ekler, getIntervals() şimdiye kadar görülen sayıları art arda sayılardan oluşan ayrık aralıklar halinde, başlangıca göre sıralı verir; örneğin 1, 3, 7, 2, 6 gelince [1,3] ve [6,7] çıkar. Ekleme sık, aralık sayısı sayı sayısından çok daha az. Yapıyı nasıl kurarsın?",
+      "vurgu": [
+        "ayrık aralıklar",
+        "Ekleme sık"
+      ],
+      "beklenen": "Aralıklar başlangıçlarına göre sıralı tutulur (sıralı dizi ya da sıralı harita). Yeni sayı için ikili aramayla sol komşu aralık bulunur. Üç durum vardır: sayı bir aralığın içindeyse hiçbir şey yapılmaz; sol aralığın bitişi x-1 ise ve/veya sağ aralığın başlangıcı x+1 ise ilgili aralık(lar) birleştirilir; hiçbiri değilse tek elemanlı yeni aralık açılır. Sorgu aralık listesini olduğu gibi döndürür.",
+      "steps": [
+        "Başlangıca göre sıralı aralık listesi tut",
+        "İkili aramayla yeni sayının sol komşusunu bul",
+        "İçindeyse yoksay; sol/sağ komşuya bitişikse birleştir",
+        "Hiçbirine bitişik değilse tek elemanlı yeni aralık ekle"
+      ],
+      "complexity": "addNum O(log n) arama, ekleme için dizide O(n) kaydırma; getIntervals O(aralık sayısı)",
+      "hint": "Birleştirme yönlerini ayrı ayrı düşün: yalnız sol, yalnız sağ, ikisi birden.",
+      "code": [
+        {
+          "kod": "import bisect\n\nclass AyrikAralik:\n    def __init__(self):\n        self.bas = []\n        self.son = []",
+          "md": "**Yapı:** başlangıçlar ve bitişler iki paralel sıralı listede durur; ikili arama başlangıç listesinde yapılır."
+        },
+        {
+          "kod": "    def add(self, x):\n        i = bisect.bisect_right(self.bas, x)\n        if i > 0 and self.son[i - 1] >= x:\n            return",
+          "md": "**İçeride mi:** başlangıcı x'ten küçük ya da eşit son aralığın bitişi x'i kapsıyorsa sayı zaten vardır."
+        },
+        {
+          "kod": "        sola = i > 0 and self.son[i - 1] == x - 1\n        saga = i < len(self.bas) and self.bas[i] == x + 1\n        if sola and saga:\n            self.son[i - 1] = self.son[i]\n            del self.bas[i]\n            del self.son[i]\n        elif sola:\n            self.son[i - 1] = x\n        elif saga:\n            self.bas[i] = x\n        else:\n            self.bas.insert(i, x)\n            self.son.insert(i, x)",
+          "md": "**Üç durum:** iki komşuya da bitişikse aralıklar tek aralığa birleşir, birine bitişikse o uç genişler, hiçbirine değilse yeni aralık açılır."
+        },
+        {
+          "kod": "    def getIntervals(self):\n        return list(zip(self.bas, self.son))",
+          "md": "**Sorgu:** aralıklar zaten sıralı ve birleşik tutulduğu için doğrudan döndürülür."
+        }
+      ]
+    },
+    {
+      "key": "e2-ic-ice-liste",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit'in raporlama aracı, içinde ya tamsayı ya da başka bir liste bulunan iç içe bir listeyi tamsayılarına göre dolaşmak için bir yineleyici istiyor: next() sıradaki tamsayıyı, hasNext() sırada tamsayı kalıp kalmadığını söylüyor. Liste çok derin ve çok büyük olabilir, boş iç listeler de bulunuyor; yalnızca gereken kadar açılmalı. Hangi tasarımı seçersin?",
+      "vurgu": [
+        "boş iç listeler",
+        "yalnızca gereken kadar açılmalı"
+      ],
+      "choices": [
+        "Yığında yineleyiciler tut; hasNext üstte bir tamsayı bulunana kadar iç listeleri açıp bulunanı saklasın",
+        "Yapıcıda tüm iç içe listeyi baştan düz bir diziye aç ve sonra yalnızca dizide indeksle ilerle",
+        "hasNext her zaman true döndürsün; iç listeleri açma ve ilerleme işini yalnızca next çağrısının içinde yap",
+        "Her next çağrısında dış listenin başından yeniden başla ve tamsayıları baştan sayarak ilerle"
+      ],
+      "why": [
+        "Başta tüm listeyi açmak bellek ve zaman ister, tembel açma isteğine aykırıdır",
+        "Boş iç listeler yüzünden hasNext yanlışlıkla true verir, next hata fırlatır",
+        "Her çağrıda baştan saymak toplam maliyeti karesel yapar"
+      ],
+      "steps": [
+        "Yığın en dıştaki listenin yineleyicisiyle başlar",
+        "hasNext: yığının üstünden eleman çek; liste ise yineleyicisini yığına at, tamsayı ise sakla",
+        "Yineleyici bitince yığından çıkar",
+        "next saklanan tamsayıyı verir ve temizler"
+      ],
+      "complexity": "Toplam O(N) zaman, O(derinlik) ek alan",
+      "hint": "hasNext asıl işi yapar, next yalnızca sonucu teslim eder.",
+      "code": [
+        {
+          "kod": "class IcIceYineleyici:\n    def __init__(self, liste):\n        self.yigin = [iter(liste)]\n        self.siradaki = None",
+          "md": "**Başlangıç:** yığında yalnızca dıştaki listenin yineleyicisi vardır; hiçbir iç liste henüz açılmamıştır."
+        },
+        {
+          "kod": "    def hasNext(self):\n        while self.siradaki is None and self.yigin:\n            try:\n                e = next(self.yigin[-1])\n            except StopIteration:\n                self.yigin.pop()\n                continue\n            if isinstance(e, list):\n                self.yigin.append(iter(e))\n            else:\n                self.siradaki = e\n        return self.siradaki is not None",
+          "md": "**Tembel ilerleme:** tamsayı bulunana kadar iç listeler açılır; boş listeler yineleyicisi biter bitmez sessizce yığından atılır, bu yüzden hasNext'in cevabı güvenilirdir."
+        },
+        {
+          "kod": "    def next(self):\n        if not self.hasNext():\n            raise StopIteration\n        v = self.siradaki\n        self.siradaki = None\n        return v",
+          "md": "**Okuma:** değer önce hasNext ile garanti altına alınır; ardından saklanan yer boşaltılır."
+        }
+      ]
+    },
+    {
+      "key": "e2-metin-imleci",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes'in editör sınıfında imleç var: addText(s) imlecin soluna yazar, deleteText(k) imlecin solundan en fazla k karakter siler ve silineni sayar, cursorLeft(k) ve cursorRight(k) imleci kaydırır ve her ikisi de imlecin solundaki en fazla 10 karakteri döndürür. Metin çok uzun, işlemler çok sık. Hangi tasarım uygundur?",
+      "vurgu": [
+        "imlecin solundaki en fazla 10 karakteri"
+      ],
+      "choices": [
+        "İmlecin solu ve sağı için iki yığın tut; imleç hareketi karakterleri bir yığından diğerine taşır",
+        "Tüm metni tek bir dizgide tut ve her işlemde dilimleyip yeniden birleştir",
+        "Karakterleri sözlükte konum -> karakter olarak tut ve araya yazarken sağdaki tüm anahtarları kaydır",
+        "Karakterleri bağlı listede tut, her imleç hareketinde baştan sayarak konuma git"
+      ],
+      "why": [
+        "Her işlem metin uzunluğu kadar kopyalama yapar",
+        "Araya yazmada sağdaki tüm anahtarlar güncellenir, maliyet doğrusal olur",
+        "Konuma gitmek için baştan saymak her hareketi metin uzunluğuna bağlar"
+      ],
+      "steps": [
+        "Sol yığın imlecin solunu, sağ yığın sağını tutar",
+        "Yazma ve silme sol yığının tepesinde çalışır",
+        "İmleç sola gidince sol yığından çıkarıp sağa it, sağa gidince tersini yap",
+        "Dönüş değeri sol yığının son 10 karakteridir"
+      ],
+      "complexity": "Her işlem O(k) zaman (k: işlenen karakter sayısı), toplam alan O(n)",
+      "hint": "Kaydırma karakter başına O(1) olduğundan toplam maliyet taşınan karakter sayısıdır.",
+      "code": [
+        {
+          "kod": "class MetinDuzenleyici:\n    def __init__(self):\n        self.sol = []\n        self.sag = []",
+          "md": "**İki yığın:** imlecin iki yanındaki karakterler iki ayrı yığındadır; imleç iki yığının birleştiği yerdir."
+        },
+        {
+          "kod": "    def addText(self, s):\n        self.sol.extend(s)\n\n    def deleteText(self, k):\n        n = min(k, len(self.sol))\n        del self.sol[len(self.sol) - n:]\n        return n",
+          "md": "**Yazma ve silme:** her ikisi de sol yığının ucunda çalışır, metnin geri kalanına dokunmaz."
+        },
+        {
+          "kod": "    def _son(self):\n        return \"\".join(self.sol[-10:])\n\n    def cursorLeft(self, k):\n        for _ in range(min(k, len(self.sol))):\n            self.sag.append(self.sol.pop())\n        return self._son()\n\n    def cursorRight(self, k):\n        for _ in range(min(k, len(self.sag))):\n            self.sol.append(self.sag.pop())\n        return self._son()",
+          "md": "**Hareket:** karakterler tek tek bir yığından diğerine taşınır; sınırlar `min` ile korunur ve dönüş her zaman sol yığının son 10 karakteridir."
+        }
+      ]
+    },
+    {
+      "key": "e2-otomatik-tamamlama",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Ali Kemal, bir arama kutusu için otomatik tamamlama yazıyor. Sistem geçmiş cümleleri ve her birinin kaç kez girildiğini biliyor. Kullanıcı bir karakter yazdıkça input(c) çağrılır ve o ana kadar yazılan önekle başlayan en sık girilen 3 cümle döndürülür; eşitlikte alfabetik olarak öndeki gelir. Kullanıcı '#' yazarsa cümle bitmiştir: kaydedilir ve boş liste dönülür. Yapıyı nasıl kurarsın?",
+      "vurgu": [
+        "en sık girilen 3 cümle",
+        "eşitlikte alfabetik"
+      ],
+      "beklenen": "Cümleler bir trie'de saklanır. Her trie düğümü, o düğümden geçen cümleleri ve girilme sayılarını bir sözlükte tutar. Kullanıcı karakter yazdıkça trie'de tek adım ilerlenir (yol yoksa sonuç sürekli boş kalır). Düğümdeki sözlük (sayı azalan, alfabetik artan) sıralanıp ilk 3 cümle döndürülür. '#' gelince yazılan cümlenin sayısı yolundaki tüm düğümlerde bir artırılır, başa dönülür.",
+      "steps": [
+        "Cümleleri trie'ye ekle, her düğümde cümle -> sayı sözlüğü tut",
+        "Her karakterde mevcut düğümden bir çocuğa geç, yol yoksa boş sonuç ver",
+        "Düğümün sözlüğünü (-sayı, cümle) ile sırala, ilk 3'ü döndür",
+        "'#' gelince cümleyi trie'ye ekle ve başa dön"
+      ],
+      "complexity": "Karakter başına O(m log m) (m: düğümdeki cümle sayısı), alan O(toplam karakter x cümle)",
+      "hint": "Yolu kopan önek için sonraki karakterlerde de boş dönmeyi unutma.",
+      "code": [
+        {
+          "kod": "class Dugum:\n    def __init__(self):\n        self.cocuk = {}\n        self.sayac = {}",
+          "md": "**Düğüm:** çocuklar sonraki karakterleri, `sayac` o önekten geçen her cümlenin sayısını tutar."
+        },
+        {
+          "kod": "class Tamamla:\n    def __init__(self, cumleler, sayilar):\n        self.kok = Dugum()\n        self.dugum = self.kok\n        self.giris = \"\"\n        for c, n in zip(cumleler, sayilar):\n            self._ekle(c, n)\n\n    def _ekle(self, c, n):\n        d = self.kok\n        for h in c:\n            d = d.cocuk.setdefault(h, Dugum())\n            d.sayac[c] = d.sayac.get(c, 0) + n",
+          "md": "**Ekleme:** cümle yolundaki her düğüm sayacına eklenir, böylece her önek kendi aday listesini hazır tutar."
+        },
+        {
+          "kod": "    def input(self, h):\n        if h == '#':\n            self._ekle(self.giris, 1)\n            self.giris = \"\"\n            self.dugum = self.kok\n            return []",
+          "md": "**Cümle sonu:** yazılan cümle kaydedilir ve arama baştan başlar."
+        },
+        {
+          "kod": "        self.giris += h\n        if self.dugum is not None:\n            self.dugum = self.dugum.cocuk.get(h)\n        if self.dugum is None:\n            return []\n        s = sorted(self.dugum.sayac.items(), key=lambda p: (-p[1], p[0]))\n        return [c for c, _ in s[:3]]",
+          "md": "**Önek ilerlemesi:** yol bir kez koptuysa düğüm boş kalır ve cümle bitene kadar sonuç boş döner; aksi halde adaylar sayı ve alfabeye göre sıralanır."
+        }
+      ]
+    },
+    {
+      "key": "e2-hepsi-o1",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Sabit'in sayaç servisi anahtar -> sayı ilişkisini tutuyor ve beş işlem sunuyor: inc(a) sayıyı bir artırır (yoksa 1 yapar), dec(a) bir azaltır (0 olursa anahtar silinir), getMaxKey() ve getMinKey() en büyük ve en küçük sayılı anahtarlardan birini verir. Beş işlemin hepsi O(1) olmalıdır, yığın ya da ağaç kullanılamaz. Yapıyı nasıl kurarsın?",
+      "vurgu": [
+        "Beş işlemin hepsi O(1)"
+      ],
+      "beklenen": "Sayıya göre gruplanmış çift yönlü bağlı liste kurulur: her düğüm aynı sayıya sahip anahtarların kümesini tutar ve düğümler sayıya göre artan sıradadır. Bir sözlük anahtarı kendi düğümüne eşler. inc anahtarı bir sonraki düğüme taşır (sayı +1 olan düğüm yoksa araya yeni düğüm açılır), dec bir öncekine taşır; boşalan düğüm listeden silinir. En küçük ve en büyük sayılar listenin uçlarındadır.",
+      "steps": [
+        "Sayıya göre sıralı çift yönlü liste, her düğümde anahtar kümesi",
+        "Sözlük anahtar -> düğüm",
+        "inc ve dec anahtarı komşu sayı düğümüne taşır, gerekirse yeni düğüm açar",
+        "Boşalan düğümü listeden çıkar; uçlar en küçük ve en büyüğü verir"
+      ],
+      "complexity": "Beş işlem de O(1) zaman, O(n) alan",
+      "hint": "Düğümde tek bir sayı değil, o sayıdaki tüm anahtarlar bulunur.",
+      "code": [
+        {
+          "kod": "class Kova:\n    def __init__(self, sayi):\n        self.sayi = sayi\n        self.anahtarlar = set()\n        self.onceki = None\n        self.sonraki = None",
+          "md": "**Kova:** aynı sayıya sahip anahtarların kümesi tek düğümde durur; bağlantılar çift yönlüdür."
+        },
+        {
+          "kod": "class HepsiO1:\n    def __init__(self):\n        self.bas = Kova(0)\n        self.son = Kova(0)\n        self.bas.sonraki = self.son\n        self.son.onceki = self.bas\n        self.yer = {}\n\n    def _arkaya(self, k, sayi):\n        y = Kova(sayi)\n        y.onceki, y.sonraki = k, k.sonraki\n        k.sonraki.onceki = y\n        k.sonraki = y\n        return y\n\n    def _sil(self, k):\n        k.onceki.sonraki = k.sonraki\n        k.sonraki.onceki = k.onceki",
+          "md": "**Nöbetçiler:** baştaki ve sondaki boş düğümler uç durumları kaldırır; ekleme ve silme yardımcıları O(1) bağlantı değiştirir."
+        },
+        {
+          "kod": "    def inc(self, a):\n        k = self.yer.get(a, self.bas)\n        h = k.sonraki\n        if h.sayi != k.sayi + 1:\n            h = self._arkaya(k, k.sayi + 1)\n        h.anahtarlar.add(a)\n        self.yer[a] = h\n        if k is not self.bas:\n            k.anahtarlar.discard(a)\n            if not k.anahtarlar:\n                self._sil(k)",
+          "md": "**Artırma:** anahtar bir sonraki sayı düğümüne taşınır; yeni anahtarlar baş nöbetçiden gelmiş sayılır, bu yüzden özel durum gerekmez."
+        },
+        {
+          "kod": "    def dec(self, a):\n        k = self.yer[a]\n        if k.sayi == 1:\n            del self.yer[a]\n        else:\n            h = k.onceki\n            if h.sayi != k.sayi - 1:\n                h = self._arkaya(h, k.sayi - 1)\n            h.anahtarlar.add(a)\n            self.yer[a] = h\n        k.anahtarlar.discard(a)\n        if not k.anahtarlar:\n            self._sil(k)",
+          "md": "**Azaltma:** sayısı 1 olan anahtar tamamen silinir, diğerleri bir önceki sayıya taşınır; kovası boşalan düğüm listeden çıkar."
+        },
+        {
+          "kod": "    def getMaxKey(self):\n        return next(iter(self.son.onceki.anahtarlar)) if self.son.onceki is not self.bas else \"\"\n\n    def getMinKey(self):\n        return next(iter(self.bas.sonraki.anahtarlar)) if self.bas.sonraki is not self.son else \"\"",
+          "md": "**Uçlar:** sıra sayıya göre artan olduğu için en küçük baştaki, en büyük sondaki gerçek düğümdür."
+        }
+      ]
+    },
+    {
+      "key": "e2-ttl-onbellek",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan'ın servisi, kapasitesi c olan ve her kaydın yazıldıktan ttl saniye sonra geçersiz olduğu bir önbellek istiyor. Doluyken yeni kayıt gelirse önce süresi dolmuş olanlar atılmalı, yoksa en uzun süredir kullanılmayan atılmalı. get ve put O(log n) içinde çalışmalı, arka planda iş parçacığı kullanılamaz; zaman her çağrıya parametre olarak gelir. Hangi tasarımı seçersin?",
+      "vurgu": [
+        "süresi dolmuş",
+        "arka planda iş parçacığı kullanılamaz"
+      ],
+      "choices": [
+        "LRU için sıralı sözlük, süre için bitiş zamanına göre min-yığın; her çağrıda tepedeki süresi dolanları at",
+        "Her kayıt için ayrı bir zamanlayıcı iş parçacığı başlat; süre dolunca iş parçacığı kaydı tablodan hemen sildirsin",
+        "Yalnızca LRU yapısı kur; süresi dolan kaydı ancak ona bir get çağrısı geldiğinde tablodan sil",
+        "Her çağrıda tablonun tamamını baştan sona tara ve süresi dolmuş olanları tek tek ayıkla"
+      ],
+      "why": [
+        "Arka plan iş parçacığı kullanılamayacağı koşulu çiğnenir",
+        "Dolu bir önbellekte süresi dolmuş kayıtlar yer işgal eder, yanlış kayıt atılır",
+        "Her çağrı tablo boyutu kadar iş yapar, O(log n) sınırı aşılır"
+      ],
+      "steps": [
+        "Sözlük sırası erişim sırasını tutar",
+        "Yığın (bitiş zamanı, anahtar) çiftlerini saklar",
+        "Her çağrıda bitişi şimdiye eşit ya da küçük olanlar yığından çıkarılıp tablodan silinir",
+        "Yığındaki eski girişleri tablodaki güncel bitiş zamanıyla karşılaştırarak ayıkla"
+      ],
+      "complexity": "get ve put amorti O(log n) zaman, O(c) alan",
+      "hint": "Anahtar yeniden yazılınca yığındaki eski bitiş girişi geçersizleşir.",
+      "code": [
+        {
+          "kod": "import heapq\nfrom collections import OrderedDict\n\nclass SureliOnbellek:\n    def __init__(self, kapasite, omur):\n        self.k = kapasite\n        self.omur = omur\n        self.d = OrderedDict()\n        self.yigin = []",
+          "md": "**Yapı:** `OrderedDict` erişim sırasını, yığın bitiş zamanını bilir; iki yapı aynı anahtarları paylaşır."
+        },
+        {
+          "kod": "    def _temizle(self, t):\n        while self.yigin and self.yigin[0][0] <= t:\n            b, a = heapq.heappop(self.yigin)\n            if a in self.d and self.d[a][1] == b:\n                del self.d[a]",
+          "md": "**Süre dolumu:** yığında kalan eski giriş, anahtar yeniden yazılmışsa bitiş zamanı uyuşmaz ve atlanır; böylece silme tembel ve doğru yapılır."
+        },
+        {
+          "kod": "    def get(self, a, t):\n        self._temizle(t)\n        if a not in self.d:\n            return -1\n        self.d.move_to_end(a)\n        return self.d[a][0]",
+          "md": "**Okuma:** süresi dolmuşlar önce atılır, sonra okunan kayıt en son kullanılan olur; okuma kaydın ömrünü uzatmaz."
+        },
+        {
+          "kod": "    def put(self, a, v, t):\n        self._temizle(t)\n        if a in self.d:\n            self.d.move_to_end(a)\n        elif len(self.d) >= self.k:\n            self.d.popitem(last=False)\n        b = t + self.omur\n        self.d[a] = (v, b)\n        heapq.heappush(self.yigin, (b, a))",
+          "md": "**Yazma:** yer açma sırası önce süresi dolanlar, sonra en eski kullanılandır; her yazma kaydın bitiş zamanını yeniler."
+        }
+      ]
+    },
+    {
+      "key": "e2-agirlikli-secim",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan'ın çekiliş uygulamasında w[i] pozitif tamsayı ağırlıklarıyla i'nci ödülün çıkma ihtimali w[i] / toplam olacak. pickIndex() çok sayıda çağrılacak, ağırlıklar milyarlara kadar çıkabiliyor ve değişmiyor. Hangi tasarım uygundur?",
+      "vurgu": [
+        "pickIndex() çok sayıda çağrılacak",
+        "milyarlara kadar"
+      ],
+      "choices": [
+        "Birikimli toplamı bir kez hesapla; 1..toplam arası rastgele sayı seç ve ikili aramayla ilk yeterli birikimi bul",
+        "Her indeksi ağırlığı kadar kopyalayıp çok büyük bir listeye koy ve çağrı başına bu listeden rastgele bir eleman seç",
+        "Her çağrıda ağırlıkları en baştan toplayarak ilerle ve toplam rastgele sayıyı aşınca o indeksi ver",
+        "Ağırlıkları büyükten küçüğe sırala ve her çağrıda en büyük ağırlığı taşıyan indeksi döndür"
+      ],
+      "why": [
+        "Milyarlarca ağırlık için liste belleğe sığmaz",
+        "Her çağrı indeks sayısı kadar iş yapar, çok sayıda çağrıda yavaştır",
+        "Hiç rastgelelik yoktur, olasılık dağılımı sağlanmaz"
+      ],
+      "steps": [
+        "Birikimli toplam dizisini bir kez kur",
+        "Rastgele bir sayı r seç: 1 <= r <= toplam",
+        "r'ye eşit ya da büyük ilk birikimi ikili aramayla bul",
+        "Onun indeksi cevaptır"
+      ],
+      "complexity": "Kurulum O(n), pickIndex O(log n) zaman, O(n) alan",
+      "hint": "Rastgele sayı aralığı 1'den başlar, 0'dan başlarsa ilk parça yanlış büyür.",
+      "code": [
+        {
+          "kod": "import random\nimport bisect\n\nclass AgirlikliSecim:\n    def __init__(self, w):\n        self.on = []\n        t = 0",
+          "md": "**Hazırlık:** birikimli toplam listesi ve çalışan bir toplam; her indeks, toplam çizgisi üzerinde ağırlığı kadar uzun bir parça kaplayacak."
+        },
+        {
+          "kod": "        for x in w:\n            t += x\n            self.on.append(t)\n        self.toplam = t",
+          "md": "**Birikim:** her ağırlık eklendikçe o indeksin parçasının bittiği nokta listeye yazılır; liste artan sıralı olduğu için ikili arama mümkündür."
+        },
+        {
+          "kod": "    def pickIndex(self):\n        r = random.randint(1, self.toplam)\n        return bisect.bisect_left(self.on, r)",
+          "md": "**Seçim:** rastgele nokta hangi parçaya düşerse o indeks seçilir; `bisect_left` ilk yeterli birikimi bulur, bu yüzden parça payı ağırlıkla orantılı olur."
+        }
+      ]
+    },
+    {
+      "key": "e2-anlik-goruntu",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa'nın tasarım aracında uzunluğu n olan bir dizi var: set(i, v) değer yazar, snap() o ana kadarki dizinin anlık görüntüsünü alır ve numarasını verir, get(i, no) o numaralı görüntüdeki i'nci değeri söyler. Çok sayıda görüntü alınıyor ama her görüntü arasında az sayıda yazma yapılıyor. Hangi tasarım uygundur?",
+      "vurgu": [
+        "görüntü alınıyor",
+        "az sayıda yazma"
+      ],
+      "choices": [
+        "Her indeks için (görüntü no, değer) çiftlerini artan sırada sakla; get'te ikili aramayla yeterli son kaydı bul",
+        "snap çağrıldığında dizinin tamamını kopyalayıp görüntü listesine ekle ve get çağrılarını bu kopyalardan doğrudan oku",
+        "Tüm değişiklikleri tek bir genel listeye sırayla yaz ve get'te bu listeyi sondan başa tarayarak ara",
+        "Görüntü numarasını her set çağrısında bir artır ve bu numarayı indekse göre bir sözlükte sakla"
+      ],
+      "why": [
+        "Her snap n eleman kopyalar, az yazmaya rağmen bellek hızla büyür",
+        "Her get tüm yazma geçmişi kadar iş yapabilir",
+        "Numara görüntüyü değil yazmayı sayar, snap numaraları anlamını kaybeder"
+      ],
+      "steps": [
+        "Her indeks kendi (numara, değer) listesini tutar",
+        "set, geçerli görüntü numarasıyla kayıt ekler ya da son kaydı günceller",
+        "snap sayaç numarasını verip artırır",
+        "get no'yu aşmayan en büyük numaralı kaydı ikili aramayla bulur"
+      ],
+      "complexity": "set ve snap O(1), get O(log yazma sayısı) zaman",
+      "hint": "Görüntü, kopya değil, geçmişteki bir 'zaman noktasıdır'.",
+      "code": [
+        {
+          "kod": "import bisect\n\nclass GoruntuDizisi:\n    def __init__(self, n):\n        self.kayit = [[(0, 0)] for _ in range(n)]\n        self.no = 0",
+          "md": "**Yapı:** her indeksin geçmişi (numara, değer) çiftlerinden oluşur ve ilk durumda 0 değeri vardır."
+        },
+        {
+          "kod": "    def set(self, i, v):\n        k = self.kayit[i]\n        if k[-1][0] == self.no:\n            k[-1] = (self.no, v)\n        else:\n            k.append((self.no, v))",
+          "md": "**Yazma:** aynı görüntü dönemi içinde yinelenen yazma son kaydı ezer; yeni dönemde ise yeni kayıt açılır."
+        },
+        {
+          "kod": "    def snap(self):\n        self.no += 1\n        return self.no - 1\n\n    def get(self, i, no):\n        k = self.kayit[i]\n        j = bisect.bisect_right(k, (no, float('inf'))) - 1\n        return k[j][1]",
+          "md": "**Görüntü ve okuma:** snap yalnızca sayacı ilerletir, hiçbir şey kopyalamaz; okuma numarası ilgili görüntüye eşit ya da küçük son kaydı bulur."
+        }
+      ]
+    },
+    {
+      "key": "e2-yer-ayirma",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes'in sinema salonunda 1'den n'e kadar numaralı koltuklar var. reserve() o anda boş olan en küçük numaralı koltuğu ayırır ve numarasını verir, unreserve(no) koltuğu tekrar boşaltır. İşlemler çok sık ve n büyük. Hangi tasarım uygundur?",
+      "vurgu": [
+        "en küçük numaralı koltuğu"
+      ],
+      "choices": [
+        "Boşaltılanları min-yığına koy ve hiç verilmemiş en küçük numarayı ayrıca bir sayaçta tut",
+        "Boşaltılan koltuk numarasını bir yığının (stack) tepesine koy ve bir sonraki ayırmada hep oradan ver",
+        "Her koltuk için bayrak dizisi tut ve reserve'de diziyi baştan tarayıp ilk boş koltuğu bul",
+        "Boş koltukları bir listeye ekle ve sıralı olduğunu varsayarak ikili arama ile en küçüğünü bul"
+      ],
+      "why": [
+        "Son boşaltılan koltuk en küçük olmak zorunda değildir",
+        "Her reserve n'e kadar iş yapabilir",
+        "Liste sıralı değildir, ikili arama anlamlı sonuç vermez"
+      ],
+      "steps": [
+        "Sayaç hiç verilmemiş en küçük numarayı gösterir",
+        "unreserve numarayı min-yığına ekler",
+        "reserve önce min-yığına bakar, boşsa sayacı kullanır"
+      ],
+      "complexity": "reserve ve unreserve O(log n) zaman, O(n) alan",
+      "hint": "Boşaltma sırası ile numara sırası aynı şey değildir.",
+      "code": [
+        {
+          "kod": "import heapq\n\nclass KoltukYonetici:\n    def __init__(self, n):\n        self.sayac = 1\n        self.bos = []",
+          "md": "**Durum:** `sayac` hiç verilmemiş koltukların başlangıcıdır; `bos` boşaltılanların min-yığınıdır."
+        },
+        {
+          "kod": "    def reserve(self):\n        if self.bos:\n            return heapq.heappop(self.bos)\n        self.sayac += 1\n        return self.sayac - 1",
+          "md": "**Ayırma:** boşaltılmış koltuklar sayaçtan her zaman küçüktür, bu yüzden önce min-yığın denenir."
+        },
+        {
+          "kod": "    def unreserve(self, no):\n        heapq.heappush(self.bos, no)",
+          "md": "**Boşaltma:** numara min-yığına girer, böylece sıradaki ayırma en küçüğü bulur."
+        }
+      ]
+    },
+    {
+      "key": "e2-onceki-fiyat",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal'in borsa ekranı her gün bir fiyat alıyor ve next(fiyat) o günün 'aralık' değerini döndürüyor: bugünden geriye doğru, fiyatı bugünkü fiyata eşit ya da ondan küçük olan ardışık gün sayısı (bugün de dahil). Günler çok fazla ve her çağrı hızlı olmalı. Hangi tasarım uygundur?",
+      "vurgu": [
+        "ardışık gün sayısı",
+        "her çağrı hızlı"
+      ],
+      "choices": [
+        "(fiyat, kapsadığı gün) çiftlerinin yığınını tut; küçük ya da eşit tepeleri çıkar, günlerini bugüne ekle",
+        "Her gün geriye doğru önceki günlerin hepsini tek tek tara ve fiyatı küçük ya da eşit olanları say",
+        "Yalnızca son fiyatı sakla; yeni fiyat büyük ya da eşitse sayacı bir artır, değilse sayacı tekrar sıfırla",
+        "Fiyatları sıralı bir sözlükte tut ve bugünkü fiyattan küçük olanların sayısını ikili aramayla bul"
+      ],
+      "why": [
+        "Her çağrı gün sayısı kadar iş yapabilir",
+        "Önceki fiyatlar bilinmediği için sayaç yanlış sıfırlanır",
+        "Sıra bilgisi (ardışıklık) kaybolur, geçmişte kalan büyük fiyatlar yok sayılır"
+      ],
+      "steps": [
+        "Yığın azalan fiyat sırasını korur",
+        "Yeni fiyatla tepeyi kıyasla; tepe küçük ya da eşitse çıkar ve kapsadığı günleri topla",
+        "Toplanan değere +1 ekleyip (fiyat, toplam) çiftini yığına it",
+        "Toplam cevaptır"
+      ],
+      "complexity": "Amorti O(1) zaman, O(n) alan",
+      "hint": "Çıkardığın çiftin kapsadığı gün sayısını kaybetme, topla.",
+      "code": [
+        {
+          "kod": "class OncekiFiyat:\n    def __init__(self):\n        self.yigin = []",
+          "md": "**Yığın:** her çift bir fiyatı ve onun kapsadığı ardışık gün sayısını özetler; fiyatlar tepeye doğru azalır."
+        },
+        {
+          "kod": "    def next(self, fiyat):\n        span = 1",
+          "md": "**Başlangıç:** bugünün kendisi her zaman aralığa dahildir, bu yüzden sayım 1'den başlar."
+        },
+        {
+          "kod": "        while self.yigin and self.yigin[-1][0] <= fiyat:\n            span += self.yigin.pop()[1]\n        self.yigin.append((fiyat, span))\n        return span",
+          "md": "**Birleştirme:** küçük ya da eşit tepeler bugünün aralığına dahil olur ve silinir; her çift yığına bir kez girip bir kez çıktığı için maliyet amortidir."
+        }
+      ]
+    },
+    {
+      "key": "e2-son-k-carpim",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Furkan'ın istatistik servisi sayı akışı alıyor: add(sayi) akışa sayı ekler, getProduct(k) akıştaki son k sayının çarpımını verir. Akışta sıfır da gelebiliyor, çarpım her zaman bir tamsayıya sığıyor ve k her zaman akıştaki sayıdan büyük değil. Çok sayıda sorgu var, sorgu başına k adım atmak istemiyorsun. Yapıyı nasıl kurarsın?",
+      "vurgu": [
+        "sıfır da gelebiliyor",
+        "sorgu başına k adım"
+      ],
+      "beklenen": "Önek çarpımları listesi tutulur: ilk eleman 1, her yeni sayı için son önek çarpımı sayıyla çarpılıp eklenir. Son k sayının çarpımı, son önek çarpımının sondan k. önek çarpımına bölümüdür. Sıfır geldiğinde öncesinin hiçbir önemi kalmadığı için liste [1]'e sıfırlanır; sorguda k listedeki sayı adedinden büyükse aralıkta sıfır var demektir ve sonuç 0'dır.",
+      "steps": [
+        "Önek çarpım listesi tut, başlangıçta [1]",
+        "Sıfır gelirse listeyi [1]'e sıfırla",
+        "Sorguda k >= listenin uzunluğu ise sıfır aralığa girmiştir, 0 döndür",
+        "Aksi halde son önek çarpımını sondan k. önek çarpımına böl"
+      ],
+      "complexity": "add ve getProduct O(1) zaman, O(n) alan",
+      "hint": "Sıfırı önek listesine yazarsan sonraki bölmeler bozulur.",
+      "code": [
+        {
+          "kod": "class SonKCarpim:\n    def __init__(self):\n        self.on = [1]",
+          "md": "**Önek çarpımı:** `on[i]` ilk i sayının çarpımıdır; başlangıçtaki 1 bölme işlemini her durumda güvenli kılar."
+        },
+        {
+          "kod": "    def add(self, x):\n        if x == 0:\n            self.on = [1]\n        else:\n            self.on.append(self.on[-1] * x)",
+          "md": "**Ekleme:** sıfırdan önceki hiçbir sayı sıfırdan sonra çarpıma katılamaz, bu yüzden liste baştan başlar; sıfır listeye yazılmaz ve bölme sıfıra düşmez."
+        },
+        {
+          "kod": "    def get(self, k):\n        if k >= len(self.on):\n            return 0\n        return self.on[-1] // self.on[-1 - k]",
+          "md": "**Sorgu:** k, son sıfırdan sonra gelen sayı adedini aşıyorsa pencerede sıfır vardır; aksi halde iki önek çarpımının oranı pencerenin çarpımını verir."
+        }
+      ]
+    },
+    {
+      "key": "e2-dosya-yolu",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit, basit bir dosya sistemi tasarlıyor: createPath('/a/b', değer) yeni bir yol oluşturur ve yalnızca ebeveyn yol ('/a') zaten varsa ve bu yol daha önce oluşturulmamışsa başarılı olur; get(yol) değeri verir, yoksa -1. Kök yol ('/') sistemde zaten var sayılır. Hangi tasarım uygundur?",
+      "vurgu": [
+        "ebeveyn yol",
+        "daha önce oluşturulmamışsa"
+      ],
+      "choices": [
+        "Tam yolu anahtar yapan bir sözlük kur; ebeveyn yolunun varlığına ve yeni yolun yokluğuna bak",
+        "Yalnızca son klasör adını anahtar yap ve ebeveynin var olup olmadığını bu adlardan çıkar",
+        "Ebeveyn yol yoksa onu da kendiliğinden oluştur, ardından istenen yeni yolu da sözlüğe ekle",
+        "Tüm yolları bir listede tut ve her get çağrısında bu listeyi baştan sona tarayarak yolu bulmaya çalış"
+      ],
+      "why": [
+        "Farklı yollardaki aynı adlı klasörler çakışır",
+        "Ebeveyni olmayan yolun reddedilmesi gereken kural çiğnenir",
+        "Her get yol sayısı kadar iş yapar, sözlük varken gereksizdir"
+      ],
+      "steps": [
+        "Sözlükte yol -> değer tut",
+        "Yol zaten varsa reddet",
+        "Son '/' öncesini ebeveyn olarak al; kök değilse sözlükte olmalı",
+        "Her şey uygunsa yolu ekle"
+      ],
+      "complexity": "Her işlem O(yol uzunluğu) zaman, O(n) alan",
+      "hint": "Kök dizinin ebeveyni sözlükte bulunmaz; onu ayrıca ele al.",
+      "code": [
+        {
+          "kod": "class DosyaSistemi:\n    def __init__(self):\n        self.d = {}",
+          "md": "**Depo:** tam yol, benzersiz bir kimliktir; sözlük hem varlık sorgusunu hem değer okumayı tek adımda yapar."
+        },
+        {
+          "kod": "    def createPath(self, yol, deger):\n        if yol in self.d:\n            return False\n        ebeveyn = yol[:yol.rindex('/')]",
+          "md": "**Ebeveyn:** son '/' işaretine kadar olan kısım ebeveyn yoldur; tekrar eden yollar önce elenir."
+        },
+        {
+          "kod": "        if ebeveyn != \"\" and ebeveyn not in self.d:\n            return False\n        self.d[yol] = deger\n        return True\n\n    def get(self, yol):\n        return self.d.get(yol, -1)",
+          "md": "**Kök istisnası:** ebeveyn boş dizgi ise yol kökün doğrudan altındadır ve kök her zaman vardır; aksi halde ebeveyn sözlükte aranır."
+        }
+      ]
+    },
+    {
+      "key": "e2-yigin-artirma",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes, en fazla n eleman alan bir yığın yazıyor: push, pop ve increment(k, val) işlemleri var; increment, yığının en altındaki k elemanın her birine val ekler (k eleman sayısından büyükse hepsine). Üç işlem de O(1) olmalı. Hangi tasarım uygundur?",
+      "vurgu": [
+        "en altındaki k elemanın",
+        "O(1)"
+      ],
+      "choices": [
+        "Her konum için ertelenmiş artış tut; increment artışı k'inci konuma yazsın, pop artışı alttaki elemana aktarsın",
+        "increment çağrısında en alttaki k elemanı bir döngüyle tek tek gezip değerlerini hemen güncelle",
+        "Artışı tek bir genel değişkene ekle ve her pop sırasında bu değişkeni çıkan değere ekleyip sonucu hemen geri döndür",
+        "Her push sırasında elemanla birlikte o ana kadar yapılan toplam artışı da yığında sakla ve ekle"
+      ],
+      "why": [
+        "Döngü k adım atar, O(1) şartı bozulur",
+        "Artış yalnızca alttaki elemanlara uygulanmalıdır, üsttekiler de etkilenir",
+        "Artış push anında bilinemez, sonradan gelen increment önceki elemanlara ulaşamaz"
+      ],
+      "steps": [
+        "Değer dizisinin yanında aynı uzunlukta artış dizisi tut",
+        "increment, min(k, boyut)-1 konumundaki artışa val ekler",
+        "pop, tepedeki artışı değere ekleyip döndürür ve aynı artışı bir alttaki konuma ekler",
+        "Böylece artış tembelce aşağı taşınır"
+      ],
+      "complexity": "Üç işlem de O(1) zaman, O(n) alan",
+      "hint": "Artışı hemen uygulamak yerine 'sonra uygula' diye işaretle.",
+      "code": [
+        {
+          "kod": "class ArtirmaliYigin:\n    def __init__(self, n):\n        self.n = n\n        self.v = []\n        self.art = []",
+          "md": "**Yapı:** `art[i]`, i. konumdan itibaren aşağıdaki tüm elemanlara uygulanacak ertelenmiş artıştır."
+        },
+        {
+          "kod": "    def push(self, x):\n        if len(self.v) < self.n:\n            self.v.append(x)\n            self.art.append(0)",
+          "md": "**Ekleme:** yeni eleman hiçbir artıştan etkilenmeyecek şekilde sıfır artışla girer."
+        },
+        {
+          "kod": "    def pop(self):\n        if not self.v:\n            return -1\n        a = self.art.pop()\n        if self.art:\n            self.art[-1] += a\n        return self.v.pop() + a",
+          "md": "**Çıkarma:** tepedeki artış değere uygulanır ve alttaki elemana devredilir; böylece artış tüm alt kümeye tembelce yayılır."
+        },
+        {
+          "kod": "    def increment(self, k, val):\n        i = min(k, len(self.v)) - 1\n        if i >= 0:\n            self.art[i] += val",
+          "md": "**Artırma:** döngü yok; artış yalnızca k'inci konumda işaretlenir ve çıkarma sırasında aşağıya doğru akar."
+        }
+      ]
+    },
+    {
+      "key": "e2-yasakli-secim",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Serkan'ın şans oyunu [0, n) aralığındaki tamsayılardan rastgele birini seçiyor ama yasaklı bir sayı listesindeki değerleri seçmemeli. Her geçerli sayı eşit olasılıkla gelmeli, n çok büyük (10^9) ama yasaklı liste küçük (10^5'e kadar), pick() çok kez çağrılacak ve rastgele sayı üretici çağrısı mümkün olduğunca az olmalı (her pick için tek çağrı). Yapıyı nasıl kurarsın?",
+      "vurgu": [
+        "her pick için tek çağrı",
+        "10^9"
+      ],
+      "beklenen": "Geçerli sayı adedi m = n - |yasaklı| hesaplanır ve rastgele seçim yalnızca [0, m) aralığında yapılır. [0, m) içine düşen yasaklı sayılar için, [m, n) aralığında olup yasaklı olmayan boş sayılar bulunur ve bir sözlükle eşlenir. pick, [0, m)'den r seçer; r sözlükteyse eşlenen değeri, değilse r'yi döndürür. Böylece tek rastgele çağrı yeter ve tüm geçerli sayılar eşit olasılıkla çıkar.",
+      "steps": [
+        "m = n - yasaklı sayısı",
+        "[m, n) içindeki yasaklı olmayan sayıları bul",
+        "[0, m) içindeki her yasaklı sayıyı bunlardan biriyle eşle",
+        "pick: [0, m)'den r seç, eşleme varsa onu, yoksa r'yi döndür"
+      ],
+      "complexity": "Kurulum O(yasaklı sayısı), pick O(1) zaman, O(yasaklı sayısı) alan",
+      "hint": "Yasaklıyı yeniden deneyerek atlamak, sıfır dışı beklenen çağrı sayısını artırır.",
+      "code": [
+        {
+          "kod": "import random\n\nclass YasakliSecim:\n    def __init__(self, n, kara):\n        self.m = n - len(kara)\n        k = set(kara)",
+          "md": "**Aralık:** geçerli sayı adedi m'dir; seçim aralığı [0, m) olarak daraltılır, böylece rastgele seçim hiçbir yasaklıyla uğraşmaz."
+        },
+        {
+          "kod": "        bos = (x for x in range(self.m, n) if x not in k)\n        self.esle = {}\n        for b in k:\n            if b < self.m:\n                self.esle[b] = next(bos)",
+          "md": "**Eşleme:** [0, m) içindeki her yasaklı sayı, [m, n) içindeki bir geçerli sayıya yönlendirilir; üreteç bu geçerli sayıları tembelce, yalnızca gereken kadar üretir."
+        },
+        {
+          "kod": "    def pick(self):\n        r = random.randrange(self.m)\n        return self.esle.get(r, r)",
+          "md": "**Seçim:** tek rastgele çağrı yapılır; eşlenen sayı yasaklının yerini aldığı için her geçerli sayının olasılığı 1/m olur."
+        }
+      ]
+    }
+  ]
+}

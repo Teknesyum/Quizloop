@@ -1,0 +1,466 @@
+{
+  "chapter": "Matris ve Simülasyon",
+  "concept": "matris",
+  "tell": "Matris sorularında asıl iş, hücrelere nasıl bir düzenle gezileceğini ve gerekirse ek bellek olmadan durumun nasıl taşınacağını bulmaktır. Çoğu soru bir indeks eşlemesine ya da bir işaretleme hilesine indirgenir.\n\n- Satır ve sütun indeksini tek sayıya çevirmek: **i = satır * sütun_sayısı + sütun**; geri dönüş bölme ve kalanla yapılır.\n- Sınırları daraltarak gezmek (spiral) ya da yönler dizisiyle gezmek komşu işlemleri sadeleştirir.\n- **Yerinde** (in-place) çözümlerde bilgi, hücrenin kendi değerine ek bitlerle ya da ilk satır/sütuna işaretlerle gömülür.\n- Simülasyonda tüm hücrelerin yeni durumu **eski duruma** bakarak hesaplanmalıdır; yazarken okunan komşu bozulmamalı.\n- Gezme sorunlarında (ada sayma, en uzun yol) derinlik öncelikli arama ve bellekleme temel araçtır.",
+  "questions": [
+    {
+      "key": "matris-dondurme",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal'in elinde n x n boyutlu bir resim matrisi var ve onu saat yönünde 90 derece döndürmek istiyor. Yeni bir matris açmadan, aynı matrisin içinde yapmalı. Hangi yöntem çalışır?",
+      "vurgu": [
+        "saat yönünde 90 derece",
+        "aynı matrisin içinde"
+      ],
+      "choices": [
+        "Önce devriğini al (köşegen üzerinden takas), sonra her satırı ters çevir",
+        "Matrisin devriğini almadan yalnızca her satırı kendi içinde sağdan sola ters çevir",
+        "Her sütunu kendi içinde küçükten büyüğe sıralayıp satırları yeniden yerleştir",
+        "Yeni bir n x n matris aç ve her (i, j) hücresini (j, n-1-i) konumuna kopyala"
+      ],
+      "why": [
+        "Bu işlem resmi yatay aynalar, döndürme sonucu vermez",
+        "Sıralama değerlere göre yapılır, konumların dönüşüyle ilgisi yoktur",
+        "Çalışır ama istenen yerinde (ek bellek yok) koşulunu bozar"
+      ],
+      "steps": [
+        "Köşegenin üstündeki hücreleri simetrik karşılarıyla değiştir",
+        "Sonra her satırı baştan sona ters çevir",
+        "İki dönüşümün birleşimi saat yönünde dönmedir"
+      ],
+      "complexity": "O(n²) zaman, O(1) ek alan",
+      "hint": "Saat yönünün tersi için önce satırları, sonra devriği dene.",
+      "code": [
+        {
+          "kod": "def dondur(m):\n    n = len(m)",
+          "md": "**Boyut:** matris kare (n x n) olduğundan döndürme yerinde yapılabilir, ek matris gerekmez."
+        },
+        {
+          "kod": "    for i in range(n):\n        for j in range(i + 1, n):\n            m[i][j], m[j][i] = m[j][i], m[i][j]",
+          "md": "**Köşegen etrafında devir:** satır ve sütun yer değiştirir (transpoze); `j`, `i + 1`den başlar ki her çift yalnızca bir kez takas edilsin, yoksa matris eski hâline dönerdi."
+        },
+        {
+          "kod": "    for satir in m:\n        satir.reverse()",
+          "md": "**Satırları ters çevir:** transpoze edilmiş matrisin her satırını ters çevirmek saat yönünde 90 derece döndürmedir. İki basit adım tek karmaşık taşıma yerine geçer."
+        }
+      ]
+    },
+    {
+      "key": "sirali-matris-arama",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa'nın tablosunda her satır soldan sağa sıralı ve her satırın ilk sayısı, bir üstteki satırın son sayısından büyük. Bir hedef sayının tabloda olup olmadığını en hızlı nasıl bulursun?",
+      "vurgu": [
+        "her satır soldan sağa sıralı",
+        "bir üstteki satırın son sayısından büyük"
+      ],
+      "choices": [
+        "Tabloyu tek sıralı dizi say, ikili arama yap; orta sıra numarasını satır ve sütuna böl",
+        "Tabloyu baştan sona satır satır gezip her hücreyi hedefle tek tek karşılaştırarak, bulunca dur",
+        "Her satır için hedefi soldan sağa doğrusal ara ve bütün satırları sırayla dene, bulunca dur",
+        "Önce her satırı ters çevir, sonra sütunlarda yukarıdan aşağı ilerleyerek hedefi ara"
+      ],
+      "why": [
+        "Sıralı olma bilgisi hiç kullanılmaz, maliyet hücre sayısı kadardır",
+        "Sıralılık kullanılıyor ama satırlar arasındaki düzen yok sayılıyor, hâlâ yavaş",
+        "Ters çevirmek sıralı düzeni bozar ve aramaya yarar bir şey katmaz"
+      ],
+      "steps": [
+        "Sıra numarası 0'dan satır*sütun-1'e kadar uzanan sanal bir dizi düşün",
+        "Ortadaki sıra numarasını satır = o // sütun, sütun = o % sütun ile çöz",
+        "Değeri hedefle karşılaştırıp yarıyı ele"
+      ],
+      "complexity": "O(log(satır * sütun)) zaman, O(1) alan",
+      "hint": "Sütun sayısına bölmek, satır sayısına bölmek değildir.",
+      "code": [
+        {
+          "kod": "def ara(m, hedef):\n    if not m:\n        return False",
+          "md": "**Boş tablo:** hiç satır yoksa hedef bulunamaz."
+        },
+        {
+          "kod": "    n = len(m[0])\n    sol, sag = 0, len(m) * n - 1",
+          "md": "**Tek sıra gibi düşün:** her satırın ilk sayısı bir öncekinin sonundan büyük olduğundan tablo yassılaştırınca sıralı bir dizi olur; `n` sütun sayısı, aranan aralık `0..m*n-1`."
+        },
+        {
+          "kod": "    while sol <= sag:\n        o = (sol + sag) // 2\n        v = m[o // n][o % n]",
+          "md": "**Ortayı bul:** `o // n` satır, `o % n` sütun verir; tablo gerçekten yassılaştırılmadan ikili arama yapılır."
+        },
+        {
+          "kod": "        if v == hedef:\n            return True",
+          "md": "**Bulundu:** hedef ortadaki değerse hemen dönülür."
+        },
+        {
+          "kod": "        if v < hedef:\n            sol = o + 1\n        else:\n            sag = o - 1",
+          "md": "**Yarıyı at:** ortadaki değer hedeften küçükse sağ yarıya, büyükse sol yarıya geçilir; süre O(log(m*n))."
+        },
+        {
+          "kod": "    return False",
+          "md": "**Bulunamadı:** aralık boşalınca hedef yoktur."
+        }
+      ],
+      "devam": "sutun-satir-sirali-arama"
+    },
+    {
+      "key": "sutun-satir-sirali-arama",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Önceki sorudaki tabloyu Serkan değiştirdi: her satır soldan sağa, her sütun yukarıdan aşağı sıralı ama bir satırın ilk sayısının üstteki satırın sonundan büyük olması artık şart değil. Düz bir sıralı dizi gibi ikili arama bu sefer çalışmıyor. Hedefi nasıl ararsın?",
+      "vurgu": [
+        "her sütun yukarıdan aşağı sıralı"
+      ],
+      "beklenen": "Sağ üst köşeden başla. Köşedeki değer hedeften büyükse bu sütundaki aşağı değerler daha da büyük olacağından sütunu at, sola git. Küçükse bu satırın solundakiler daha da küçük olduğundan satırı at, aşağı in. Eşitse bulundu. Her adımda bir satır ya da sütun elenir, toplam satır+sütun adım atılır.",
+      "steps": [
+        "Sağ üst köşeden başla",
+        "Değer hedeften büyükse bir sütun sola git",
+        "Değer hedeften küçükse bir satır aşağı in",
+        "Tablo dışına çıkarsan hedef yoktur"
+      ],
+      "complexity": "O(satır + sütun) zaman, O(1) alan",
+      "code": [
+        {
+          "kod": "def ara(m, hedef):\n    i, j = 0, len(m[0]) - 1",
+          "md": "**Sağ üst köşe:** arama sağ üstten başlar; bu hücre kendi satırının en büyüğü, kendi sütununun en küçüğüdür, bu yüzden her kararda bir satır ya da sütun elenir."
+        },
+        {
+          "kod": "    while i < len(m) and j >= 0:\n        if m[i][j] == hedef:\n            return True",
+          "md": "**Bulundu:** hedef eşitse hemen dönülür."
+        },
+        {
+          "kod": "        if m[i][j] > hedef:\n            j -= 1\n        else:\n            i += 1",
+          "md": "**Kıyasla ve ele:** hücre hedeften büyükse bu sütunun aşağısı da büyüktür, sütun elenir (sola git); küçükse bu satırın solu da küçüktür, satır elenir (aşağı in). Süre O(m + n)."
+        },
+        {
+          "kod": "    return False",
+          "md": "**Bulunamadı:** tablo dışına çıkılırsa hedef yoktur."
+        }
+      ]
+    },
+    {
+      "key": "spiral-gezinme",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan, m x n boyutlu bir tablonun sayılarını dıştan içe spiral sırayla (sağa, aşağı, sola, yukarı) yazdırmak istiyor. Hangi yaklaşım tek geçişle doğru sonucu verir?",
+      "vurgu": [
+        "dıştan içe spiral",
+        "sağa, aşağı, sola, yukarı"
+      ],
+      "choices": [
+        "Dört sınırı tut; her turda dört kenarı gez, sonra sınırları bir içeri daralt",
+        "Önce tüm sayıları küçükten büyüğe sırala, sonra spiral sırayı taklit edecek biçimde yazdır",
+        "Ana köşegenden başlayıp köşegenleri sırayla gezerek sayıları dıştan içe yazdır",
+        "Her satırı soldan sağa okuyup alt satıra geç, sütunlara hiç dönmeden tablo bitince dur"
+      ],
+      "why": [
+        "Sıra değerlere değil konumlara göre isteniyor",
+        "Köşegen gezisi spiralin kapsadığı kenarları kapsamaz",
+        "Satır sırası spiralin yön değiştirmesini sağlamaz"
+      ],
+      "steps": [
+        "Dört sınır değişkeni: ust, alt, sol, sag",
+        "Üst satırı soldan sağa, sağ sütunu yukarıdan aşağı gez",
+        "Tek satır ya da sütun kalmadıysa alt satırı sağdan sola, sol sütunu aşağıdan yukarı gez",
+        "Sınırları bir içeri daralt ve çakışana kadar tekrarla"
+      ],
+      "complexity": "O(m * n) zaman, çıktı dışında O(1) alan",
+      "hint": "Tek satırlı ya da tek sütunlu iç kısımda aynı hücreleri iki kez yazma.",
+      "code": [
+        {
+          "kod": "def spiral(m):\n    s = []\n    ust, alt, sol, sag = 0, len(m) - 1, 0, len(m[0]) - 1",
+          "md": "**Dört sınır:** `ust`, `alt`, `sol`, `sag` henüz gezilmemiş dikdörtgeni belirler."
+        },
+        {
+          "kod": "    while ust <= alt and sol <= sag:\n        s += m[ust][sol:sag + 1]\n        s += [m[i][sag] for i in range(ust + 1, alt + 1)]",
+          "md": "**Üst satır ve sağ sütun:** üst satır soldan sağa, sonra sağ sütun yukarıdan aşağıya eklenir (`ust + 1`den başlayarak, köşe iki kez gelmesin)."
+        },
+        {
+          "kod": "        if ust < alt and sol < sag:\n            s += m[alt][sol:sag][::-1]\n            s += [m[i][sol] for i in range(alt - 1, ust, -1)]",
+          "md": "**Alt satır ve sol sütun:** yalnızca birden fazla satır ve sütun kalmışsa yapılır, yoksa aynı hücreler iki kez eklenirdi (tek satır ya da tek sütun durumu). Alt satır sağdan sola, sol sütun aşağıdan yukarıya gelir."
+        },
+        {
+          "kod": "        ust, alt, sol, sag = ust + 1, alt - 1, sol + 1, sag - 1",
+          "md": "**Dikdörtgeni daralt:** dört sınır bir içeri kayar ve döngü yeni halka için sürer."
+        },
+        {
+          "kod": "    return s",
+          "md": "**Sonuç:** tüm hücrelerin spiral sırası."
+        }
+      ]
+    },
+    {
+      "key": "matris-sifirlama",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit'in tablosunda bazı hücreler 0. Kural: bir hücre 0 ise onun bütün satırı ve sütunu 0 olmalı. Ek bellek olarak yalnızca sabit sayıda değişken kullanabiliyor. Hangi yaklaşımı seçersin?",
+      "vurgu": [
+        "bütün satırı ve sütunu",
+        "sabit sayıda değişken"
+      ],
+      "choices": [
+        "İlk satır ve sütunu işaret alanı yap; ikisinin kendi durumunu iki değişkende sakla",
+        "Tabloyu gezerken 0 gördüğün anda o hücrenin satırını ve sütununu hemen sıfırlayıp gezmeye devam et",
+        "Tablonun bir kopyasını al, sıfırları kopyada ara ve asıl tabloda satır ve sütunları sıfırla",
+        "Her hücre için o satırdaki ve sütundaki tüm hücrelere bakıp sıfır varsa hücreyi sıfırla"
+      ],
+      "why": [
+        "Yeni yazılan sıfırlar sonradan okunur, tablonun büyük kısmı yanlışlıkla sıfırlanır",
+        "Doğru sonucu verir ama ek bellek sınırını aşar",
+        "Doğru ama her hücre için bir tarama yapıldığından maliyet çok yüksektir"
+      ],
+      "steps": [
+        "İlk satır ve sütunda zaten 0 var mı, iki bayrakta kaydet",
+        "İç hücrelerde 0 gördükçe ilk satır ve ilk sütundaki karşılığını 0 yap",
+        "İç hücreleri ilk satır ve sütundaki işaretlere göre sıfırla",
+        "En son bayraklara göre ilk satırı ve sütunu sıfırla"
+      ],
+      "complexity": "O(m * n) zaman, O(1) ek alan",
+      "hint": "İlk satır ve sütunu en son sıfırla, yoksa işaretleri erken silersin.",
+      "code": [
+        {
+          "kod": "def sifirla(m):\n    r, c = len(m), len(m[0])\n    ilk_satir = any(m[0][j] == 0 for j in range(c))\n    ilk_sutun = any(m[i][0] == 0 for i in range(r))",
+          "md": "**İlk satır ve sütunun durumu:** ilk satır ve sütun işaret olarak kullanılacağı için orijinal sıfır içerip içermedikleri ayrıca saklanır; aksi hâlde işaretlerle karışırlardı."
+        },
+        {
+          "kod": "    for i in range(1, r):\n        for j in range(1, c):\n            if m[i][j] == 0:\n                m[i][0] = m[0][j] = 0",
+          "md": "**İşaretle:** bir hücre 0 ise satırının ve sütununun ilk hücresi 0 yapılır; ek bellek kullanılmaz (O(1))."
+        },
+        {
+          "kod": "    for i in range(1, r):\n        for j in range(1, c):\n            if m[i][0] == 0 or m[0][j] == 0:\n                m[i][j] = 0",
+          "md": "**İşaretlere göre sıfırla:** ilk satır ya da sütunda 0 işareti varsa hücre sıfırlanır; ilk satır ve sütun hâlâ ellenmemiştir, çünkü işaretler orada duruyor."
+        },
+        {
+          "kod": "    if ilk_satir:\n        for j in range(c):\n            m[0][j] = 0",
+          "md": "**İlk satırı sıfırla:** başta saklanan bilgi doğruysa ilk satır en sonda sıfırlanır."
+        },
+        {
+          "kod": "    if ilk_sutun:\n        for i in range(r):\n            m[i][0] = 0",
+          "md": "**İlk sütunu sıfırla:** aynı şey ilk sütun için; en son yapılır ki işaretler erkenden silinmesin."
+        }
+      ]
+    },
+    {
+      "key": "sudoku-dogrulama",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes'in 9 x 9 sudoku tahtası kısmen dolu (boş hücreler nokta). Tahtanın o ana kadar kurallara uyup uymadığını kontrol edecek: her satır, her sütun ve her 3 x 3 kutuda bir rakam en fazla bir kez geçebilir. Çözmesi gerekmiyor, yalnızca doğrulama. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "her 3 x 3 kutuda",
+        "yalnızca doğrulama"
+      ],
+      "choices": [
+        "Tek geçişte dolu hücreleri gez; satır, sütun, kutu başına görülenleri tut, kutu = (i // 3) * 3 + j // 3",
+        "Tahtayı geri izleme ile çözmeye çalışıp çözüm bulunabiliyorsa tahtayı geçerli say",
+        "Her satırın ve sütunun toplamının 45 olup olmadığına bakıp hepsi 45 ise tahtayı geçerli say",
+        "Satırlarda ve sütunlarda tekrar eden rakam olup olmadığına bak, 3 x 3 kutuları hiç kontrol etmeden geçerli say"
+      ],
+      "why": [
+        "Çözmek istenmiyor, ayrıca üstel zaman alabilir",
+        "Eksik doldurulmuş satırlarda toplam 45 olmaz, ayrıca farklı rakamlar aynı toplamı verebilir",
+        "Kutudaki tekrar yakalanmaz, geçersiz tahta geçerli sayılır"
+      ],
+      "steps": [
+        "Satır, sütun ve kutu için dokuzar küme hazırla",
+        "Dolu hücrenin rakamı kendi satır, sütun veya kutu kümesinde varsa geçersiz",
+        "Yoksa üç kümeye de ekle",
+        "Tüm hücreler bitince geçerli"
+      ],
+      "complexity": "O(81) = O(1) zaman ve alan (tahta boyutu sabit)",
+      "hint": "Kutu numarası için satırı ve sütunu üçe bölmeyi unutma.",
+      "code": [
+        {
+          "kod": "def gecerli(t):\n    satir = [set() for _ in range(9)]\n    sutun = [set() for _ in range(9)]\n    kutu = [set() for _ in range(9)]",
+          "md": "**Üç küme dizisi:** her satır, sütun ve 3x3 kutu için görülen rakamlar bir kümede tutulur; küme kontrolü O(1)'dir."
+        },
+        {
+          "kod": "    for i in range(9):\n        for j in range(9):\n            v = t[i][j]\n            if v == \".\":\n                continue",
+          "md": "**Boş hücreyi atla:** nokta hücreler kuralları etkilemez, rakam taşıyanlar kontrol edilir."
+        },
+        {
+          "kod": "            k = i // 3 * 3 + j // 3\n            if v in satir[i] or v in sutun[j] or v in kutu[k]:\n                return False",
+          "md": "**Kutu numarası ve çakışma:** `i // 3 * 3 + j // 3` hücrenin 0-8 arası kutu numarasıdır; rakam bu satırda, sütunda ya da kutuda önceden görüldüyse tahta geçersizdir."
+        },
+        {
+          "kod": "            satir[i].add(v)\n            sutun[j].add(v)\n            kutu[k].add(v)",
+          "md": "**Kaydet:** rakam üç kümeye de eklenir."
+        },
+        {
+          "kod": "    return True",
+          "md": "**Geçerli:** hiç çakışma bulunmadıysa tahta kısmen dolu hâliyle geçerlidir (çözülebilir olması istenmiyor)."
+        }
+      ]
+    },
+    {
+      "key": "ada-sayisi",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal'in haritasında '1' kara, '0' su. Yatay ve dikey komşu karalar aynı adayı oluşturuyor (çapraz sayılmaz). Haritada kaç ada olduğunu bulması gerekiyor. Hangi yaklaşım kullanılır?",
+      "vurgu": [
+        "Yatay ve dikey komşu",
+        "çapraz sayılmaz"
+      ],
+      "choices": [
+        "Haritayı tara; kara bulunca sayacı artır, bağlı karaları derinlik ya da genişlik öncelikli gezip işaretle",
+        "Haritadaki bütün '1' hücrelerinin toplam sayısını sayıp bunu ada sayısı olarak döndür, komşuluğa bakma",
+        "Her satırdaki yan yana ardışık kara parçalarını say ve bütün satırlardaki parça sayılarını topla, alt satırlara bakma",
+        "Gezmede yatay ve dikey komşulara ek olarak köşegen komşuları da bağlı sayıp adaları derinlik öncelikli say"
+      ],
+      "why": [
+        "Aynı adanın hücreleri birden fazla kez sayılır",
+        "Ardışık parçalar alt satırlarla birleşebilir, satır bazlı sayım adayı bölünmüş gösterir",
+        "Sorunun komşuluk tanımını değiştirir, sonuç yanlış çıkar"
+      ],
+      "steps": [
+        "Haritayı hücre hücre dolaş",
+        "Ziyaret edilmemiş bir kara görünce ada sayısını bir artır",
+        "O karadan başlayarak dört yöne yayılıp tüm bağlı karaları ziyaret edilmiş say",
+        "Yeni kara kalmayana kadar devam et"
+      ],
+      "complexity": "O(m * n) zaman, en kötü O(m * n) alan",
+      "hint": "Ziyareti çıkarken değil yığına koyarken işaretle, yoksa aynı hücre tekrar girer.",
+      "code": [
+        {
+          "kod": "def ada_say(g):\n    r, c, say = len(g), len(g[0]), 0",
+          "md": "**Hazırlık:** ızgara boyutu ve ada sayacı."
+        },
+        {
+          "kod": "    for i in range(r):\n        for j in range(c):\n            if g[i][j] == \"1\":",
+          "md": "**Her hücreyi tara:** henüz görülmemiş kara hücresi yeni bir adanın başlangıcıdır."
+        },
+        {
+          "kod": "                say += 1\n                g[i][j] = \"0\"\n                yigin = [(i, j)]",
+          "md": "**Adayı say ve işaretle:** sayaç artar ve hücre hemen suya çevrilir; ayrıca ziyaret kümesi tutmaya gerek kalmaz. Yığın, bu adanın taşıma noktalarını tutar."
+        },
+        {
+          "kod": "                while yigin:\n                    x, y = yigin.pop()",
+          "md": "**Yığınla DFS:** özyineleme yerine açık yığın kullanılır ki büyük adalarda çağrı yığını taşmasın."
+        },
+        {
+          "kod": "                    for a, b in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):\n                        if 0 <= a < r and 0 <= b < c and g[a][b] == \"1\":\n                            g[a][b] = \"0\"\n                            yigin.append((a, b))",
+          "md": "**Komşuları batır:** dört yönden ızgara içinde kalan kara komşular suya çevrilip yığına eklenir; adanın tamamı bitince bir daha sayılmaz."
+        },
+        {
+          "kod": "    return say",
+          "md": "**Sonuç:** ada sayısı."
+        }
+      ]
+    },
+    {
+      "key": "hayat-oyunu-yerinde",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa bir hücre otomatı yazıyor: her hücre canlı (1) ya da ölü (0). Her adımda komşuları (8 yön) sayılır: canlı hücre 2 ya da 3 canlı komşuyla yaşar, aksi halde ölür; ölü hücre tam 3 canlı komşuyla canlanır. Bütün hücreler aynı anda güncellenir ve ek tablo kullanılamaz. Hangi yöntem çalışır?",
+      "vurgu": [
+        "aynı anda güncellenir",
+        "ek tablo kullanılamaz"
+      ],
+      "choices": [
+        "Yeni durumu ikinci bite göm; komşu sayarken yalnızca birinci biti oku, sonda herkesi bir bit kaydır",
+        "Hücrenin yeni durumunu hesaplar hesaplamaz kendi üzerine yazıp sonraki hücrenin komşularını güncel tablodan say",
+        "Satırları sırayla yeni durumlarıyla yaz, ama her satırdan sonra komşu sayılarını baştan yeniden hesapla",
+        "Yeni durumları ayrı bir listede biriktir ve tabloya yazma işini sonraki adıma ertele"
+      ],
+      "why": [
+        "Sonradan hesaplanan komşular güncellenmiş değerleri görür, kural bozulur",
+        "Yeniden saymak yine güncellenmiş hücreleri okur, aynı hata sürer",
+        "Bu bir ek depolama sayılır, ek tablo yasağını delmek olur"
+      ],
+      "steps": [
+        "Hücre değeri iki bitli: birinci bit eski durum, ikinci bit yeni durum",
+        "Komşuları sayarken yalnızca eski durum bitini (değer & 1) kullan",
+        "Kurala göre yeni durum bitini yaz",
+        "Tüm hücreler bitince her değeri bir bit sağa kaydır"
+      ],
+      "complexity": "O(m * n) zaman, O(1) ek alan",
+      "hint": "Yeni durum bitini yazmak, eski durumu hemen yok etmez; bu fikrin kendisi.",
+      "code": [
+        {
+          "kod": "def adim(t):\n    r, c = len(t), len(t[0])",
+          "md": "**Hazırlık:** tablonun satır ve sütun sayısı."
+        },
+        {
+          "kod": "    for i in range(r):\n        for j in range(c):\n            kom = 0",
+          "md": "**Her hücre için komşu say:** komşu sayısı sıfırlanır; ardından komşu halka taranır."
+        },
+        {
+          "kod": "            for a in range(max(0, i - 1), min(r, i + 2)):\n                for b in range(max(0, j - 1), min(c, j + 2)):\n                    if (a, b) != (i, j):\n                        kom += t[a][b] & 1",
+          "md": "**Komşu halkayı gez:** sınırlar tablo içinde kalacak şekilde kırpılır, hücrenin kendisi atlanır. `& 1` yalnızca eski durumu (en düşük bit) okur, yazılan yeni durum eski komşuların hesabını bozmaz."
+        },
+        {
+          "kod": "            if t[i][j] == 1 and kom in (2, 3):\n                t[i][j] = 3\n            elif t[i][j] == 0 and kom == 3:\n                t[i][j] = 2",
+          "md": "**Yeni durumu üst bite yaz:** hayatta kalan canlı 3 (bit 1: yeni, bit 0: eski), doğan hücre 2 olur; böylece aynı tablo hem eski hem yeni durumu taşır ve ek matris gerekmez."
+        },
+        {
+          "kod": "    for i in range(r):\n        for j in range(c):\n            t[i][j] >>= 1",
+          "md": "**Kaydır:** ikinci geçişte her hücre bir bit sağa kaydırılır, yeni durum kalır."
+        }
+      ],
+      "devam": "hayat-oyunu-sonsuz"
+    },
+    {
+      "key": "hayat-oyunu-sonsuz",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Önceki sorudaki hücre otomatı bu sefer sınırsız bir düzlemde oynanıyor; tablo diye bir şey yok, canlı hücreler koordinat çiftleriyle veriliyor ve canlıların sayısı düzlemin boyutundan çok küçük. Serkan bir adımı nasıl hesaplar?",
+      "vurgu": [
+        "sınırsız bir düzlemde"
+      ],
+      "beklenen": "Yalnızca canlı hücreleri küme olarak tut. Her canlı hücre sekiz komşusuna bir oy verir; komşu sayacı bir sözlükte toplanır. Yeni canlılar, sayacı 3 olanlar ile sayacı 2 olup zaten canlı olanlardır. Böylece çalışma yalnızca canlıların komşuluğuna bağlı kalır, düzlemin boyutuna değil.",
+      "steps": [
+        "Canlı hücreleri koordinat kümesi olarak sakla",
+        "Her canlı hücre sekiz komşusu için bir sayaç artırır",
+        "Sayacı 3 olan hücreler canlı olur",
+        "Sayacı 2 olan hücreler yalnızca zaten canlıysa yaşar"
+      ],
+      "complexity": "O(canlı hücre sayısı) zaman ve alan",
+      "code": [
+        {
+          "kod": "from collections import Counter\n\ndef adim(canli):",
+          "md": "**Canlı hücre kümesi:** sınırsız düzlemde tablo yerine canlı hücrelerin koordinatları tutulur; boş yerler hiç yer kaplamaz."
+        },
+        {
+          "kod": "    say = Counter((x + dx, y + dy) for x, y in canli\n                  for dx in (-1, 0, 1) for dy in (-1, 0, 1) if dx or dy)",
+          "md": "**Komşu sayacı:** her canlı hücre kendi sekiz komşusuna +1 oy verir (`dx` ve `dy` ikisi de 0 değilse). Yalnızca canlı hücrelerin çevresi taranır."
+        },
+        {
+          "kod": "    return {h for h, k in say.items() if k == 3 or (k == 2 and h in canli)}",
+          "md": "**Kuralı uygula:** tam üç komşusu olan hücre (canlı ya da ölü) canlı olur, iki komşusu olan canlı hücre hayatta kalır; yeni durum yeni bir küme olarak döner."
+        }
+      ]
+    },
+    {
+      "key": "en-uzun-artan-yol",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Furkan'ın tablosunda her hücrede bir yükseklik var. Bir hücreden dört yönde komşuya yalnızca daha yüksek bir hücreye geçilebiliyor. Tablodaki en uzun, kesin artan yolun uzunluğu isteniyor. Tablo büyük, her yolu denemek çok pahalı. Çözümü anlat.",
+      "vurgu": [
+        "daha yüksek bir hücreye",
+        "en uzun, kesin artan yol"
+      ],
+      "beklenen": "Her hücreden başlayan en uzun artan yolu derinlik öncelikli arama ile bul ve sonucu bellekle. Hücre sadece daha yüksek komşulara gidebildiği için döngü oluşmaz, bellekleme güvenlidir. Her hücre bir kez hesaplanır; cevap tüm hücrelerin en büyük değeridir.",
+      "steps": [
+        "git(i, j): bu hücreden başlayan en uzun artan yolun uzunluğu",
+        "Daha yüksek her komşu için 1 + git(komşu) değerinin en büyüğünü al",
+        "Sonucu önbellekle, böylece her hücre bir kez hesaplanır",
+        "Tüm hücrelerin başlangıç değerinin en büyüğünü döndür"
+      ],
+      "complexity": "O(m * n) zaman ve alan",
+      "code": [
+        {
+          "kod": "from functools import lru_cache\n\ndef en_uzun_yol(m):",
+          "md": "**Bellek tablosu:** `lru_cache` her hücreden başlayan en uzun yolu bir kez hesaplatır; aksi hâlde aynı alt problem tekrar tekrar çözülürdü."
+        },
+        {
+          "kod": "    r, c = len(m), len(m[0])\n\n    @lru_cache(None)\n    def git(i, j):",
+          "md": "**Boyutlar ve iç fonksiyon:** `git(i, j)` hücreden başlayan en uzun artan yolu verir, bellekli olarak."
+        },
+        {
+          "kod": "        en = 1\n        for a, b in ((i + 1, j), (i - 1, j), (i, j + 1), (i, j - 1)):\n            if 0 <= a < r and 0 <= b < c and m[a][b] > m[i][j]:\n                en = max(en, 1 + git(a, b))",
+          "md": "**Daha büyük komşulara git:** yalnızca kesin daha yüksek komşuya geçilir, bu yüzden hiçbir yol kendine dönmez (döngü yok) ve özyineleme sonlanır; yol uzunluğu 1 + komşunun en iyisi."
+        },
+        {
+          "kod": "        return en\n\n    return max(git(i, j) for i in range(r) for j in range(c))",
+          "md": "**Her hücreden dene:** başlangıç noktası bilinmediği için bütün hücrelerin değerlerinin en büyüğü alınır. Bellek sayesinde her hücre yalnızca bir kez hesaplanır."
+        }
+      ]
+    }
+  ]
+}

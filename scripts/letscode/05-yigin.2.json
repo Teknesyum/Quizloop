@@ -1,0 +1,1093 @@
+{
+  "questions": [
+    {
+      "key": "e2-gecerli-parantez",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa'nın not defterinde (), [] ve {} karışık yazılmış ifadeler var. Bir ifade, her açan işaretin kendi türüyle ve doğru iç içe sırayla kapanıyorsa geçerli sayılıyor. Serkan ifadenin geçerli olup olmadığını tek geçişte anlamak istiyor. Hangi yaklaşımı kullanırsın?",
+      "vurgu": [
+        "tek geçişte"
+      ],
+      "choices": [
+        "Açanları yığına iter, kapanan gelince tepedekiyle türünü eşler, sonda yığının boş olmasını isterim",
+        "Her işaret türü için açan ve kapanan sayısını ayrı sayaçlarla tutar, sonda sayaçların eşit olduğunu denetlerim",
+        "İfadeyi baştan ve sondan iki işaretçiyle ilerler, uçlardaki işaretleri eşleyip ortada buluşana kadar sürdürürüm",
+        "İfadeyi sıralayıp aynı türün açan ve kapanan işaretlerini yan yana getirir, komşu işaretleri çift çift karşılaştırırım"
+      ],
+      "why": [
+        "Sayaçlar iç içe sıra hatasını görmez; ([)] gibi bir girdi sayaç kontrolünden geçer.",
+        "Eşleşmeler yalnızca uçlarda olmaz, ortada da iç içe çiftler bulunur.",
+        "Sıralamak konum bilgisini yok eder; ifadenin anlamı sıraya bağlıdır."
+      ],
+      "steps": [
+        "Boş bir yığınla başla",
+        "Açan işareti yığına it",
+        "Kapanan gelince tepeyi çıkar ve türünü karşılaştır",
+        "Sonda yığının boş olduğunu doğrula"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "Kapanan işaret geldiğinde yığın boşsa ifade zaten geçersizdir.",
+      "code": [
+        {
+          "kod": "def gecerli(s):\n    es = {')': '(', ']': '[', '}': '{'}\n    y = []",
+          "md": "**Hazırlık:** her kapanan işaretin hangi açanla eşleşeceği sözlükte durur; yığın henüz eşleşmemiş açanları tutar."
+        },
+        {
+          "kod": "    for c in s:\n        if c in es:\n            if not y or y.pop() != es[c]:\n                return False",
+          "md": "**Kapanan işaret:** yığın boşsa ya da tepe yanlış türdeyse ifade bozuktur; tepeyi çıkarmak aynı adımda eşleşmeyi tüketir."
+        },
+        {
+          "kod": "        else:\n            y.append(c)",
+          "md": "**Açan işaret:** eşleşecek kapananı beklemek üzere yığına girer; en son açılan en önce kapanmalıdır."
+        },
+        {
+          "kod": "    return not y",
+          "md": "**Sonuç:** yığında kalan açan varsa kapanmamıştır, bu yüzden yalnızca boş yığın geçerlidir."
+        }
+      ],
+      "devam": "e2-eksik-parantez"
+    },
+    {
+      "key": "e2-min-yigin",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan'ın tabak yığınında her tabağın üstünde bir numara yazıyor. Tabak ekleme, üstteki tabağı çıkarma, üsttekine bakma ve yığındaki en küçük numarayı öğrenme işlemlerinin hepsinin sabit sürede çalışması gerekiyor. Hangi tasarımı seçersin?",
+      "vurgu": [
+        "hepsinin sabit sürede"
+      ],
+      "choices": [
+        "Her elemanla birlikte o ana kadarki en küçük değeri saklarım; çıkarınca en küçük değer kendiliğinden geri döner",
+        "Elemanları sıralı bir listede tutar, en küçüğü listenin başından okur, üstteki tabağı ayrıca bir işaretçiyle izlerim",
+        "En küçük değer sorulunca yığını baştan sona gezer, her tabağın numarasını o ana kadarki en küçükle karşılaştırırım",
+        "Tek bir en küçük değişkeni güncel tutarım, ekleme sırasında karşılaştırır, çıkarma sırasında ona dokunmam"
+      ],
+      "why": [
+        "Sıralı listeye eklemek araya yerleştirme gerektirir ve sabit sürede olmaz.",
+        "Her sorguda gezmek doğrusal maliyet getirir, sabit süre koşulunu bozar.",
+        "Çıkarılan tabak en küçük olduysa bir önceki en küçük değer kaybolmuş olur."
+      ],
+      "steps": [
+        "Her ekleme için (değer, o ana kadarki en küçük) çifti oluştur",
+        "Çiftleri normal yığın gibi it ve çıkar",
+        "En küçük sorusu tepedeki çiftin ikinci alanından okunur"
+      ],
+      "complexity": "Her işlem O(1) zaman, O(n) alan",
+      "hint": "Çiftin ikinci alanı hesaplanırken öncekinin en küçüğüyle yeni değer karşılaştırılır.",
+      "code": [
+        {
+          "kod": "class MinYigin:\n    def __init__(self):\n        self.y = []",
+          "md": "**Depo:** her kayıt (değer, o ana kadarki en küçük) çifti olduğu için ek bir yapı gerekmez."
+        },
+        {
+          "kod": "    def ekle(self, x):\n        m = x if not self.y else min(x, self.y[-1][1])\n        self.y.append((x, m))",
+          "md": "**Ekleme:** yeni en küçük, öncekinin en küçüğü ile yeni değerin küçüğüdür; tepeye bakmak yeter."
+        },
+        {
+          "kod": "    def cikar(self):\n        return self.y.pop()[0]\n    def tepe(self):\n        return self.y[-1][0]",
+          "md": "**Çıkarma ve tepe:** çift birlikte gittiği için çıkarınca en küçük bilgisi de geri sarılır."
+        },
+        {
+          "kod": "    def min(self):\n        return self.y[-1][1]",
+          "md": "**En küçük:** tepedeki çiftin ikinci alanı her zaman güncel cevaptır, tarama gerekmez."
+        }
+      ]
+    },
+    {
+      "key": "e2-yigin-ile-kuyruk",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit'in elinde yalnızca iki tane yığın var, ama sırayla gelen müşterileri ilk gelen ilk çıkar mantığıyla servis edecek bir kuyruk kurmak istiyor. İşlemlerin amortize olarak sabit sürede olması şart. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "amortize olarak sabit sürede"
+      ],
+      "choices": [
+        "Gelenleri giriş yığınına iterim; çıkış yığını boşsa hepsini ona aktarır, oradan çıkarırım",
+        "Her çıkarmada bütün elemanları diğer yığına taşır, alttakini çıkarır, kalanları geri döndürürüm",
+        "Tek yığın kullanır, yeni gelen elemanı hep yığının en altına yerleştirir, çıkarmayı tepeden yaparım",
+        "İki yığına da aynı elemanı iter, çıkarırken ikisinden de çekip gelen değerleri karşılaştırırım"
+      ],
+      "why": [
+        "Doğru sırayı verir ama her çıkarma doğrusal sürer, amortize sabit olmaz.",
+        "Yığında araya ya da alta doğrudan erişim yoktur.",
+        "İki yığın aynı sırayı tuttuğu için ters sıra kazanılmaz."
+      ],
+      "steps": [
+        "Gelenleri giriş yığınına it",
+        "Çıkış yığını boşsa giriş yığınını tamamen boşaltıp ona taşı",
+        "Çıkarma ve öne bakma çıkış yığınının tepesinden yapılır"
+      ],
+      "complexity": "Amortize O(1) zaman, O(n) alan",
+      "hint": "Çıkış yığını boş değilken aktarma yapmak sırayı bozar.",
+      "code": [
+        {
+          "kod": "class Kuyruk:\n    def __init__(self):\n        self.g = []\n        self.c = []",
+          "md": "**İki yığın:** g yeni gelenleri, c ise çıkış sırasını tutar."
+        },
+        {
+          "kod": "    def _doldur(self):\n        if not self.c:\n            while self.g:\n                self.c.append(self.g.pop())",
+          "md": "**Aktarma:** yalnızca c boşken yapılır; yığın tersleme sırayı çevirir ve her eleman en fazla bir kez taşındığı için maliyet amortize sabittir."
+        },
+        {
+          "kod": "    def ekle(self, x):\n        self.g.append(x)",
+          "md": "**Ekleme:** doğrudan giriş yığınına gider, sıra bozulmaz."
+        },
+        {
+          "kod": "    def cikar(self):\n        self._doldur()\n        return self.c.pop()\n    def on(self):\n        self._doldur()\n        return self.c[-1]",
+          "md": "**Çıkarma ve öne bakma:** önce gerekirse aktarım yapılır, sonra c'nin tepesi en eski elemandır."
+        }
+      ]
+    },
+    {
+      "key": "e2-kuyruk-ile-yigin",
+      "difficulty": "kolay",
+      "kind": "acik-uclu",
+      "stem": "Ali Kemal'in elinde yalnızca sondan ekleme, baştan çıkarma ve baştakine bakma yapabilen bir kuyruk var. Bununla sondan ekleyip sondan çıkaran, yani yığın gibi davranan bir yapı kurmak istiyor. Yaklaşımını anlat.",
+      "vurgu": [
+        "yığın gibi davranan"
+      ],
+      "beklenen": "Tek kuyruk yeter: eleman eklenince önceki bütün elemanlar sırayla çıkarılıp kuyruğun sonuna geri eklenir, böylece yeni eleman öne gelir. Çıkarma ve tepeye bakma baştan O(1), ekleme O(n) olur.",
+      "steps": [
+        "Yeni elemanı kuyruğa ekle",
+        "Eskileri tek tek baştan alıp sona ekleyerek yeni elemanı öne getir",
+        "Çıkarma işlemini doğrudan kuyruğun başından yap"
+      ],
+      "complexity": "Ekleme O(n), çıkarma O(1), alan O(n)",
+      "code": [
+        {
+          "kod": "from collections import deque\nclass Yigin:\n    def __init__(self):\n        self.q = deque()",
+          "md": "**Depo:** tek bir kuyruk yeterli; en yeni eleman her zaman baştadır."
+        },
+        {
+          "kod": "    def it(self, x):\n        self.q.append(x)\n        for _ in range(len(self.q) - 1):\n            self.q.append(self.q.popleft())",
+          "md": "**Ekleme:** yeni eleman sona konur, sonra eskilerin hepsi başa alınıp sona atılır; böylece yeni eleman en öne dizilir."
+        },
+        {
+          "kod": "    def cikar(self):\n        return self.q.popleft()\n    def tepe(self):\n        return self.q[0]",
+          "md": "**Çıkarma ve tepe:** en yeni eleman baştaki olduğundan iki işlem de doğrudan kuyruğun başına bakar."
+        }
+      ]
+    },
+    {
+      "key": "e2-bitisik-tekrar-sil",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes'in harf bloklarında yan yana duran iki aynı harf birlikte patlıyor ve patlamadan sonra yeni yan yana gelen harfler de aynıysa onlar da patlıyor. Hiç patlama kalmayana kadar sürecek ve geriye kalan yazıyı bulmak istiyor. Hangi yaklaşımı kullanırsın?",
+      "vurgu": [
+        "yeni yan yana gelen"
+      ],
+      "choices": [
+        "Harfleri yığına iterim; yeni harf tepedekiyle aynıysa tepeyi çıkarır, değilse iterim",
+        "Yazıyı bir kez gezip yalnızca ilk görülen yan yana çiftleri silerim, silmeden doğan çiftlere bakmam",
+        "Her harfin sayısını sayıp sayısı çift olan harfleri tümden atar, tek olanları ilk sırayla yazarım",
+        "Yazıyı sıralayıp aynı harfleri yan yana getirir, çiftleri silip kalanı sırasıyla yazarım"
+      ],
+      "why": [
+        "Silme sonrası oluşan yeni komşular tek geçişte kaçırılır.",
+        "Harflerin konumu önemlidir; aba gibi yazılarda sayı tek başına karar vermez.",
+        "Sıralamak komşulukları yok eder ve gerçekte yan yana olmayan harfleri birleştirir."
+      ],
+      "steps": [
+        "Boş bir yığın aç",
+        "Harf tepeyle aynıysa tepeyi çıkar",
+        "Değilse harfi yığına it",
+        "Sonda yığındaki harfleri birleştir"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "Yığının tepesi her an o ana kadar kalan yazının son harfidir.",
+      "code": [
+        {
+          "kod": "def sil(s):\n    y = []\n    for c in s:",
+          "md": "**Yığın:** o ana kadar patlamadan kalan harfleri tutar; yazıyı soldan sağa tek geçişte işleriz."
+        },
+        {
+          "kod": "        if y and y[-1] == c:\n            y.pop()",
+          "md": "**Patlama:** yeni harf tepeyle aynıysa ikisi birlikte gider; tepeyi çıkarmak, altındaki harfi yeni komşu yapar."
+        },
+        {
+          "kod": "        else:\n            y.append(c)",
+          "md": "**Kalma:** farklıysa harf kalıcı olarak yığına girer ve sonraki harflerle karşılaşmayı bekler."
+        },
+        {
+          "kod": "    return \"\".join(y)",
+          "md": "**Sonuç:** yığındaki harfler soldan sağa kalan yazıyı verir."
+        }
+      ]
+    },
+    {
+      "key": "e2-geri-tusu",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan ve Sabit iki ayrı metin kutusuna yazı yazdı; yazı içinde # işareti geri tuşu anlamına geliyor ve kendinden önceki harfi siliyor. Başta boş yazıda # basılırsa bir şey olmuyor. İkisinin son halinin aynı olup olmadığını bulmak istiyorlar. Hangi yaklaşım uygun?",
+      "vurgu": [
+        "geri tuşu"
+      ],
+      "choices": [
+        "Her metni yığınla işlerim: harfi iterim, # gelince varsa tepeyi atarım; sonuçları karşılaştırırım",
+        "Metinlerden # işaretlerini çıkarıp kalan harfleri sırayla karşılaştırır, önceki harflere dokunmam",
+        "İki metni de sondan okur, # işaretlerini yok sayarak yalnızca harfleri ilk uyuşmazlığa kadar karşılaştırırım",
+        "İki metindeki harflerin sayılarını karşılaştırır, # işaretlerini silinen harf sayısı kadar düşerim"
+      ],
+      "why": [
+        "# yalnızca kendini değil önündeki harfi de siler; yok saymak fazladan harf bırakır.",
+        "# işaretini yok saymak silinecek harfleri yanlış bırakır.",
+        "Harf sayıları aynı olup sıra farklı olabilir."
+      ],
+      "steps": [
+        "Her metin için boş yığın kur",
+        "Harf gelince it, # gelince tepeyi at",
+        "İki yığını karşılaştır"
+      ],
+      "complexity": "O(n + m) zaman, O(n + m) alan",
+      "hint": "Boş yığında # basılması hata değildir, yok sayılır.",
+      "code": [
+        {
+          "kod": "def son(s):\n    y = []\n    for c in s:",
+          "md": "**Hazırlık:** her metin ayrı bir yığınla, yazılırken olduğu gibi yeniden oynatılır."
+        },
+        {
+          "kod": "        if c == \"#\":\n            if y:\n                y.pop()",
+          "md": "**Geri tuşu:** varsa son harfi siler; yığın boşsa hiçbir şey yapmaz."
+        },
+        {
+          "kod": "        else:\n            y.append(c)\n    return y",
+          "md": "**Harf:** olduğu gibi eklenir; fonksiyon sonunda metnin son hali yığındadır."
+        },
+        {
+          "kod": "def esit(a, b):\n    return son(a) == son(b)",
+          "md": "**Karşılaştırma:** iki son halin birebir aynı olup olmadığına bakılır."
+        }
+      ]
+    },
+    {
+      "key": "e2-beyzbol-puan",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan bir bilgi yarışmasının puanlarını tutuyor. Gelen kayıt bir sayıysa o puan eklenir; \"+\" son iki geçerli puanın toplamını yeni puan yapar; \"D\" son puanın iki katını yeni puan yapar; \"C\" son puanı iptal eder. Sonunda toplam puanı bulmak istiyor. Hangi yaklaşımı kullanırsın?",
+      "vurgu": [
+        "son iki geçerli puanın"
+      ],
+      "choices": [
+        "Geçerli puanları yığında tutar, her kaydı tepeye bakarak uygular, sonda yığını toplarım",
+        "Tüm puanları tek toplamda tutar, C gelince toplamdan son kaydı çıkarır, + ve D için son kaydı yeniden okurum",
+        "Yalnızca son iki puanı iki değişkende saklar, C gelince son puanı atıp eskisini geri getirmeye çalışırım",
+        "Puanları kayıt numarasına göre sözlükte tutar, C gelince ilgili anahtarı silip sonda hepsini toplarım"
+      ],
+      "why": [
+        "+ ve D yeni puan üretir; tek bir toplam bu puanların neye bağlı olduğunu söylemez.",
+        "Üst üste iptal gelirse daha eski puanlara geri dönmek gerekir.",
+        "Sözlük son puanı bulmayı kolaylaştırmaz; sıra bilgisi ayrıca gerekir."
+      ],
+      "steps": [
+        "Sayıyı yığına it",
+        "+ için iki tepeyi toplayıp it",
+        "D için tepeyi ikiyle çarpıp it",
+        "C için tepeyi çıkar; sonda topla"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "Her kayıt yalnızca yığının üstündeki bir iki puana bakar.",
+      "code": [
+        {
+          "kod": "def puan(kayit):\n    y = []\n    for k in kayit:",
+          "md": "**Yığın:** yalnızca hâlâ geçerli olan puanlar tutulur; her kayıt tepedeki bir iki puana bakar."
+        },
+        {
+          "kod": "        if k == \"+\":\n            y.append(y[-1] + y[-2])\n        elif k == \"D\":\n            y.append(2 * y[-1])",
+          "md": "**Üretilen puanlar:** + son iki puanın toplamını, D son puanın iki katını yeni puan olarak yığına koyar."
+        },
+        {
+          "kod": "        elif k == \"C\":\n            y.pop()\n        else:\n            y.append(int(k))",
+          "md": "**İptal ve sayı:** C tepedeki puanı geri alır, sayı ise doğrudan eklenir."
+        },
+        {
+          "kod": "    return sum(y)",
+          "md": "**Toplam:** iptal edilenler yığında kalmadığı için kalan puanların toplamı cevaptır."
+        }
+      ]
+    },
+    {
+      "key": "e2-klasor-gunlugu",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal bir dosya gezgininde komutlar giriyor: \"../\" bir üst klasöre çıkar (kökteyse yerinde kalır), \"./\" aynı yerde kalır, \"x/\" x adlı alt klasöre girer. Bütün komutlar bitince ana klasöre dönmek için en az kaç \"../\" gerekir? Hangi yaklaşımı kullanırsın?",
+      "vurgu": [
+        "en az kaç"
+      ],
+      "choices": [
+        "Sayaç tutarım: girince artırır, \"../\" gelince sıfırdan büyükse azaltırım; sonda değer cevaptır",
+        "Girilen klasör adlarını kümeye koyar, \"../\" gelince son adı kümeden çıkarır ve küme boyutunu veririm",
+        "\"../\" sayısından \"./\" sayısını çıkarır, sonucu sıfırın altına düşmeyecek biçimde keserim",
+        "Her \"../\" için yığına yeni bir klasör iterim, \"x/\" gelince tepeyi çıkarıp sonda yığın boyuna bakarım"
+      ],
+      "why": [
+        "Aynı ad birden fazla kez girilip çıkılabilir; küme derinliği vermez.",
+        "\"./\" konum değiştirmez; sayıya katılması anlamsızdır.",
+        "\"../\" yukarı çıkar, yığına eleman eklemek yönü ters çevirir."
+      ],
+      "steps": [
+        "Derinliği sıfırla başlat",
+        "\"../\" gelirse derinlik pozitifse bir azalt",
+        "\"./\" gelirse bir şey yapma, diğerlerinde bir artır"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "hint": "Kökte \"../\" gelmesi derinliği negatif yapmaz.",
+      "code": [
+        {
+          "kod": "def derinlik(komut):\n    d = 0\n    for k in komut:",
+          "md": "**Derinlik:** yığının yalnızca boyutu gerektiği için tek bir sayaç yeter."
+        },
+        {
+          "kod": "        if k == \"../\":\n            d = max(0, d - 1)",
+          "md": "**Üst klasör:** kökte kalındığı için sayaç sıfırın altına inmez."
+        },
+        {
+          "kod": "        elif k != \"./\":\n            d += 1",
+          "md": "**Alt klasör:** \"./\" bir şey değiştirmez, diğer her komut bir seviye aşağı iner."
+        },
+        {
+          "kod": "    return d",
+          "md": "**Sonuç:** son derinlik, köke dönmek için gereken \"../\" sayısına eşittir."
+        }
+      ]
+    },
+    {
+      "key": "e2-ters-lehce",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit'in eski hesap makinesi işlemleri \"2 1 + 3 *\" gibi sayıları önce, işlemi sonra yazarak alıyor (ters Lehçe gösterim). Dizgi dizisi olarak gelen girdiyi hesaplayıp sonucu bulmak istiyor; bölme sıfıra doğru yuvarlanıyor. Hangi yaklaşımı kullanırsın?",
+      "vurgu": [
+        "sayıları önce, işlemi sonra"
+      ],
+      "choices": [
+        "Sayıları yığına iterim; işlem gelince iki sayı çeker, ilk çekileni sağ işlenen sayıp sonucu iterim",
+        "Her işlemi hemen önündeki iki simgeye uygular, sonucu o yere yazıp diziyi soldan sağa taramayı sürdürürüm",
+        "Sayıları kuyruğa koyar, işlem gelince baştaki iki sayıyı alır, uygular ve sonucu kuyruğun sonuna eklerim",
+        "İki sayıyı yığından çekerken sırayı önemsemeden işlemi uygular, sonucu yığına geri iterim"
+      ],
+      "why": [
+        "Önündeki iki simge de işlem olabilir; işlenenler her zaman hemen yanında durmaz.",
+        "Kuyruk en eski sayıyı verir, oysa en yeni iki sayı gerekir.",
+        "Çıkarma ve bölmede işlenen sırası sonucu değiştirir."
+      ],
+      "steps": [
+        "Simgeleri soldan sağa oku",
+        "Sayıysa yığına it",
+        "İşlemse iki sayıyı çek, uygula ve sonucu it",
+        "Sonda yığındaki tek sayı cevaptır"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "Önce çekilen sağ işlenendir: a - b için b önce çıkar.",
+      "code": [
+        {
+          "kod": "def hesapla(t):\n    y = []\n    for s in t:",
+          "md": "**Yığın:** henüz bir işlemle birleşmemiş sayıları tutar; simgeler soldan sağa okunur."
+        },
+        {
+          "kod": "        if s in (\"+\", \"-\", \"*\", \"/\"):\n            b = y.pop()\n            a = y.pop()",
+          "md": "**İşlenenler:** önce çıkan sağ işlenen b, sonra çıkan sol işlenen a olur; sıra çıkarma ve bölme için önemlidir."
+        },
+        {
+          "kod": "            if s == \"+\":\n                y.append(a + b)\n            elif s == \"-\":\n                y.append(a - b)\n            elif s == \"*\":\n                y.append(a * b)\n            else:\n                y.append(int(a / b))",
+          "md": "**Uygulama:** sonuç yığına geri döner; bölmede int(a / b) sıfıra doğru yuvarlar."
+        },
+        {
+          "kod": "        else:\n            y.append(int(s))\n    return y[0]",
+          "md": "**Sayı ve sonuç:** sayı doğrudan itilir; geçerli girdide sonda yığında tek değer kalır."
+        }
+      ],
+      "devam": "e2-hesap-makinesi-iki"
+    },
+    {
+      "key": "e2-hesap-makinesi-iki",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Aynı eski makineyi yenileyen Mustafa Enes bu kez \"3+2*2\" gibi normal yazılmış, parantezsiz ve yalnızca tam sayılı ifadeleri hesaplatmak istiyor. İşlemler +, -, * ve /; çarpma ve bölme önceliklidir, bölme sıfıra doğru yuvarlanır. Yaklaşımını anlat.",
+      "vurgu": [
+        "parantezsiz"
+      ],
+      "beklenen": "Yığın kullanırım: son görülen işareti hatırlarım; sayı bitince + ise sayıyı, - ise negatifini iterim, * ya da / ise tepeyi çıkarıp sayıyla işleyip geri iterim. Sonda yığını toplarım.",
+      "steps": [
+        "Son işareti + ile başlat",
+        "Sayı tamamlanınca son işarete göre yığını güncelle",
+        "Toplama ve çıkarma sayıları ertelenir, çarpma ve bölme hemen uygulanır",
+        "Sonunda yığını topla"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "code": [
+        {
+          "kod": "def hesap(s):\n    y = []\n    sayi = 0\n    isaret = \"+\"",
+          "md": "**Hazırlık:** sayi basamak basamak birikir, isaret sayıdan önce görülen işleci tutar; başta + sayılır."
+        },
+        {
+          "kod": "    for c in s + \"+\":\n        if c.isdigit():\n            sayi = sayi * 10 + int(c)",
+          "md": "**Sayı okuma:** sona eklenen sahte + son sayıyı da işletir; basamaklar sayıya eklenir."
+        },
+        {
+          "kod": "        elif c != \" \":\n            if isaret == \"+\":\n                y.append(sayi)\n            elif isaret == \"-\":\n                y.append(-sayi)",
+          "md": "**Ertelenen işlemler:** toplama ve çıkarma sayıyı işaretiyle yığına koyar, toplamayı sona bırakır."
+        },
+        {
+          "kod": "            elif isaret == \"*\":\n                y.append(y.pop() * sayi)\n            else:\n                y.append(int(y.pop() / sayi))\n            isaret = c\n            sayi = 0",
+          "md": "**Öncelikli işlemler:** çarpma ve bölme tepedeki sayıyla hemen birleşir; sonra yeni işaret ve sıfırlanan sayı beklemeye geçer."
+        },
+        {
+          "kod": "    return sum(y)",
+          "md": "**Sonuç:** yığındaki terimlerin toplamı ifadenin değeridir."
+        }
+      ]
+    },
+    {
+      "key": "e2-dizgi-coz",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Furkan'ın şifreli mesajlarında \"3[a2[c]]\" gibi kodlar var: k[metin] ifadesi metnin k kez yinelendiğini söylüyor ve iç içe geçebiliyor; bu örnek \"accaccacc\" olur. Verilen kodu açılmış metne çevirmek istiyor. Yaklaşımını anlat.",
+      "vurgu": [
+        "iç içe geçebiliyor"
+      ],
+      "beklenen": "Yığın kullanırım: köşeli parantez açılınca o ana kadarki metni ve çarpanı yığına iterim, ikisini sıfırlarım; kapanınca yığından önceki metni ve çarpanı çıkarıp önceki + metin * çarpan yaparım.",
+      "steps": [
+        "Rakamları çarpan olarak biriktir",
+        "[ gelince mevcut metni ve çarpanı yığına it, yenilerini sıfırla",
+        "] gelince yığından çıkarıp birleştir"
+      ],
+      "complexity": "O(çıktı uzunluğu) zaman ve alan",
+      "code": [
+        {
+          "kod": "def coz(s):\n    y = []\n    metin = \"\"\n    k = 0",
+          "md": "**Durum:** metin içinde bulunulan seviyenin açılmış hali, k ise bekleyen çarpandır; yığın dış seviyeleri saklar."
+        },
+        {
+          "kod": "    for c in s:\n        if c.isdigit():\n            k = k * 10 + int(c)",
+          "md": "**Rakam:** çok basamaklı çarpanlar için sayı basamak basamak biriktirilir."
+        },
+        {
+          "kod": "        elif c == \"[\":\n            y.append((metin, k))\n            metin, k = \"\", 0",
+          "md": "**Açılış:** dış seviyenin metni ve çarpanı yığına saklanır, iç seviye temiz bir sayfayla başlar."
+        },
+        {
+          "kod": "        elif c == \"]\":\n            onceki, n = y.pop()\n            metin = onceki + metin * n\n        else:\n            metin += c",
+          "md": "**Kapanış ve harf:** kapanışta iç metin n kez tekrarlanıp dış metnin sonuna eklenir; harfler doğrudan eklenir."
+        },
+        {
+          "kod": "    return metin",
+          "md": "**Sonuç:** tüm seviyeler birleştiğinde metin açılmış mesajdır."
+        }
+      ]
+    },
+    {
+      "key": "e2-gunluk-sicaklik",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit bir şehrin günlük sıcaklıklarını kaydetti. Her gün için kaç gün sonra daha sıcak bir güne ulaşılacağını bulmak istiyor; daha sıcak gün yoksa sonuç 0. Gün sayısı yüz binleri bulabilir. Hangi yaklaşım uygun?",
+      "vurgu": [
+        "daha sıcak bir güne"
+      ],
+      "choices": [
+        "Cevabı bekleyen günlerin indekslerini yığında tutarım; sıcak gün gelince tepeleri çıkarıp farkı yazarım",
+        "Her gün için sağa doğru ilk daha sıcak günü bulana kadar tek tek tararım, bulamazsam sonuca 0 yazarım",
+        "Sıcaklıkları sıralayıp her gün için ikili aramayla bir sonraki büyük sıcaklığı bulur, indeks farkını yazarım",
+        "Her günü yalnızca bir sonraki günle karşılaştırır, sıcaksa farkı 1 yazar, değilse devam edip 0 bırakırım"
+      ],
+      "why": [
+        "En kötü durumda ikinci dereceden çalışır; gün sayısı çok büyükken yavaştır.",
+        "Sıralama özgün konumu kaybettirir ve yalnızca sağdaki günlere bakma koşulu bozulur.",
+        "Komşu karşılaştırması daha sonraki sıcak günleri bulmaz."
+      ],
+      "steps": [
+        "Boş bir indeks yığını aç",
+        "Her gün için tepenin sıcaklığı yeni günden küçükse çıkar ve farkı kaydet",
+        "Günün indeksini yığına it",
+        "Kalanların cevabı 0 kalır"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "Her indeks yığına bir kez girer ve en fazla bir kez çıkar.",
+      "code": [
+        {
+          "kod": "def bekle(t):\n    cevap = [0] * len(t)\n    y = []",
+          "md": "**Hazırlık:** cevaplar 0 ile başlar; yığın hâlâ daha sıcak gününü bekleyen günlerin indekslerini tutar."
+        },
+        {
+          "kod": "    for i, x in enumerate(t):\n        while y and t[y[-1]] < x:\n            j = y.pop()\n            cevap[j] = i - j",
+          "md": "**Çözme:** bugün tepedeki günden sıcaksa o günün beklediği gün bulunmuştur; fark gün sayısıdır."
+        },
+        {
+          "kod": "        y.append(i)",
+          "md": "**Bekleme:** bugün de kendi sıcak gününü beklemeye başlar; yığın tepeden dibe azalan sıcaklıkta kalır."
+        },
+        {
+          "kod": "    return cevap",
+          "md": "**Sonuç:** sonuna kadar çözülmeyen günler 0 kalır."
+        }
+      ],
+      "devam": "e2-en-sicak-donem"
+    },
+    {
+      "key": "e2-sonraki-buyuk-bir",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan'ın elinde benzersiz sayılardan oluşan büyük bir b dizisi ve b'nin içinden seçilmiş bir a listesi var. a'daki her sayı için b'de o sayının sağında kalan ilk daha büyük sayıyı bulmak istiyor; yoksa -1. Hangi yaklaşım uygun?",
+      "vurgu": [
+        "sağında kalan ilk daha büyük"
+      ],
+      "choices": [
+        "b'yi tek geçişte monoton yığınla işleyip sonraki büyükleri sözlüğe yazarım, a için oradan okurum",
+        "a'daki her sayıyı b'de doğrusal arar, bulduğum yerden sağa doğru ilk büyüğü tararım, yoksa -1 yazarım",
+        "b'yi sıralayıp her sayı için ikili aramayla sıralı dizideki bir sonraki değeri sonuç alırım",
+        "Yalnızca a üzerinde monoton yığın çalıştırır, sonraki büyüğü a'daki komşulara bakarak bulurum"
+      ],
+      "why": [
+        "Her sorgu için tarama toplamda a ile b'nin çarpımı kadar iş yapar.",
+        "Sıralama özgün konumu yok eder; aranan büyük sayı sağda olmalı.",
+        "Komşuluk b'nin sırasına göre tanımlıdır, a'nın sırasına göre değil."
+      ],
+      "steps": [
+        "b'yi soldan sağa gez",
+        "Yığının tepesi yeni sayıdan küçükse çıkar ve sözlüğe yeni sayıyı yaz",
+        "Yeni sayıyı yığına it",
+        "a için sözlükte yoksa -1 ver"
+      ],
+      "complexity": "O(n + m) zaman, O(n) alan",
+      "hint": "Yığında kalanlar için sonraki büyük yoktur.",
+      "code": [
+        {
+          "kod": "def sonraki(a, b):\n    d = {}\n    y = []",
+          "md": "**Hazırlık:** sözlük her sayının sonraki büyüğünü saklar; yığın henüz büyüğü bulunmamış sayıları tutar."
+        },
+        {
+          "kod": "    for x in b:\n        while y and y[-1] < x:\n            d[y.pop()] = x",
+          "md": "**Büyük bulundu:** yeni sayı tepedekinden büyükse o sayının sonraki büyüğü budur; sözlüğe yazılıp yığından çıkar."
+        },
+        {
+          "kod": "        y.append(x)",
+          "md": "**Bekleme:** yeni sayı da kendi büyüğünü bekler; yığındaki sayılar tepeden dibe büyür."
+        },
+        {
+          "kod": "    return [d.get(x, -1) for x in a]",
+          "md": "**Sorgular:** a'daki her sayı için sözlükten okunur; yığında kalanlar sözlükte olmadığı için -1 alır."
+        }
+      ]
+    },
+    {
+      "key": "e2-yol-sadelestir",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes bir dosya yolunu en kısa ve düzgün haline çevirmek istiyor: \".\" bulunulan klasördür, \"..\" bir üst klasöre çıkar, art arda gelen eğik çizgiler tek sayılır, sonda eğik çizgi kalmaz. Örneğin \"/a/./b/../../c/\" yolu \"/c\" olmalı. Hangi yaklaşımı kullanırsın?",
+      "vurgu": [
+        "bir üst klasöre çıkar"
+      ],
+      "choices": [
+        "Yolu çizgiden bölerim; boşları ve \".\" atlar, \"..\" gelince varsa tepeyi çıkarır, diğerlerini iterim, sonda birleştiririm",
+        "Önce bütün \"..\" parçalarını silip ardından bütün \".\" parçalarını silerim, kalan parçaları aynı sırayla çizgiyle birleştiririm",
+        "Parçaları kümeye koyarak tekrar edenleri çıkarır, kalanları ilk görülme sırasıyla eğik çizgiyle birleştiririm",
+        "Regex ile \"//\" ve \"/./\" kalıplarını art arda silerim, \"..\" parçalarına dokunmaz, sondaki çizgiyi kırparım"
+      ],
+      "why": [
+        "\"..\" kendinden önceki klasörü de götürür, tek başına silinmesi yanlış sonuç verir.",
+        "Aynı ad farklı derinliklerde farklı klasörleri gösterebilir.",
+        "Üst klasöre çıkış hesaba katılmadığı için yol yanlış kalır."
+      ],
+      "steps": [
+        "Yolu / ile parçala",
+        "Boş ve . parçaları atla",
+        "..: yığın doluysa tepeyi çıkar",
+        "Diğerlerini it; sonda / ile birleştir"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "Kökte iken .. gelirse yerinde kalınır.",
+      "code": [
+        {
+          "kod": "def sade(yol):\n    y = []\n    for p in yol.split(\"/\"):",
+          "md": "**Parçalama:** eğik çizgiden bölmek art arda çizgileri boş parçalara çevirir; yığın şu anki klasör zincirini tutar."
+        },
+        {
+          "kod": "        if p == \"..\":\n            if y:\n                y.pop()",
+          "md": "**Üst klasör:** zincirin son klasörünü atar; zincir boşsa kökte kalınır."
+        },
+        {
+          "kod": "        elif p and p != \".\":\n            y.append(p)",
+          "md": "**Klasör:** boş ve \".\" parçaları atlanır, diğerleri zincire eklenir."
+        },
+        {
+          "kod": "    return \"/\" + \"/\".join(y)",
+          "md": "**Sonuç:** başa tek eğik çizgi eklenir, sonda eğik çizgi bırakılmaz."
+        }
+      ]
+    },
+    {
+      "key": "e2-asteroit",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Ali Kemal'in uzay oyununda bir sıra asteroit var: işareti yönü (pozitif sağa, negatif sola), büyüklüğü sayının mutlak değeri. Hepsi aynı hızda gidiyor; çarpışan ikisinden küçük olan yok olur, eşitse ikisi de yok olur. Aynı yöne gidenler çarpışmaz. Sonunda kalanları bulmak istiyor. Yaklaşımını anlat.",
+      "vurgu": [
+        "çarpışan ikisinden"
+      ],
+      "beklenen": "Yığın kullanırım: pozitifleri doğrudan iterim; negatif gelince tepe pozitif ve küçükse tepeyi atarım, eşitse ikisini de yok ederim, tepe büyükse yeni asteroit yok olur. Çarpışacak kimse kalmayınca negatif yığına girer.",
+      "steps": [
+        "Soldan sağa gez",
+        "Negatifse tepe pozitif ve daha küçük olduğu sürece tepeyi çıkar",
+        "Eşitse tepeyi at ve yeniyi de yok say",
+        "Yok edilmediyse yığına it"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "code": [
+        {
+          "kod": "def asteroit(a):\n    y = []\n    for x in a:\n        yok = False",
+          "md": "**Hazırlık:** yığın hayatta kalan asteroitleri tutar; yok bayrağı gelen asteroitin yok olup olmadığını izler."
+        },
+        {
+          "kod": "        while y and x < 0 < y[-1]:\n            if y[-1] < -x:\n                y.pop()\n                continue",
+          "md": "**Çarpışma, küçük olan:** sağa giden tepe daha küçükse yok olur, gelen asteroit yeni tepeyle çarpışmaya devam eder."
+        },
+        {
+          "kod": "            if y[-1] == -x:\n                y.pop()\n            yok = True\n            break",
+          "md": "**Çarpışma, eşit ya da büyük:** eşitse ikisi de gider, tepe büyükse yalnızca gelen gider; çarpışma burada biter."
+        },
+        {
+          "kod": "        if not yok:\n            y.append(x)\n    return y",
+          "md": "**Kalma:** çarpışmadan sağ çıkan asteroit yığına girer; sonuç yığındaki sıradır."
+        }
+      ]
+    },
+    {
+      "key": "e2-indirimli-fiyat",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan'ın dükkânında raf sırasıyla fiyatlar yazılı. Bir ürünü alınca, rafta onun sağında kalan ilk fiyatı kendisinden küçük ya da eşit olan ürünün fiyatı kadar indirim kazanılıyor; böyle ürün yoksa indirim yok. Her ürünün ödenecek fiyatını bulmak istiyor. Hangi yaklaşımı kullanırsın?",
+      "vurgu": [
+        "sağında kalan ilk fiyatı"
+      ],
+      "choices": [
+        "Bekleyen ürünlerin indekslerini yığında tutarım; yeni fiyat tepedekinden küçük ya da eşitse tepeye indirimi yazıp çıkarırım",
+        "Her ürün için sağa doğru tek tek tarayarak ilk küçük ya da eşit fiyatı bulur, indirimi hemen düşer, ek veri yapısı kullanmam",
+        "Fiyatları sıralayıp her fiyat için sıralı dizideki bir sonraki küçük fiyatı indirim olarak seçerim",
+        "Her ürüne rafta hemen solundaki ürünün fiyatını indirim olarak uygular, ilk ürünü indirimsiz bırakırım"
+      ],
+      "why": [
+        "Doğru sonuç verir ama en kötü durumda ikinci dereceden çalışır.",
+        "Sıralama rafın konum sırasını bozar; indirim yalnızca sağdaki ürünlerden gelir.",
+        "İndirim sağdaki ürüne bağlı, soldaki ürüne bağlı değildir."
+      ],
+      "steps": [
+        "Soldan sağa gez",
+        "Tepenin fiyatı yeni fiyattan büyük ya da eşitse çıkar ve indirimi uygula",
+        "Yeni indeksi yığına it",
+        "Yığında kalanlar indirim almaz"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "Eşit fiyat da indirim sayılır; karşılaştırmada küçük-eşit kullan.",
+      "code": [
+        {
+          "kod": "def indirimli(f):\n    s = list(f)\n    y = []",
+          "md": "**Hazırlık:** s ödenecek fiyatlardır; yığın indirimi henüz bulunmamış ürünlerin indekslerini tutar."
+        },
+        {
+          "kod": "    for i, x in enumerate(f):\n        while y and f[y[-1]] >= x:\n            s[y.pop()] -= x",
+          "md": "**İndirim:** yeni fiyat bekleyen ürünün fiyatından küçük ya da eşitse, o ürünün ilk uygun sağ komşusu bulunmuştur."
+        },
+        {
+          "kod": "        y.append(i)\n    return s",
+          "md": "**Bekleme ve sonuç:** yeni ürün de kendi indirimini beklemeye başlar; yığında kalanlar tam fiyat öder."
+        }
+      ]
+    },
+    {
+      "key": "e2-k-rakam-sil",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan'ın elinde rakamlardan oluşan uzun bir sayı yazısı var ve tam k rakamı silebiliyor; kalan rakamların sırası değişmiyor. Silme sonunda ortaya çıkabilecek en küçük sayıyı istiyor; başta sıfır kalmaz, boşsa sonuç 0. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "en küçük sayıyı"
+      ],
+      "choices": [
+        "Soldan sağa gezip hakkım kaldıkça tepe yeni rakamdan büyükse atar, yeniyi iterim; kalan hakkı sondan keser, baştaki sıfırı temizlerim",
+        "Sayıdaki en büyük k rakamı bulup konumlarına bakmadan silerim, kalan rakamları sırasıyla yazar, baştaki sıfırları temizleyip boşsa 0 döndürürüm",
+        "Baştaki k rakamı silip kalan rakamları olduğu gibi yazar, baştaki sıfırları temizler, boşsa 0 döndürürüm",
+        "Rakamları sıralayıp en küçük n-k tanesini alır, küçükten büyüğe dizip baştaki sıfırları temizlerim"
+      ],
+      "why": [
+        "En büyük rakamı silmek konumunu hesaba katmaz; 1432219 gibi örneklerde yanlış sonuç verir.",
+        "Baştaki rakamlar küçük olabilir; silmek sonucu büyütebilir.",
+        "Sıralama rakamların orijinal sırasını bozar."
+      ],
+      "steps": [
+        "Silme hakkını k ile başlat",
+        "Tepe yeni rakamdan büyük ve hak varsa tepeyi at",
+        "Yeni rakamı yığına it",
+        "Kalan hakkı sondan kes, baştaki sıfırları at"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "Soldaki büyük rakamı silmek, sağdakini silmekten daha çok küçültür.",
+      "code": [
+        {
+          "kod": "def sil(num, k):\n    y = []\n    for c in num:",
+          "md": "**Yığın:** şimdiye kadar tutulan rakamlar; artan sırada kalması sonucu küçük tutar."
+        },
+        {
+          "kod": "        while k and y and y[-1] > c:\n            y.pop()\n            k -= 1\n        y.append(c)",
+          "md": "**Silme:** tepe yeni rakamdan büyükse ve hak varsa tepeyi atmak sayıyı küçültür; soldaki basamaklar daha ağırdır."
+        },
+        {
+          "kod": "    if k:\n        y = y[:-k]",
+          "md": "**Artan hak:** rakamlar zaten artansa kalan haklar sondan kullanılır."
+        },
+        {
+          "kod": "    return \"\".join(y).lstrip(\"0\") or \"0\"",
+          "md": "**Sonuç:** baştaki sıfırlar atılır, boş kalırsa 0 döner."
+        }
+      ]
+    },
+    {
+      "key": "e2-eksik-parantez",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit, Mustafa'nın defterindeki yalnızca ( ve ) içeren bir satırı gördü: satırı geçerli yapmak için araya en az kaç parantez eklemek gerekir? Eklemeler satırın herhangi bir yerine yapılabilir. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "en az kaç"
+      ],
+      "choices": [
+        "Açık sayacı tutarım: ( artırır, ) açık varsa azaltır, yoksa ekleme sayısını artırır; sonuç ekleme ve kalan açıkların toplamıdır",
+        "Açan ve kapananların sayıları farkının mutlak değerini alır, satırdaki sıraya hiç bakmadan o değeri eklenecek parantez sayısı olarak veririm",
+        "En uzun geçerli alt diziyi bulur, satırın kalan uzunluğunu eklenecek parantez sayısı diye veririm",
+        "Her ) için baştan tarayıp eşlenmeyenleri bulur, bunları satırdan silip silinen sayısını sonuç yaparım"
+      ],
+      "why": [
+        "')(' gibi bir satırda sayılar eşit olduğu halde iki ekleme gerekir.",
+        "En uzun geçerli dilim geri kalan parçaların nasıl düzeltileceğini söylemez.",
+        "Silmek eklemeden farklı bir işlemdir; soru ekleme istiyor."
+      ],
+      "steps": [
+        "Açık sayacı ve ekleme sayacını sıfırla",
+        "( görürsen açığı artır",
+        "): açık varsa azalt, yoksa ekleme artır",
+        "Sonuç açık + ekleme"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "hint": "Sayaç, yığının yalnızca boyutunu tutan halidir.",
+      "code": [
+        {
+          "kod": "def ekle(s):\n    acik = ek = 0\n    for c in s:",
+          "md": "**Sayaçlar:** acik eşlenmemiş açanların sayısı, ek ise baştan eklenmesi gereken açanların sayısıdır."
+        },
+        {
+          "kod": "        if c == \"(\":\n            acik += 1\n        elif acik:\n            acik -= 1",
+          "md": "**Açan ve eşleşen kapanan:** açan beklemeye alınır; kapanan varsa bekleyen bir açanı tüketir."
+        },
+        {
+          "kod": "        else:\n            ek += 1",
+          "md": "**Eşsiz kapanan:** bekleyen açan yoksa kapananın önüne bir açan eklemek şarttır."
+        },
+        {
+          "kod": "    return acik + ek",
+          "md": "**Sonuç:** sonda kalan açanlar için de birer kapanan eklenir; toplam en az ekleme sayısıdır."
+        }
+      ]
+    },
+    {
+      "key": "e2-yigin-dizilimi",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes'in elinde benzersiz sayıların itilme sırasını veren bir dizi (itilen) ve çıkarılma sırasını veren bir dizi (çıkan) var. İtme ve çıkarma işlemleri istenen sırada araya girebilir. Bu iki dizi aynı boş yığın üzerinde gerçekleşebilir mi? Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "araya girebilir"
+      ],
+      "choices": [
+        "İtilenleri sırayla iterim; tepe çıkacak sıradaki sayıya eşit olduğu sürece çıkarırım; sonda yığın boşsa mümkündür",
+        "Çıkan dizideki her sayının itilen dizideki konumunu bulur, bu konumların artan sırada olup olmadığına bakıp karar veririm",
+        "İki dizinin sıralanmış hallerini karşılaştırır, aynı sayıları içeriyorlarsa sıradan bağımsız olarak mümkün sayarım",
+        "İtilenleri bir kuyruğa koyup baştan çıkan sırayla boşaltmayı denerim, uymazsa mümkün değil derim"
+      ],
+      "why": [
+        "Yığın, itme araya girebildiği için sayıların konumlarının artan olmasını gerektirmez.",
+        "Sıralama sıra bilgisini silerek her zaman aynı sonucu verir.",
+        "Kuyruk ilk giren sayıyı ilk çıkarır; yığının tersi bir davranışı vardır."
+      ],
+      "steps": [
+        "İtilenleri sırayla it",
+        "Tepe çıkacak sıradaki sayıysa çıkar ve çıkan işaretçisini ilerlet",
+        "Sonda yığın boşsa evet"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "Çıkarma imkânı olduğunda hemen çıkarmak sonucu bozmaz; sayılar benzersiz.",
+      "code": [
+        {
+          "kod": "def olur(itilen, cikan):\n    y = []\n    j = 0",
+          "md": "**Simülasyon:** gerçek bir yığın kurulur; j çıkan dizide sıradaki beklenen sayıyı gösterir."
+        },
+        {
+          "kod": "    for x in itilen:\n        y.append(x)",
+          "md": "**İtme:** sayılar itilen sırayla yığına girer."
+        },
+        {
+          "kod": "        while y and y[-1] == cikan[j]:\n            y.pop()\n            j += 1",
+          "md": "**Hemen çıkarma:** tepe beklenen sayıysa çıkarmak güvenlidir, çünkü sayılar benzersizdir ve bekleyenlerin altında kalması daha kötüdür."
+        },
+        {
+          "kod": "    return not y",
+          "md": "**Sonuç:** yığın boşaldıysa dizilim gerçekleştirilebilir."
+        }
+      ]
+    },
+    {
+      "key": "e2-en-uzun-gecerli",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal'in defterinde yalnızca ( ve ) içeren uzun bir satır var. Satırın içinden bitişik bir parça seçip bu parçanın geçerli parantez dizisi olmasını istiyor ve en uzun bu tür parçanın uzunluğunu arıyor. Satır çok uzun olabilir. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "bitişik bir parça"
+      ],
+      "choices": [
+        "Yığına indeks koyarım, taban başta -1; ) gelince tepeyi çıkarır, boşsa tabanı bu indeks yapar, değilse i - tepe alırım",
+        "Denge sayacı tutar, ( için artırır ) için azaltırım; sayacın sıfır olduğu en uzak iki konum arasındaki aralığı cevap alırım",
+        "Tüm bitişik parçaları üretip her birini ayrı ayrı yığınla doğrular, geçerli olanların en uzununu alırım",
+        "Önce yığınla tüm eşleşen çiftleri silip kalan işaret sayısını satır uzunluğundan çıkarır, farkı cevap yaparım"
+      ],
+      "why": [
+        "Sayacın sıfır olması geçerlilik demek değildir; )( parçası da dengededir.",
+        "Parçaların sayısı çok fazladır; uzun satırda zaman yetmez.",
+        "Silme eşleşenlerin konumlarını yitirir ve aralarda kopan parçaların uzunluğunu ölçemez."
+      ],
+      "steps": [
+        "Yığına -1 koy",
+        "( için indeksi it",
+        "): tepeyi çıkar; boşsa i'yi tabana it, değilse i - tepe ile en iyiyi güncelle"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "Yığın tabanındaki indeks, geçerli aralığın hemen solundaki engeli gösterir.",
+      "code": [
+        {
+          "kod": "def uzun(s):\n    y = [-1]\n    en = 0",
+          "md": "**Taban:** -1 sahte bir engeldir; yığındaki en alt indeks her zaman geçerli aralığın hemen solundaki engeli gösterir."
+        },
+        {
+          "kod": "    for i, c in enumerate(s):\n        if c == \"(\":\n            y.append(i)",
+          "md": "**Açan:** eşleşmesini beklemek üzere indeksi yığına girer."
+        },
+        {
+          "kod": "        else:\n            y.pop()\n            if not y:\n                y.append(i)",
+          "md": "**Kapanan, engel:** eşleşecek açan yoksa bu ) yeni bir engeldir ve yeni taban olur."
+        },
+        {
+          "kod": "            else:\n                en = max(en, i - y[-1])\n    return en",
+          "md": "**Kapanan, eşleşme:** tepeden i'ye kadar olan parça geçerlidir; uzunluk i - tepe olarak ölçülür."
+        }
+      ]
+    },
+    {
+      "key": "e2-en-sicak-donem",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit aynı sıcaklık kaydında (sıcaklıklar birbirinden farklı) bu kez her gün için, o günün en sıcak gün olduğu en uzun kesintisiz dönemin kaç gün sürdüğünü bulmak istiyor. Gün sayısı yine yüz binleri bulabilir. Önceki yaklaşımı nasıl genişletirsin?",
+      "vurgu": [
+        "en uzun kesintisiz dönemin"
+      ],
+      "choices": [
+        "Tek yığın geçişinde çıkarılan günün sağ sınırını, çıkarmalardan sonra tepede kalanı da yeni günün sol sınırı yazar, farkı alırım",
+        "Yalnızca sonraki daha sıcak günü yığınla bulur, o güne kadarki gün sayısını dönemin tüm uzunluğu sayarım",
+        "Her gün için iki yana doğru daha sıcak bir gün çıkana kadar tek tek yürür, iki yönde attığım adımları toplarım",
+        "Sıcaklıkları sıralayıp her günün sıralı dizideki komşusunun takvimdeki konumuna bakar, iki konumun farkını dönem uzunluğu yazarım"
+      ],
+      "why": [
+        "Dönem sola da uzanır; yalnızca sağ sınır alınırsa önceki serin günler hesaba girmez.",
+        "Her gün için iki yöne yürümek en kötü durumda O(n²) adımdır; yüz binlerce günde yetişmez.",
+        "Sıralı dizideki komşu takvimde yan yana olmayabilir; konum farkı dönemin sınırını göstermez."
+      ],
+      "steps": [
+        "Sağ sınırı n, sol sınırı -1 olarak başlat",
+        "Yeni gün geldiğinde daha serin tepeleri çıkar, sağ sınırlarını bu gün yap",
+        "Çıkarmalardan sonra tepede kalan gün, yeni günün sol sınırıdır",
+        "Uzunluk = sağ sınır - sol sınır - 1"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "Dönemin iki ucunu, iki yanda ilk karşılaşılan daha sıcak gün belirler.",
+      "code": [
+        {
+          "kod": "def donem(t):\n    n = len(t)\n    sag = [n] * n\n    sol = [-1] * n\n    y = []",
+          "md": "**Sınırlar:** sağda daha sıcak gün yoksa sınır n, solda yoksa -1 kabul edilir; böylece uzunluk formülü uçlarda da çalışır."
+        },
+        {
+          "kod": "    for i in range(n):\n        while y and t[y[-1]] < t[i]:\n            sag[y.pop()] = i",
+          "md": "**Sağ sınır:** önceki sorudaki gibi, yeni günden serin bekleyen günler çıkarılır ve onların ilk daha sıcak günü i olur."
+        },
+        {
+          "kod": "        if y:\n            sol[i] = y[-1]\n        y.append(i)",
+          "md": "**Sol sınır:** çıkarmalardan sonra tepede kalan gün, i'den daha sıcak olan en yakın önceki gündür; ikinci bir geçiş gerekmez."
+        },
+        {
+          "kod": "    return [sag[i] - sol[i] - 1 for i in range(n)]",
+          "md": "**Uzunluk:** iki sınırın arasındaki günlerin hepsi i. günden serindir; sayıları dönemin uzunluğudur."
+        }
+      ]
+    },
+    {
+      "key": "e2-stok-araligi",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Furkan bir hissenin günlük fiyatını sırayla alıyor. Her yeni fiyat için, o günü de sayarak, fiyatı bugünkünden küçük ya da eşit olan ardışık geriye doğru gün sayısını (aralık) hemen vermesi gerekiyor. Ekleme çağrıları çok sık geliyor. Yaklaşımını anlat.",
+      "vurgu": [
+        "geriye doğru gün sayısını"
+      ],
+      "beklenen": "Yığında (fiyat, aralık) çiftleri tutarım; yeni fiyat tepenin fiyatından büyük ya da eşitse tepeyi çıkarıp aralığını yeni aralığa eklerim, sonra yeni çifti iterim. Her çağrı amortize O(1).",
+      "steps": [
+        "Yeni aralığı 1 ile başlat",
+        "Tepenin fiyatı yeni fiyattan küçük ya da eşitse çıkar ve aralığı ekle",
+        "Yeni (fiyat, aralık) çiftini it"
+      ],
+      "complexity": "Amortize O(1) çağrı, O(n) alan",
+      "code": [
+        {
+          "kod": "class Aralik:\n    def __init__(self):\n        self.y = []",
+          "md": "**Depo:** yığın, her biri bir günlük küme olan (fiyat, aralık) çiftlerini tutar; çiftler tepeden dibe artan fiyattadır."
+        },
+        {
+          "kod": "    def ekle(self, f):\n        a = 1",
+          "md": "**Başlangıç:** bugünün kendisi aralığa girer, bu yüzden aralık 1 ile başlar."
+        },
+        {
+          "kod": "        while self.y and self.y[-1][0] <= f:\n            a += self.y.pop()[1]",
+          "md": "**Birleştirme:** bugünden küçük ya da eşit fiyatlı kümeler tek parçaya katılır; aralıkları toplanır."
+        },
+        {
+          "kod": "        self.y.append((f, a))\n        return a",
+          "md": "**Kayıt:** birleşmiş küme tek çift olarak geri konur; sonraki günler bu çifte tek adımda bakar."
+        }
+      ]
+    },
+    {
+      "key": "e2-alt-dizi-min-toplami",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes'in sayı dizisinde bitişik her alt dizinin en küçük elemanını bulup hepsini topluyor; dizi otuz bin elemana kadar uzayabilir ve sonuç çok büyüyebilir. Elle tüm alt dizilere bakmak çok yavaş kalıyor. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "bitişik her alt dizinin"
+      ],
+      "choices": [
+        "Her eleman için önceki küçüğü ve sonraki küçük-eşiti monoton yığınla bulurum; katkısı değer * sol aralık * sağ aralıktır",
+        "Tüm alt dizileri iç içe döngülerle üretir, her birinin en küçük elemanını doğrusal taramayla bulur, bunları toplayıp modül alırım",
+        "Diziyi sıralayıp her sayıyı kaç alt dizide en küçük olduğuyla çarpar, çarpımları toplayıp sonucu modül alırım",
+        "Her pencere boyutu için kayan pencereyle pencerelerin en küçüklerini bulur, hepsini toplayıp modül alırım"
+      ],
+      "why": [
+        "Alt dizi sayısı ikinci derecedendir; çözüm bu büyüklükte yavaş kalır.",
+        "Sıralama konumu yok eder; alt dizi bitişikliği artık tanımsızdır.",
+        "Pencere boyutu sayısı kadar ayrı tarama gerekir ve toplam yine ikinci dereceden olur."
+      ],
+      "steps": [
+        "Her eleman için solda ilk kesin küçüğü bul",
+        "Sağda ilk küçük ya da eşiti bul (eşitlikte çift sayımı önlemek için)",
+        "Katkı = değer * (i - sol) * (sağ - i)",
+        "Katkıları topla"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "Eşit değerlerde bir tarafta kesin, diğer tarafta eşitli karşılaştırma kullan.",
+      "code": [
+        {
+          "kod": "def min_toplam(a):\n    n = len(a)\n    sol = [0] * n\n    sag = [0] * n\n    y = []",
+          "md": "**Hazırlık:** sol[i] elemanın solunda en küçük olduğu kaç başlangıç, sag[i] sağında kaç bitiş olduğunu tutar."
+        },
+        {
+          "kod": "    for i in range(n):\n        while y and a[y[-1]] >= a[i]:\n            y.pop()\n        sol[i] = i - (y[-1] if y else -1)\n        y.append(i)",
+          "md": "**Sol sınır:** solda ilk kesin küçük elemana kadar olan uzaklık; eşitlerde yığından atılır ki aynı alt dizi iki kez sayılmasın."
+        },
+        {
+          "kod": "    y = []\n    for i in range(n - 1, -1, -1):\n        while y and a[y[-1]] > a[i]:\n            y.pop()\n        sag[i] = (y[-1] if y else n) - i\n        y.append(i)",
+          "md": "**Sağ sınır:** sağda ilk küçük-eşit elemana kadar uzaklık; eşitlik tarafı soldakinden farklı seçilir."
+        },
+        {
+          "kod": "    return sum(a[i] * sol[i] * sag[i] for i in range(n)) % (10**9 + 7)",
+          "md": "**Toplam:** her elemanın en küçük olduğu alt dizi sayısı sol * sag olur; katkılar toplanıp mod alınır."
+        }
+      ]
+    },
+    {
+      "key": "e2-tekrarsiz-en-kucuk",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit bir harf dizisinden bazı harfleri silip her harfi tam bir kez bırakmak istiyor; kalan harflerin göreli sırası değişmeyecek. Elde edilecek yazı sözlük sırasına göre mümkün olan en küçüğü olsun. Örneğin \"cbacdcbc\" için cevap \"acdb\". Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "sözlük sırasına göre"
+      ],
+      "choices": [
+        "Harflerin son görünüm indeksini bulurum; yığında olmayan harf için, sonra yine gelecek büyük tepeleri çıkarıp harfi iterim",
+        "Harfleri tekilleştirir, göreli sıraya bakmadan alfabetik sıralayıp birleştiririm; sözlük sırasında en küçük yazı budur derim",
+        "Her harfin ilk görünümünü tutar, sonraki görünümlerini silip kalan harfleri ilk görülme sırasıyla birleştiririm",
+        "Her harfin yalnızca son görünümünü tutar, önceki görünümlerini silip kalan harfleri bu sırayla birleştiririm"
+      ],
+      "why": [
+        "Harflerin göreli sırası korunmak zorunda; sıralamak bunu bozar.",
+        "İlk görünümleri tutmak çoğu zaman sözlükte en küçük sonucu vermez.",
+        "Son görünümlerin birleşimi de en küçük olmayabilir; cbacdcbc örneğinde farklı sonuç çıkar."
+      ],
+      "steps": [
+        "Her harfin son indeksini kaydet",
+        "Yığında olan harfi atla",
+        "Tepe yeni harften büyük ve tepenin yeniden geleceği biliniyorsa tepeyi çıkar",
+        "Harfi it; sonda birleştir"
+      ],
+      "complexity": "O(n) zaman, O(1) alan (alfabe sabit)",
+      "hint": "Yığındaki harf zaten yerini aldı, tekrarına gerek yok.",
+      "code": [
+        {
+          "kod": "def tekrarsiz(s):\n    son = {c: i for i, c in enumerate(s)}\n    y = []\n    var = set()",
+          "md": "**Hazırlık:** son her harfin son görünme yerini verir; var yığındaki harfleri hızlıca ayırt eder."
+        },
+        {
+          "kod": "    for i, c in enumerate(s):\n        if c in var:\n            continue",
+          "md": "**Zaten yerleşik:** harf yığında varsa tekrar eklenmez; daha önceki konumu en iyi hale yakındır."
+        },
+        {
+          "kod": "        while y and y[-1] > c and son[y[-1]] > i:\n            var.discard(y.pop())",
+          "md": "**Daha iyi yer:** tepe yeni harften büyükse ve ileride yeniden gelecekse atılır; böylece küçük harf öne geçer."
+        },
+        {
+          "kod": "        y.append(c)\n        var.add(c)\n    return \"\".join(y)",
+          "md": "**Yerleştirme ve sonuç:** harf yığına girer; yığındaki harfler sözlük sırasına göre en küçük tekil yazıdır."
+        }
+      ]
+    },
+    {
+      "key": "e2-araba-filosu",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal'in yarış pistinde bir hedef çizgi ve ona doğru giden arabalar var; her araba için başlangıç konumu ve sabit hız veriliyor. Bir araba öndekini geçemez, yetişirse onunla aynı hızda gider ve birlikte bir filo olur. Hedefe ulaşan filo sayısını bulmak istiyor. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "öndekini geçemez"
+      ],
+      "choices": [
+        "Arabaları hedefe yakından uzağa sıralar, süreyi (hedef - konum) / hız ile hesaplar, öndekinden uzunsa yeni filo açarım",
+        "Arabaları hızlarına göre sıralar, hızı eşit olanları gruplayıp her grubu bir filo sayar, grup sayısını filo sayısı olarak veririm",
+        "Başlangıç konumu aynı olan arabaları tek filo sayar, farklı konumdaki her arabayı ayrı filo olarak toplarım",
+        "Her arabanın varış süresini hesaplayıp sıralar, farklı süre değerlerinin sayısını filo sayısı olarak veririm"
+      ],
+      "why": [
+        "Hızı eşit arabaların filo olması konumlarına bağlıdır, tek başına hıza değil.",
+        "Farklı konumlardaki arabalar farklı filolarda olabilir; aynı konum zaten tekil.",
+        "Arka araba geçemez; konum sırasını yok saymak filoları yanlış birleştirir."
+      ],
+      "steps": [
+        "Arabaları konuma göre azalan sırala",
+        "Her araba için varış süresini hesapla",
+        "Süresi öndeki filonun süresinden büyükse yeni filo say",
+        "Aksi halde öndeki filoya katıl"
+      ],
+      "complexity": "O(n log n) zaman, O(1) ek alan",
+      "hint": "Önündeki filodan daha önce varacak gibi görünen araba aslında onunla aynı anda varır.",
+      "code": [
+        {
+          "kod": "def filo(hedef, konum, hiz):\n    en = -1.0\n    sayi = 0",
+          "md": "**Hazırlık:** en, öndeki filonun varış süresidir; sayi filo sayısıdır."
+        },
+        {
+          "kod": "    for k, h in sorted(zip(konum, hiz), reverse=True):\n        t = (hedef - k) / h",
+          "md": "**Sıralama ve süre:** hedefe en yakın araba önce işlenir; varış süresi serbest akışta ne zaman varacağını söyler."
+        },
+        {
+          "kod": "        if t > en:\n            sayi += 1\n            en = t",
+          "md": "**Yeni filo:** süresi öndeki filodan uzunsa yetişemez, kendi başına yeni bir filo olur ve süreyi belirler."
+        },
+        {
+          "kod": "    return sayi",
+          "md": "**Sonuç:** süresi kısa olan arabalar öndekine takılıp aynı filoya katıldığı için sayılmaz."
+        }
+      ]
+    }
+  ]
+}

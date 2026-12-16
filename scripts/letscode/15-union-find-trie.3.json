@@ -1,0 +1,1010 @@
+{
+  "questions": [
+    {
+      "kind": "coktan-secmeli",
+      "key": "e3-dongu-var-mi",
+      "difficulty": "kolay",
+      "stem": "Ali Kemal'in elinde n düğümlü yönsüz bir ağın kenar listesi var; aynı iki düğüm arasında birden çok kenar da olabilir. Ağda herhangi bir döngü olup olmadığını öğrenmek istiyor. Hangi yöntem doğru ve kısa?",
+      "vurgu": [
+        "yönsüz bir ağın kenar listesi"
+      ],
+      "choices": [
+        "Kenarları sırayla Union-Find'a ekle; iki ucu zaten aynı kümede olan bir kenar gelirse döngü vardır",
+        "Kenar sayısı n'den küçükse döngü yoktur, n ya da daha fazlaysa döngü vardır; bağlılığa bakmaya gerek yok",
+        "Tüm düğümlerin derecesine bak; hepsi çift çıkıyorsa ağda döngü vardır, bir tanesi bile tekse döngü yoktur",
+        "Bağlı bileşen sayısını bul; sayı 1 ise ağ ağaçtır ve döngü yoktur, birden fazlaysa döngü vardır"
+      ],
+      "why": [
+        "Kenar sayısı n'den küçük olsa da bir bileşende döngü bulunabilir",
+        "Çift derece, döngü varlığı ile değil çevrim dolaşımıyla ilgilidir",
+        "Döngüsüz bir ağaç tek bileşen olabildiği gibi döngülü bir ağ da tek bileşen olabilir"
+      ],
+      "steps": [
+        "Her kenarda iki ucun kökünü bul",
+        "Kökler aynıysa döngü kapanır",
+        "Çoklu kenar ikinci kez geldiğinde de aynı köke düşer"
+      ],
+      "complexity": "O((n + m) α(n)) zaman, O(n) alan",
+      "hint": "Çoklu kenar ikinci geldiğinde iki ucu zaten aynı kümede olduğundan kendiliğinden döngü sayılır.",
+      "code": [
+        {
+          "kod": "def dongu_var(n, kenarlar):\n    p = list(range(n))",
+          "md": "**Başlangıç:** her düğüm kendi kümesinde."
+        },
+        {
+          "kod": "    def bul(x):\n        while p[x] != x:\n            p[x] = p[p[x]]\n            x = p[x]\n        return x",
+          "md": "**Kök bulma:** yol yarılamalı standart bul."
+        },
+        {
+          "kod": "    for a, b in kenarlar:\n        ra, rb = bul(a), bul(b)\n        if ra == rb:\n            return True\n        p[ra] = rb\n    return False",
+          "md": "**Kenar taraması:** uçlar aynı kümedeyse bu kenar mevcut bir yola paralel bir yol açar, yani döngü kurar."
+        }
+      ]
+    },
+    {
+      "kind": "coktan-secmeli",
+      "key": "e3-benzer-cumle",
+      "difficulty": "kolay",
+      "stem": "Mustafa'nın elinde birbirine eş anlamlı kelime çiftleri var ve eş anlamlılık geçişli: 'hızlı' ile 'çabuk', 'çabuk' ile 'seri' eşse 'hızlı' ile 'seri' de eş. İki cümle (kelime listesi) verilince, aynı uzunlukta olup her konumdaki kelimelerin aynı ya da eş anlamlı olup olmadığını denetlemek istiyor. Hangi yapı uygun?",
+      "vurgu": [
+        "eş anlamlılık geçişli"
+      ],
+      "choices": [
+        "Çiftleri Union-Find'da birleştir; her konumda kelimeler aynıysa ya da kökleri aynıysa devam et",
+        "Çiftleri bir kümede tut ve her konumda iki kelime yalnızca doğrudan bir çift oluşturuyorsa eş say",
+        "Kelimeleri alfabetik sırala ve iki cümleyi konum konum karşılaştır; sıralanmış kelimeler eşitse benzerdir",
+        "Her kelime için sözlükten yalnızca ilk eş anlamlıyı seç ve cümleleri bu seçimlerle karşılaştır"
+      ],
+      "why": [
+        "Geçişlilik kaçar; 'hızlı' ile 'seri' eşleşmez",
+        "Sıralama konum eşleştirmesini bozar",
+        "Bir kelimenin birden çok eş anlamlısı olabilir; tek seçim bilgi kaybettirir"
+      ],
+      "steps": [
+        "Çift listesinden kümeler kur",
+        "Uzunluk farklıysa hemen hayır",
+        "Her konum için kelime ya aynı ya da aynı kümede"
+      ],
+      "complexity": "O((p + n) α(p)) zaman, O(p) alan",
+      "hint": "Geçişli ilişki, doğrudan çift aramak yerine küme (denklik sınıfı) kurmayı gerektirir.",
+      "code": [
+        {
+          "kod": "def benzer(a, b, ciftler):\n    if len(a) != len(b):\n        return False\n    p = {}",
+          "md": "**Uzunluk denetimi:** farklı uzunluklu cümleler baştan elenir."
+        },
+        {
+          "kod": "    def bul(x):\n        p.setdefault(x, x)\n        while p[x] != x:\n            p[x] = p[p[x]]\n            x = p[x]\n        return x",
+          "md": "**Tembel kümeler:** kelime ilk görüldüğünde kendi kümesidir."
+        },
+        {
+          "kod": "    for x, y in ciftler:\n        p[bul(x)] = bul(y)\n    return all(x == y or bul(x) == bul(y) for x, y in zip(a, b))",
+          "md": "**Birleştirme ve denetim:** çiftler kümeleri kurar; konum konum aynı kelime ya da aynı küme beklenir."
+        }
+      ]
+    },
+    {
+      "kind": "coktan-secmeli",
+      "key": "e3-takas-dizisi",
+      "difficulty": "orta",
+      "stem": "Sabit'in bir dizgisi ve istediği kadar uygulayabileceği izinli takas çiftleri var (i. ve j. konumdaki harfler yer değiştirebilir). Takasları istediği sırada, istediği kadar kullanarak elde edebileceği sözlük sırasına göre en küçük dizgiyi bulmak istiyor. Hangi yaklaşım doğru?",
+      "vurgu": [
+        "istediği kadar uygulayabileceği"
+      ],
+      "choices": [
+        "Takas çiftleriyle konumları Union-Find ile kümele; her kümenin harflerini sırala ve küçük konumlardan başlayarak yerleştir",
+        "Her takas çiftini listedeki sırayla yalnızca bir kez uygula; ortaya çıkan diziyi, dolaylı takaslara bakmadan yanıt olarak ver",
+        "Tüm dizgiyi baştan sona sırala ve sonucu ver; izinli çiftlere bakmadan her konum çiftinin takas edilebileceğini varsay",
+        "Her kümede yalnızca ilk konumdaki harfi kümenin en küçük harfiyle takas et; kümenin diğer konumlarına dokunma ve diziyi böyle bırak"
+      ],
+      "why": [
+        "Dolaylı takas zincirleri ve tekrarlı kullanım kaçar",
+        "Bağlı olmayan konumlar arasında harf taşımak izinli değildir",
+        "Kümedeki diğer konumlar sıralanmadan kalır"
+      ],
+      "steps": [
+        "Çiftlerle konum kümeleri kur",
+        "Aynı kümedeki harfleri sırala",
+        "Konumları da sırala ve harfleri yerleştir"
+      ],
+      "complexity": "O(n log n + m α(n)) zaman, O(n) alan",
+      "hint": "Aynı kümedeki konumlar arasında her permütasyon mümkündür; bu yüzden küme içinde sıralamak en iyisidir.",
+      "code": [
+        {
+          "kod": "def en_kucuk(s, ciftler):\n    n = len(s)\n    p = list(range(n))",
+          "md": "**Konum kümeleri:** düğümler harfler değil konumlardır."
+        },
+        {
+          "kod": "    def bul(x):\n        while p[x] != x:\n            p[x] = p[p[x]]\n            x = p[x]\n        return x",
+          "md": "**Kök bulma:** yol yarılamalı standart bul."
+        },
+        {
+          "kod": "    for a, b in ciftler:\n        p[bul(a)] = bul(b)\n    gruplar = {}\n    for i in range(n):\n        gruplar.setdefault(bul(i), []).append(i)",
+          "md": "**Gruplama:** aynı kökü paylaşan konumlar bir gruba toplanır."
+        },
+        {
+          "kod": "    sonuc = list(s)\n    for konumlar in gruplar.values():\n        harfler = sorted(s[i] for i in konumlar)\n        for i, h in zip(sorted(konumlar), harfler):\n            sonuc[i] = h\n    return ''.join(sonuc)",
+          "md": "**Yerleştirme:** sıralı harfler sıralı konumlara dağıtılır; küçük harf en sola gelir."
+        }
+      ]
+    },
+    {
+      "kind": "coktan-secmeli",
+      "key": "e3-iki-renk-uf",
+      "difficulty": "orta",
+      "stem": "Furkan'ın komşuluk listesiyle verilmiş yönsüz bir grafı var. Düğümleri öyle iki gruba ayırmak istiyor ki hiçbir kenar aynı grubun iki düğümünü bağlamasın. Bunu boyamadan, yalnızca Union-Find ile denetlemek istiyor. Hangi yöntem çalışır?",
+      "vurgu": [
+        "yalnızca Union-Find ile"
+      ],
+      "choices": [
+        "Her düğümün tüm komşularını aynı kümeye koy; bir düğüm kendi komşusuyla aynı kümeye düşerse iki gruba ayrılamaz",
+        "Her kenarın iki ucunu Union-Find'da birleştir; herhangi bir kenarda döngü çıkarsa graf iki gruba ayrılamaz, çıkmazsa ayrılır",
+        "Toplam kenar sayısının çift olup olmadığına bak; çiftse düğümler iki gruba ayrılır, tekse ayrılamaz",
+        "Her düğümün derecesinin çift olduğunu denetle; hepsi çiftse iki gruba ayrılır, biri tekse ayrılamaz"
+      ],
+      "why": [
+        "Çift uzunluklu döngüler iki gruba ayrılabilir; bu yöntem onları da reddeder",
+        "Kenar sayısının eşliği ayrıştırmayı belirlemez",
+        "Derece eşliği iki parçalılıkla ilgisizdir"
+      ],
+      "steps": [
+        "Komşular aynı gruba düşmeli",
+        "Komşular birbirine zıt grupta olan düğümle aynı grup olur",
+        "Düğüm ile komşusu aynı kümedeyse çelişki"
+      ],
+      "complexity": "O((n + m) α(n)) zaman, O(n) alan",
+      "hint": "Bir düğümün komşuları ona zıt grupta, dolayısıyla birbirleriyle aynı grupta olmalıdır.",
+      "code": [
+        {
+          "kod": "def iki_parcali(komsu):\n    n = len(komsu)\n    p = list(range(n))",
+          "md": "**Başlangıç:** her düğüm kendi kümesinde."
+        },
+        {
+          "kod": "    def bul(x):\n        while p[x] != x:\n            p[x] = p[p[x]]\n            x = p[x]\n        return x",
+          "md": "**Kök bulma:** yol yarılamalı standart bul."
+        },
+        {
+          "kod": "    for u in range(n):\n        for v in komsu[u]:\n            if bul(u) == bul(v):\n                return False\n            p[bul(komsu[u][0])] = bul(v)\n    return True",
+          "md": "**Komşuları topla:** düğümün komşuları ilk komşusuyla birleştirilir; düğüm kendi komşu kümesine girerse tek renk yetmez."
+        }
+      ]
+    },
+    {
+      "kind": "coktan-secmeli",
+      "key": "e3-cift-oturma",
+      "difficulty": "orta",
+      "stem": "Mustafa Enes'in düğününde 2n kişi sıra sıra oturuyor; koltuk çiftleri (0,1), (2,3) gibi komşu ikililer. Kişi numaraları 0'dan 2n-1'e ve evli çiftler (0,1), (2,3), ... şeklinde numaralı. İki kişinin yer değiştirmesine izin var. Her evli çiftin yan yana oturması için gereken en az takas sayısı nasıl bulunur?",
+      "vurgu": [
+        "en az takas sayısı"
+      ],
+      "choices": [
+        "Evli çiftleri düğüm say; her koltuk çiftindeki iki kişinin çift numaralarını birleştir; yanıt n eksi bileşen sayısı",
+        "Yan yana oturmayan evli çift sayısı kadar takas gerekir; her yanlış çift bir takasla düzelir",
+        "Yanlış oturan kişi sayısının yarısı kadar takas gerekir, çünkü her takas iki yanlış yerleşmiş kişiyi birden düzeltir",
+        "Koltuk çiftlerinden oluşan bileşen sayısı kadar takas gerekir, çünkü her bileşeni tek bir takasla düzeltebilirsin"
+      ],
+      "why": [
+        "k çiftin döngüsü k-1 takas ister; yanlış çift sayısı bunu aşar",
+        "Döngü uzunluğuna göre tam yarı olmaz",
+        "Her bileşende bir eksik kadar takas gerekir, bileşen sayısı kadar değil"
+      ],
+      "steps": [
+        "Evli çiftleri düğüm say",
+        "Koltuk çiftinin iki ucundaki çiftleri birleştir",
+        "Bileşendeki k çift için k-1 takas yeter"
+      ],
+      "complexity": "O(n α(n)) zaman, O(n) alan",
+      "hint": "Yanlış oturan çiftler döngüler oluşturur; k çiftli bir döngü k-1 takasla çözülür.",
+      "code": [
+        {
+          "kod": "def takas(sira):\n    n = len(sira) // 2\n    p = list(range(n))",
+          "md": "**Düğümler:** evli çift numarası kişi // 2'dir."
+        },
+        {
+          "kod": "    def bul(x):\n        while p[x] != x:\n            p[x] = p[p[x]]\n            x = p[x]\n        return x",
+          "md": "**Kök bulma:** yol yarılamalı standart bul."
+        },
+        {
+          "kod": "    for i in range(n):\n        p[bul(sira[2 * i] // 2)] = bul(sira[2 * i + 1] // 2)\n    kokler = {bul(i) for i in range(n)}\n    return n - len(kokler)",
+          "md": "**Bileşenler:** aynı koltukta oturan çiftler birbirine bağlanır; her bileşen için bir eksik takas yeter."
+        }
+      ]
+    },
+    {
+      "kind": "coktan-secmeli",
+      "key": "e3-ardisik-uf",
+      "difficulty": "kolay",
+      "stem": "Serkan'ın sıralanmamış bir tam sayı dizisi var ve içindeki en uzun ardışık değerler (örneğin 3, 4, 5, 6) dizisinin uzunluğunu sıralama yapmadan bulmak istiyor. Union-Find ile nasıl çözebilir?",
+      "vurgu": [
+        "sıralama yapmadan"
+      ],
+      "choices": [
+        "Her sayıyı düğüm yap; x ve x+1 dizide varsa birleştir ve küme boyutlarını tut; en büyük boyut yanıttır",
+        "Diziyi sırala ve komşu sayıları sırayla gezerek bir artan en uzun bloğun uzunluğunu say; sıralama süresi umursanmaz",
+        "En büyük sayı ile en küçük sayı arasındaki farka bir ekle; aradaki bütün sayıların dizide bulunduğunu varsay",
+        "Tekrar eden sayıları bul ve en çok tekrar eden değerin tekrar sayısını en uzun ardışık dizi uzunluğu olarak ver"
+      ],
+      "why": [
+        "Soru sıralamadan çözülmesini istiyor ve sıralama O(n log n) sürer",
+        "Aradaki sayılar dizide olmayabilir",
+        "Tekrar sayısı ardışıklıkla ilgisizdir"
+      ],
+      "steps": [
+        "Sayılar sözlükte düğüm olur",
+        "x ile x+1 varsa birleştir",
+        "Küme boyutlarının en büyüğünü al"
+      ],
+      "complexity": "O(n α(n)) zaman, O(n) alan",
+      "hint": "Kümeler ardışık değer aralıklarıdır; birleştirme sırası önemli değildir.",
+      "code": [
+        {
+          "kod": "def en_uzun_ardisik(a):\n    p = {x: x for x in a}\n    boy = {x: 1 for x in a}",
+          "md": "**Sözlüksel düğümler:** her değer kendi kümesi ve boyutu 1."
+        },
+        {
+          "kod": "    def bul(x):\n        while p[x] != x:\n            p[x] = p[p[x]]\n            x = p[x]\n        return x",
+          "md": "**Kök bulma:** yol yarılamalı standart bul."
+        },
+        {
+          "kod": "    en = 0\n    for x in p:\n        if x + 1 in p:\n            ra, rb = bul(x), bul(x + 1)\n            if ra != rb:\n                p[ra] = rb\n                boy[rb] += boy[ra]\n    return max(boy[bul(x)] for x in p) if p else 0",
+          "md": "**Birleştir ve ölç:** komşu değerler birleşir; en büyük kümenin boyutu en uzun ardışık dizidir."
+        }
+      ]
+    },
+    {
+      "kind": "coktan-secmeli",
+      "key": "e3-sehir-bagla",
+      "difficulty": "orta",
+      "stem": "Ali Kemal n şehri bağlamak istiyor ve elinde olası yolların listesi var; her yolun iki ucu ve inşa maliyeti verilmiş. Tüm şehirlerin birbirine ulaşmasını sağlayacak en düşük toplam maliyeti, bu mümkün değilse -1'i bulmak istiyor. Hangi yöntem doğru?",
+      "vurgu": [
+        "en düşük toplam maliyeti"
+      ],
+      "choices": [
+        "Yolları maliyete göre sırala; Union-Find ile döngü açmayanları seç; n-1 yol seçilemezse -1 döndür",
+        "Her şehir için kendisine bağlanan en ucuz yolu seç ve seçilen yolların maliyetlerinin toplamını döndür",
+        "Bir şehirden başlayıp Dijkstra ile en kısa yol ağacını kur, ağaçtaki yolların maliyetlerini topla ve döndür",
+        "Yolları en pahalıdan başlayarak sırala ve döngü açmayanları seçip toplam maliyeti döndür"
+      ],
+      "why": [
+        "Seçilen yollar döngü açabilir ya da şehirleri kopuk bırakabilir",
+        "En kısa yol ağacı kenar toplamını değil kaynağa uzaklıkları en aza indirir",
+        "En pahalıyı seçmek toplamı büyütür"
+      ],
+      "steps": [
+        "Yolları artan maliyetle sırala",
+        "Aynı kökteki uçları bağlayan yolu atla",
+        "n-1 yol seçilmezse bağlanamaz"
+      ],
+      "complexity": "O(m log m) zaman, O(n) alan",
+      "hint": "Kruskal'da ucuz kenar tercih edilir ve döngü yaratan kenar atılır.",
+      "code": [
+        {
+          "kod": "def sehir_bagla(n, yollar):\n    p = list(range(n + 1))",
+          "md": "**Küme dizisi:** şehirler 1'den n'e numaralı."
+        },
+        {
+          "kod": "    def bul(x):\n        while p[x] != x:\n            p[x] = p[p[x]]\n            x = p[x]\n        return x",
+          "md": "**Kök bulma:** yol yarılamalı standart bul."
+        },
+        {
+          "kod": "    toplam = secilen = 0\n    for a, b, c in sorted(yollar, key=lambda y: y[2]):\n        ra, rb = bul(a), bul(b)\n        if ra != rb:\n            p[ra] = rb\n            toplam += c\n            secilen += 1\n    return toplam if secilen == n - 1 else -1",
+          "md": "**Kruskal:** ucuzdan pahalıya yolları sırala; seçilen sayı n-1'e ulaşmıyorsa şehirler bağlanamıyor."
+        }
+      ],
+      "devam": "e3-nokta-bagla"
+    },
+    {
+      "kind": "coktan-secmeli",
+      "key": "e3-nokta-bagla",
+      "difficulty": "zor",
+      "stem": "Önceki soruda yollar listeliydi. Şimdi Sabit'in düzlemde iki bin noktası var ve her nokta çifti arasında yol kurulabiliyor; maliyet iki nokta arasındaki Manhattan uzaklığı. Tüm noktaları bağlayan en düşük toplam maliyeti arıyor. Kenar sayısı noktaların karesi kadar olduğuna göre hangi yaklaşım daha uygun?",
+      "vurgu": [
+        "Manhattan uzaklığı"
+      ],
+      "choices": [
+        "Prim'i diziyle uygula: her adımda ağaca en yakın noktayı ekle ve uzaklıkları güncelle; kenarları listelemeden O(n²) çalışır",
+        "Her nokta için yalnızca en yakın komşusuna bir kenar çek; bu kenarlar tüm noktaları zaten bağlar, maliyetlerini topla",
+        "Kruskal'ı bütün n² kenarı listeleyip sıralayarak yaz; sıralama sayesinde yoğun grafta da Prim'den her zaman hızlı çalışır ve az bellek tutar",
+        "Her nokta için ayrı Dijkstra çalıştırıp en kısa yol ağaçlarının maliyetini hesapla ve en küçüğünü döndür"
+      ],
+      "why": [
+        "En yakın komşu kenarları ağacı bağlamayabilir",
+        "Sıralama O(n² log n) tutar; yoğun grafta daha yavaş ve bellek yoğundur",
+        "En kısa yol ağacı toplam kenar maliyetini en aza indirmez"
+      ],
+      "steps": [
+        "Yoğun grafta kenar sayısı n² olur",
+        "Prim her adımda en yakın noktayı seçer",
+        "Kenar listesi kurmak gerekmez"
+      ],
+      "complexity": "O(n²) zaman, O(n) alan",
+      "hint": "Yoğun grafta kenar listesi bellek ve sıralama yükü getirir; dizili Prim buna gerek bırakmaz.",
+      "code": [
+        {
+          "kod": "def min_maliyet(nokta):\n    n = len(nokta)\n    uzak = [float('inf')] * n\n    uzak[0] = 0\n    gorulen = [False] * n\n    toplam = 0",
+          "md": "**Durum:** her nokta için ağaca en yakın uzaklık tutulur."
+        },
+        {
+          "kod": "    for _ in range(n):\n        u = -1\n        for v in range(n):\n            if not gorulen[v] and (u == -1 or uzak[v] < uzak[u]):\n                u = v\n        gorulen[u] = True\n        toplam += uzak[u]",
+          "md": "**En yakın nokta:** ağaca en az maliyetle bağlanabilen nokta eklenir."
+        },
+        {
+          "kod": "        for v in range(n):\n            if not gorulen[v]:\n                d = abs(nokta[u][0] - nokta[v][0]) + abs(nokta[u][1] - nokta[v][1])\n                uzak[v] = min(uzak[v], d)\n    return toplam",
+          "md": "**Güncelleme:** yeni eklenen nokta diğerlerinin ağaca uzaklığını kısaltabilir; kenar listesi gerekmez."
+        }
+      ]
+    },
+    {
+      "kind": "coktan-secmeli",
+      "key": "e3-geri-al-uf",
+      "difficulty": "zor",
+      "stem": "Mustafa Enes'in sistemine üç işlem geliyor: bagla(a, b), bagliMi(a, b) ve son başarılı bağlamayı geri alan geriAl(). Geri alma işlemi de yığın gibi en son bağlamadan başlayarak çalışıyor. Union-Find'ı bu işlemlere nasıl uyarlamalı?",
+      "vurgu": [
+        "son başarılı bağlamayı geri alan"
+      ],
+      "choices": [
+        "Yol sıkıştırma kullanma, boyuta göre birleştir; alta giren kökü yığına at, geri alırken onu kendi köküne çevirip boyuttan düş",
+        "Yol sıkıştırmayı koru ve her bagla işleminden önce yapının tam kopyasını yığında sakla, geriAl gelince son kopyayı geri yükle",
+        "Yol sıkıştırmayı koru; geri alırken yalnızca son bağlanan iki kümeyi ayır, sıkıştırmayla değişen işaretçileri olduğu gibi bırak",
+        "geriAl gelince yapıyı sıfırla ve kayıt listesindeki bütün bagla işlemlerini son bağlama hariç baştan uygula; sonra sorulara devam et"
+      ],
+      "why": [
+        "Kopyalama her işlemde doğrusal maliyet getirir",
+        "Sıkıştırma birçok işaretçiyi değiştirdiği için geri almak güçleşir",
+        "Her geri alma tüm geçmiş kadar sürer"
+      ],
+      "steps": [
+        "Sıkıştırma birçok yeri değiştirir, bu yüzden kullanılmaz",
+        "Boyuta göre birleştirme derinliği log n tutar",
+        "Yığına alta giren kök yazılır"
+      ],
+      "complexity": "O(log n) zaman bul/bağla/geri al, O(n) alan",
+      "hint": "Tek bir işaretçi değişikliği geri alınabilir; yol sıkıştırma ise geri alınamayacak çok değişiklik yapar.",
+      "code": [
+        {
+          "kod": "class GeriAlUF:\n    def __init__(self, n):\n        self.p = list(range(n))\n        self.boy = [1] * n\n        self.yigin = []",
+          "md": "**Durum:** ebeveyn, boyut ve geri alma yığını."
+        },
+        {
+          "kod": "    def bul(self, x):\n        while self.p[x] != x:\n            x = self.p[x]\n        return x\n\n    def bagli_mi(self, a, b):\n        return self.bul(a) == self.bul(b)",
+          "md": "**Sıkıştırmasız bul:** yolu değiştirmez; geri alınabilirlik için şarttır."
+        },
+        {
+          "kod": "    def bagla(self, a, b):\n        a, b = self.bul(a), self.bul(b)\n        if a == b:\n            self.yigin.append(None)\n            return\n        if self.boy[a] < self.boy[b]:\n            a, b = b, a\n        self.p[b] = a\n        self.boy[a] += self.boy[b]\n        self.yigin.append(b)",
+          "md": "**Bağlama:** küçük küme büyüğün altına girer; alta giren kök yığına yazılır, boşa giden bağlama için işaret bırakılır."
+        },
+        {
+          "kod": "    def geri_al(self):\n        b = self.yigin.pop()\n        if b is None:\n            return\n        a = self.p[b]\n        self.boy[a] -= self.boy[b]\n        self.p[b] = b",
+          "md": "**Geri alma:** alta giren kök yeniden kendi köküne döner ve üst küme boyutu düşer."
+        }
+      ]
+    },
+    {
+      "kind": "coktan-secmeli",
+      "key": "e3-topluluk-boyutu",
+      "difficulty": "kolay",
+      "stem": "Furkan'ın platformunda kullanıcılar topluluklara ayrılıyor. 'birleştir(a, b)' a ve b'nin topluluklarını tek yapıyor, 'boyut(a)' ise a'nın topluluğundaki kişi sayısını soruyor. İşlem sayısı yüz binleri buluyor. Boyutu en verimli nasıl yanıtlarsın?",
+      "vurgu": [
+        "a'nın topluluğundaki kişi sayısını"
+      ],
+      "choices": [
+        "Union-Find'da boyutu yalnızca kök düğümde tut; birleştirmede iki kökün boyutlarını topla, sorguda kökü bulup boyutunu oku",
+        "Her sorguda kullanıcıların tamamını baştan sona tarayıp a ile aynı topluluğa ait olanları say; topluluk etiketini her seferinde yeniden bul",
+        "Birleştirmede küçük topluluktaki her kullanıcının topluluk boyutu bilgisini tek tek güncelle, sorguda bu değeri doğrudan oku",
+        "Yalnızca toplam topluluk sayısını tut ve boyutu, toplam kullanıcı sayısını topluluk sayısına bölerek ortalamadan hesapla"
+      ],
+      "why": [
+        "Her sorgu kullanıcı sayısı kadar sürer",
+        "Her birleştirme küçük kümenin boyu kadar iş yapar ve en kötü durumda toplam süre büyür",
+        "Ortalama tek tek toplulukların boyutunu vermez"
+      ],
+      "steps": [
+        "Boyutu kökte tut",
+        "Birleştirirken boyutları topla",
+        "Sorguda kökü bul ve boyutunu oku"
+      ],
+      "complexity": "O(α(n)) zaman her işlem, O(n) alan",
+      "hint": "Boyut yalnızca kökte güncellendiği için birleştirme sabit sürede kalır.",
+      "code": [
+        {
+          "kod": "class Topluluk:\n    def __init__(self, n):\n        self.p = list(range(n))\n        self.boy = [1] * n",
+          "md": "**Durum:** boyut dizisi yalnızca köklerde anlamlıdır."
+        },
+        {
+          "kod": "    def bul(self, x):\n        while self.p[x] != x:\n            self.p[x] = self.p[self.p[x]]\n            x = self.p[x]\n        return x",
+          "md": "**Kök bulma:** yol yarılamalı."
+        },
+        {
+          "kod": "    def birlestir(self, a, b):\n        a, b = self.bul(a), self.bul(b)\n        if a != b:\n            self.p[a] = b\n            self.boy[b] += self.boy[a]\n\n    def boyut(self, a):\n        return self.boy[self.bul(a)]",
+          "md": "**Boyut yönetimi:** birleşen kümenin boyutu yeni köke eklenir; sorguda kök boyutu okunur."
+        }
+      ]
+    },
+    {
+      "kind": "coktan-secmeli",
+      "key": "e3-ek-filtre",
+      "difficulty": "zor",
+      "stem": "Sabit bir kelime listesi için f(önek, sonek) sorgusu yazıyor: hem verilen önekle başlayan hem de verilen sonekle biten kelimeler arasından en büyük indeksli olanın indeksini döndürsün; yoksa -1. Sorgu sayısı çok ve sorgu başına süre yalnızca önek ve sonek uzunluğuna bağlı olmalı. Hangi yapı uygun?",
+      "vurgu": [
+        "hem verilen önekle başlayan hem de verilen sonekle biten"
+      ],
+      "choices": [
+        "Her kelimenin her soneği için 'sonek|kelime' dizgisini harf ağacına ekle, düğümlerde en büyük indeksi tut; sorguda 'sonek|önek' ile in",
+        "Önek ağacında önek yolunun altındaki tüm adayları gezip her adayın sonekini tek tek denetle, eşleşenler arasında en büyük indeksi döndür",
+        "İki ayrı ağaç kur, biri önek biri sonek için; sorguda iki aday kümesini çıkarıp kesişimdeki en büyük indeksi döndür",
+        "Kelimeleri sırala ve her sorguda önek ile sonek için ayrı ayrı ikili arama yapıp bulunan aralıkların kesişimine bak"
+      ],
+      "why": [
+        "Sorgu süresi aday sayısına bağlı olur",
+        "İki aday listesinin kesişimi doğrusal sürer",
+        "Sıralama tek bir sıralama ölçütüne dayanır; iki koşullu sorguyu karşılayamaz"
+      ],
+      "steps": [
+        "Soneği ve kelimeyi aynı yolda birleştir",
+        "Her düğümde en büyük indeksi tut",
+        "Sorguda sonek, ayırıcı, önek sırasıyla in"
+      ],
+      "complexity": "O(L) sorgu, O(toplam harf²) alan",
+      "hint": "İki koşulu tek bir yola çevirmek, adayları gezmeyi ortadan kaldırır.",
+      "code": [
+        {
+          "kod": "class Filtre:\n    def __init__(self, kelimeler):\n        self.kok = {}",
+          "md": "**Durum:** kök sözlüğü; düğümler harf sözlükleridir ve 'i' anahtarı indeks tutar."
+        },
+        {
+          "kod": "        for i, w in enumerate(kelimeler):\n            for k in range(len(w) + 1):",
+          "md": "**Dış döngü:** her kelime ve her sonek başlangıcı gezilir."
+        },
+        {
+          "kod": "                d = self.kok\n                for h in w[k:] + '|' + w:\n                    d = d.setdefault(h, {})\n                    d['i'] = i",
+          "md": "**Ekleme:** sonek, ayırıcı, kelime sırasıyla yol açılır; indeksler artan yazıldığı için düğümde en büyük indeks kalır."
+        },
+        {
+          "kod": "    def f(self, onek, sonek):\n        d = self.kok\n        for h in sonek + '|' + onek:\n            if h not in d:\n                return -1\n            d = d[h]\n        return d['i']",
+          "md": "**Sorgu:** 'sonek|önek' yolu hem sonek hem önek koşulunu aynı anda doğrular."
+        }
+      ]
+    },
+    {
+      "kind": "coktan-secmeli",
+      "key": "e3-kisa-kodlama",
+      "difficulty": "orta",
+      "stem": "Ali Kemal bir kelime listesini, her kelimeyi sonuna '|' koyarak tek bir referans dizgisine yazmak istiyor; bir kelime başka bir kelimenin sonekiyse onu ayrıca yazmaya gerek yok (örneğin 'me', 'time' içinde saklanır). En kısa referans dizgisinin uzunluğunu nasıl bulur?",
+      "vurgu": [
+        "başka bir kelimenin sonekiyse"
+      ],
+      "choices": [
+        "Kelimeleri ters çevirip harf ağacına ekle; yaprakta biten kelimelerin uzunluk artı bir değerlerini topla",
+        "Kelimeleri olduğu gibi harf ağacına ekle ve ağacın yapraklarında biten kelimelerin uzunluk artı bir değerlerini topla",
+        "Tüm kelimelerin uzunluk artı bir değerlerini topla; bir kelimenin başka kelimenin içinde saklanıp saklanmadığına bakma",
+        "En uzun kelimenin uzunluğuna bir ekle, çünkü diğer kelimelerin hepsi bu kelimenin içinde sonek olarak saklanır"
+      ],
+      "why": [
+        "Önek ağacı önek ilişkisini yakalar, sonek ilişkisini değil",
+        "Birbirinin sonekleri olan kelimeler iki kez sayılır",
+        "Birbirinden bağımsız kelimeler de varsa tek kelimeyle sınırlı değildir"
+      ],
+      "steps": [
+        "Sonek ilişkisi ters kelimelerde önek olur",
+        "Çocuğu olan düğümde biten kelime başka kelimenin içindedir",
+        "Yaprak kelimelerin uzunluğu ve ayırıcıyı say"
+      ],
+      "complexity": "O(toplam harf) zaman ve alan",
+      "hint": "Ters çevirme, sonek kontrolünü önek kontrolüne dönüştürür.",
+      "code": [
+        {
+          "kod": "def kodlama(kelimeler):\n    kok = {}\n    dugumler = {}",
+          "md": "**Başlangıç:** kök sözlüğü ve her kelimenin bittiği düğüm kaydı."
+        },
+        {
+          "kod": "    for w in set(kelimeler):\n        d = kok\n        for h in reversed(w):\n            d = d.setdefault(h, {})\n        dugumler[id(d)] = (d, len(w))",
+          "md": "**Ters ekleme:** her kelime sondan başa eklenir; benzersiz kelimeler için bitiş düğümü kaydedilir."
+        },
+        {
+          "kod": "    return sum(u + 1 for d, u in dugumler.values() if not d)",
+          "md": "**Yaprak toplamı:** çocuğu olmayan düğümde biten kelime başka kelimenin soneği değildir; kendi alanı ve '|' sayılır."
+        }
+      ]
+    },
+    {
+      "kind": "coktan-secmeli",
+      "key": "e3-alt-klasor",
+      "difficulty": "kolay",
+      "stem": "Sabit'in elinde '/a', '/a/b', '/c/d' gibi klasör yolları var ve başka bir listedeki klasörün içinde kalan alt klasörleri listeden çıkarmak istiyor. İlk denemesinde '/a' ile başlayan her yolu çıkarınca '/ab' gibi ilgisiz bir klasör de silindi. Doğru denetim hangisi?",
+      "vurgu": [
+        "'/ab' gibi ilgisiz bir klasör"
+      ],
+      "choices": [
+        "Önek denetimini harf değil klasör adı düzeyinde yap: yolu '/' ile böl, adlarla ağaçta ilerle, yolda listedeki klasöre rastlarsan çıkar",
+        "Yolları uzunluğa göre azalan sırala ve her yolu kendisinden kısa yollarla karşılaştır, ilk eşleşmede yolu listeden çıkarıp sıradakine geç",
+        "Yalnızca '/' sayısı en az olan yolları listede tut ve daha fazla '/' içeren her yolu otomatik olarak alt klasör sayıp çıkar",
+        "Yolları harf harf karşılaştır, bir yol diğerinin başında yer alıyorsa onu alt klasör sayıp çıkar; '/' sınırına özel bir denetim ekleme"
+      ],
+      "why": [
+        "Uzunluk, klasör ilişkisini belirlemez",
+        "Farklı dallardaki derin olmayan klasörler de hatalı biçimde kalır ya da çıkar",
+        "Harf düzeyinde önek '/ab' gibi kardeşleri yanlış sayar"
+      ],
+      "steps": [
+        "Yolları '/' ile böl",
+        "Klasör adı düğüm olsun",
+        "Yolda bayraklı klasör görürsen alt klasördür"
+      ],
+      "complexity": "O(toplam harf) zaman, O(toplam harf) alan",
+      "hint": "Karşılaştırma birimi harf değil klasör adıdır; böylece '/a' ile '/ab' ayrılır.",
+      "code": [
+        {
+          "kod": "def alt_klasor_cikar(yollar):\n    kok = {}\n    sonuc = []",
+          "md": "**Başlangıç:** klasör adlarıyla kurulan ağaç ve sonuç listesi."
+        },
+        {
+          "kod": "    for yol in sorted(yollar):\n        d, alt = kok, False\n        for ad in yol.split('/')[1:]:\n            if '$' in d:\n                alt = True\n                break\n            d = d.setdefault(ad, {})",
+          "md": "**Yürüyüş:** üst klasörler alfabetik sırada önce geldiği için yolda bayrak varsa bu bir alt klasördür."
+        },
+        {
+          "kod": "        if not alt:\n            d['$'] = True\n            sonuc.append(yol)\n    return sonuc",
+          "md": "**Kayıt:** alt klasör değilse bayrak kurulur ve sonuca eklenir."
+        }
+      ],
+      "devam": "e3-dosya-sistemi"
+    },
+    {
+      "kind": "acik-uclu",
+      "key": "e3-dosya-sistemi",
+      "difficulty": "orta",
+      "stem": "Önceki soruda klasör yollarını klasör adlarıyla ağaçlaştırmıştık. Şimdi Furkan'ın bellek içi bir dosya sistemi yazması gerekiyor: ls(yol) klasörün içindekileri ad sırasına göre (yol bir dosyaysa yalnızca dosya adını), mkdir(yol) eksik klasörleri de kurarak, dosyaEkle(yol, metin) dosyayı oluşturarak ya da sonuna ekleyerek, dosyaOku(yol) içeriği döndürecek. Veri yapısını ve ana hattı anlat.",
+      "vurgu": [
+        "bellek içi bir dosya sistemi"
+      ],
+      "beklenen": "Klasör adlarıyla ilerleyen bir ağaç: her düğümde çocuk sözlüğü ve dosya düğümünde içerik; yolu '/' ile bölüp düğümlerde in, eksik klasörleri mkdir kursun, ls klasör için çocuk adlarını sıralı döndürsün, dosya için yalnızca adını",
+      "steps": [
+        "Yol '/' ile bölünür ve her ad ağaçta bir düğüme karşılık gelir",
+        "Düğüm hem klasör çocuklarını hem dosya içeriğini taşıyabilir",
+        "ls klasör ise sıralı çocuk adlarını, dosya ise dosya adını döndürür"
+      ],
+      "complexity": "O(yol uzunluğu) işlem başına, ls için ek O(k log k)",
+      "hint": "Harf ağacının mantığı klasör adları üzerinde tekrar kullanılır.",
+      "code": [
+        {
+          "kod": "class DosyaSistemi:\n    def __init__(self):\n        self.kok = {'c': {}, 'icerik': None}",
+          "md": "**Düğüm:** 'c' çocuk klasör/dosyalar, 'icerik' dosyaysa metindir."
+        },
+        {
+          "kod": "    def _git(self, yol):\n        d = self.kok\n        for ad in yol.split('/')[1:]:\n            if ad:\n                d = d['c'].setdefault(ad, {'c': {}, 'icerik': None})\n        return d",
+          "md": "**Yürüyüş:** eksik düğümleri kurarak yolu izler; mkdir ile dosya oluşturma bunu paylaşır."
+        },
+        {
+          "kod": "    def ls(self, yol):\n        d = self._git(yol)\n        if d['icerik'] is not None:\n            return [yol.split('/')[-1]]\n        return sorted(d['c'])\n\n    def mkdir(self, yol):\n        self._git(yol)",
+          "md": "**Listeleme:** dosyaysa adı, klasörse çocuk adları sıralı döner."
+        },
+        {
+          "kod": "    def dosya_ekle(self, yol, metin):\n        d = self._git(yol)\n        d['icerik'] = (d['icerik'] or '') + metin\n\n    def dosya_oku(self, yol):\n        return self._git(yol)['icerik']",
+          "md": "**İçerik:** dosya düğümü metni taşır; eklemede mevcut içeriğin sonuna eklenir."
+        }
+      ]
+    },
+    {
+      "kind": "coktan-secmeli",
+      "key": "e3-oneri",
+      "difficulty": "orta",
+      "stem": "Mustafa'nın alışveriş sitesinde kullanıcı arama kutusuna harf harf yazıyor. Her harften sonra, o ana kadar yazılanla başlayan ürün adları arasından sözlük sırasına göre ilk üçü önerilecek. Ürün adları baştan biliniyor ve her harf ağacı düğümünde en çok üç ürün adı tutulabilsin istiyor. Nasıl kurulur?",
+      "vurgu": [
+        "en çok üç ürün adı"
+      ],
+      "choices": [
+        "Ürünleri sözlük sırasına göre sırala ve ağaca ekle; yoldaki her düğümde üçten az ürün varsa ürünü ekle, önek düğümündeki listeyi oku",
+        "Her harften sonra ürün adlarının tamamını baştan sona tarayıp yazılan önekle başlayanları sözlük sırasına diz ve ilk üçünü kullanıcıya öner",
+        "Her düğümde yalnızca en son eklenen ürünü tut ve öneri olarak onu göster; üç ürünün listesini saklamak gereksiz yer harcar",
+        "Yalnızca son yazılan harfe göre ürün ara, adı bu harfle başlayan ilk üç ürünü sözlük sırasına göre öner ve önceki harflere bakma"
+      ],
+      "why": [
+        "Her harf için ürün sayısı kadar iş ve sıralama gerekir",
+        "Üç öneriyi karşılamak için tek ürün yetmez",
+        "Önceki harfler yok sayılırsa önek koşulu bozulur"
+      ],
+      "steps": [
+        "Ürünler sıralı eklenirse ilk gelen üç zaten en küçüktür",
+        "Yolda her düğümün listesini üçle sınırla",
+        "Önek bittiğinde ağaç dalı koparsa boş liste"
+      ],
+      "complexity": "O(toplam harf) hazırlık, O(L) sorgu",
+      "hint": "Sıralı ekleme, her düğümde ilk üç öğenin sözlük sırasında en küçük üçlü olmasını sağlar.",
+      "code": [
+        {
+          "kod": "def oneriler(urunler, aranan):\n    kok = {'o': [], 'c': {}}",
+          "md": "**Düğüm:** 'o' o düğümden geçen ilk üç ürün, 'c' çocuklar."
+        },
+        {
+          "kod": "    for u in sorted(urunler):\n        d = kok\n        for h in u:\n            d = d['c'].setdefault(h, {'o': [], 'c': {}})\n            if len(d['o']) < 3:\n                d['o'].append(u)",
+          "md": "**Sıralı ekleme:** ürünler sıralı geldiği için her düğümde ilk eklenen üçü en küçük üçlüdür."
+        },
+        {
+          "kod": "    sonuc, d = [], kok\n    for h in aranan:\n        d = d['c'].get(h) if d else None\n        sonuc.append(d['o'] if d else [])\n    return sonuc",
+          "md": "**Yazma simülasyonu:** her harften sonra yola bakılır; yol koparsa o noktadan sonra öneri kalmaz."
+        }
+      ]
+    },
+    {
+      "kind": "coktan-secmeli",
+      "key": "e3-onek-puani",
+      "difficulty": "orta",
+      "stem": "Serkan'ın n kelimesi var ve her kelime için, o kelimenin tüm önekleri üzerinden 'bu önekle başlayan kelime sayısı' toplamını istiyor. Örneğin ['ab', 'abc', 'b'] için 'ab' kelimesinin önekleri 'a' ve 'ab' ile başlayan kelimelerin toplam sayısı hesaplanıyor. Toplam harf sayısı yüz binlerde. Hangi yöntem uygun?",
+      "vurgu": [
+        "tüm önekleri üzerinden"
+      ],
+      "choices": [
+        "Kelimeleri harf ağacına ekle ve her düğümde o düğümden geçen kelime sayısını tut; her kelime için yol boyunca sayaçları topla",
+        "Her kelimenin listede kaç kez geçtiğini bir karma tabloyla say ve önekleri hesaba katmadan bu sayıyı kelimenin puanı olarak yaz",
+        "Sayaçları yalnızca kelimenin bittiği düğümde tut ve her kelimenin puanını, yolundaki bu sayaçların toplamı olarak hesapla",
+        "Her kelime için diğer tüm kelimelerle ortak önek uzunluğunu hesaplayıp topla ve toplamı kelimenin puanı olarak yaz"
+      ],
+      "why": [
+        "Yalnızca tam kelime tekrarını sayar; önekler hesaba katılmaz",
+        "Önekle başlayan başka kelimeler bu düğümde sayılmaz",
+        "Çift sayısı n'in karesi kadardır; toplam harf bu kadar büyükken süre yetmez"
+      ],
+      "steps": [
+        "Ekleme sırasında geçilen her düğümün sayacını artır",
+        "Ağaç tamamlandıktan sonra her kelimenin yolunu tekrar izle",
+        "Yoldaki sayaçların toplamı kelimenin puanıdır"
+      ],
+      "complexity": "O(toplam harf) zaman ve alan",
+      "hint": "Sayaç düğümün temsil ettiği önekle başlayan kelime sayısıdır.",
+      "code": [
+        {
+          "kod": "def onek_puanlari(kelimeler):\n    kok = {'s': 0, 'c': {}}",
+          "md": "**Düğüm:** 's' sayaç, 'c' çocuklar."
+        },
+        {
+          "kod": "    for w in kelimeler:\n        d = kok\n        for h in w:\n            d = d['c'].setdefault(h, {'s': 0, 'c': {}})\n            d['s'] += 1",
+          "md": "**Sayaçlar:** her kelime kendi yolundaki düğümlerin sayacını artırır."
+        },
+        {
+          "kod": "    sonuc = []\n    for w in kelimeler:\n        d, t = kok, 0\n        for h in w:\n            d = d['c'][h]\n            t += d['s']\n        sonuc.append(t)\n    return sonuc",
+          "md": "**Toplama:** kelimenin yolu boyunca sayaçlar toplanır; bu, öneklerle başlayan kelimelerin toplamıdır."
+        }
+      ],
+      "devam": "e3-tekil-onek"
+    },
+    {
+      "kind": "coktan-secmeli",
+      "key": "e3-tekil-onek",
+      "difficulty": "orta",
+      "stem": "Önceki sorudaki sayaçlı ağacı Ali Kemal başka bir iş için kullanıyor. Hiçbir kelimenin başka bir kelimenin öneki olmadığı bir listede, her kelimeyi diğerlerinden ayıran en kısa öneki bulmak istiyor (örneğin 'dog', 'duck', 'dove', 'zebra' için 'dog', 'du', 'dov', 'z'). Nasıl yapar?",
+      "vurgu": [
+        "diğerlerinden ayıran en kısa öneki"
+      ],
+      "choices": [
+        "Kelimeleri sayaçlı ağaca ekle; her kelime için inerken sayacı ilk kez bire eşit olan düğümde dur, o ana kadarki öneki al",
+        "Her kelimenin yalnızca ilk harfini öneki olarak al; ilk harfler birbirinden farklı kabul edilir ve kelimeleri ayırmak için yeter",
+        "Her kelime için inerken sayacı en büyük olan düğümde dur; o düğüme kadarki öneki, diğerlerinden ayıran önek olarak al",
+        "Kelimeleri sırala ve her kelimeyi yalnızca bir önceki kelimeden ayrıldığı ilk harfe kadar al, sonraki komşuyu hiç denetleme"
+      ],
+      "why": [
+        "İlk harf ortak olan kelimeleri ayıramaz",
+        "En büyük sayaç ortak yolu gösterir, ayırt edici noktayı değil",
+        "Yalnızca bir komşuyla ayrılmak diğer komşudan ayırmaz"
+      ],
+      "steps": [
+        "Her düğümde geçen kelime sayısını tut",
+        "Sayaç bir olduğunda yol yalnızca bu kelimeye aittir",
+        "O noktaya kadar olan önek yanıttır"
+      ],
+      "complexity": "O(toplam harf) zaman ve alan",
+      "hint": "Sayacın bire düştüğü ilk düğüm, yolun artık tek bir kelimeye ait olduğu yerdir.",
+      "code": [
+        {
+          "kod": "def tekil_onekler(kelimeler):\n    kok = {'s': 0, 'c': {}}\n    for w in kelimeler:\n        d = kok\n        for h in w:\n            d = d['c'].setdefault(h, {'s': 0, 'c': {}})\n            d['s'] += 1",
+          "md": "**Sayaçlı ağaç:** önceki sorudaki yapı aynen kurulur."
+        },
+        {
+          "kod": "    sonuc = []\n    for w in kelimeler:\n        d = kok",
+          "md": "**Sorgu hazırlığı:** her kelime için kökten yeniden inilir."
+        },
+        {
+          "kod": "        for i, h in enumerate(w):\n            d = d['c'][h]\n            if d['s'] == 1:\n                sonuc.append(w[:i + 1])\n                break\n    return sonuc",
+          "md": "**Tekil nokta:** sayacın ilk kez bir olduğu düğümde yol tek kelimeye aittir; önek burada biter."
+        }
+      ]
+    },
+    {
+      "kind": "coktan-secmeli",
+      "key": "e3-sayi-onek",
+      "difficulty": "kolay",
+      "stem": "Sabit'in iki sayı dizisi var. Birinci dizideki bir sayı ile ikinci dizideki bir sayının basamak olarak yazıldığında en uzun ortak başlangıcı (önek) aranıyor; bütün çiftler arasındaki en uzun ortak basamak öneki uzunluğu isteniyor. Dizilerin boyu yüz bini aşıyor. Hangi yaklaşım uygun?",
+      "vurgu": [
+        "en uzun ortak başlangıcı"
+      ],
+      "choices": [
+        "Birinci dizinin sayılarını basamak ağacına ekle; ikinci dizideki her sayıyla inebildiğin kadar in, ulaşılan derinliklerin en büyüğünü al",
+        "Birinci ve ikinci dizideki tüm sayı çiftlerini tek tek karşılaştırıp her çift için ortak basamak öneki uzunluğunu hesapla, en büyüğünü al",
+        "Her iki diziyi birleştirip sırala ve yalnızca komşu sayı çiftlerini karşılaştırıp en uzun ortak basamak önekini yanıt olarak al",
+        "Her dizinin en büyük sayısını bul; en uzun ortak basamak önekinin en büyük sayılarda bulunacağını varsayıp yalnızca onları karşılaştır"
+      ],
+      "why": [
+        "Çift sayısı çarpım kadardır; süre yetmez",
+        "Çapraz ilişki sıralamayla komşu olmayabilir",
+        "Ortak önek en büyük sayılarda bulunmak zorunda değildir"
+      ],
+      "steps": [
+        "Birinci dizi ağaca girer",
+        "İkinci dizi ağaçta ilerler",
+        "Ulaşılan en derin düğüm ortak önektir"
+      ],
+      "complexity": "O((n + m) · d) zaman, O(n · d) alan (d basamak sayısı)",
+      "hint": "Basamak sayısı küçük olduğundan her sayı sabit uzunlukta bir yol olarak görülebilir.",
+      "code": [
+        {
+          "kod": "def en_uzun_ortak(a, b):\n    kok = {}\n    for x in a:\n        d = kok\n        for h in str(x):\n            d = d.setdefault(h, {})",
+          "md": "**Ağaç:** birinci dizideki sayıların basamakları yol olur."
+        },
+        {
+          "kod": "    en = 0\n    for y in b:\n        d, u = kok, 0",
+          "md": "**Sorgu başlangıcı:** her sayı kökten başlar, derinlik sayacı sıfırlanır."
+        },
+        {
+          "kod": "        for h in str(y):\n            if h not in d:\n                break\n            d = d[h]\n            u += 1\n        en = max(en, u)\n    return en",
+          "md": "**Yürüyüş:** ikinci dizideki sayı ağaçta ilerleyebildiği kadar ilerler; ulaşılan derinlik ortak önek uzunluğudur."
+        }
+      ]
+    },
+    {
+      "kind": "coktan-secmeli",
+      "key": "e3-farkli-alt-dize",
+      "difficulty": "orta",
+      "stem": "Furkan, n harflik bir dizginin farklı alt dizgelerinin sayısını bulmak için dizginin her sonunu (sonekini) bir harf ağacına ekliyor ve kök hariç düğüm sayısını yanıt olarak alıyor. Bu yöntemin zaman ve en kötü durum bellek maliyeti nedir?",
+      "vurgu": [
+        "her sonunu (sonekini)"
+      ],
+      "choices": [
+        "O(n²) zaman ve en kötü O(n²) düğüm; çünkü n sonekin toplam uzunluğu yaklaşık n²/2",
+        "O(n) zaman ve O(n) alan; her sonek ağaca doğrusal sürede eklenir ve düğüm sayısı n'i aşmaz",
+        "O(n log n) zaman ve O(n) alan; sonekler sıralanarak eklenir ve toplam düğüm sayısı doğrusal kalır",
+        "O(n³) zaman ve O(n) alan; her sonek için tüm alt dizgeler ayrıca denetlenir ve düğümler yeniden kullanılır"
+      ],
+      "why": [
+        "Her sonek ayrı eklenir; toplam harf doğrusal değildir",
+        "Sıralama içermeyen bu yöntem logaritmik bir çarpan taşımaz, ayrıca düğüm sayısı doğrusal olmaz",
+        "Her harf bir düğüm üretir; zaman kübik değildir ve alan da doğrusal kalmaz"
+      ],
+      "steps": [
+        "n sonek vardır",
+        "Sonek uzunlukları n, n-1, ..., 1",
+        "Toplam harf yaklaşık n kare bölü iki"
+      ],
+      "complexity": "O(n²) zaman, O(n²) alan",
+      "hint": "Bellek yetersizse sonek dizisi ya da sonek otomatı gibi doğrusal yapılar tercih edilir.",
+      "code": [
+        {
+          "kod": "def farkli_alt_dize(s):\n    kok = {}\n    sayi = 0",
+          "md": "**Başlangıç:** düğüm sayacı bir alt dizge sayısına eşittir."
+        },
+        {
+          "kod": "    for i in range(len(s)):\n        d = kok\n        for h in s[i:]:\n            if h not in d:\n                d[h] = {}\n                sayi += 1\n            d = d[h]",
+          "md": "**Sonek ekleme:** her yeni düğüm yeni bir alt dizge demektir; toplam harf kareye gider."
+        },
+        {
+          "kod": "    return sayi",
+          "md": "**Yanıt:** kök hariç düğüm sayısı farklı alt dizge sayısıdır."
+        }
+      ]
+    },
+    {
+      "kind": "coktan-secmeli",
+      "key": "e3-trie-mi-hash",
+      "difficulty": "kolay",
+      "stem": "Mustafa Enes'in uygulamasında bir yazım listesi var ve yalnızca 'bu kelime listede var mı' sorusu soruluyor; önekle arama, otomatik tamamlama ya da sıralı gezme hiç yok. Liste bir kez yükleniyor. Harf ağacı mı, karma tablo mu daha uygun?",
+      "vurgu": [
+        "önekle arama"
+      ],
+      "choices": [
+        "Karma tablo (küme) yeter: tam eşleşme sorguları ortalama O(L) sürer, ek yapı gerekmez; harf ağacı önek sorguları için değerlidir",
+        "Harf ağacı, çünkü karma tablodan her koşulda daha hızlıdır ve kelime uzunluğundan bağımsız, sabit sürede yanıt verip bellekte de tasarruf sağlar",
+        "Sıralı liste kurup ikili aramayla sorgulamak zorunludur, çünkü karma tablo ve harf ağacı tam eşleşmeyi doğru yanıtlayamaz",
+        "Harf ağacı, çünkü karma tablo çakışma olduğunda her sorguyu doğrusal süreye çıkarır, ağaçta ise çakışma ve yeniden boyutlandırma yaşanmaz"
+      ],
+      "why": [
+        "İki yapı da kelime uzunluğuna bağlı sürede çalışır; ağaç ek bellek ve düğüm yükü getirir",
+        "Tam eşleşme için sıralama gerekmez",
+        "İyi bir karma tabloda çakışmalar nadir kalır; ortalama durum sabit sayıda karşılaştırmadır"
+      ],
+      "steps": [
+        "Gereksinimi sor: önek var mı?",
+        "Yoksa tam eşleşme için küme yeter",
+        "Önek ya da sıralı gezme gerekirse ağaç düşünülür"
+      ],
+      "complexity": "O(L) ortalama sorgu, O(toplam harf) alan",
+      "hint": "Veri yapısı seçimi sorgu türüne göre yapılır; en gelişmiş yapı her zaman en uygunu değildir.",
+      "code": [
+        {
+          "kod": "def kume_kur(kelimeler):\n    return set(kelimeler)",
+          "md": "**Karma küme:** tam eşleşme için tek satırlık yapı."
+        },
+        {
+          "kod": "def agac_kur(kelimeler):\n    kok = {}\n    for w in kelimeler:\n        d = kok\n        for h in w:\n            d = d.setdefault(h, {})\n        d['$'] = True\n    return kok",
+          "md": "**Harf ağacı:** aynı işi görür ama düğüm yükü getirir."
+        },
+        {
+          "kod": "def agacta_var(kok, w):\n    d = kok\n    for h in w:\n        if h not in d:\n            return False\n        d = d[h]\n    return '$' in d",
+          "md": "**Ağaçta arama:** yol ve bayrak denetimi; sonuç kümeyle aynıdır."
+        }
+      ]
+    },
+    {
+      "kind": "coktan-secmeli",
+      "key": "e3-en-uzun-kelime",
+      "difficulty": "kolay",
+      "stem": "Ali Kemal'in sözlüğünde bir kelime, yalnızca her adımda bir harf ekleyerek sözlükte kalan kelimelerden oluşuyorsa 'adım adım kurulabilir' sayılıyor (örneğin 'ap', 'app', 'appl', 'apple'). En uzun adım adım kurulabilir kelimeyi, eşitlikte sözlük sırasına göre küçüğü seçmek istiyor. Harf ağacında nasıl gezmeli?",
+      "vurgu": [
+        "adım adım kurulabilir"
+      ],
+      "choices": [
+        "Kökten başla ve yalnızca kelime sonu bayraklı çocuklara in; en derin yolu al, eşit derinlikte harfleri alfabetik gezip ilkini tut",
+        "Ağaçtaki tüm yaprakları bul ve aralarından en derin olanın kelimesini seç; eşit derinlikte sözlük sırasına bak, yoldaki bayraklara bakma",
+        "Bayrağı olmayan düğümlere de inebilirsin, yeter ki yolun sonunda bayrak olsun; en derin bayraklı düğümün kelimesini seç",
+        "Kelimeleri alfabetik sırala ve sıralamadaki ilk kelimeyi seç; kelimenin önekleri sözlükte var mı diye ayrıca bakma"
+      ],
+      "why": [
+        "Yaprağa giden yolda bayraksız düğüm bulunabilir; bu durumda kelime adım adım kurulamaz",
+        "Ara düğümde bayrak yoksa önek sözlükte olmadığından zincir kopar",
+        "Alfabetik ilk kelime en uzun olmak zorunda değildir"
+      ],
+      "steps": [
+        "Her ara düğümde bayrak şart",
+        "Derinlik büyüdükçe en iyiyi güncelle",
+        "Eşitlikte alfabetik gezmek küçüğü bırakır"
+      ],
+      "complexity": "O(toplam harf) zaman, O(toplam harf) alan",
+      "hint": "Bayraksız bir düğüm, kelimenin o öneğinin sözlükte olmadığı anlamına gelir; o dalın altı artık geçersizdir.",
+      "code": [
+        {
+          "kod": "def en_uzun(kelimeler):\n    kok = {}\n    for w in kelimeler:\n        d = kok\n        for h in w:\n            d = d.setdefault(h, {})\n        d['$'] = w",
+          "md": "**Ağaç:** kelime sonu bayrağı kelimenin kendisini taşır."
+        },
+        {
+          "kod": "    en = ''\n    yigin = [kok]",
+          "md": "**Gezinti:** yığınla derinlemesine ilerlenir; en iyi kelime burada tutulur."
+        },
+        {
+          "kod": "    while yigin:\n        d = yigin.pop()\n        for h in sorted(d, reverse=True):\n            if h != '$' and '$' in d[h]:\n                w = d[h]['$']\n                if len(w) > len(en) or (len(w) == len(en) and w < en):\n                    en = w\n                yigin.append(d[h])\n    return en",
+          "md": "**Bayraklı çocuklara in:** yalnızca bayraklı çocuklar yığına girer; uzunlukta ya da eşitlikte alfabede üstünlük güncellenir."
+        }
+      ]
+    },
+    {
+      "kind": "acik-uclu",
+      "key": "e3-palindrom-cifti",
+      "difficulty": "zor",
+      "stem": "Sabit'in elinde birbirinden farklı kelimeler var. Bir (i, j) çifti, i ≠ j olmak üzere i. kelime ile j. kelimenin art arda yazılışı palindrom oluyorsa geçerli. Tüm geçerli çiftleri her çifti karşılaştırmadan nasıl bulursun? Ana hattı anlat.",
+      "vurgu": [
+        "her çifti karşılaştırmadan"
+      ],
+      "beklenen": "Kelimeleri sözlükte (ya da ters harf ağacında) tut; her kelimeyi her konumdan sol ve sağ parçaya böl: sol parça palindromsa sağ parçanın tersi başka bir kelimeyse (o kelime + bu kelime), sağ parça palindromsa sol parçanın tersi başka bir kelimeyse (bu kelime + o kelime) çifttir; boş parça ve çift tekrarına dikkat et",
+      "steps": [
+        "Her kelimeyi her konumdan ikiye böl",
+        "Bir parça palindromsa diğer parçanın tersini sözlükte ara",
+        "Boş parçayı ve aynı çifti iki kez saymayı yönet"
+      ],
+      "complexity": "O(n · L²) zaman, O(n · L) alan",
+      "hint": "Çift bir palindromsa, kısa olan kelime uzun olanın bir ucuyla tam ters, kalan orta parça ise palindromdur.",
+      "code": [
+        {
+          "kod": "def palindrom_ciftler(k):\n    sozluk = {w: i for i, w in enumerate(k)}\n    pal = lambda s: s == s[::-1]\n    sonuc = []",
+          "md": "**Hazırlık:** kelimeden indekse sözlük; palindrom denetimi dilimlemeyle."
+        },
+        {
+          "kod": "    for i, w in enumerate(k):\n        for j in range(len(w) + 1):\n            sol, sag = w[:j], w[j:]",
+          "md": "**Bölme:** her kelime her konumda iki parçaya ayrılır (boş parçalar dahil)."
+        },
+        {
+          "kod": "            if pal(sol):\n                t = sozluk.get(sag[::-1])\n                if t is not None and t != i:\n                    sonuc.append([t, i])",
+          "md": "**Sol parça palindrom:** sağ parçanın tersi başka kelimeyse, o kelime bu kelimenin önüne gelir."
+        },
+        {
+          "kod": "            if j != len(w) and pal(sag):\n                t = sozluk.get(sol[::-1])\n                if t is not None and t != i:\n                    sonuc.append([i, t])\n    return sonuc",
+          "md": "**Sağ parça palindrom:** sol parçanın tersi başka kelimeyse, o kelime bu kelimenin arkasına gelir; son konum tekrar saymamak için atlanır."
+        }
+      ]
+    },
+    {
+      "kind": "acik-uclu",
+      "key": "e3-tum-kenarlar",
+      "difficulty": "zor",
+      "stem": "Mustafa'nın şehir ağında üç tür yol var: tür 1'i yalnızca Serkan, tür 2'yi yalnızca Furkan, tür 3'ü ikisi de kullanabiliyor. Her ikisinin de tüm şehirleri gezebilmesi için gerekli olmayan en çok kaç yol silinebilir? İkisi için de gezme mümkün değilse -1. Yaklaşımı ve ana hattı anlat.",
+      "vurgu": [
+        "gerekli olmayan en çok kaç yol"
+      ],
+      "beklenen": "İki ayrı Union-Find kur (Serkan ve Furkan için); önce tür 3 yolları her ikisinde birleştir, sonra tür 1'i yalnızca birincide, tür 2'yi yalnızca ikincide birleştir; kullanılan yolları say; iki yapı da tek kümeyse toplam yol eksi kullanılan yol sayısı, değilse -1",
+      "steps": [
+        "Ortak yollar (tür 3) öncelikli olarak her iki yapıda birleştirilir",
+        "Yalnız bir kişiye ait yollar yalnızca kendi yapısında birleştirilir",
+        "Kullanılmayan yollar silinebilir; iki yapı da tamamen bağlı değilse -1"
+      ],
+      "complexity": "O(m α(n)) zaman, O(n) alan",
+      "hint": "Ortak yol iki kişiyi birden bağladığı için önce onlar tercih edilir.",
+      "code": [
+        {
+          "kod": "def silinebilir(n, yollar):\n    pa = list(range(n + 1))\n    pb = list(range(n + 1))\n\n    def bul(p, x):\n        while p[x] != x:\n            p[x] = p[p[x]]\n            x = p[x]\n        return x",
+          "md": "**İki yapı:** her kişi için ayrı küme dizisi."
+        },
+        {
+          "kod": "    def bagla(p, a, b):\n        ra, rb = bul(p, a), bul(p, b)\n        if ra == rb:\n            return False\n        p[ra] = rb\n        return True",
+          "md": "**Bağlama:** yeni bir küme birleşti mi, onu döner."
+        },
+        {
+          "kod": "    kullanilan = 0\n    for t, a, b in yollar:\n        if t == 3:\n            x, y = bagla(pa, a, b), bagla(pb, a, b)\n            kullanilan += x or y",
+          "md": "**Ortak yollar önce:** iki kişiden en az birine fayda sağlıyorsa yol kullanılmış sayılır."
+        },
+        {
+          "kod": "    for t, a, b in yollar:\n        if t == 1:\n            kullanilan += bagla(pa, a, b)\n        elif t == 2:\n            kullanilan += bagla(pb, a, b)\n    ka = len({bul(pa, i) for i in range(1, n + 1)})\n    kb = len({bul(pb, i) for i in range(1, n + 1)})\n    return len(yollar) - kullanilan if ka == 1 and kb == 1 else -1",
+          "md": "**Tek kişilik yollar ve sonuç:** her iki yapı tek kümeyse kullanılmayanlar silinebilir."
+        }
+      ]
+    },
+    {
+      "kind": "acik-uclu",
+      "key": "e3-kenar-sinirli",
+      "difficulty": "zor",
+      "stem": "Ali Kemal'in ağında ağırlıklı yönsüz kenarlar var. Sorgular (p, q, sınır) biçiminde geliyor: p'den q'ya giderken kullanılan her kenarın ağırlığı sınırdan kesinlikle küçük olan bir yol var mı? Sorgu sayısı yüz binlerce ve sorgular önceden biliniyor. Hepsini nasıl yanıtlarsın? Ana hattı anlat.",
+      "vurgu": [
+        "sınırdan kesinlikle küçük"
+      ],
+      "beklenen": "Çevrimdışı çöz: kenarları ağırlığa, sorguları sınıra göre sırala; sorguları artan sınırla işlerken sınırdan küçük kenarları Union-Find'a ekle ve p ile q'nun aynı kümede olup olmadığına bak; yanıtları özgün sıraya geri yaz",
+      "steps": [
+        "Kenarlar ve sorgular artan sıralanır",
+        "Sınırı geçmeyen kenarlar küme yapısına eklenir",
+        "Yanıtlar sorguların özgün sırasına göre saklanır"
+      ],
+      "complexity": "O((m + q) log + (m + q) α(n)) zaman, O(n + q) alan",
+      "hint": "Sınır arttıkça eklenen kenar kümesi yalnızca büyür; bu monotonluk yapıyı geri almadan kullanmayı sağlar.",
+      "code": [
+        {
+          "kod": "def sorgula(n, kenarlar, sorgular):\n    p = list(range(n))\n\n    def bul(x):\n        while p[x] != x:\n            p[x] = p[p[x]]\n            x = p[x]\n        return x",
+          "md": "**Küme yapısı:** n düğüm için standart Union-Find."
+        },
+        {
+          "kod": "    kenarlar = sorted(kenarlar, key=lambda e: e[2])\n    sira = sorted(range(len(sorgular)), key=lambda i: sorgular[i][2])\n    yanit = [False] * len(sorgular)\n    k = 0",
+          "md": "**Sıralamalar:** kenarlar ağırlığa, sorgular sınıra göre; yanıtlar özgün sırayı korumak için dizinle yazılır."
+        },
+        {
+          "kod": "    for i in sira:\n        a, b, sinir = sorgular[i]\n        while k < len(kenarlar) and kenarlar[k][2] < sinir:\n            p[bul(kenarlar[k][0])] = bul(kenarlar[k][1])\n            k += 1\n        yanit[i] = bul(a) == bul(b)\n    return yanit",
+          "md": "**Artan sınır:** sınırdan küçük kenarlar eklenir; sorgu o anki bağlılığa bakılarak yanıtlanır."
+        }
+      ]
+    },
+    {
+      "kind": "acik-uclu",
+      "key": "e3-dilim-bolge",
+      "difficulty": "zor",
+      "stem": "Furkan'ın n x n kareli bir kâğıdı var; her karenin içine ya hiçbir şey çizilmemiş (boşluk), ya '/' ya da '\\' çizilmiş. Çizgiler kareyi bölüyor ve kâğıt bu çizgilerle kaç ayrı bölgeye ayrıldı sorusu soruluyor. Yaklaşımı ve ana hattı anlat.",
+      "vurgu": [
+        "kaç ayrı bölgeye ayrıldı"
+      ],
+      "beklenen": "Her kareyi dört üçgene böl (üst, sağ, alt, sol) ve her üçgeni Union-Find düğümü yap; kare içinde çizgiye göre üçgenleri birleştir (boşluksa hepsini, '/' ise üst-sol ve sağ-alt, '\\' ise üst-sağ ve alt-sol), komşu karelerle ortak kenarı paylaşan üçgenleri birleştir ve kök sayısını say",
+      "steps": [
+        "Her kare dört üçgen olarak modellenir",
+        "Çizgiler üçgenlerin kare içinde birleşip birleşmeyeceğini belirler",
+        "Komşu karelerin ortak kenarındaki üçgenler birleşir ve kök sayısı yanıttır"
+      ],
+      "complexity": "O(n² α(n)) zaman, O(n²) alan",
+      "hint": "Çizgi karenin ortasından geçtiğinden kare içinde en çok iki parça oluşur; bu yüzden dört üçgen modeli yeterlidir.",
+      "code": [
+        {
+          "kod": "def bolge_say(kagit):\n    n = len(kagit)\n    p = list(range(4 * n * n))\n\n    def bul(x):\n        while p[x] != x:\n            p[x] = p[p[x]]\n            x = p[x]\n        return x\n\n    def bagla(a, b):\n        p[bul(a)] = bul(b)",
+          "md": "**Düğümler:** her kare 4 üçgen: üst 0, sağ 1, alt 2, sol 3."
+        },
+        {
+          "kod": "    for r in range(n):\n        for c in range(n):\n            t = 4 * (r * n + c)\n            ch = kagit[r][c]\n            if ch == ' ':\n                bagla(t, t + 1); bagla(t + 1, t + 2); bagla(t + 2, t + 3)\n            elif ch == '/':\n                bagla(t, t + 3); bagla(t + 1, t + 2)\n            else:\n                bagla(t, t + 1); bagla(t + 2, t + 3)",
+          "md": "**Kare içi:** boşlukta dört üçgen tek bölge, çizgide ikiye ayrılır."
+        },
+        {
+          "kod": "            if r + 1 < n:\n                bagla(t + 2, 4 * ((r + 1) * n + c))\n            if c + 1 < n:\n                bagla(t + 1, 4 * (r * n + c + 1) + 3)",
+          "md": "**Komşuluk:** alt üçgen alttaki karenin üstüyle, sağ üçgen sağdaki karenin soluyla birleşir."
+        },
+        {
+          "kod": "    return len({bul(i) for i in range(4 * n * n)})",
+          "md": "**Bölge sayısı:** farklı kök sayısı bölge sayısıdır."
+        }
+      ]
+    }
+  ]
+}

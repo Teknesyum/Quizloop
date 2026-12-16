@@ -1,0 +1,1046 @@
+{
+  "questions": [
+    {
+      "key": "e4-park-sistemi",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit'in otoparkında büyük, orta ve küçük araçlar için sabit sayıda yer var. addCar(tip) çağrısı, o tipte boş yer varsa aracı alır ve true, yoksa false döndürür; tip 1, 2 ya da 3'tür. Araçlar hiç çıkmıyor. Hangi tasarım uygundur?",
+      "vurgu": [
+        "o tipte boş yer varsa",
+        "Araçlar hiç çıkmıyor"
+      ],
+      "choices": [
+        "Her tip için kalan yer sayısını bir dizide tut; addCar sayaç sıfırdan büyükse azaltıp true döndürür",
+        "Tüm park edilmiş araçları bir listede tut ve her çağrıda listeyi tarayıp aynı tipteki araçları say",
+        "Yalnızca toplam boş yer sayısını tut ve tipe bakmadan toplam sıfırdan büyükse aracı kabul et",
+        "Her tip için park edilen araçların kimliklerini bir kümede sakla ve her seferinde kümenin boyutuna bak"
+      ],
+      "why": [
+        "Her çağrı mevcut araç sayısı kadar iş yapar, gereksiz maliyet doğar",
+        "Büyük yerler dolu olsa bile küçük araç kabul edilir, tip sınırı çiğnenir",
+        "Araçların kimliği hiçbir işe yaramaz, yalnızca sayı yeter"
+      ],
+      "steps": [
+        "Üç tip için kalan yer sayısını dizide tut",
+        "addCar: tipin sayacı sıfırsa false döndür",
+        "Aksi halde sayacı bir azalt ve true döndür"
+      ],
+      "complexity": "addCar O(1) zaman, O(1) alan",
+      "hint": "Her tip kendi sayacını kullanır.",
+      "code": [
+        {
+          "kod": "class Otopark:\n    def __init__(self, buyuk, orta, kucuk):\n        self.bos = [0, buyuk, orta, kucuk]",
+          "md": "**Sayaçlar:** her tipin kalan yeri tek sayıdır; sıfırıncı göz kullanılmaz, böylece tip numarası doğrudan indeks olur."
+        },
+        {
+          "kod": "    def addCar(self, tip):\n        if self.bos[tip] == 0:\n            return False",
+          "md": "**Ret:** o tipte yer kalmadıysa araç alınmaz ve başka tipin yeri kullanılmaz."
+        },
+        {
+          "kod": "        self.bos[tip] -= 1\n        return True",
+          "md": "**Kabul:** yer sayısı bir azalır; araç çıkmadığı için artırma işlemi gerekmez."
+        }
+      ]
+    },
+    {
+      "key": "e4-baglantili-liste",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan, tek yönlü bağlı liste olarak çalışan bir yapı tasarlıyor: get(i), addAtHead, addAtTail, addAtIndex(i, v) ve deleteAtIndex(i). Baştaki ve ortadaki düğümlerde ekleme ve silme kodunun ayrı ayrı özel durumlarla dolmasını istemiyor. Hangi tasarım bu işi sadeleştirir?",
+      "vurgu": [
+        "özel durumlarla",
+        "tek yönlü bağlı liste"
+      ],
+      "choices": [
+        "Önüne sahte bir baş düğüm koy ve her işlemde hedef indeksin önceki düğümünü bul",
+        "Sadece ilk düğümü tut ve başa ekleme, ortaya ekleme ve silme için üç ayrı kod yolu yaz",
+        "Listeyi her işlemden önce bir dizide kopyala, dizide değiştir ve sonra yeniden bağlı liste kur",
+        "Her düğümde indeksi de sakla ve ekleme ya da silmeden sonra sonraki tüm düğümlerin indeksini güncelle"
+      ],
+      "why": [
+        "Baştaki düğümün işlenmesi için ayrı koşul gerekir, istenen sadelik kaybolur",
+        "Her işlem listenin tamamını kopyalar ve gereksiz yere pahalıdır",
+        "Her ekleme ve silmede sonraki düğümlerin hepsi güncellenir"
+      ],
+      "steps": [
+        "Sahte baş düğüm ve boyut sayacı tut",
+        "Önceki düğümü bulan yardımcı yaz",
+        "Ekleme: önceki.s = Dugum(v, önceki.s)",
+        "Silme: önceki.s = önceki.s.s"
+      ],
+      "complexity": "get ve diğer indeksli işlemler O(n) zaman, başa ekleme O(1)",
+      "hint": "Önceki düğümü bulan tek bir yardımcı yeterlidir.",
+      "code": [
+        {
+          "kod": "class Dugum:\n    def __init__(self, v, s=None):\n        self.v = v\n        self.s = s",
+          "md": "**Düğüm:** değer ve sonraki bağlantısı."
+        },
+        {
+          "kod": "class Liste:\n    def __init__(self):\n        self.bas = Dugum(0)\n        self.n = 0\n\n    def _onceki(self, i):\n        d = self.bas\n        for _ in range(i):\n            d = d.s\n        return d",
+          "md": "**Sahte baş:** gerçek ilk düğümün de bir öncekisi olur; böylece her konum aynı kodla işlenir. `_onceki(i)` i. konumdan önceki düğümü verir."
+        },
+        {
+          "kod": "    def get(self, i):\n        if i < 0 or i >= self.n:\n            return -1\n        return self._onceki(i + 1).v\n\n    def addAtIndex(self, i, v):\n        if i < 0 or i > self.n:\n            return\n        p = self._onceki(i)\n        p.s = Dugum(v, p.s)\n        self.n += 1",
+          "md": "**Okuma ve ekleme:** ekleme yeni düğümü önceki ile sonraki arasına yerleştirir; başa ve sona ekleme bunun özel hâlleridir."
+        },
+        {
+          "kod": "    def addAtHead(self, v):\n        self.addAtIndex(0, v)\n\n    def addAtTail(self, v):\n        self.addAtIndex(self.n, v)\n\n    def deleteAtIndex(self, i):\n        if 0 <= i < self.n:\n            p = self._onceki(i)\n            p.s = p.s.s\n            self.n -= 1",
+          "md": "**Kısa yollar ve silme:** başa ve sona ekleme aynı yola yönlendirilir; silme önceki düğümün bağlantısını bir atlatır."
+        }
+      ]
+    },
+    {
+      "key": "e4-karistirma",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan'ın kart oyununda bir dizi için reset() diziyi ilk haline döndürüyor, shuffle() ise diziyi her permütasyon eşit olasılıkla çıkacak biçimde karıştırıyor. Dizi küçük ve çağrı çok. Karıştırma için hangi yöntem seçilmelidir?",
+      "vurgu": [
+        "eşit olasılıkla",
+        "ilk haline"
+      ],
+      "choices": [
+        "İlk diziyi sakla; kopyada sondan başa her i için 0..i arası j seç ve a[i] ile a[j]'yi takas et",
+        "Her i için 0..n-1 arası rastgele j seç ve a[i] ile a[j]'yi takas et; bu işlemi n kez tekrarla ve sonucu ver",
+        "Diziden rastgele iki indeksi seçip takas etmeyi sabit sayıda tekrarla ve sonucu karıştırılmış kabul et",
+        "Diziyi rastgele bir sayıda sola döndür ve sonuçta her eleman farklı bir yerde olduğu için eşit olasılıklı say"
+      ],
+      "why": [
+        "Bu yöntem bazı permütasyonları diğerlerinden daha olası yapar",
+        "Rastgele sayıda takas sonucu yeterince karışmadığı için dağılım eşit olmaz",
+        "Dönüşler yalnızca n farklı sonuç üretir, permütasyonların çoğuna hiç ulaşılmaz"
+      ],
+      "steps": [
+        "İlk diziyi ayrı sakla",
+        "shuffle: kopya üzerinde i'yi sondan başa indir",
+        "Her adımda 0..i arasından j seç",
+        "a[i] ile a[j]'yi takas et"
+      ],
+      "complexity": "shuffle O(n), reset O(n) zaman",
+      "hint": "i'den büyük indekslere takas yapmak dağılımı bozar.",
+      "code": [
+        {
+          "kod": "import random\n\nclass Karistirici:\n    def __init__(self, dizi):\n        self.ilk = list(dizi)",
+          "md": "**İlk hâl:** orijinal dizi bozulmasın diye ayrı saklanır."
+        },
+        {
+          "kod": "    def reset(self):\n        return list(self.ilk)",
+          "md": "**Sıfırlama:** her çağrıda temiz bir kopya verilir, böylece karıştırılmış dizi orijinali etkilemez."
+        },
+        {
+          "kod": "    def shuffle(self):\n        a = list(self.ilk)\n        for i in range(len(a) - 1, 0, -1):\n            j = random.randint(0, i)\n            a[i], a[j] = a[j], a[i]\n        return a",
+          "md": "**Fisher-Yates:** i. konuma yalnızca henüz sabitlenmemiş 0..i elemanlarından biri gelir; her permütasyon tam 1/n! olasılıkla çıkar."
+        }
+      ],
+      "devam": "e4-rastgele-indeks"
+    },
+    {
+      "key": "e4-onek-matris",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal'in harita servisinde sabit bir sayı matrisi var. sumRegion(r1, c1, r2, c2) çağrısı, bu dikdörtgenin içindeki sayıların toplamını döndürüyor. Matris değişmiyor, sorgu sayısı çok. Hangi tasarım uygundur?",
+      "vurgu": [
+        "Matris değişmiyor",
+        "sorgu sayısı çok"
+      ],
+      "choices": [
+        "İki boyutlu önek toplam tablosu kur; her sorguyu dört tablo değeriyle cevapla",
+        "Her sorguda dikdörtgenin içindeki tüm hücreleri çift döngüyle gezip topla",
+        "Her satır için ayrı önek toplamı tut ve sorguda her satırın payını tek tek hesaplayıp topla",
+        "Matrisin toplamını tut ve sorgudaki dikdörtgenin dışında kalan hücreleri döngüyle tek tek çıkar"
+      ],
+      "why": [
+        "Her sorgu dikdörtgen alanı kadar iş yapar, sık sorguda yavaşlar",
+        "Satır sayısı kadar iş yapar, sorgu başına O(1) elde edilemez",
+        "Dışarıda kalan alan da çok büyük olabilir, kazanç sağlamaz"
+      ],
+      "steps": [
+        "p[i+1][j+1] = sol üst köşeden (i, j)'ye toplamı kur",
+        "Satır ve sütun ekleyerek ve çakışan köşeyi çıkararak doldur",
+        "Sorgu: p[r2+1][c2+1] - p[r1][c2+1] - p[r2+1][c1] + p[r1][c1]"
+      ],
+      "complexity": "Kurulum O(m n), sorgu O(1) zaman, O(m n) alan",
+      "hint": "Köşede iki kez çıkarılan bölgeyi geri eklemeyi unutma.",
+      "code": [
+        {
+          "kod": "class MatrisToplam:\n    def __init__(self, m):\n        r = len(m)\n        c = len(m[0]) if r else 0\n        self.p = [[0] * (c + 1) for _ in range(r + 1)]",
+          "md": "**Önek tablosu:** bir satır ve sütun sıfırla genişletilir; böylece kenarlarda özel durum kalmaz."
+        },
+        {
+          "kod": "        for i in range(r):\n            for j in range(c):\n                self.p[i + 1][j + 1] = (m[i][j] + self.p[i][j + 1]\n                                        + self.p[i + 1][j] - self.p[i][j])",
+          "md": "**Doldurma:** üst ve sol toplamlar eklenir, ikisinin de içerdiği sol üst köşe bir kez çıkarılır."
+        },
+        {
+          "kod": "    def sumRegion(self, r1, c1, r2, c2):\n        p = self.p\n        return p[r2 + 1][c2 + 1] - p[r1][c2 + 1] - p[r2 + 1][c1] + p[r1][c1]",
+          "md": "**Sorgu:** büyük dikdörtgenden üst ve sol şeritler çıkarılır, iki kez çıkan köşe geri eklenir."
+        }
+      ],
+      "devam": "e4-aralik-toplami"
+    },
+    {
+      "key": "e4-seyrek-vektor",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes'in öneri motoru çok uzun ama neredeyse tamamı sıfır olan vektörlerle çalışıyor. İki vektörün iç çarpımını (dotProduct) sık sık hesaplaması gerekiyor. Vektörler milyonlarca uzunlukta, sıfır olmayan eleman sayısı ise birkaç yüz. Hangi gösterim uygundur?",
+      "vurgu": [
+        "neredeyse tamamı sıfır",
+        "sıfır olmayan eleman sayısı"
+      ],
+      "choices": [
+        "Yalnızca sıfır olmayan indeks -> değer sözlüğünü tut; iç çarpımda küçük sözlüğü gezip diğerinde ara",
+        "Vektörü tam uzunlukta dizi olarak tut ve iç çarpımı tüm indeksleri tek tek çarparak hesapla",
+        "Sıfır olmayan elemanları sırasız bir listede tut ve iç çarpımda her elemanı diğer listede baştan ara",
+        "Vektörü yalnızca değerlerin toplamı olarak sakla ve iç çarpımı iki toplamın çarpımı olarak ver"
+      ],
+      "why": [
+        "Her çağrı milyonlarca indeksi işler, bellek de israf edilir",
+        "Her eleman için doğrusal arama yapılır, maliyet çarpımsal büyür",
+        "Toplamlar çarpımdan farklı bir değeri temsil eder, sonuç yanlış olur"
+      ],
+      "steps": [
+        "Sıfır olmayanları indeks -> değer sözlüğünde sakla",
+        "İç çarpımda daha küçük sözlüğü seç",
+        "Her indeksi diğerinde ara ve değerleri çarpıp topla"
+      ],
+      "complexity": "Kurulum O(n), iç çarpım O(min(a, b)) zaman, O(sıfır olmayan sayısı) alan",
+      "hint": "Sıfırlarla çarpmak sonucu değiştirmez.",
+      "code": [
+        {
+          "kod": "class SeyrekVektor:\n    def __init__(self, v):\n        self.d = {i: x for i, x in enumerate(v) if x != 0}",
+          "md": "**Gösterim:** yalnızca anlamlı elemanlar saklanır; bellek sıfırların sayısına bağlı olmaz."
+        },
+        {
+          "kod": "    def dotProduct(self, o):\n        a, b = self.d, o.d\n        if len(a) > len(b):\n            a, b = b, a",
+          "md": "**Küçüğü seç:** gezilecek tarafın küçük olması, çalışma süresini iki vektörden azının boyutuna indirir."
+        },
+        {
+          "kod": "        return sum(x * b[i] for i, x in a.items() if i in b)",
+          "md": "**Çarpım:** yalnızca iki vektörde de sıfırdan farklı olan indeksler toplama katılır."
+        }
+      ]
+    },
+    {
+      "key": "e4-sikistirilmis-yineleyici",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan'ın günlük sıkıştırma servisi bir dizgiyi 'a2b3' gibi harf ve tekrar sayısı çiftleriyle saklıyor (a2b3 = aabbb). Bunun üzerinde next() ile sıradaki karakteri, hasNext() ile karakter kalıp kalmadığını veren bir yineleyici yazılacak. Tekrar sayıları çok büyük olabilir. Hangi tasarım uygundur?",
+      "vurgu": [
+        "Tekrar sayıları çok büyük",
+        "sıradaki karakteri"
+      ],
+      "choices": [
+        "Şu anki harfi ve kalan tekrar sayısını tut; kalan sıfır olunca sıkıştırılmış dizgiden sıradaki çifti oku",
+        "Yapıcıda dizgiyi baştan sona tamamen açıp tek bir listeye yaz ve next ile liste üzerinde ilerle",
+        "Her next çağrısında sıkıştırılmış dizgiyi baştan okuyup şimdiye kadar verilen karakter sayısına kadar say",
+        "Yalnızca ilk harfin sayısını tut ve diğer harfler için sayıyı o ilk sayıdan türeterek ver"
+      ],
+      "why": [
+        "Büyük tekrar sayıları belleği patlatır, sıkıştırmanın amacı boşa gider",
+        "Her çağrı baştan okur ve dizgi uzunluğu kadar iş yapar",
+        "Harflerin sayıları birbirinden bağımsızdır ve ilk sayıdan türetilemez"
+      ],
+      "steps": [
+        "Mevcut harf, kalan sayı ve dizgi konumunu tut",
+        "Kalan sıfırsa sıradaki harfi ve rakam bloğunu oku",
+        "next: kalanı azaltıp harfi ver",
+        "hasNext: yükleme sonrası kalan sıfırdan büyük mü"
+      ],
+      "complexity": "next ve hasNext O(1) amorti zaman, O(1) alan",
+      "hint": "Rakam bloğu birden çok basamaklı olabilir.",
+      "code": [
+        {
+          "kod": "class SikIteratoru:\n    def __init__(self, s):\n        self.s = s\n        self.i = 0\n        self.h = ''\n        self.k = 0",
+          "md": "**Durum:** açılmamış metin yerinde okunur; yalnızca bir harf ve bir sayaç bellekte durur."
+        },
+        {
+          "kod": "    def _oku(self):\n        if self.k == 0 and self.i < len(self.s):\n            self.h = self.s[self.i]\n            j = self.i + 1\n            while j < len(self.s) and self.s[j].isdigit():\n                j += 1\n            self.k = int(self.s[self.i + 1:j])\n            self.i = j",
+          "md": "**Yükleme:** kalan bitince sonraki harf ve peşindeki tüm rakamlar tek seferde okunur; çok basamaklı sayılar da doğru çalışır."
+        },
+        {
+          "kod": "    def next(self):\n        self._oku()\n        if self.k == 0:\n            return ' '\n        self.k -= 1\n        return self.h\n\n    def hasNext(self):\n        self._oku()\n        return self.k > 0",
+          "md": "**Arayüz:** hasNext de önce yükler; böylece cevabı hep güncel durumu yansıtır."
+        }
+      ]
+    },
+    {
+      "key": "e4-trie-onek",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit'in arama kutusu için bir sözlük yapısı gerekiyor: insert(kelime) kelime ekler, search(kelime) tam kelime sözlükte var mı bakar, startsWith(önek) bu önekle başlayan en az bir kelime var mı bakar. Kelimeler çok ve ortak öneklere sahip. Hangi tasarım uygundur?",
+      "vurgu": [
+        "tam kelime",
+        "ortak öneklere"
+      ],
+      "choices": [
+        "Her düğümde harf -> çocuk sözlüğü ve kelime sonu bayrağı tutan bir ön ek ağacı (trie) kur",
+        "Tüm kelimeleri bir kümede tut ve startsWith için kümedeki her kelimeye baştan karşılaştırma yap",
+        "Kelimeleri sıralı bir listede tut ve startsWith için yalnızca listenin ilk elemanını önekle karşılaştır",
+        "Her kelimenin tüm öneklerini bir kümeye ekle ve kelime sonunu ayrıca işaretlemeden search'ü bu kümeyle cevapla"
+      ],
+      "why": [
+        "Her startsWith çağrısı sözlükteki kelime sayısı kadar iş yapar",
+        "Önekle başlayan başka bir kelime listede ortada olabilir, sadece ilk elemana bakmak yetmez",
+        "Önek olan ama kelime olmayan dizgiler de search tarafından yanlışlıkla kabul edilir"
+      ],
+      "steps": [
+        "Düğüm: çocuk sözlüğü ve kelime sonu bayrağı",
+        "insert: her harf için çocuğa in, yoksa oluştur; sonda bayrağı aç",
+        "search: yolu izle, sonda bayrak açık mı bak",
+        "startsWith: yolu izle, bulunduysa true"
+      ],
+      "complexity": "Her işlem O(L) zaman (L: dizgi uzunluğu)",
+      "hint": "Önek olmak ile kelime olmak ayrı şeylerdir.",
+      "code": [
+        {
+          "kod": "class Trie:\n    def __init__(self):\n        self.k = {}",
+          "md": "**Kök:** düğümler harf sözlükleridir; kelime sonu `$` anahtarıyla işaretlenir."
+        },
+        {
+          "kod": "    def insert(self, w):\n        d = self.k\n        for h in w:\n            d = d.setdefault(h, {})\n        d['$'] = True",
+          "md": "**Ekleme:** ortak önekler aynı düğümleri paylaşır; yalnızca farklılaşan kısım yeni düğüm açar."
+        },
+        {
+          "kod": "    def _yol(self, s):\n        d = self.k\n        for h in s:\n            if h not in d:\n                return None\n            d = d[h]\n        return d\n\n    def search(self, w):\n        d = self._yol(w)\n        return d is not None and '$' in d\n\n    def startsWith(self, p):\n        return self._yol(p) is not None",
+          "md": "**Sorgu:** iki işlem de aynı yolu izler; fark yalnızca kelime sonu işaretinin aranıp aranmamasıdır."
+        }
+      ],
+      "devam": "e4-onek-sonek"
+    },
+    {
+      "key": "e4-dizi-buyutme",
+      "difficulty": "kolay",
+      "kind": "acik-uclu",
+      "stem": "Mustafa, sabit uzunlukta ham bir diziyle çalışan bir dil için esnek boyutlu bir dizi (dinamik dizi) yazıyor: append sona ekler, pop sondan alır. Ham dizinin boyutu sonradan değişmiyor. append'in ortalama olarak O(1) olmasını ve gereksiz bellek tutulmamasını istiyor. Kapasiteyi nasıl yönetirsin?",
+      "vurgu": [
+        "ortalama olarak O(1)",
+        "gereksiz bellek"
+      ],
+      "beklenen": "Kapasite ve eleman sayısı ayrı tutulur. Dizi dolunca kapasite iki katına çıkarılır ve elemanlar yeni diziye kopyalanır; kopyalama nadir olduğundan toplam maliyet eklemeye yayılınca ortalama O(1) olur (amorti analiz). Bellek israfını önlemek için eleman sayısı kapasitenin dörtte birine düşünce kapasite yarıya indirilir. Eşik dörtte bir seçilir, yarı değil: yarıda küçültüp dolunca büyütmek, sınırda ekle-sil yapan bir kullanıcıda her işlemde kopyalamaya yol açar.",
+      "steps": [
+        "Kapasite ve eleman sayısı ayrı tutulur",
+        "Dolunca kapasite 2 katına çıkar",
+        "Eleman sayısı kapasitenin 1/4'üne inince kapasite yarıya iner",
+        "Eşiklerin arası açık olduğu için ekle-sil dalgalanması kopyalamayı tetiklemez"
+      ],
+      "complexity": "append ve pop amorti O(1) zaman, O(n) alan",
+      "hint": "Küçültme eşiği büyütme eşiğiyle aynı olursa sınırda gidip gelinir.",
+      "code": [
+        {
+          "kod": "class DinamikDizi:\n    def __init__(self):\n        self.kap = 1\n        self.n = 0\n        self.a = [None]",
+          "md": "**Durum:** `kap` ham dizinin uzunluğu, `n` gerçekte dolu olan eleman sayısıdır."
+        },
+        {
+          "kod": "    def _boyut(self, k):\n        y = [None] * k\n        for i in range(self.n):\n            y[i] = self.a[i]\n        self.a = y\n        self.kap = k",
+          "md": "**Yeniden boyutlandırma:** yeni ham dizi açılır ve eleman sayısı kadar kopyalama yapılır; bu pahalı iş seyrek tetiklenir."
+        },
+        {
+          "kod": "    def append(self, x):\n        if self.n == self.kap:\n            self._boyut(2 * self.kap)\n        self.a[self.n] = x\n        self.n += 1",
+          "md": "**Ekleme:** doluluk anında kapasite iki katına çıkar; geometrik büyüme toplam kopyalamayı elemanların sayısıyla orantılı tutar."
+        },
+        {
+          "kod": "    def pop(self):\n        if self.n == 0:\n            raise IndexError\n        self.n -= 1\n        x = self.a[self.n]\n        self.a[self.n] = None\n        if self.kap > 1 and self.n <= self.kap // 4:\n            self._boyut(max(1, self.kap // 2))\n        return x",
+          "md": "**Çıkarma:** doluluk dörtte bire inince kapasite yarıya düşer; yeni doluluk yarıdan azdır, bu sayede hemen tekrar büyütmeye gerek kalmaz."
+        }
+      ]
+    },
+    {
+      "key": "e4-bitset",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan'ın bayrak yönetim kütüphanesinde size uzunluklu bir bit kümesi var: fix(i) biti 1 yapar, unfix(i) 0 yapar, flip() tüm bitleri ters çevirir, all() hepsi 1 mi, one() en az bir 1 var mı, count() kaç 1 var söyler. flip çok sık çağrılıyor ve her işlem O(1) olmalı (toString hariç). Hangi tasarım uygundur?",
+      "vurgu": [
+        "tüm bitleri ters çevirir",
+        "O(1) olmalı"
+      ],
+      "choices": [
+        "Bit dizisi, 'ters' bayrağı ve 1 sayacı tut; flip bayrağı çevirir, sayacı size'dan çıkarır",
+        "flip çağrısında dizinin her elemanını tek tek çevir ve sayacı baştan hesapla",
+        "Bitleri bir sözlükte yalnızca 1 olanlar olarak tut ve flip'te 1 olanları silip 0 olanları ekle",
+        "Bit dizisinin bir kopyasını ters hâliyle de tut ve flip'te iki diziyi yer değiştir ama sayaç tutma"
+      ],
+      "why": [
+        "flip her çağrıda O(size) iş yapar, O(1) şartı bozulur",
+        "flip'te sıfır olan tüm indeksleri bulmak doğrusal iştir ve sözlük şişer",
+        "Her fix ve unfix iki diziyi de güncellemek zorunda kalır ve sayaç olmadan count doğrusal olur"
+      ],
+      "steps": [
+        "Bit dizisi, ters bayrağı ve 1 sayısı",
+        "Gerçek bit = dizideki bit XOR ters bayrağı",
+        "fix ve unfix: gerçek bit değişiyorsa diziyi çevir, sayacı ayarla",
+        "flip: bayrağı çevir, sayacı size - sayaç yap"
+      ],
+      "complexity": "fix, unfix, flip, all, one, count O(1); toString O(size)",
+      "hint": "flip sonrası dizi değişmez, yalnızca yorumlama değişir.",
+      "code": [
+        {
+          "kod": "class Bitset:\n    def __init__(self, n):\n        self.n = n\n        self.b = [0] * n\n        self.t = 0\n        self.say = 0",
+          "md": "**Durum:** `t` ters bayrağıdır; gerçek bit `b[i] ^ t` ile bulunur, `say` gerçek 1'lerin sayısını taşır."
+        },
+        {
+          "kod": "    def fix(self, i):\n        if self.b[i] ^ self.t == 0:\n            self.b[i] ^= 1\n            self.say += 1\n\n    def unfix(self, i):\n        if self.b[i] ^ self.t == 1:\n            self.b[i] ^= 1\n            self.say -= 1",
+          "md": "**Değiştirme:** yalnızca gerçek bit değişiyorsa diziye dokunulur ve sayaç ayarlanır."
+        },
+        {
+          "kod": "    def flip(self):\n        self.t ^= 1\n        self.say = self.n - self.say\n\n    def all(self):\n        return self.say == self.n\n\n    def one(self):\n        return self.say > 0\n\n    def count(self):\n        return self.say",
+          "md": "**Çevirme:** bütün bitler tek bayrakla ters sayılır; 1 ve 0 sayıları yer değiştirdiği için sayaç n'den çıkarılır."
+        },
+        {
+          "kod": "    def toString(self):\n        return ''.join(str(x ^ self.t) for x in self.b)",
+          "md": "**Metin:** tek işlem O(size) maliyetlidir, her bit bayrakla birlikte yorumlanır."
+        }
+      ]
+    },
+    {
+      "key": "e4-secim-lideri",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal'in seçim sonuç ekranında oylar sırayla geliyor: i. oy persons[i] adayına, times[i] zamanında atılmış. q(t) sorgusu, t zamanında önde olan adayı verir; beraberlikte en son oy alan aday önde sayılır. Oy sayısı çok ve sorgular çok sık geliyor. Hangi tasarım uygundur?",
+      "vurgu": [
+        "beraberlikte en son oy alan",
+        "sorgular çok sık"
+      ],
+      "choices": [
+        "Her oyda önde olanı listeye yaz; q(t) t'yi geçmeyen son zamanı ikili aramayla bulur",
+        "Her sorguda oy listesini baştan t zamanına kadar sayıp önde olanı yeniden hesapla",
+        "Yalnızca en son atılan oyun adayını sakla ve her sorguda onu önde olan olarak döndür",
+        "Her aday için toplam oyu tut ve q(t) çağrısında tüm adayların toplam oyundan en büyüğünü seç"
+      ],
+      "why": [
+        "Her sorgu t'ye kadar olan tüm oyları işler, sık sorguda yavaşlar",
+        "Önde olan aday son oyu alan aday olmayabilir",
+        "Toplam oy zamana göre kesilmediği için t anındaki durum yansımaz"
+      ],
+      "steps": [
+        "Oyları sırayla işleyip adaylara sayaç tut",
+        "Her oyda önde olanı (>= ile beraberlikte yeni aday) listeye yaz",
+        "q(t): times içinde t'yi geçmeyen son indeksi ikili aramayla bul",
+        "O indeksteki önde olanı döndür"
+      ],
+      "complexity": "Kurulum O(n), q(t) O(log n) zaman",
+      "hint": "t, oy zamanıyla aynıysa o oy dahildir.",
+      "code": [
+        {
+          "kod": "import bisect\n\nclass Secim:\n    def __init__(self, persons, times):\n        self.t = times\n        self.onde = []\n        say = {}\n        lider = -1\n        en = 0",
+          "md": "**Hazırlık:** sayaç, şimdiki lider ve onun oyu; zamanla ilerleyen tek geçiş yeter."
+        },
+        {
+          "kod": "        for p in persons:\n            say[p] = say.get(p, 0) + 1\n            if say[p] >= en:\n                en = say[p]\n                lider = p\n            self.onde.append(lider)",
+          "md": "**Beraberlik:** `>=` kullanıldığı için eşitlikte en son oyu alan aday liderliği alır; her oydan sonraki lider listeye yazılır."
+        },
+        {
+          "kod": "    def q(self, t):\n        return self.onde[bisect.bisect_right(self.t, t) - 1]",
+          "md": "**Sorgu:** zamanlar sıralı olduğundan ikili arama, t anındaki son oyun indeksini bulur ve onun lideri döner."
+        }
+      ]
+    },
+    {
+      "key": "e4-aralik-toplami",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Önceki soruda sabit bir matrisin toplamlarını önek tablosuyla çözmüştün. Şimdi Mustafa'nın sayaç panelinde tek boyutlu bir dizi var; update(i, v) i. elemanı v yapar, sumRange(l, r) l'den r'ye toplamı verir. Hem güncelleme hem sorgu çok sık, ikisi de O(log n) olmalı. Hangi tasarım uygundur?",
+      "vurgu": [
+        "güncelleme hem sorgu",
+        "O(log n)"
+      ],
+      "choices": [
+        "Fenwick ağacı kur; güncelleme farkı i&-i adımlarla yayar, önek toplamı aşağı toplar",
+        "Düz önek toplam dizisi tut; update'te i'den sonraki tüm önek değerlerini farkla güncelle",
+        "Diziyi olduğu gibi sakla; sumRange'te l'den r'ye bir döngüyle tüm elemanları topla",
+        "Önek toplam dizisini her güncelleme sonrasında baştan sona yeniden hesapla"
+      ],
+      "why": [
+        "Güncelleme O(n) olur, sık güncellemede darboğaz oluşur",
+        "Sorgu O(n) olur ve log sınırı sağlanmaz",
+        "Her güncelleme tüm diziyi yeniden işler, O(log n) beklentisi çiğnenir"
+      ],
+      "steps": [
+        "Fenwick dizisi t[1..n] ve ham değer dizisi a",
+        "update: fark = yeni - eski; i'den başlayıp i += i & -i ile t'ye ekle",
+        "Önek(i): i'den başlayıp i -= i & -i ile t'yi topla",
+        "sumRange(l, r) = Önek(r+1) - Önek(l)"
+      ],
+      "complexity": "update ve sumRange O(log n) zaman, O(n) alan",
+      "hint": "Güncelleme için eski değer ile yeni değerin farkını yay.",
+      "code": [
+        {
+          "kod": "class FenwickDizi:\n    def __init__(self, nums):\n        self.n = len(nums)\n        self.a = [0] * self.n\n        self.t = [0] * (self.n + 1)\n        for i, x in enumerate(nums):\n            self.update(i, x)",
+          "md": "**Kurulum:** başta sıfır olan yapıya elemanlar tek tek yazılır; böylece ağaç tutarlı kurulur."
+        },
+        {
+          "kod": "    def update(self, i, v):\n        d = v - self.a[i]\n        self.a[i] = v\n        i += 1\n        while i <= self.n:\n            self.t[i] += d\n            i += i & -i",
+          "md": "**Güncelleme:** yalnızca fark yayılır; `i & -i` en düşük açık bit kadar atlayarak o noktayı kapsayan sonraki aralığa geçer."
+        },
+        {
+          "kod": "    def _onek(self, i):\n        s = 0\n        while i > 0:\n            s += self.t[i]\n            i -= i & -i\n        return s\n\n    def sumRange(self, l, r):\n        return self._onek(r + 1) - self._onek(l)",
+          "md": "**Sorgu:** en düşük açık bit atılarak ilk i elemanın toplamı birkaç aralığın birleşiminden bulunur."
+        }
+      ]
+    },
+    {
+      "key": "e4-rastgele-indeks",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Önceki soruda diziyi eşit olasılıkla karıştırmıştın. Şimdi Sabit'in dizisinde tekrar eden değerler var ve pick(hedef) çağrısı, o değerin bulunduğu indekslerden birini eşit olasılıkla seçmeli. Dizi çok büyük, ek bellek (hedef başına indeks listesi) harcanmak istenmiyor. Hangi yöntem uygundur?",
+      "vurgu": [
+        "eşit olasılıkla",
+        "ek bellek"
+      ],
+      "choices": [
+        "Diziyi tara; hedefi c. görüşte 1/c olasılıkla indeksi seç, her indeks eşit şansa sahip olur",
+        "İlk bulduğun hedef indeksini hemen döndür ve diğer indeksleri hiç inceleme",
+        "Hedef ilk ve son görüldüğü iki indeksi sakla ve aralarında rastgele bir sayı seç",
+        "Dizideki tüm değerler için indeks listelerini önceden sözlüğe koy ve çağrıda bu listelerden seç"
+      ],
+      "why": [
+        "Hep aynı indeks döner, dağılım eşit olmaz",
+        "Aradaki indeks hedef değeri taşımayabilir",
+        "İstenen ek bellek kaçınma şartı çiğnenir"
+      ],
+      "steps": [
+        "Sayaç c ve seçilen indeks r tut",
+        "Dizide hedefi gördükçe c'yi artır",
+        "Her seferinde 1/c olasılıkla r'yi şimdiki indeks yap",
+        "Taramanın sonunda r'yi döndür"
+      ],
+      "complexity": "pick O(n) zaman, O(1) ek alan",
+      "hint": "İlk görülen indeks 1, ikinci 1/2, üçüncü 1/3 olasılıkla seçilir.",
+      "code": [
+        {
+          "kod": "import random\n\nclass RastgeleIndeks:\n    def __init__(self, nums):\n        self.a = nums",
+          "md": "**Depo:** dizi olduğu gibi tutulur, hiçbir yardımcı yapı kurulmaz."
+        },
+        {
+          "kod": "    def pick(self, hedef):\n        c = 0\n        r = -1",
+          "md": "**Rezervuar durumu:** `c` hedefi kaç kez gördüğümüz, `r` şu anki seçimdir."
+        },
+        {
+          "kod": "        for i, x in enumerate(self.a):\n            if x == hedef:\n                c += 1\n                if random.randrange(c) == 0:\n                    r = i\n        return r",
+          "md": "**Seçim:** c. görülen indeks 1/c olasılıkla seçilir; toplamda her indeks tam 1/m olasılıkla kalır (m: toplam görülme)."
+        }
+      ]
+    },
+    {
+      "key": "e4-takvim-kesisim",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan'ın randevu panelinde book(başlangıç, bitiş) çağrısı aralığı ekliyor ve şu ana kadarki en kalabalık anda kaç randevunun kesiştiğini döndürüyor. Hiçbir randevu reddedilmiyor. Randevu sayısı birkaç bin. Hangi tasarım uygundur?",
+      "vurgu": [
+        "en kalabalık anda",
+        "randevu reddedilmiyor"
+      ],
+      "choices": [
+        "Başlangıca +1, bitişe -1 yazan fark sözlüğü tut; sıralı gezip kümülatif en büyüğü ver",
+        "Her randevuyu bir listeye ekle ve her book'ta tüm çiftleri karşılaştırarak kesişen grupları say",
+        "Yalnızca en son eklenen randevunun kaç randevuyla çakıştığını say ve bunu cevap olarak ver",
+        "Başlangıç zamanlarını bir kümeye ekle ve kümenin boyutunu kesişen randevu sayısı olarak döndür"
+      ],
+      "why": [
+        "Çiftleri karşılaştırmak kuadratik olur ve kesişen grup tek tek bulunamaz",
+        "Kesişim en çok geçmişteki başka bir anda olabilir",
+        "Aralıklar bitse bile sayılır, kesişim yerine toplam sayı bulunur"
+      ],
+      "steps": [
+        "Fark sözlüğü: başlangıç +1, bitiş -1",
+        "Anahtarları sıralı gez",
+        "Kümülatif toplamı hesapla ve en büyüğünü izle",
+        "En büyük değeri döndür"
+      ],
+      "complexity": "book O(n log n) zaman, O(n) alan",
+      "hint": "Bitiş anı aralığa dahil değilse aynı noktada -1 önce işlenmelidir; sıralı toplamayla bu doğal olur.",
+      "code": [
+        {
+          "kod": "class TakvimUc:\n    def __init__(self):\n        self.d = {}",
+          "md": "**Fark sözlüğü:** zaman çizgisinde sayının değiştiği noktalar ve değişim miktarları saklanır."
+        },
+        {
+          "kod": "    def book(self, s, e):\n        self.d[s] = self.d.get(s, 0) + 1\n        self.d[e] = self.d.get(e, 0) - 1",
+          "md": "**Ekleme:** randevu başlangıçta kalabalığı bir artırır, bitişte bir azaltır; bitiş anı dahil değildir."
+        },
+        {
+          "kod": "        cur = en = 0\n        for k in sorted(self.d):\n            cur += self.d[k]\n            en = max(en, cur)\n        return en",
+          "md": "**Tarama:** noktalar zaman sırasıyla gezilir; kümülatif toplam o andaki eşzamanlı randevu sayısıdır ve en büyüğü cevap olur."
+        }
+      ]
+    },
+    {
+      "key": "e4-kombinasyon-yineleyici",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes'in şifre deneme aracı, sıralı ve tekrarsız harflerden oluşan bir dizgi için uzunluğu k olan tüm kombinasyonları sözlük sırasıyla veren bir yineleyici istiyor: next() sıradakini, hasNext() kalıp kalmadığını söyler. Kombinasyon sayısı çok olabilir. Hangi tasarım uygundur?",
+      "vurgu": [
+        "sözlük sırasıyla",
+        "Kombinasyon sayısı çok"
+      ],
+      "choices": [
+        "k indeksi tut; sağdan başlayıp en yüksek değerine ulaşmamış ilk indeksi artır, sağındakileri ardışık yap",
+        "Yapıcıda tüm kombinasyonları üretip bir listeye yaz ve next ile listenin elemanlarını sırayla ver",
+        "Her next çağrısında harflerin rastgele k tanesini seç ve daha önce verilmediyse döndür",
+        "Her kombinasyonu 0'dan 2^n'e bir ikili sayıyla temsil et ve her next'te tüm sayıları baştan tarayıp bir sonrakini bul"
+      ],
+      "why": [
+        "Kombinasyon sayısı kadar bellek kullanılır",
+        "Sözlük sırası garanti edilmez ve tekrarlar nedeniyle bitirme koşulu belirsizdir",
+        "Her çağrı 2^n kadar iş yapar ve bu sınır kullanılamaz"
+      ],
+      "steps": [
+        "k indeksi [0..k-1] ile başlat",
+        "next: indekslerdeki harflerle kombinasyonu oluştur",
+        "Sağdan sola en büyük değerine ulaşmamış indeksi bul ve artır",
+        "Sağındaki indeksleri ardışık yap; böyle bir indeks yoksa bitir"
+      ],
+      "complexity": "next O(k) zaman, O(k) alan",
+      "hint": "Her indeksin üst sınırı n - k + indeks'tir.",
+      "code": [
+        {
+          "kod": "class KombIter:\n    def __init__(self, s, k):\n        self.s = s\n        self.k = k\n        self.n = len(s)\n        self.idx = list(range(k))\n        self.bitti = k > self.n",
+          "md": "**Durum:** indeksler hep artan sıradadır; ilk kombinasyon en soldaki k harftir."
+        },
+        {
+          "kod": "    def next(self):\n        r = ''.join(self.s[i] for i in self.idx)\n        i = self.k - 1\n        while i >= 0 and self.idx[i] == self.n - self.k + i:\n            i -= 1",
+          "md": "**Mevcut ve ilerletme noktası:** önce şimdiki kombinasyon yazılır; sağdan sola, kendi azami değerine ulaşmamış ilk indeks aranır."
+        },
+        {
+          "kod": "        if i < 0:\n            self.bitti = True\n        else:\n            self.idx[i] += 1\n            for j in range(i + 1, self.k):\n                self.idx[j] = self.idx[j - 1] + 1\n        return r\n\n    def hasNext(self):\n        return not self.bitti",
+          "md": "**Artırma:** bulunan indeks bir artar, sağındakiler ardışık en küçük değerlere sıfırlanır; böyle indeks yoksa son kombinasyon verilmiştir."
+        }
+      ]
+    },
+    {
+      "key": "e4-birlesim-bulma",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan'ın ağ izleme aracında n makine var. union(a, b) iki makineyi aynı gruba katar, connected(a, b) iki makinenin aynı grupta olup olmadığını, count() kaç ayrı grup kaldığını verir. İşlemler çok ve sırayla geliyor. Hangi tasarım uygundur?",
+      "vurgu": [
+        "aynı gruba katar",
+        "kaç ayrı grup"
+      ],
+      "choices": [
+        "Ebeveyn dizisi tut; find'da yolu sıkıştır, union'da küçüğü büyüğün altına bağla, sayacı azalt",
+        "Her makinenin grup numarasını dizide tut ve union'da bir gruptaki tüm makinelerin numarasını güncelle",
+        "Tüm bağlantıları bir listeye yaz ve connected çağrısında listeden grafı kurup arama yapıp cevabı bul",
+        "Ebeveyn dizisi tut ama yolu sıkıştırma ya da boyuta bakma; her union'da ilk makineyi ikincisinin altına bağla"
+      ],
+      "why": [
+        "Her union grubun tamamını gezer, işlem sayısı arttıkça yavaşlar",
+        "Her sorguda grafı baştan kurmak ve aramak pahalıdır",
+        "Zincir oluşabilir ve find doğrusal uzunluğa çıkabilir"
+      ],
+      "steps": [
+        "Ebeveyn ve boyut dizileri, grup sayacı",
+        "find: kökü bul, yol üzerindeki düğümleri köke yaklaştır",
+        "union: kökleri bul, farklıysa küçüğü büyüğe bağla ve sayacı azalt",
+        "connected: iki kök eşit mi"
+      ],
+      "complexity": "Her işlem amorti O(α(n)) zaman, O(n) alan",
+      "hint": "Aynı grupta olanları tekrar birleştirmek sayacı değiştirmemeli.",
+      "code": [
+        {
+          "kod": "class Gruplar:\n    def __init__(self, n):\n        self.p = list(range(n))\n        self.b = [1] * n\n        self.say = n",
+          "md": "**Durum:** her makine kendi grubunun kökü olarak başlar; `say` grup sayısını izler."
+        },
+        {
+          "kod": "    def find(self, x):\n        while self.p[x] != x:\n            self.p[x] = self.p[self.p[x]]\n            x = self.p[x]\n        return x",
+          "md": "**Yol yarılama:** gezilirken her düğüm büyükbabasına bağlanır; ağaç hızla düzleşir."
+        },
+        {
+          "kod": "    def union(self, a, b):\n        a, b = self.find(a), self.find(b)\n        if a == b:\n            return False\n        if self.b[a] < self.b[b]:\n            a, b = b, a\n        self.p[b] = a\n        self.b[a] += self.b[b]\n        self.say -= 1\n        return True\n\n    def connected(self, a, b):\n        return self.find(a) == self.find(b)\n\n    def count(self):\n        return self.say",
+          "md": "**Boyuta göre birleştirme:** küçük grup büyüğün altına girer, ağaç yüksekliği logaritmik kalır; birleşme gerçekleştiğinde sayaç azalır."
+        }
+      ]
+    },
+    {
+      "key": "e4-ilk-tekrarsiz",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal'in gerçek zamanlı panelinde sayılar akıyor. add(x) bir sayı ekler, showFirstUnique() akışta yalnızca bir kez görünmüş sayılardan en erken eklenenini verir (yoksa -1). Çağrılar çok ve akıştaki sayılar tekrar edebilir. Hangi tasarım uygundur?",
+      "vurgu": [
+        "yalnızca bir kez",
+        "en erken eklenenini"
+      ],
+      "choices": [
+        "Sayaç sözlüğü ve ilk görülüş kuyruğu tut; sorguda başı tekrar edenlerden temizle",
+        "Tüm akışı bir listede tut ve her sorguda listeyi baştan tarayıp ilk tekrarsız sayıyı bul",
+        "Her sayı için en son görülme zamanını sakla ve sorguda en eskisini tekrarsız kabul et",
+        "Sayıları bir kümede tut ve tekrar gelince kümeden çıkar; sorguda kümenin ilk elemanını ver"
+      ],
+      "why": [
+        "Her sorgu akış uzunluğu kadar iş yapar",
+        "Tekrar eden sayının son zamanı, tekrarsız olup olmadığını göstermez",
+        "Tekrar eden sayı yeniden gelirse kümeye yanlışlıkla tekrar girer ve küme sırası da garanti değildir"
+      ],
+      "steps": [
+        "Sayaç sözlüğü ve kuyruk",
+        "add: sayacı artır, ilk görülüşte kuyruğa ekle",
+        "showFirstUnique: kuyruğun başı sayaçta 1'den büyükse at",
+        "Kalan baş cevaptır, kuyruk boşsa -1"
+      ],
+      "complexity": "add O(1), showFirstUnique amorti O(1) zaman",
+      "hint": "Elemanı kuyruktan hemen silmek yerine kontrolü sorguya bırak.",
+      "code": [
+        {
+          "kod": "from collections import deque\n\nclass IlkTekrarsiz:\n    def __init__(self, nums):\n        self.c = {}\n        self.q = deque()\n        for x in nums:\n            self.add(x)",
+          "md": "**Yapı:** kuyruk yalnızca ilk görülüş sırasını tutar; tekrar edenler sonradan, ihtiyaç olunca elenir."
+        },
+        {
+          "kod": "    def add(self, x):\n        self.c[x] = self.c.get(x, 0) + 1\n        if self.c[x] == 1:\n            self.q.append(x)",
+          "md": "**Ekleme:** sayı yalnızca ilk görüldüğünde kuyruğa girer, tekrarında yalnızca sayaç artar."
+        },
+        {
+          "kod": "    def showFirstUnique(self):\n        while self.q and self.c[self.q[0]] > 1:\n            self.q.popleft()\n        return self.q[0] if self.q else -1",
+          "md": "**Sorgu:** baştaki tekrar eden sayılar tembelce atılır; her sayı kuyruğa bir kez girip bir kez çıktığı için maliyet amortidir."
+        }
+      ]
+    },
+    {
+      "key": "e4-ikili-yigin",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Sabit, bir görev zamanlayıcısı için öncelik kuyruğunu kendisi yazıyor: push(öncelik, ad) ekler, pop() en küçük öncelikli görevi çıkarır ve azalt(ad, yeniÖncelik) bir görevin önceliğini düşürür. Üç işlem de O(log n) olmalı; azalt için görevi yığında aramak O(n) olmamalı. Yapıyı nasıl kurarsın?",
+      "vurgu": [
+        "azalt",
+        "yığında aramak O(n) olmamalı"
+      ],
+      "beklenen": "Dizide temsil edilen ikili min-yığın kullanılır: i. düğümün çocukları 2i+1 ve 2i+2, ebeveyni (i-1)//2'dir. push elemanı sona ekleyip yukarı çıkarır; pop kökü alır, son elemanı köke taşıyıp aşağı indirir. Görev adından yığındaki konuma giden bir sözlük (konum haritası) ayrıca tutulur ve her takasta güncellenir; böylece azalt konumu O(1)'de bulur, değeri düşürüp elemanı yukarı çıkarır.",
+      "steps": [
+        "Dizide ikili min-yığın, ebeveyn (i-1)//2",
+        "push: sona ekle, yukarı çıkar",
+        "pop: kökü al, sonu köke taşı, aşağı indir",
+        "Ad -> konum sözlüğünü her takasta güncelle",
+        "azalt: konumu sözlükten bul, değeri düşür, yukarı çıkar"
+      ],
+      "complexity": "push, pop, azalt O(log n) zaman, O(n) alan",
+      "hint": "Konum sözlüğünü takas dışında bir yerde güncellemeyi unutma.",
+      "code": [
+        {
+          "kod": "class IndeksliYigin:\n    def __init__(self):\n        self.a = []\n        self.konum = {}\n\n    def _degis(self, i, j):\n        self.a[i], self.a[j] = self.a[j], self.a[i]\n        self.konum[self.a[i][1]] = i\n        self.konum[self.a[j][1]] = j",
+          "md": "**Yapı ve takas:** her takas, konum sözlüğünü iki eleman için de günceller; sözlük yığınla tutarlı kalır."
+        },
+        {
+          "kod": "    def _yukari(self, i):\n        while i > 0:\n            p = (i - 1) // 2\n            if self.a[p][0] <= self.a[i][0]:\n                break\n            self._degis(p, i)\n            i = p",
+          "md": "**Yukarı çıkarma:** eleman ebeveyninden küçükse yer değiştirir; en fazla yükseklik kadar adım atılır."
+        },
+        {
+          "kod": "    def _asagi(self, i):\n        n = len(self.a)\n        while True:\n            m = i\n            for c in (2 * i + 1, 2 * i + 2):\n                if c < n and self.a[c][0] < self.a[m][0]:\n                    m = c\n            if m == i:\n                break\n            self._degis(i, m)\n            i = m",
+          "md": "**Aşağı indirme:** eleman iki çocuğun küçüğüyle karşılaştırılır; yığın kuralı sağlanana kadar iner."
+        },
+        {
+          "kod": "    def push(self, o, ad):\n        self.a.append((o, ad))\n        self.konum[ad] = len(self.a) - 1\n        self._yukari(len(self.a) - 1)\n\n    def pop(self):\n        top = self.a[0]\n        self._degis(0, len(self.a) - 1)\n        self.a.pop()\n        del self.konum[top[1]]\n        if self.a:\n            self._asagi(0)\n        return top\n\n    def azalt(self, ad, yeni):\n        i = self.konum[ad]\n        self.a[i] = (yeni, ad)\n        self._yukari(i)",
+          "md": "**Arayüz:** pop son elemanı köke getirip aşağı indirir; azalt konumu doğrudan bulup değeri düşürür ve yalnızca yukarı çıkarır."
+        }
+      ]
+    },
+    {
+      "key": "e4-ozel-sirali-liste",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Mustafa Enes, ekleme, silme ve k'inci en küçüğü bulma (kth) işlemlerini sıkça yapan sıralı bir koleksiyon istiyor. Düz sıralı listeyle ekleme ve silme kaydırma yüzünden O(n) sürüyor; dengeli ağaç yazmak ise gereksiz karmaşık görünüyor. Eleman sayısı yüz binlerle ölçülüyor. Basit ve hızlı bir yapı nasıl kurulur?",
+      "vurgu": [
+        "k'inci en küçüğü",
+        "dengeli ağaç yazmak"
+      ],
+      "beklenen": "Elemanlar, her biri sıralı ve sınırlı boyutta olan kovalara bölünür (karekök ayrışımı). Kovaların en büyük elemanlarından oluşan ayrı bir liste ikili aramayla ilgili kovayı bulur. Ekleme ve silme yalnızca küçük bir kovada kaydırma yapar; kova sınırın iki katını aşınca ikiye bölünür, boşalınca silinir. kth için kova boyutları sırayla düşülerek doğru kovaya girilir. Böylece işlemler yaklaşık O(sqrt n) olur ve kodu kısa kalır.",
+      "steps": [
+        "Kova listesi: her kova sıralı ve sınırlı boyutlu",
+        "Kova en büyüklerinden oluşan liste ve ikili aramayla kova bul",
+        "Kovada bisect ile ekle ya da sil",
+        "Kova büyüyünce ikiye böl, boşalınca sil",
+        "kth: kova boyutlarını düşerek kovaya gir"
+      ],
+      "complexity": "add ve remove yaklaşık O(sqrt n), kth O(n / kova boyutu) zaman",
+      "hint": "Kova en büyüklerinin listesi, ikili aramayla hedef kovayı bulmayı sağlar.",
+      "code": [
+        {
+          "kod": "import bisect\n\nclass KovaListe:\n    def __init__(self, kova=64):\n        self.kova = kova\n        self.b = []\n        self.mx = []",
+          "md": "**Yapı:** `b` sıralı kovalar listesi, `mx` her kovanın en büyük elemanıdır."
+        },
+        {
+          "kod": "    def add(self, x):\n        if not self.b:\n            self.b = [[x]]\n            self.mx = [x]\n            return\n        i = min(bisect.bisect_left(self.mx, x), len(self.b) - 1)\n        bisect.insort(self.b[i], x)\n        if len(self.b[i]) > 2 * self.kova:\n            sol, sag = self.b[i][:self.kova], self.b[i][self.kova:]\n            self.b[i:i + 1] = [sol, sag]\n            self.mx[i:i + 1] = [sol[-1], sag[-1]]\n        else:\n            self.mx[i] = self.b[i][-1]",
+          "md": "**Ekleme:** doğru kovaya eklenir, çok büyürse ikiye bölünür; en büyük elemanlar listesi tutarlı kalır."
+        },
+        {
+          "kod": "    def remove(self, x):\n        i = bisect.bisect_left(self.mx, x)\n        if i == len(self.b):\n            return False\n        j = bisect.bisect_left(self.b[i], x)\n        if j == len(self.b[i]) or self.b[i][j] != x:\n            return False\n        del self.b[i][j]\n        if self.b[i]:\n            self.mx[i] = self.b[i][-1]\n        else:\n            del self.b[i]\n            del self.mx[i]\n        return True",
+          "md": "**Silme:** önce kova, sonra kova içinde konum ikili aramayla bulunur; boşalan kova listeden atılır."
+        },
+        {
+          "kod": "    def kth(self, k):\n        for kova in self.b:\n            if k < len(kova):\n                return kova[k]\n            k -= len(kova)\n        return None",
+          "md": "**k'inci eleman:** kova boyutları sırayla düşülerek hedef kovaya girilir ve eleman doğrudan okunur."
+        }
+      ]
+    },
+    {
+      "key": "e4-bloom",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan'ın tarayıcı eklentisi, milyonlarca kötü amaçlı adresin bulunduğu listeyi her ziyarette sorgulamak istiyor. Liste belleğe tam sığmıyor; arada bir güvenli sayfayı yanlış kötü diye işaretlemek kabul edilebilir ama kötü bir adresi güvenli saymak kabul edilemez. Hangi yapı uygundur?",
+      "vurgu": [
+        "belleğe tam sığmıyor",
+        "güvenli saymak kabul edilemez"
+      ],
+      "choices": [
+        "m bitlik dizi ve k karma işlevi kullan; eklemede k biti aç, sorguda hepsi açıksa 'olabilir' de",
+        "Adreslerin yalnızca ilk iki harfini bir kümede sakla ve sorguda ilk iki harf kümede varsa kötü say",
+        "Adreslerin karma değerini tek bir bit dizisinde tut ve silinen adres olduğunda ilgili biti kapat",
+        "Her adresin karma değerini sıralı bir listede tut ve sorguda doğrusal arama yaparak eşleşmeyi bul"
+      ],
+      "why": [
+        "Aynı iki harfle başlayan çok sayıda güvenli adres yanlışlıkla işaretlenir ve kötü adresler de eksik kalabilir",
+        "Kapatılan bit başka adreslerin de bitidir, bu yüzden kötü adres güvenli sayılabilir",
+        "Her sorgu liste kadar iş yapar ve listenin kendisi belleğe sığmaz"
+      ],
+      "steps": [
+        "m bitlik dizi ve k karma işlevi seç",
+        "add: her işlevin gösterdiği biti aç",
+        "mayContain: k bitin hepsi açık mı bak",
+        "Bir bit bile kapalıysa kesin yok; hepsi açıksa muhtemelen var"
+      ],
+      "complexity": "add ve mayContain O(k) zaman, O(m) alan",
+      "hint": "Bir bit kapalıysa adres kesinlikle eklenmemiştir.",
+      "code": [
+        {
+          "kod": "import hashlib\n\nclass Bloom:\n    def __init__(self, m, k):\n        self.m = m\n        self.k = k\n        self.bit = bytearray(m)",
+          "md": "**Bit dizisi:** adresler saklanmaz, yalnızca açılan bitler saklanır; bellek eleman sayısına değil m'ye bağlıdır."
+        },
+        {
+          "kod": "    def _yer(self, s):\n        d = hashlib.sha256(s.encode()).digest()\n        a = int.from_bytes(d[:8], 'big')\n        b = int.from_bytes(d[8:16], 'big') | 1\n        return [(a + i * b) % self.m for i in range(self.k)]",
+          "md": "**Çift karma:** tek bir özetten k bağımsız konum türetilir; kayma değeri tek yapılarak konumların çakışma ihtimali azalır."
+        },
+        {
+          "kod": "    def add(self, s):\n        for p in self._yer(s):\n            self.bit[p] = 1\n\n    def mayContain(self, s):\n        return all(self.bit[p] for p in self._yer(s))",
+          "md": "**Ekleme ve sorgu:** eklenen adresin bütün bitleri açık kalır, bu yüzden yanlış negatif oluşmaz; başka adresler aynı bitleri açmış olabileceğinden yanlış pozitif mümkündür."
+        }
+      ]
+    },
+    {
+      "key": "e4-onek-sonek",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Önceki soruda önek ağacıyla önek sorgusu yapmıştın. Şimdi Ali Kemal'in sözlüğünde f(önek, sonek) çağrısı, hem bu önekle başlayan hem bu sonekle biten kelimelerin en büyük indeksini (yoksa -1) veriyor. Kelimeler kısa (en çok 7 harf), sorgu sayısı çok fazla. Hangi tasarım uygundur?",
+      "vurgu": [
+        "hem bu önekle başlayan",
+        "sorgu sayısı çok fazla"
+      ],
+      "choices": [
+        "Her kelimenin tüm 'sonek#önek' anahtarlarını sözlüğe indeksle yaz; sorgu tek okuma olsun",
+        "Kelimeleri iki ayrı önek ağacına koy ve sorguda iki ağaçtan çıkan indeks kümelerini kesiştirip en büyüğünü al",
+        "Her sorguda tüm kelimeleri baştan sona gezip önek ve soneki karşılaştır, uyanların en büyük indeksini tut",
+        "Yalnızca önek ağacı kur ve sorguda önekten çıkan kelimelerin sonunu bakmadan en büyük indeksi ver"
+      ],
+      "why": [
+        "Kesişim kümeleri büyük olabilir ve sorgu başına zaman uzar",
+        "Her sorgu tüm sözlüğü tarar, çok sorguda yavaşlar",
+        "Sonek koşulu hiç denetlenmez ve sonuç yanlış olabilir"
+      ],
+      "steps": [
+        "Her kelimenin tüm sonek ve önek çiftlerini üret",
+        "Anahtar sonek + '#' + önek, değer indeks",
+        "Aynı anahtar sonraki kelimeyle gelirse indeks büyüğüyle güncellenir",
+        "f: sonek + '#' + önek anahtarını oku, yoksa -1"
+      ],
+      "complexity": "Kurulum O(N L^3), sorgu O(L) zaman (L en çok 7)",
+      "hint": "Önek ve sonek boş olabilir, tüm uzunluklar denenmeli.",
+      "code": [
+        {
+          "kod": "class KelimeFiltre:\n    def __init__(self, words):\n        self.d = {}",
+          "md": "**Sözlük:** her (sonek, önek) çifti kendi anahtarıdır; değer, bu çifti sağlayan en büyük kelime indeksidir."
+        },
+        {
+          "kod": "        for idx, w in enumerate(words):\n            for i in range(len(w) + 1):\n                for j in range(len(w) + 1):\n                    self.d[w[i:] + '#' + w[:j]] = idx",
+          "md": "**Üretim:** kelimeler sırayla işlendiği için aynı anahtar daha büyük indeksle ezilir; sorgu için ayrıca en büyüğü aramak gerekmez."
+        },
+        {
+          "kod": "    def f(self, onek, sonek):\n        return self.d.get(sonek + '#' + onek, -1)",
+          "md": "**Sorgu:** tek bir sözlük okumasıdır; ayırıcı `#` ön ek ve sonek birleşiminin yanlış eşleşmesini engeller."
+        }
+      ]
+    },
+    {
+      "key": "e4-k-inci-ata",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa'nın aile ağacı uygulamasında 0'dan n-1'e kadar numaralı kişiler var ve parent[i] i'nin ebeveyni (kökün ebeveyni -1). getKthAncestor(kişi, k) çağrısı, kişiden k basamak yukarıdaki atayı verir (yoksa -1). n yüz binler, k çok büyük olabiliyor ve sorgu sayısı da çok. Hangi tasarım uygundur?",
+      "vurgu": [
+        "k çok büyük olabiliyor",
+        "sorgu sayısı da çok"
+      ],
+      "choices": [
+        "Her düğüm için 2^j. atayı tabloda sakla; sorguda k'nın açık bitleri kadar tablodan atla",
+        "Her sorguda ebeveyn dizisini kullanarak k kez bir basamak yüksel ve ata yoksa dur",
+        "Her düğümün tüm atalarını bir listede sakla ve sorguda listenin k'inci elemanını oku",
+        "Yalnızca kökten uzaklığı sakla ve sorguda k'yı bu uzaklıkla karşılaştırıp ata yoksa hemen -1 ver"
+      ],
+      "why": [
+        "Büyük k için her sorgu doğrusal zaman alır",
+        "Her düğümün tüm ataları toplamda kuadratik bellek ister",
+        "Uzaklık atanın var olup olmadığını söyler ama kimliğini vermez"
+      ],
+      "steps": [
+        "up[0] = parent; up[j][v] = up[j-1][up[j-1][v]]",
+        "Atalarda -1 yayılsın",
+        "Sorgu: k'nın her açık biti j için düğümü up[j][düğüm] yap",
+        "Düğüm -1 olursa ya da k tablodan büyükse -1 döndür"
+      ],
+      "complexity": "Kurulum O(n log n), sorgu O(log k) zaman, O(n log n) alan",
+      "hint": "Önce 2'nin kuvvetleri kadar yukarıdaki atayı hazırla.",
+      "code": [
+        {
+          "kod": "class AtaAgaci:\n    def __init__(self, n, parent):\n        self.L = max(1, n.bit_length())\n        self.up = [list(parent)]",
+          "md": "**Tablo:** `up[j][v]`, v'nin 2^j basamak yukarıdaki atasıdır; seviye sayısı n'nin bit uzunluğuna eşittir."
+        },
+        {
+          "kod": "        for j in range(1, self.L):\n            onceki = self.up[-1]\n            self.up.append([-1 if onceki[v] < 0 else onceki[onceki[v]] for v in range(n)])",
+          "md": "**Doldurma:** 2^j basamak, iki kez 2^(j-1) basamaktır; ata yoksa -1 yayılır."
+        },
+        {
+          "kod": "    def getKthAncestor(self, node, k):\n        if k >> self.L:\n            return -1\n        for j in range(self.L):\n            if k >> j & 1:\n                node = self.up[j][node]\n                if node < 0:\n                    return -1\n        return node",
+          "md": "**Sorgu:** k ikilik tabanda yazılır ve her açık bit için ilgili sıçrama yapılır; en kötü durumda log n atlamayla hedefe varılır."
+        }
+      ]
+    },
+    {
+      "key": "e4-tutarli-karma",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Serkan'ın önbellek kümesinde sunucular eklenip çıkarılıyor. Anahtarlar sunuculara anahtar % sunucu sayısı ile dağıtılıyor ama bir sunucu eklenince ya da çıkınca neredeyse tüm anahtarlar başka sunucuya kayıyor ve önbellek boşalıyor. Sunucu değişiminde yalnızca küçük bir anahtar payının taşınmasını sağlayan ve yükü dengeli dağıtan bir yöntem nasıl kurulur?",
+      "vurgu": [
+        "küçük bir anahtar payının",
+        "yükü dengeli"
+      ],
+      "beklenen": "Tutarlı karma (consistent hashing) kullanılır: karma uzayı bir halka olarak düşünülür, her sunucu halka üzerinde yer alan noktalarla temsil edilir ve bir anahtar saat yönünde karşılaştığı ilk sunucu noktasına gider. Noktalar sıralı bir dizide tutulur, arama ikili aramayla yapılır. Dengeyi sağlamak için her sunucu, farklı karma değerleriyle çok sayıda sanal düğümle halkaya yerleştirilir. Bir sunucu eklenince ya da çıkınca yalnızca onun noktalarına komşu anahtarlar taşınır, ortalama 1/N payı kadar.",
+      "steps": [
+        "Karma uzayını halka yap",
+        "Her sunucuyu birçok sanal noktayla halkaya koy",
+        "Noktaları sıralı dizide tut",
+        "Anahtarın karmasından saat yönünde ilk noktayı ikili aramayla bul",
+        "Ekle ve çıkar yalnızca o sunucunun noktalarını değiştirir"
+      ],
+      "complexity": "Arama O(log(N v)) zaman, ekle ve çıkar O(v log) zaman (v: sanal nokta sayısı)",
+      "hint": "Tek bir nokta yerine çok sayıda sanal nokta yükü dengeler.",
+      "code": [
+        {
+          "kod": "import bisect\nimport hashlib\n\nclass Halka:\n    def __init__(self, sanal=100):\n        self.sanal = sanal\n        self.nokta = []\n        self.sahip = {}",
+          "md": "**Halka:** `nokta` sıralı karma değerleri, `sahip` her noktanın hangi sunucuya ait olduğunu tutar."
+        },
+        {
+          "kod": "    def _h(self, s):\n        return int(hashlib.md5(s.encode()).hexdigest()[:8], 16)",
+          "md": "**Karma:** kararlı bir karma işlevi, aynı anahtar için her çalıştırmada aynı noktayı verir."
+        },
+        {
+          "kod": "    def ekle(self, sunucu):\n        for i in range(self.sanal):\n            h = self._h(sunucu + '#' + str(i))\n            if h not in self.sahip:\n                self.sahip[h] = sunucu\n                bisect.insort(self.nokta, h)\n\n    def cikar(self, sunucu):\n        self.nokta = [h for h in self.nokta if self.sahip[h] != sunucu]\n        self.sahip = {h: s for h, s in self.sahip.items() if s != sunucu}",
+          "md": "**Ekle ve çıkar:** sunucunun sanal noktaları halkaya girer ya da halkadan çıkar; diğer sunucuların noktaları dokunulmaz kalır."
+        },
+        {
+          "kod": "    def bul(self, anahtar):\n        if not self.nokta:\n            return None\n        i = bisect.bisect_right(self.nokta, self._h(anahtar)) % len(self.nokta)\n        return self.sahip[self.nokta[i]]",
+          "md": "**Arama:** anahtarın karmasından büyük ilk nokta alınır, sona geçilince başa sarılır (mod ile halka kapanır)."
+        }
+      ]
+    },
+    {
+      "key": "e4-sinav-odasi",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Ali Kemal'in sınav salonunda n sıra yan yana duruyor. seat() çağrısı, gelen öğrenciyi mevcut öğrencilere en uzak sıraya oturtur (beraberlikte en küçük numaralı sıra seçilir) ve sıra numarasını verir. leave(p) çağrısı p numaralı sıradaki öğrenciyi çıkarır. Hangi sıranın seçileceğini nasıl belirlersin ve beraberliği nasıl çözersin?",
+      "vurgu": [
+        "en uzak sıraya",
+        "beraberlikte en küçük numaralı"
+      ],
+      "beklenen": "Oturan öğrencilerin sıra numaraları sıralı bir listede tutulur. Aday yerler üç türdür: ilk öğrencinin solundaki yer (0. sıra), iki öğrenci arasındaki orta yer ve son öğrencinin sağındaki yer (n-1. sıra). Boşluk için en yakın komşuya uzaklık, iki öğrenci arasında (b - a) // 2, uçlarda ise uçtaki öğrenciye olan farktır. Boşluklar soldan sağa gezilir ve yalnızca kesin daha büyük uzaklık kaydedilir; bu sayede beraberlikte sol (küçük numaralı) yer korunur. Yeni sıra sıralı listeye bisect ile eklenir, leave listeden siler. Daha hızlı çözüm için boşluklar öncelik yığınında tutulup tembelce silinir.",
+      "steps": [
+        "Oturanları sıralı listede tut",
+        "Boş yerler: sol uç, iki öğrenci arası orta, sağ uç",
+        "Uzaklıkları soldan sağa kıyasla; yalnızca kesin büyüğü kaydet",
+        "Seçilen sırayı bisect ile ekle",
+        "leave: sırayı listeden sil"
+      ],
+      "complexity": "seat ve leave O(k) zaman (k: oturan sayısı), yığınla O(log n)",
+      "hint": "Boşluğun ortası (b - a) // 2 uzaklığındadır; sağ ve sol uçlar ayrı ele alınır.",
+      "code": [
+        {
+          "kod": "import bisect\n\nclass SinavOdasi:\n    def __init__(self, n):\n        self.n = n\n        self.oturan = []",
+          "md": "**Durum:** oturan sıralar sıralı listede; boşluklar buradan türetilir."
+        },
+        {
+          "kod": "    def seat(self):\n        if not self.oturan:\n            self.oturan.append(0)\n            return 0\n        en = self.oturan[0]\n        yer = 0",
+          "md": "**Sol uç:** ilk adayın uzaklığı, ilk oturan sıranın numarasıdır; bu aday en küçük numaralı olduğu için beraberlikte öncelik alır."
+        },
+        {
+          "kod": "        for a, b in zip(self.oturan, self.oturan[1:]):\n            d = (b - a) // 2\n            if d > en:\n                en = d\n                yer = a + d\n        if self.n - 1 - self.oturan[-1] > en:\n            yer = self.n - 1\n        bisect.insort(self.oturan, yer)\n        return yer",
+          "md": "**Ara ve sağ uç:** her boşluğun orta noktası denenir; `>` kullanıldığı için eşitlikte soldaki yer korunur. Son aday sağ uçtur."
+        },
+        {
+          "kod": "    def leave(self, p):\n        self.oturan.remove(p)",
+          "md": "**Ayrılma:** sıra boşalınca komşu iki boşluk kendiliğinden birleşir, çünkü boşluklar liste farklarından hesaplanır."
+        }
+      ]
+    },
+    {
+      "key": "e4-atlama-listesi",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Furkan, sıralı bir kümede ekleme, silme ve arama işlemlerinin ortalama O(log n) olmasını istiyor ama kırmızı-siyah gibi dengeli ağaçların döndürme kodunu yazmak istemiyor. Bağlı liste üzerine kurulu, rastgelelikle çalışan basit bir yapı arıyor. Yapıyı nasıl kurarsın ve ekleme sırasında neyi rastgele seçersin?",
+      "vurgu": [
+        "ortalama O(log n)",
+        "neyi rastgele seçersin"
+      ],
+      "beklenen": "Atlama listesi (skip list) kullanılır: en alt katman bütün elemanları sıralı bağlı liste olarak tutar, üst katmanlar altın seyreltilmiş hızlı yollarıdır. Her düğüme eklendiğinde rastgele bir yükseklik atanır; her katmana çıkma olasılığı yarıdır (yazı tura), bu yüzden beklenen katman sayısı logaritmiktir. Aramada en üst katmandan başlanır, hedeften küçük olduğu sürece sağa gidilir, olmayınca bir alt katmana inilir. Ekleme ve silmede her katmanda hedeften önceki düğüm kaydedilir ve bağlantılar yalnızca düğümün katmanlarında güncellenir.",
+      "steps": [
+        "Katmanlı bağlı listeler, alt katman tam liste",
+        "Ekleme: yazı tura ile düğüm yüksekliğini seç",
+        "Aramada üstten başla, küçük olduğu sürece sağa git, sonra aşağı in",
+        "Her katmanda hedeften önceki düğümü kaydet",
+        "Ekle ve sil: kayıtlı düğümlerin bağlantılarını güncelle"
+      ],
+      "complexity": "search, add, erase beklenen O(log n) zaman, O(n) alan",
+      "hint": "Yükseklik olasılığı yarım seçildiğinde yaklaşık yarım düğüm bir üst katmana çıkar.",
+      "code": [
+        {
+          "kod": "import random\n\nclass Dugum:\n    def __init__(self, v, k):\n        self.v = v\n        self.ileri = [None] * k\n\nclass AtlamaListesi:\n    MAX = 16\n\n    def __init__(self):\n        self.bas = Dugum(None, self.MAX)\n        self.seviye = 1",
+          "md": "**Yapı:** başta değer taşımayan bir sahte düğüm bütün katmanların başıdır; `seviye` kullanılan en yüksek katman sayısıdır."
+        },
+        {
+          "kod": "    def _yukseklik(self):\n        l = 1\n        while random.random() < 0.5 and l < self.MAX:\n            l += 1\n        return l\n\n    def _onceki(self, v):\n        g = [self.bas] * self.MAX\n        d = self.bas\n        for i in range(self.seviye - 1, -1, -1):\n            while d.ileri[i] and d.ileri[i].v < v:\n                d = d.ileri[i]\n            g[i] = d\n        return g",
+          "md": "**Yükseklik ve arama izi:** yazı tura her katmanın yarı yarıya seyrekleşmesini sağlar; `_onceki`, her katmanda v'den küçük son düğümü bulup kaydeder."
+        },
+        {
+          "kod": "    def search(self, v):\n        d = self._onceki(v)[0].ileri[0]\n        return d is not None and d.v == v\n\n    def add(self, v):\n        g = self._onceki(v)\n        l = self._yukseklik()\n        self.seviye = max(self.seviye, l)\n        y = Dugum(v, l)\n        for i in range(l):\n            y.ileri[i] = g[i].ileri[i]\n            g[i].ileri[i] = y",
+          "md": "**Arama ve ekleme:** alt katman cevabı verir; ekleme yeni düğümü her katmanda kayıtlı önceki ile sonraki arasına bağlar."
+        },
+        {
+          "kod": "    def erase(self, v):\n        g = self._onceki(v)\n        d = g[0].ileri[0]\n        if d is None or d.v != v:\n            return False\n        for i in range(len(d.ileri)):\n            if g[i].ileri[i] is d:\n                g[i].ileri[i] = d.ileri[i]\n        return True",
+          "md": "**Silme:** düğüm bulunduğu her katmanda bağlantı zincirinden atlanarak çıkarılır."
+        }
+      ]
+    },
+    {
+      "key": "e4-agac-serilestir",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Mustafa Enes'in oyununda ikili ağaç bir dizgiye çevrilip dosyaya yazılıyor (serialize) ve sonra aynı ağaç dizgiden geri kuruluyor (deserialize). Ağaç dengeli olmayabilir, değerler tekrar edebilir ve dosya yapısı yalnızca dizgi olmalı. Ağacı bu şekilde nasıl kodlarsın ve geri çözerken neye dikkat edersin?",
+      "vurgu": [
+        "tekrar edebilir",
+        "yalnızca dizgi"
+      ],
+      "beklenen": "Ağaç ön sıra (preorder: kök, sol, sağ) dolaşılır; var olmayan çocuklar için özel bir işaret (örneğin '#') yazılır ve değerler virgülle ayrılır. İşaretler sayesinde yapı tek anlamlı olur, değerlerin tekrar etmesi ya da ağacın sıralı olması gerekmez. Çözerken dizgi bir yineleyici olarak okunur: bir parça okunur, işaretse boş döner, değerse düğüm kurulur ve önce sol, sonra sağ alt ağaç aynı yöntemle özyinelemeli kurulur. Çok derin ağaçlarda yığın taşmasını önlemek için kodlama açık bir yığınla yinelemeli yapılabilir.",
+      "steps": [
+        "Ön sıra dolaşımla değerleri yaz",
+        "Eksik çocuk için '#' yaz, değerleri virgülle ayır",
+        "Dizgiyi parçalara ayır ve bir yineleyici yap",
+        "Parça '#' ise None, değilse düğüm kur ve önce sol sonra sağı özyinelemeli oku"
+      ],
+      "complexity": "serialize ve deserialize O(n) zaman, O(n) alan",
+      "hint": "Boş çocuk işareti olmadan ön sıra dizisi tek anlamlı olmaz.",
+      "code": [
+        {
+          "kod": "class Dugum:\n    def __init__(self, v):\n        self.v = v\n        self.sol = None\n        self.sag = None",
+          "md": "**Düğüm:** değer ve iki çocuk bağlantısı."
+        },
+        {
+          "kod": "class Kodlayici:\n    def serialize(self, kok):\n        p = []\n        y = [kok]\n        while y:\n            d = y.pop()\n            if d is None:\n                p.append('#')\n            else:\n                p.append(str(d.v))\n                y.append(d.sag)\n                y.append(d.sol)\n        return ','.join(p)",
+          "md": "**Kodlama:** açık yığın, ön sıra düzenini bozmadan yineleme sağlar; sağ çocuk önce itilir ki sol önce işlensin."
+        },
+        {
+          "kod": "    def deserialize(self, s):\n        it = iter(s.split(','))\n\n        def oku():\n            t = next(it)\n            if t == '#':\n                return None\n            d = Dugum(int(t))\n            d.sol = oku()\n            d.sag = oku()\n            return d\n\n        return oku()",
+          "md": "**Çözme:** işaretler sayesinde her çağrı tam bir alt ağaç tüketir; sol alt ağaç bittiğinde yineleyici tam sağ alt ağacın başında kalır."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,978 @@
+{
+  "questions": [
+    {
+      "key": "e4-cross-join-kombinasyon",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan'ın beden(ad) ve renk(ad) tablolarından oluşan bir mağaza listesi hazırlıyor. Her bedenin her renkle olası tüm kombinasyonlarını listelemek istiyor; iki tablo arasında ortak sütun yok. Hangi yapı doğrudur?",
+      "vurgu": [
+        "tüm kombinasyonlarını",
+        "ortak sütun yok"
+      ],
+      "choices": [
+        "İki tabloyu CROSS JOIN ile bağla; tüm satır çiftleri gelir",
+        "İki tabloyu ad eşitliği üzerinden INNER JOIN ile bağla",
+        "İki tablonun adlarını UNION ile alt alta ekle",
+        "İki tabloyu koşulsuz LEFT JOIN ile bağla ve NULL satırları ele"
+      ],
+      "why": [
+        "Ortak değer olmadığı için hiçbir satır eşleşmez ve sonuç boş kalır",
+        "Kombinasyon üretmez, iki listeyi uç uca ekler",
+        "Dış birleşim de bir eşleşme koşulu ister, koşulsuz yazılamaz"
+      ],
+      "steps": [
+        "Her beden satırı her renk satırıyla eşleşmeli",
+        "Eşleşme koşulu gerektirmeyen birleşimi seç",
+        "Sonuç satır sayısı iki tablonun satır sayılarının çarpımıdır"
+      ],
+      "complexity": "O(b * r)",
+      "hint": "Kartezyen çarpım tüm ikilileri üretir.",
+      "code": [
+        {
+          "kod": "SELECT b.ad AS beden, r.ad AS renk\nFROM beden b",
+          "md": "**Sol taraf:** her bedenin satırı."
+        },
+        {
+          "kod": "CROSS JOIN renk r",
+          "md": "**Çarpım:** koşul olmadığı için her beden her renkle eşleşir."
+        },
+        {
+          "kod": "ORDER BY b.ad, r.ad",
+          "md": "**Sıra:** çıktıyı belirli yapar."
+        }
+      ]
+    },
+    {
+      "key": "e4-en-erken-kayit",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit'in uye(id, ad, kayit_tarihi) tablosunda en erken kayıt olan üyeyi arıyor; aynı en erken tarihte birden çok üye varsa hepsi listelenmeli. Hangi sorgu doğrudur?",
+      "vurgu": [
+        "en erken kayıt olan",
+        "hepsi listelenmeli"
+      ],
+      "choices": [
+        "Tarihi, en küçük kayıt tarihine eşit olan satırları süz",
+        "Kayıt tarihine göre sırala ve yalnızca ilk satırı almak için LIMIT 1 ekle",
+        "Ada göre grupla ve MIN(kayit_tarihi) hesapla",
+        "Kayıt tarihine göre sırala ve OFFSET 1 ile ilk satırı atla"
+      ],
+      "why": [
+        "Eşit tarihli üyelerden yalnızca biri döner",
+        "Ad başına grup oluşur, her üye kendi tarihiyle listelenir",
+        "İlk satırı atlamak en erken üyeyi tam olarak dışarıda bırakır"
+      ],
+      "steps": [
+        "En küçük kayıt tarihini alt sorguyla bul",
+        "Kayıt tarihi buna eşit olan satırları süz",
+        "Eşit tarihlilerin hepsi doğal olarak gelir"
+      ],
+      "complexity": "O(n)",
+      "hint": "LIMIT 1 eşitlikleri sessizce keser.",
+      "code": [
+        {
+          "kod": "SELECT ad, kayit_tarihi\nFROM uye",
+          "md": "**Kaynak:** adaylar üyelerdir."
+        },
+        {
+          "kod": "WHERE kayit_tarihi = (SELECT MIN(kayit_tarihi) FROM uye)",
+          "md": "**Eşitlik:** alt sorgu en erken tarihi bulur, eşit tarihli tüm üyeler koşulu geçer."
+        },
+        {
+          "kod": "ORDER BY id",
+          "md": "**Sıra:** çıktıyı belirli yapar."
+        }
+      ]
+    },
+    {
+      "key": "e4-en-kalabalik-bolum",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes'in calisan(id, ad, bolum_id) tablosunda en çok çalışanı olan bölümü arıyor; en çok çalışana birden çok bölüm eşit sahipse hepsi listelenmeli. Hangi yapı doğrudur?",
+      "vurgu": [
+        "en çok çalışanı olan",
+        "hepsi listelenmeli"
+      ],
+      "choices": [
+        "Bölüm başına say, en büyük sayıya eşit grupları HAVING ile tut",
+        "Bölüm başına say, sayıya göre azalan sırala ve yalnızca ilk satırı al",
+        "WHERE COUNT(*) = MAX(COUNT(*)) yazıp bölüm numarasına göre grupla",
+        "En büyük bolum_id değerine sahip bölümü seç"
+      ],
+      "why": [
+        "Eşit sayıda çalışanı olan ikinci bölüm sessizce kaybolur",
+        "Toplama fonksiyonları WHERE içinde ve iç içe yazılamaz",
+        "Kimliğin büyüklüğü bölümün kalabalıklığıyla ilgisizdir"
+      ],
+      "steps": [
+        "Bölüm başına çalışan sayısını hesapla",
+        "Bu sayıların en büyüğünü alt sorguyla bul",
+        "HAVING ile en büyüğe eşit olan grupları tut"
+      ],
+      "complexity": "O(n)",
+      "hint": "Eşitlikleri korumak için LIMIT yerine en büyük değerle karşılaştır.",
+      "code": [
+        {
+          "kod": "SELECT bolum_id, COUNT(*) AS sayi\nFROM calisan\nGROUP BY bolum_id",
+          "md": "**Sayım:** her bölümün çalışan sayısı bulunur."
+        },
+        {
+          "kod": "HAVING COUNT(*) = (",
+          "md": "**Eşitlik:** grup sayısı en büyük sayıya eşit olmalı."
+        },
+        {
+          "kod": "    SELECT MAX(n)\n    FROM (SELECT COUNT(*) AS n FROM calisan GROUP BY bolum_id)\n)\nORDER BY bolum_id",
+          "md": "**En büyük sayı:** iç içe sorgu önce grup sayılarını, sonra bunların en büyüğünü verir."
+        }
+      ]
+    },
+    {
+      "key": "e4-null-siralama",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal'in urun(ad, fiyat) tablosunda bazı ürünlerin fiyatı henüz belirlenmemiş (NULL). Ürünleri fiyata göre artan sırayla, fiyatı belirsiz olanlar en sonda kalacak biçimde listelemek istiyor. Hangi sıralama doğrudur?",
+      "vurgu": [
+        "fiyatı belirsiz olanlar en sonda"
+      ],
+      "choices": [
+        "ORDER BY fiyat IS NULL, fiyat; boş fiyatlar sona düşer",
+        "ORDER BY fiyat ve NULL yerini motorun kendisine bırak",
+        "ORDER BY fiyat DESC yaz ve listeyi uygulamada ters çevir",
+        "WHERE fiyat IS NOT NULL koşulunu ekle ve ORDER BY fiyat yaz"
+      ],
+      "why": [
+        "NULL değerlerin yeri motora göre değişir, sona garanti edilmez",
+        "Sıra ters döner ve NULL'lar bu kez başa geçebilir",
+        "Fiyatsız ürünler sonuçtan tamamen çıkar, sonda görünmez"
+      ],
+      "steps": [
+        "NULL denetimi bir mantıksal değer üretir",
+        "Önce NULL olup olmadığına göre sırala",
+        "Sonra fiyata göre sırala"
+      ],
+      "complexity": "O(n log n)",
+      "hint": "NULL denetimi 0 ya da 1 verir; 0 önce gelir, yani dolu değerler önde sıralanır.",
+      "code": [
+        {
+          "kod": "SELECT ad, fiyat\nFROM urun",
+          "md": "**Kaynak:** fiyatı belirsiz olanlar da dâhil tüm ürünler gelir."
+        },
+        {
+          "kod": "ORDER BY fiyat IS NULL,",
+          "md": "**Birinci ölçüt:** dolu fiyatlar 0, NULL olanlar 1 alır; böylece NULL'lar sona gider."
+        },
+        {
+          "kod": "         fiyat, ad",
+          "md": "**İkinci ve üçüncü ölçüt:** dolu fiyatlar kendi içinde artan, eşitlikte ada göre dizilir."
+        }
+      ]
+    },
+    {
+      "key": "e4-basari-yuzdesi",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa'nın sinav(ogrenci, ders, puan) tablosunda puanı 50 ve üzeri olanlar başarılı sayılıyor. Tüm sınav kayıtları içinde başarı yüzdesini iki ondalıkla hesaplamak istiyor. Hangi ifade doğru sonucu verir?",
+      "vurgu": [
+        "başarı yüzdesini",
+        "iki ondalıkla"
+      ],
+      "choices": [
+        "ROUND(AVG(CASE WHEN puan >= 50 THEN 100.0 ELSE 0 END), 2)",
+        "COUNT(puan >= 50) / COUNT(*) yaz, sonra sonucu 100 ile çarp",
+        "SUM(puan >= 50) / COUNT(*) * 100 yaz, sonra ROUND uygula",
+        "AVG(puan >= 50) yaz ve ROUND(..., 2) uygula"
+      ],
+      "why": [
+        "COUNT koşul sonucunu değil boş olmayan değerleri sayar ve her satırı sayar",
+        "Tamsayı bölme 0 çıkarır ve sıfır yüzle çarpılır",
+        "0 ile 1 arasında bir kesir verir, yüzdeye çevrilmemiştir"
+      ],
+      "steps": [
+        "Başarılıya 100.0, diğerlerine 0 değeri ver",
+        "Ortalama bu değerler üzerinden yüzdeyi verir",
+        "ROUND ile iki ondalığa yuvarla"
+      ],
+      "complexity": "O(n)",
+      "hint": "Her satıra 100.0 ya da 0 verip ortalama almak yüzdeyi tek adımda üretir.",
+      "code": [
+        {
+          "kod": "SELECT ROUND(",
+          "md": "**Yuvarlama:** sonuç iki ondalığa indirilir."
+        },
+        {
+          "kod": "    AVG(CASE WHEN puan >= 50 THEN 100.0 ELSE 0 END),",
+          "md": "**Ortalama:** başarılı satır 100.0, diğerleri 0 olduğundan ortalama doğrudan yüzde olur ve ondalıklı bölünür."
+        },
+        {
+          "kod": "2) AS basari_yuzdesi\nFROM sinav",
+          "md": "**Kaynak:** tüm kayıtlar tek grup sayılır."
+        }
+      ],
+      "devam": "e4-ders-basari-yuzdesi"
+    },
+    {
+      "key": "e4-ders-basari-yuzdesi",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Önceki soruda tüm sınavlar için başarı yüzdesini hesapladık. Serkan şimdi her dersin başarı yüzdesini (iki ondalık) ve yüzdesi 50'nin altında kalan dersleri istiyor. Sorguyu nasıl kurarsın?",
+      "vurgu": [
+        "her dersin başarı yüzdesini",
+        "50'nin altında kalan"
+      ],
+      "beklenen": "Derse göre grupla ve ROUND(AVG(CASE WHEN puan >= 50 THEN 100.0 ELSE 0 END), 2) ile yüzdeyi hesapla. Süzgeç gruplanmış değere dayandığı için HAVING kullanılır: aynı ifade 50'den küçük olanlar kalır. Takma adı HAVING'de kullanabilen motorlarda taşınabilir değildir, ifadeyi yinelemek güvenlidir.",
+      "steps": [
+        "Sınavları derse göre grupla",
+        "Başarılıya 100.0, diğerine 0 vererek ortalama al",
+        "ROUND ile iki ondalığa indir",
+        "HAVING ile 50'nin altındakileri tut"
+      ],
+      "complexity": "O(n)",
+      "code": [
+        {
+          "kod": "SELECT ders,\n       ROUND(AVG(CASE WHEN puan >= 50 THEN 100.0 ELSE 0 END), 2) AS yuzde\nFROM sinav",
+          "md": "**Yüzde:** ders başına başarı yüzdesi ondalıklı bölünerek bulunur."
+        },
+        {
+          "kod": "GROUP BY ders",
+          "md": "**Gruplama:** ders başına tek satır oluşur."
+        },
+        {
+          "kod": "HAVING AVG(CASE WHEN puan >= 50 THEN 100.0 ELSE 0 END) < 50\nORDER BY ders",
+          "md": "**Süzgeç:** yüzde gruplamadan sonra bilindiği için HAVING'de, ifade yinelenerek denetlenir."
+        }
+      ]
+    },
+    {
+      "key": "e4-ortalama-ustu-urun",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan'ın urun(id, ad, fiyat) tablosunda fiyatı tüm ürünlerin ortalama fiyatından yüksek olan ürünleri listelemek istiyor. Hangi sorgu doğrudur?",
+      "vurgu": [
+        "ortalama fiyatından yüksek"
+      ],
+      "choices": [
+        "WHERE fiyat > (SELECT AVG(fiyat) FROM urun)",
+        "WHERE fiyat > AVG(fiyat) koşulunu doğrudan yaz",
+        "GROUP BY fiyat HAVING fiyat > AVG(fiyat) koşulunu yaz",
+        "ORDER BY fiyat DESC LIMIT 5 ile en pahalıları al"
+      ],
+      "why": [
+        "Toplama fonksiyonu WHERE içinde doğrudan kullanılamaz",
+        "Her fiyat grubunda ortalama o fiyatın kendisidir, koşul hiç sağlanmaz",
+        "Sabit sayıda satır alır, ortalamayı hiç hesaba katmaz"
+      ],
+      "steps": [
+        "Ortalama fiyatı skaler alt sorguyla hesapla",
+        "Her ürünün fiyatını bu değerle karşılaştır",
+        "Büyük olanları listele"
+      ],
+      "complexity": "O(n)",
+      "hint": "Tüm tablo üzerindeki toplam değer skaler alt sorgu olarak WHERE'e gömülür.",
+      "code": [
+        {
+          "kod": "SELECT ad, fiyat\nFROM urun",
+          "md": "**Kaynak:** adaylar ürünlerdir."
+        },
+        {
+          "kod": "WHERE fiyat > (SELECT AVG(fiyat) FROM urun)",
+          "md": "**Karşılaştırma:** iç sorgu tek değer döndürür, her satır bununla kıyaslanır."
+        },
+        {
+          "kod": "ORDER BY id",
+          "md": "**Sıra:** çıktıyı belirli yapar."
+        }
+      ]
+    },
+    {
+      "key": "e4-coalesce-toplam",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit'in musteri(id, ad) ve siparis(id, musteri_id, tutar) tablolarında her müşterinin toplam harcamasını listeliyor; hiç siparişi olmayan müşteriler de 0 TL ile görünmeli. Hangi yapı doğrudur?",
+      "vurgu": [
+        "0 TL ile görünmeli"
+      ],
+      "choices": [
+        "LEFT JOIN ve COALESCE(SUM(s.tutar), 0)",
+        "INNER JOIN yap ve yalnızca SUM(s.tutar) kullan",
+        "LEFT JOIN yap ve yalnızca SUM(s.tutar) kullan",
+        "LEFT JOIN yap ve COUNT(s.tutar) değerini kullan"
+      ],
+      "why": [
+        "Siparişsiz müşteriler sonuçtan kaybolur",
+        "Siparişsiz müşteri için toplam 0 değil NULL görünür",
+        "Sipariş sayısını verir, tutar toplamını değil"
+      ],
+      "steps": [
+        "Müşteriyi solda tutarak LEFT JOIN yap",
+        "Müşteri başına SUM al; boş grupta SUM NULL döner",
+        "COALESCE ile NULL'ı 0'a çevir"
+      ],
+      "complexity": "O(m + s)",
+      "hint": "Hiç satır toplamayan SUM sıfır değil NULL döndürür.",
+      "code": [
+        {
+          "kod": "SELECT m.ad, COALESCE(SUM(s.tutar), 0) AS toplam",
+          "md": "**Toplam:** SUM boş grupta NULL verir, COALESCE bunu 0'a çevirir."
+        },
+        {
+          "kod": "FROM musteri m\nLEFT JOIN siparis s ON s.musteri_id = m.id",
+          "md": "**Sol birleşim:** siparişsiz müşteriler de satır olarak kalır."
+        },
+        {
+          "kod": "GROUP BY m.id, m.ad\nORDER BY m.id",
+          "md": "**Gruplama:** müşteri başına tek satır döner."
+        }
+      ]
+    },
+    {
+      "key": "e4-sayfalama-siralama-belirli",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes'in urun(id, ad, fiyat) tablosunda ürünleri fiyata göre artan sırayla sayfa başına 3 ürünle gösteriyor; bazı ürünlerin fiyatı aynı. İkinci sayfayı hiçbir ürün sayfalar arasında kaybolmadan ya da tekrar etmeden getirmek istiyor. Hangi sorgu doğrudur?",
+      "vurgu": [
+        "kaybolmadan ya da tekrar etmeden"
+      ],
+      "choices": [
+        "ORDER BY fiyat, id LIMIT 3 OFFSET 3",
+        "ORDER BY fiyat tek başına LIMIT 3 OFFSET 3 yaz",
+        "ORDER BY fiyat tek başına LIMIT 6 OFFSET 3 yaz",
+        "ORDER BY fiyat tek başına LIMIT 3 OFFSET 2 yaz"
+      ],
+      "why": [
+        "Eşit fiyatlı satırların sırası çağrılar arasında değişebilir, ürün tekrar eder ya da kaybolur",
+        "Altı satır döner ve ilk sayfanın bir kısmını içerir",
+        "Bir satır geriden başlar ve ilk sayfadan bir ürünü tekrar eder"
+      ],
+      "steps": [
+        "Sıralamayı benzersiz yap: eşitlikte kimliğe göre",
+        "İlk sayfanın üç satırını OFFSET ile atla",
+        "LIMIT ile üç satır al"
+      ],
+      "complexity": "O(n log n)",
+      "hint": "Sayfalamada sıralama benzersiz olmazsa sayfalar tutarsız olur.",
+      "code": [
+        {
+          "kod": "SELECT id, ad, fiyat\nFROM urun",
+          "md": "**Kaynak:** ürünlerin ilgili sütunları."
+        },
+        {
+          "kod": "ORDER BY fiyat, id",
+          "md": "**Benzersiz sıra:** kimlik, eşit fiyatlıların sırasını sabitler."
+        },
+        {
+          "kod": "LIMIT 3 OFFSET 3",
+          "md": "**Sayfa:** ilk üç satır atlanır, sonraki üç satır alınır."
+        }
+      ]
+    },
+    {
+      "key": "e4-ilk-uc-urun-kategori",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal'in satis(urun, kategori, adet) tablosunda her kategoride en çok satan ilk üç sıradaki ürünleri listelemek istiyor. Sıralama yarışma usulüdür: eşit adetli ürünler aynı sırayı alır ve sonraki sıra atlar (1, 2, 2, 4 gibi). Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "ilk üç sıradaki",
+        "sonraki sıra atlar"
+      ],
+      "choices": [
+        "RANK ile kategori içinde adede göre azalan sırala, sırası 3 ve altı olanları al",
+        "ROW_NUMBER ile kategori içinde adede göre azalan sırala, numarası 3 ve altı olanları al",
+        "DENSE_RANK ile kategori içinde adede göre azalan sırala, sırası 3 ve altı olanları al",
+        "Adede göre azalan sırala ve LIMIT 3 ile ilk üç satırı al"
+      ],
+      "why": [
+        "Eşitlerden yalnızca biri alınır, aynı sırayı paylaşan diğer ürünler kaybolur",
+        "Atlama yapmadığı için daha fazla ürün üç sıranın içinde sayılır",
+        "Tüm tablodan üç satır döner, kategorilere bakılmaz"
+      ],
+      "steps": [
+        "Kategoriye göre bölümle ve adede göre azalan sırala",
+        "Eşitlere aynı sırayı verip sonrakini atlayan fonksiyonu kullan",
+        "Sırası 3 ve altı olanları seç"
+      ],
+      "complexity": "O(n log n)",
+      "hint": "Sıra atlayan ve atlamayan fonksiyonlar farklı kümeler seçer.",
+      "code": [
+        {
+          "kod": "SELECT kategori, urun, adet\nFROM (",
+          "md": "**Dış sorgu:** pencere sonucunu süzmek için alt sorguya ihtiyaç vardır."
+        },
+        {
+          "kod": "    SELECT *,\n           RANK() OVER (PARTITION BY kategori ORDER BY adet DESC) AS sira\n    FROM satis\n)",
+          "md": "**Sıra:** RANK eşit adetlilere aynı sırayı verir ve sonraki sırayı atlatır."
+        },
+        {
+          "kod": "WHERE sira <= 3\nORDER BY kategori, sira, urun",
+          "md": "**İlk üç sıra:** sırası 3 ve altı olanlar kalır."
+        }
+      ]
+    },
+    {
+      "key": "e4-art-arda-dusus",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa'nın olcum(zaman, deger) tablosunda zaman artan sırayla ardışık ölçümleri tutuyor. Ölçümü, bir önceki ölçümden ve ondan önceki ölçümden küçük olacak biçimde art arda iki kez düşen satırları bulmak istiyor. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "art arda iki kez düşen"
+      ],
+      "choices": [
+        "LAG ile iki önceki değeri getir, azalan üçlüyü süz",
+        "Yalnızca bir önceki değeri LAG ile getir ve deger < bir koşulunu süz",
+        "Her değeri tablonun genel ortalamasıyla karşılaştır, küçük olanları seç",
+        "Değerleri azalan sırala, sonra ilk iki satırı al"
+      ],
+      "why": [
+        "Tek düşüşü yakalar, ikinci düşüş doğrulanmaz",
+        "Ortalamanın altında olmak art arda düşüş anlamına gelmez",
+        "Zaman ilişkisi bozulur ve ardışıklık kaybolur"
+      ],
+      "steps": [
+        "Zamana göre sırala",
+        "Her satıra bir ve iki önceki değeri getir",
+        "Üç değerin azalan sırada olduğu satırları süz"
+      ],
+      "complexity": "O(n log n)",
+      "hint": "Art arda koşul için komşu satırların her ikisine de bakılır.",
+      "code": [
+        {
+          "kod": "SELECT zaman, deger\nFROM (",
+          "md": "**Dış sorgu:** pencere sonuçlarını süzmek için alt sorgu gerekir."
+        },
+        {
+          "kod": "    SELECT zaman, deger,\n           LAG(deger, 1) OVER (ORDER BY zaman) AS bir,\n           LAG(deger, 2) OVER (ORDER BY zaman) AS iki\n    FROM olcum\n)",
+          "md": "**Komşular:** her satırın önceki iki ölçümü yan sütunlara taşınır."
+        },
+        {
+          "kod": "WHERE deger < bir AND bir < iki\nORDER BY zaman",
+          "md": "**Art arda düşüş:** üç değer azalan sıradaysa satır seçilir; ilk iki satırda NULL olduğundan elenir."
+        }
+      ]
+    },
+    {
+      "key": "e4-bolum-ikinci-maas",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan'ın calisan(id, ad, maas, bolum_id) tablosunda her bölümün ikinci en yüksek farklı maaşını almak istiyor; eşit maaşlar tek değer sayılır ve ikinci farklı maaşı olmayan bölüm listede olmamalı. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "ikinci en yüksek farklı maaşını",
+        "ikinci farklı maaşı olmayan bölüm"
+      ],
+      "choices": [
+        "DENSE_RANK ile bölüm içinde sırala, sırası 2 olanları DISTINCT al",
+        "ROW_NUMBER ile bölüm içinde azalan sırala, numarası 2 olan maaşları al",
+        "RANK ile bölüm içinde azalan sırala, sırası 2 olan maaşları al",
+        "Maaşa göre azalan sırala ve LIMIT 1 OFFSET 1 yaz"
+      ],
+      "why": [
+        "Eşit maaşlar ayrı satır sayılır, ikinci satır en yüksek maaşın tekrarı olabilir",
+        "Eşitlikten sonra sıra atlar, ikinci farklı maaş hiç 2 numarasını almayabilir",
+        "Tüm tabloya uygulanır, bölüm başına değil"
+      ],
+      "steps": [
+        "Bölüme göre bölümle ve maaşa göre azalan sırala",
+        "Eşitlere aynı sırayı veren ve atlamayan fonksiyonu kullan",
+        "Sırası 2 olan maaşları tekilleştirerek al"
+      ],
+      "complexity": "O(n log n)",
+      "hint": "Farklı değer sayılacaksa sıra atlamayan fonksiyon gerekir.",
+      "code": [
+        {
+          "kod": "SELECT DISTINCT bolum_id, maas\nFROM (",
+          "md": "**Dış sorgu:** pencere sonucuna koşul koymak için alt sorgu; DISTINCT aynı düzeyi paylaşanları tekilleştirir."
+        },
+        {
+          "kod": "    SELECT bolum_id, maas,\n           DENSE_RANK() OVER (PARTITION BY bolum_id ORDER BY maas DESC) AS duzey\n    FROM calisan\n)",
+          "md": "**Düzey:** her bölümde farklı maaşlar 1, 2, 3 diye numaralanır."
+        },
+        {
+          "kod": "WHERE duzey = 2\nORDER BY bolum_id",
+          "md": "**İkinci düzey:** ikinci farklı maaşı olmayan bölümlerde satır oluşmaz."
+        }
+      ]
+    },
+    {
+      "key": "e4-cerceve-esit-gun",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan'ın satis(id, gun, tutar) tablosunda aynı güne birden çok satış düşebiliyor. Her satış satırı için, satırlar gün ve id sırasıyla dizildiğinde o satıra kadar olan birikimli toplamı satır satır görmek istiyor. Aynı günün satırları aynı birikimi paylaşmamalı. Hangi ifade doğrudur?",
+      "vurgu": [
+        "satır satır",
+        "aynı birikimi paylaşmamalı"
+      ],
+      "choices": [
+        "ORDER BY gun, id ve ROWS UNBOUNDED PRECEDING çerçevesi",
+        "Yalnızca ORDER BY gun ile sırala ve varsayılan çerçeveyi kullan",
+        "PARTITION BY gun ile bölümle, içeride ORDER BY id kullan",
+        "ORDER BY gun, id ile sırala ve ROWS BETWEEN 1 PRECEDING AND CURRENT ROW kullan"
+      ],
+      "why": [
+        "Varsayılan çerçeve aynı gündeki satırları birlikte toplar, eşit günlerde satırlar aynı birikimi alır",
+        "Her gün ayrı bölüm olur, birikim günler arasında taşınmaz",
+        "Yalnızca mevcut ve önceki satırı toplar, birikim olmaz"
+      ],
+      "steps": [
+        "Gün ve kimliğe göre sırala",
+        "Çerçeveyi ROWS ile satır tabanlı yap",
+        "Çerçeve ilk satırdan mevcut satıra uzansın"
+      ],
+      "complexity": "O(n log n)",
+      "hint": "Varsayılan çerçeve eşit sıralama değerlerini tek grup sayar.",
+      "code": [
+        {
+          "kod": "SELECT id, gun, tutar,",
+          "md": "**Alanlar:** satırın kendi bilgileri korunur."
+        },
+        {
+          "kod": "       SUM(tutar) OVER (\n           ORDER BY gun, id\n           ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS birikim",
+          "md": "**Birikim:** ROWS çerçevesi satır satır ilerler; kimlik ikinci ölçüt olduğundan aynı günün satırları ayrı toplam alır."
+        },
+        {
+          "kod": "FROM satis\nORDER BY gun, id",
+          "md": "**Kaynak ve sıra:** satırlar gün ve kimlik sırasıyla gelir."
+        }
+      ]
+    },
+    {
+      "key": "e4-aylik-aktif",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit'in giris(kullanici, gun) tablosunda gun YYYY-AA-GG biçiminde metin ve bir kullanıcı ayda birçok kez giriş yapabilir. Her ay kaç farklı kullanıcının giriş yaptığını bulmak istiyor. Hangi sorgu doğrudur?",
+      "vurgu": [
+        "kaç farklı kullanıcının"
+      ],
+      "choices": [
+        "Aya göre grupla, COUNT(DISTINCT kullanici) hesapla",
+        "strftime('%Y-%m', gun) ile aya göre grupla, COUNT(kullanici) hesapla",
+        "Güne göre grupla, her gün için COUNT(DISTINCT kullanici) hesapla",
+        "Kullanıcıya göre grupla, kullanıcı başına farklı ay sayısını hesapla"
+      ],
+      "why": [
+        "Aynı kullanıcının her girişi ayrı sayılır ve sayı şişer",
+        "Gün başına sonuç verir, aylık özet üretmez",
+        "Kullanıcı başına kaç ay aktif olduğunu verir, ay başına kaç kullanıcı olduğunu değil"
+      ],
+      "steps": [
+        "Tarihten yıl-ay kısmını çıkar",
+        "Aya göre grupla",
+        "Her grupta kullanıcıları tekilleştirerek say"
+      ],
+      "complexity": "O(n)",
+      "hint": "Aylık aktif kullanıcı, aya göre gruplanmış farklı kullanıcı sayısıdır.",
+      "code": [
+        {
+          "kod": "SELECT strftime('%Y-%m', gun) AS ay,",
+          "md": "**Ay anahtarı:** tarihten yıl-ay kısmı alınır."
+        },
+        {
+          "kod": "       COUNT(DISTINCT kullanici) AS aktif",
+          "md": "**Sayım:** aynı kullanıcı ayda bir kez sayılır."
+        },
+        {
+          "kod": "FROM giris\nGROUP BY ay\nORDER BY ay",
+          "md": "**Gruplama:** her ay tek satır oluşturur."
+        }
+      ],
+      "devam": "e4-aylik-degisim-yuzde"
+    },
+    {
+      "key": "e4-aylik-degisim-yuzde",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Önceki soruda aylık aktif kullanıcı sayısını bulduk. Mustafa Enes şimdi her ayın aktif kullanıcı sayısının bir önceki aya göre yüzde değişimini (bir ondalık) istiyor; ilk ayda değişim boş kalmalı ve önceki ay 0 olursa sorgu hata vermemeli. Sorguyu nasıl kurarsın?",
+      "vurgu": [
+        "yüzde değişimini",
+        "hata vermemeli"
+      ],
+      "beklenen": "Önce CTE ile aylık farklı kullanıcı sayısını hesapla. Sonra LAG(n) OVER (ORDER BY ay) ile önceki ayın sayısını getir ve ROUND(100.0 * (n - önceki) / NULLIF(önceki, 0), 1) yaz. İlk ayda LAG NULL olduğundan değişim NULL kalır; NULLIF sıfıra bölmeyi NULL'a çevirerek hatayı önler.",
+      "steps": [
+        "Aylık aktif sayıyı CTE'de hesapla",
+        "LAG ile önceki ayın sayısını getir",
+        "Farkı önceki aya böl, 100.0 ile çarp",
+        "NULLIF ile sıfıra bölmeyi koru"
+      ],
+      "complexity": "O(n log n)",
+      "code": [
+        {
+          "kod": "WITH aylik AS (\n    SELECT strftime('%Y-%m', gun) AS ay, COUNT(DISTINCT kullanici) AS n\n    FROM giris\n    GROUP BY ay\n)",
+          "md": "**Aylık sayı:** her ayın farklı kullanıcı sayısı bir kez hesaplanır."
+        },
+        {
+          "kod": "SELECT ay, n,\n       ROUND(100.0 * (n - LAG(n) OVER (ORDER BY ay))",
+          "md": "**Fark:** mevcut ay eksi önceki ay; 100.0 ile çarpmak bölmeyi ondalık yapar."
+        },
+        {
+          "kod": "              / NULLIF(LAG(n) OVER (ORDER BY ay), 0), 1) AS degisim\nFROM aylik\nORDER BY ay",
+          "md": "**Koruma:** NULLIF sıfıra bölmeyi NULL'a çevirir; ilk ayda LAG zaten NULL olduğundan değişim boş kalır."
+        }
+      ]
+    },
+    {
+      "key": "e4-tarih-cakisma",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Ali Kemal'ın rezervasyon(id, oda, bas, bit) tablosunda bas giriş, bit çıkış tarihi (YYYY-AA-GG). Çıkış günü başka bir rezervasyonun giriş günüyle aynıysa çakışma sayılmıyor. Aynı odada tarihleri çakışan rezervasyon çiftlerini nasıl bulursun?",
+      "vurgu": [
+        "tarihleri çakışan",
+        "Çıkış günü"
+      ],
+      "beklenen": "Tabloyu kendisiyle aynı oda eşitliği ve a.id < b.id koşuluyla birleştir. Çakışma koşulu a.bas < b.bit AND b.bas < a.bit: iki aralığın her biri diğerinin bitişinden önce başlamalı. Sıkı küçüktür kullanıldığından çıkış günü ile giriş günü aynı olan rezervasyonlar çakışmaz. a.id < b.id çiftlerin iki yönde tekrarını önler.",
+      "steps": [
+        "Aynı oda için tabloyu kendisiyle birleştir",
+        "a.id < b.id ile çift tekrarını önle",
+        "İki aralığın birbirinin bitişinden önce başlamasını sına",
+        "Sıkı küçüktür kullan"
+      ],
+      "complexity": "O(n^2) oda içinde",
+      "code": [
+        {
+          "kod": "SELECT a.id AS birinci, b.id AS ikinci\nFROM rezervasyon a",
+          "md": "**Birinci rezervasyon:** çiftin ilk üyesi."
+        },
+        {
+          "kod": "JOIN rezervasyon b\n  ON b.oda = a.oda AND a.id < b.id",
+          "md": "**İkinci rezervasyon:** aynı odadan ve daha büyük kimlikli; her çift tek yönde gelir."
+        },
+        {
+          "kod": "WHERE a.bas < b.bit AND b.bas < a.bit\nORDER BY a.id, b.id",
+          "md": "**Çakışma:** her aralık diğerinin bitişinden önce başlıyorsa kesişirler; sıkı karşılaştırma uç uca değen aralıkları dışarıda bırakır."
+        }
+      ]
+    },
+    {
+      "key": "e4-fark-except",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Mustafa'ın kayitli(eposta) ve katilan(eposta) tabloları var. Etkinliğe kayıt olup katılmayanların e-postalarını, her e-posta en çok bir kez gelecek biçimde nasıl listelersin? İki farklı yol söyleyebilir misin?",
+      "vurgu": [
+        "kayıt olup katılmayanların",
+        "en çok bir kez"
+      ],
+      "beklenen": "Birinci yol küme farkı: SELECT eposta FROM kayitli EXCEPT SELECT eposta FROM katilan; EXCEPT sonucu zaten tekilleştirir. İkinci yol NOT EXISTS: kayitli satırı için katilan'da aynı e-posta yoksa seç ve DISTINCT ekle. NOT IN, katilan'da NULL e-posta varsa hiç satır döndürmeyeceği için güvenli değildir.",
+      "steps": [
+        "Küme farkı için EXCEPT kullan",
+        "Alternatif olarak NOT EXISTS yaz ve DISTINCT ekle",
+        "NOT IN'in NULL riskini hatırla"
+      ],
+      "complexity": "O(n log n)",
+      "code": [
+        {
+          "kod": "SELECT eposta\nFROM kayitli",
+          "md": "**Kayıtlılar:** aday kümesi."
+        },
+        {
+          "kod": "EXCEPT",
+          "md": "**Fark:** ikinci sorgudaki satırlar birinci sonuçtan çıkarılır ve sonuç tekilleştirilir."
+        },
+        {
+          "kod": "SELECT eposta\nFROM katilan",
+          "md": "**Katılanlar:** çıkarılacak küme."
+        }
+      ]
+    },
+    {
+      "key": "e4-teslim-suresi-farki",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan'ın siparis(id, siparis_gunu, teslim_gunu) tablosunda iki tarih YYYY-AA-GG biçiminde metin. Teslimi siparişten 3 günden fazla süren siparişleri listelemek istiyor. Hangi koşul doğrudur?",
+      "vurgu": [
+        "3 günden fazla"
+      ],
+      "choices": [
+        "JULIANDAY(teslim_gunu) - JULIANDAY(siparis_gunu) > 3",
+        "teslim_gunu - siparis_gunu > 3 yazıp tarihleri doğrudan çıkar",
+        "teslim_gunu > siparis_gunu olan siparişleri tut",
+        "LENGTH(teslim_gunu) - LENGTH(siparis_gunu) > 3 koşulunu kullan"
+      ],
+      "why": [
+        "Metinler sayıya yalnızca baştaki yıl kadar çevrilir, fark anlamsız küçük çıkar",
+        "Hemen her sipariş için doğrudur, süreyi ölçmez",
+        "Karakter sayılarını karşılaştırır, tarihle ilgisi yoktur"
+      ],
+      "steps": [
+        "Tarihleri gün sayısına çevir",
+        "Aradaki farkı günlük olarak hesapla",
+        "Farkı 3'ten büyük olanları seç"
+      ],
+      "complexity": "O(n)",
+      "hint": "Tarih metinleri çıkarılmaz; önce tarih fonksiyonuyla sayıya çevrilir.",
+      "code": [
+        {
+          "kod": "SELECT id\nFROM siparis",
+          "md": "**Kaynak:** koşulu sağlayan siparişlerin kimlikleri."
+        },
+        {
+          "kod": "WHERE JULIANDAY(teslim_gunu) - JULIANDAY(siparis_gunu) > 3",
+          "md": "**Gün farkı:** JULIANDAY tarihi ondalıklı gün sayısına çevirir, çıkarma gerçek süreyi verir."
+        },
+        {
+          "kod": "ORDER BY id",
+          "md": "**Sıra:** çıktıyı belirli yapar."
+        }
+      ]
+    },
+    {
+      "key": "e4-tum-urunu-alan",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan'ın urun(id) ve satin(musteri, urun_id) tablolarında satin her satın alma için bir satır tutuyor ve aynı müşteri aynı ürünü birden çok kez alabiliyor. Tüm ürünlerden en az birer kez almış müşterileri bulmak istiyor. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "Tüm ürünlerden en az birer kez"
+      ],
+      "choices": [
+        "Müşteriye göre grupla, farklı ürün sayısı toplam ürün sayısına eşit olanları tut",
+        "Müşteriye göre grupla, satın alma sayısı toplam ürün sayısına eşit olanları tut ve say",
+        "WHERE urun_id IN (SELECT id FROM urun) ile süz, müşterileri listele",
+        "Müşteriye göre grupla, farklı ürün sayısı 1'den büyük olanları tut, kalanı ele"
+      ],
+      "why": [
+        "Aynı ürünü tekrar alan müşteri de sayıyı tutturabilir",
+        "Koşul her satırda doğrudur, hiçbir müşteriyi elemez",
+        "Eşik ürün sayısına bağlanmamıştır, herhangi iki ürün yeter"
+      ],
+      "steps": [
+        "Müşteri başına farklı ürünleri say",
+        "Toplam ürün sayısını skaler alt sorguyla al",
+        "İkisi eşit olan müşterileri seç"
+      ],
+      "complexity": "O(n)",
+      "hint": "Hepsini içerme sorusu, farklı eleman sayısını toplam kümenin boyutuyla karşılaştırır.",
+      "code": [
+        {
+          "kod": "SELECT musteri\nFROM satin",
+          "md": "**Kaynak:** satın alma satırları."
+        },
+        {
+          "kod": "GROUP BY musteri",
+          "md": "**Gruplama:** müşteri başına tek grup."
+        },
+        {
+          "kod": "HAVING COUNT(DISTINCT urun_id) = (SELECT COUNT(*) FROM urun)\nORDER BY musteri",
+          "md": "**Hepsi koşulu:** farklı ürün sayısı katalogdaki tüm ürün sayısına ulaşmışsa müşteri hepsini almıştır."
+        }
+      ]
+    },
+    {
+      "key": "e4-eksik-sayilar-ozyinelemeli",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Sabit'ın kayit(id) tablosunda kimlikler 1'den en büyük kimliğe kadar uzanıyor ama bazı numaralar eksik. Eksik numaraları aralık olarak değil, tek tek satır halinde listelemek istiyor. Sorguyu nasıl kurarsın?",
+      "vurgu": [
+        "tek tek satır halinde"
+      ],
+      "beklenen": "Özyinelemeli CTE ile 1'den MAX(id) değerine kadar tüm sayıları üret. Sonra bu sayıları kayit tablosuna LEFT JOIN ile bağla ve kayit.id değeri NULL olanları seç; bunlar eksik numaralardır. Alternatif NOT EXISTS ile aynı süzgeç uygulanır.",
+      "steps": [
+        "Özyinelemeli CTE ile 1'den en büyük kimliğe kadar sayı üret",
+        "Sayıları kayıt tablosuna LEFT JOIN ile bağla",
+        "Eşleşmeyen, yani id'si NULL olanları seç"
+      ],
+      "complexity": "O(m + n)",
+      "code": [
+        {
+          "kod": "WITH RECURSIVE sayilar(n) AS (\n    SELECT 1",
+          "md": "**Başlangıç:** üretim 1'den başlar."
+        },
+        {
+          "kod": "    UNION ALL\n    SELECT n + 1 FROM sayilar WHERE n < (SELECT MAX(id) FROM kayit)\n)",
+          "md": "**Adım:** her turda bir artırılır ve en büyük kimliğe ulaşınca durur."
+        },
+        {
+          "kod": "SELECT s.n AS eksik\nFROM sayilar s",
+          "md": "**Aday:** üretilen her sayı eksik olabilir."
+        },
+        {
+          "kod": "LEFT JOIN kayit k ON k.id = s.n\nWHERE k.id IS NULL\nORDER BY s.n",
+          "md": "**Eksik olanlar:** tabloda karşılığı bulunmayan sayılar listelenir."
+        }
+      ]
+    },
+    {
+      "key": "e4-ortanca-maas",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes'in calisan(id, ad, maas) tablosunda ortanca (medyan) maaşı bulmak istiyor; satır sayısı çiftse ortanca, iki ortadaki maaşın ortalamasıdır. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "ortanca (medyan) maaşı",
+        "iki ortadaki maaşın ortalamasıdır"
+      ],
+      "choices": [
+        "Maaşları numarala, ortadaki bir ya da iki maaşın ortalamasını al",
+        "Tüm maaşların AVG(maas) ortalamasını hesapla, ortanca diye göster",
+        "Maaşa göre sırala, LIMIT 1 OFFSET (satır sayısı / 2) ile tek satır al",
+        "MAX(maas) ile MIN(maas) değerlerinin ortalamasını al, ortanca say"
+      ],
+      "why": [
+        "Uç değerlerden etkilenen ortalamayı verir, ortancayı değil",
+        "Çift sayıda satırda iki ortadaki satırdan yalnızca üstünü alır",
+        "Uç değerlerin ortasını verir, sıradaki ortayı değil"
+      ],
+      "steps": [
+        "Maaşları ROW_NUMBER ile sırala, COUNT(*) OVER () ile toplam satırı getir",
+        "Tek sayıda bir, çift sayıda iki ortadaki sıra numarasını bul",
+        "Bulunan maaşların ortalamasını al"
+      ],
+      "complexity": "O(n log n)",
+      "hint": "Ortadaki sıralar (n + 1) / 2 ve (n + 2) / 2 tamsayı bölmesiyle bulunur.",
+      "code": [
+        {
+          "kod": "SELECT AVG(maas) AS ortanca\nFROM (",
+          "md": "**Ortalama:** seçilen bir ya da iki maaşın ortalaması ortancayı verir."
+        },
+        {
+          "kod": "    SELECT maas,\n           ROW_NUMBER() OVER (ORDER BY maas) AS sira,\n           COUNT(*) OVER () AS n\n    FROM calisan\n)",
+          "md": "**Numaralama:** her maaşa sıra numarası ve toplam satır sayısı eklenir."
+        },
+        {
+          "kod": "WHERE sira IN ((n + 1) / 2, (n + 2) / 2)",
+          "md": "**Ortadakiler:** tek n'de iki ifade aynı sırayı, çift n'de iki ortadaki sırayı verir."
+        }
+      ]
+    },
+    {
+      "key": "e4-onek-aramasi-indeks",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal'in urun(ad) sütununda indeks var. Adı 'kal' ile başlayan ürünleri indeksten yararlanarak hızlı bulmak istiyor. Hangi yazım indeksi kullanmaya en elverişlidir?",
+      "vurgu": [
+        "indeksten yararlanarak",
+        "'kal' ile başlayan"
+      ],
+      "choices": [
+        "ad >= 'kal' AND ad < 'kam'",
+        "ad LIKE '%kal%' koşulunu yaz ve bırak",
+        "LOWER(ad) LIKE 'kal%' koşulunu yaz",
+        "SUBSTR(ad, 1, 3) = 'kal' koşulunu yaz"
+      ],
+      "why": [
+        "Baştaki joker sıralı yapıda bir başlangıç noktası bırakmaz, tablo taranır",
+        "Sütuna uygulanan fonksiyon indeksin sırasını kullanılamaz kılar",
+        "Her satırda fonksiyon hesaplanır, indeksteki sıra işe yaramaz"
+      ],
+      "steps": [
+        "Öneki alt ve üst sınırlı bir aralığa çevir",
+        "Sütunu çıplak bırak",
+        "Üst sınırı önekten bir büyük bir değer yap ve dışlayıcı karşılaştır"
+      ],
+      "complexity": "O(log n + k)",
+      "hint": "Önek araması, sütun çıplakken aralık aramasına dönüşür.",
+      "code": [
+        {
+          "kod": "CREATE INDEX idx_urun_ad ON urun(ad);",
+          "md": "**İndeks:** adlar sıralı bir ağaçta tutulur."
+        },
+        {
+          "kod": "SELECT ad\nFROM urun",
+          "md": "**Kaynak:** eşleşen ürünlerin adları."
+        },
+        {
+          "kod": "WHERE ad >= 'kal' AND ad < 'kam'\nORDER BY ad",
+          "md": "**Aralık:** 'kal' ile başlayan tüm adlar bu iki sınır arasındadır; çıplak sütun üzerinde indeks aralık araması yapar."
+        }
+      ]
+    },
+    {
+      "key": "e4-en-uzun-bosluk",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Mustafa'ın giris(kullanici, gun) tablosunda aynı kullanıcı aynı gün birden çok kez yazılmış olabilir. Her kullanıcının art arda iki farklı giriş günü arasındaki en uzun boşluğu (gün) bulmak istiyor. Sorguyu nasıl kurarsın?",
+      "vurgu": [
+        "en uzun boşluğu",
+        "art arda iki farklı giriş günü"
+      ],
+      "beklenen": "Önce günleri kullanıcı başına tekilleştir. Sonra LAG(gun) OVER (PARTITION BY kullanici ORDER BY gun) ile her günün önceki giriş gününü getir. Boşluk, JULIANDAY(gun) - JULIANDAY(önceki) farkıdır; ilk günde önceki NULL olduğundan elenir. En dışta kullanıcıya göre grupla ve MAX ile en uzun boşluğu al.",
+      "steps": [
+        "Kullanıcı başına günleri tekilleştir",
+        "LAG ile önceki giriş gününü getir",
+        "İki gün arasındaki farkı hesapla, ilk satırı ele",
+        "Kullanıcı başına MAX al"
+      ],
+      "complexity": "O(n log n)",
+      "code": [
+        {
+          "kod": "SELECT kullanici,\n       MAX(CAST(JULIANDAY(gun) - JULIANDAY(onceki) AS INTEGER)) AS bosluk\nFROM (",
+          "md": "**En uzun boşluk:** her çiftin gün farkı hesaplanır, kullanıcı başına en büyüğü seçilir."
+        },
+        {
+          "kod": "    SELECT kullanici, gun,\n           LAG(gun) OVER (PARTITION BY kullanici ORDER BY gun) AS onceki\n    FROM (SELECT DISTINCT kullanici, gun FROM giris)\n)",
+          "md": "**Önceki gün:** tekilleştirilmiş günlerde her günün önündeki giriş günü yan sütuna taşınır."
+        },
+        {
+          "kod": "WHERE onceki IS NOT NULL\nGROUP BY kullanici\nORDER BY kullanici",
+          "md": "**İlk gün elenir:** ilk girişin önceki günü yoktur; kalan çiftler kullanıcıya göre gruplanır."
+        }
+      ]
+    },
+    {
+      "key": "e4-takma-ad-where-hatasi",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan'ın calisan(id, ad, bolum_id) tablosunda 2'den fazla çalışanı olan bölümleri bulmak için SELECT bolum_id, COUNT(*) AS n FROM calisan WHERE n > 2 GROUP BY bolum_id sorgusunu yazdı ve hata aldı. Doğru düzeltme hangisidir?",
+      "vurgu": [
+        "hata aldı"
+      ],
+      "choices": [
+        "Koşulu GROUP BY'dan sonra HAVING COUNT(*) > 2 diye yaz",
+        "WHERE n > 2 koşulunu ORDER BY n > 2 ile değiştir ve sorguyu çalıştır",
+        "GROUP BY kısmını kaldır ve WHERE n > 2 koşulunu aynen koru",
+        "n takma adını tırnak içine al ve koşulu olduğu gibi bırak"
+      ],
+      "why": [
+        "ORDER BY yalnızca sıralar, hiçbir satırı elemez",
+        "Toplama gruplamasız tüm tabloyu tek satıra indirir ve yine WHERE'de kullanılamaz",
+        "Tırnak takma adı metin sabitine çevirir ve koşul anlamsız olur"
+      ],
+      "steps": [
+        "WHERE gruplamadan önce çalışır, n henüz yoktur",
+        "Toplamaya dayalı süzgeç gruplamadan sonra çalışmalı",
+        "Koşulu HAVING'e taşı ve toplama ifadesini yaz"
+      ],
+      "complexity": "O(n)",
+      "hint": "Sorgunun mantıksal sırası: FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY.",
+      "code": [
+        {
+          "kod": "SELECT bolum_id, COUNT(*) AS n\nFROM calisan",
+          "md": "**Kaynak:** n takma adı SELECT aşamasında oluşur."
+        },
+        {
+          "kod": "GROUP BY bolum_id",
+          "md": "**Gruplama:** sayı grup oluştuktan sonra bilinir."
+        },
+        {
+          "kod": "HAVING COUNT(*) > 2\nORDER BY bolum_id",
+          "md": "**Grup süzgeci:** toplama ifadesi HAVING'de yazılır, WHERE'deki satır aşamasında henüz yoktur."
+        }
+      ]
+    },
+    {
+      "key": "e4-ikinci-siparis-30-gun",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Furkan'ın siparis(id, musteri_id, tarih) tablosunda ilk siparişinden sonraki 30 gün içinde ikinci siparişini veren müşterilerin sayısını bulması gerekiyor (tarih YYYY-AA-GG; aynı tarihte iki sipariş varsa kimliği küçük olan önce). Sorguyu nasıl kurarsın?",
+      "vurgu": [
+        "30 gün içinde ikinci siparişini",
+        "müşterilerin sayısını"
+      ],
+      "beklenen": "ROW_NUMBER() OVER (PARTITION BY musteri_id ORDER BY tarih, id) ile her müşterinin siparişlerini numaralandır (CTE). Sonra CTE'yi kendisiyle müşteri eşitliğiyle birleştir: bir tarafta sıra 1, diğerinde sıra 2. JULIANDAY farkı en çok 30 olanları say. İkinci siparişi olmayan müşteri birleşimde eşleşmez, kendiliğinden elenir.",
+      "steps": [
+        "Siparişleri müşteri başına tarih ve kimliğe göre numaralandır",
+        "CTE'yi kendisiyle birleştir: sıra 1 ve sıra 2",
+        "Tarih farkının 30 günü aşmadığını denetle",
+        "Müşterileri say"
+      ],
+      "complexity": "O(n log n)",
+      "code": [
+        {
+          "kod": "WITH s AS (\n    SELECT musteri_id, tarih,\n           ROW_NUMBER() OVER (PARTITION BY musteri_id ORDER BY tarih, id) AS sira\n    FROM siparis\n)",
+          "md": "**Numaralama:** her müşterinin siparişleri zaman sırasıyla 1, 2, 3 diye numaralanır."
+        },
+        {
+          "kod": "SELECT COUNT(*) AS musteri\nFROM s a\nJOIN s b ON b.musteri_id = a.musteri_id AND a.sira = 1 AND b.sira = 2",
+          "md": "**İlk ve ikinci:** her müşterinin birinci ve ikinci siparişi yan yana gelir; ikinci siparişi olmayanlar eşleşmez."
+        },
+        {
+          "kod": "WHERE JULIANDAY(b.tarih) - JULIANDAY(a.tarih) <= 30",
+          "md": "**Süre:** iki sipariş arasındaki gün farkı 30'u aşmıyorsa müşteri sayılır."
+        }
+      ]
+    }
+  ]
+}

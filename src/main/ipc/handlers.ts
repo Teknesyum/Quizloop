@@ -207,6 +207,7 @@ export function registerHandlers(ctx: Context): {
   )
   ipcMain.handle(CH.sessionKnown, (_e, id: unknown) => core.session.known(z.string().parse(id)))
   ipcMain.handle(CH.sessionReveal, (_e, id: unknown) => core.session.reveal(z.string().parse(id)))
+  ipcMain.handle(CH.sessionSolve, (_e, id: unknown) => core.session.solve(z.string().parse(id)))
   ipcMain.handle(CH.sessionAnswer, (_e, id: unknown, key: unknown) =>
     core.session.answer(z.string().parse(id), ChoiceKey.parse(key))
   )

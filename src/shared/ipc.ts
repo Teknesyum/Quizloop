@@ -240,6 +240,7 @@ export interface Settings {
   defaults: string[]
   goals: Record<string, GoalSetting>
   goalNotify: boolean
+  goalTimes: string[]
   theme: string
   order: Record<string, string[]>
   catalogs: CatalogSetting[]
@@ -397,6 +398,7 @@ export interface Reminder {
   at: number
   title: string
   body: string
+  moduleId?: string
 }
 
 export interface QuizloopApi {
@@ -404,6 +406,7 @@ export interface QuizloopApi {
   notify?: {
     ask(): Promise<boolean>
     plan(items: Reminder[]): Promise<void>
+    onTap(cb: (moduleId: string | null) => void): () => void
   }
   pathOf(file: File): string | null
   app: {
@@ -478,6 +481,7 @@ export interface QuizloopApi {
     ): Promise<{ sessionId: string; first: QuestionView | null; total: number }>
     known(sessionId: string): Promise<void>
     reveal(sessionId: string): Promise<AnswerResult | null>
+    solve(sessionId: string): Promise<AnswerResult>
     answer(sessionId: string, key: ChoiceKey): Promise<AnswerResult>
     grade(sessionId: string, selfAssess: SelfAssess, durationMs: number): Promise<GradeResult>
     flag(sessionId: string, note?: string): Promise<void>
@@ -545,6 +549,7 @@ export const CH = {
   sessionStart: 'session:start',
   sessionKnown: 'session:known',
   sessionReveal: 'session:reveal',
+  sessionSolve: 'session:solve',
   sessionAnswer: 'session:answer',
   sessionGrade: 'session:grade',
   sessionFlag: 'session:flag',

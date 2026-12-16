@@ -158,9 +158,17 @@ export async function createShell(): Promise<QuizloopApi> {
             id: n.id,
             title: n.title,
             body: n.body,
-            schedule: { at: new Date(n.at), allowWhileIdle: true }
+            schedule: { at: new Date(n.at), allowWhileIdle: true },
+            extra: { moduleId: n.moduleId ?? null }
           }))
         })
+      },
+      onTap: (cb) => {
+        const sub = LocalNotifications.addListener('localNotificationActionPerformed', (e) => {
+          const id = (e.notification.extra as { moduleId?: unknown } | undefined)?.moduleId
+          cb(typeof id === 'string' ? id : null)
+        })
+        return () => void sub.then((s) => s.remove())
       }
     },
     pathOf: () => null,

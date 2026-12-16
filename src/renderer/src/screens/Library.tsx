@@ -74,7 +74,7 @@ function ModuleCard({
           goal={m.goal}
         />
       </div>
-      <CardMeter total={m.questionCount} retired={m.retired} partial={m.partial} />
+      <CardMeter total={m.questionCount} retired={m.retired} />
       <footer className="ql-card-foot">
         <CardMenu label={t('library.more')}>
           <MenuItem onPick={() => go({ name: 'bank', moduleId: m.id })}>
@@ -102,6 +102,14 @@ function ModuleCard({
             onClick={() => go({ name: 'session', moduleId: m.id, chapter: null })}
           >
             {t('library.mixed')}
+          </button>
+          <button
+            type="button"
+            className="tk-btn tk-btn-ghost ql-btn-sm"
+            title={t('library.hyperHelp')}
+            onClick={() => go({ name: 'session', moduleId: m.id, chapter: null, hyper: true })}
+          >
+            {t('library.hyper')}
           </button>
           <button
             type="button"

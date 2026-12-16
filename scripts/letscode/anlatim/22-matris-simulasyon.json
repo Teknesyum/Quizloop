@@ -1,0 +1,240 @@
+[
+  {
+    "type": "text",
+    "md": "Matris ve simülasyon soruları yeni bir algoritmadan çok **dikkatli indeks yönetimi** ister: satır ve sütunu doğru gezmek, sınırları taşmadan daraltmak ve kuralları **aynı anda** uygulamak."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 1: Ne Zaman Aklına Gelmeli\n\nGirdi bir ızgara, tablo ya da tahta ise ve soru bir **gezinti düzeni** veya **kural tabanlı güncelleme** istiyorsa bu bölümdesin.\n\n- **\"Spiral sırayla\", \"zikzak\", \"köşegen boyunca\"**: sınır değişkenleriyle gezinti.\n- **\"90 derece döndür\", \"yerinde\"**: devrik (transpoze) + yansıtma.\n- **\"Satırlar ve sütunlar sıralı, hedefi ara\"**: köşeden başlayan **merdiven** araması.\n- **\"Her hücre komşularına göre aynı anda değişir\"**: eski durumu koruyarak **eş zamanlı** güncelleme.\n- **\"Robot komutları\", \"sağa dön, ileri git\"**: **yön dizisi** ve yön indeksi.\n- **\"10⁹ adım sonra durum ne\"**: durum **döngüye girer**; tekrarı yakala."
+  },
+  {
+    "type": "table",
+    "header": [
+      "Metindeki sinyal",
+      "Akla gelecek desen"
+    ],
+    "rows": [
+      [
+        "spiral / katman katman",
+        "ust, alt, sol, sag sınırlarını daralt"
+      ],
+      [
+        "döndür, ek alan yok",
+        "Devrik al, sonra her satırı ters çevir"
+      ],
+      [
+        "satır ve sütun ayrı ayrı sıralı",
+        "Sağ üst köşeden merdiven araması"
+      ],
+      [
+        "tüm matris tek sıra halinde sıralı",
+        "Düz indeksle ikili arama"
+      ],
+      [
+        "komşu sayısına göre yaşa/öl",
+        "Eski ve yeni durumu aynı hücrede bitlerle tut"
+      ],
+      [
+        "dön, ilerle, engel",
+        "YONLER dizisi + (d + 1) % 4"
+      ]
+    ],
+    "caption": "Sinyal ve desen eşleşmesi"
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 2: Temel Fikir\n\nMatris bir **koordinat sistemidir**: her hücre `(satır, sütun)`, her hareket bu çifte eklenen küçük bir fark.\n\n- Furkan sinema salonunda biletleri spiral sırayla kontrol ediyor: önce en üst sırayı soldan sağa yürür, sonra sağ duvardan aşağı iner, sonra en alt sırayı sağdan sola, sonra sol duvardan yukarı çıkar.\n- Her kenarı bitirince o kenarı **\"kapandı\"** diye işaretler: üst sınır bir aşağı, sağ sınır bir sola kayar. Sınırlar birbirini geçince salon biter.\n- Hareketler `(-1, 0)` yukarı, `(0, 1)` sağ, `(1, 0)` aşağı, `(0, -1)` sol gibi **yön dizisiyle** yazılır; dönmek, dizideki indeksi bir kaydırmaktır.\n- Simülasyonda altın kural: yeni durumu hesaplarken **eski durumu** okursun. Güncellenmiş hücreyi okumak kuralı bozar.\n- Dönüşümler (döndürme, yansıtma) birkaç basit işlemin **bileşimidir**; ezberlemek yerine küçük bir 3×3 örnekte dene."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 3: Adım Adım İz\n\n`[[1,2,3],[4,5,6],[7,8,9]]` matrisini spiral sırayla gezelim. Başlangıçta `ust=0, alt=2, sol=0, sag=2`."
+  },
+  {
+    "type": "table",
+    "header": [
+      "Adım",
+      "Kenar",
+      "Okunan",
+      "Sınırlar sonra",
+      "Karar"
+    ],
+    "rows": [
+      [
+        "1",
+        "Üst satır, soldan sağa",
+        "1, 2, 3",
+        "ust=1",
+        "Üst satır bitti, aşağı kay"
+      ],
+      [
+        "2",
+        "Sağ sütun, yukarıdan aşağı",
+        "6, 9",
+        "sag=1",
+        "Sağ sütun bitti, sola kay"
+      ],
+      [
+        "3",
+        "Alt satır, sağdan sola",
+        "8, 7",
+        "alt=1",
+        "ust <= alt olduğu için okundu"
+      ],
+      [
+        "4",
+        "Sol sütun, aşağıdan yukarı",
+        "4",
+        "sol=1",
+        "sol <= sag olduğu için okundu"
+      ],
+      [
+        "5",
+        "Üst satır (iç tur)",
+        "5",
+        "ust=2",
+        "Tek hücre kaldı, okundu"
+      ],
+      [
+        "6",
+        "Sağ sütun (iç tur)",
+        "boş",
+        "sag=0",
+        "ust > alt, aralık boş"
+      ],
+      [
+        "7",
+        "Kontrol",
+        "-",
+        "-",
+        "ust > alt ve sol > sag; döngü biter"
+      ]
+    ],
+    "caption": "Sonuç: 1, 2, 3, 6, 9, 8, 7, 4, 5"
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 4: Şablon Kod\n\nSınırları daraltarak katman katman gezinti; dikdörtgen matriste de çalışır.\n\n```python\ndef spiral(m):\n    if not m or not m[0]:\n        return []\n    ust, alt, sol, sag = 0, len(m) - 1, 0, len(m[0]) - 1\n    sonuc = []\n    while ust <= alt and sol <= sag:\n        for j in range(sol, sag + 1):\n            sonuc.append(m[ust][j])\n        ust += 1\n        for i in range(ust, alt + 1):\n            sonuc.append(m[i][sag])\n        sag -= 1\n        if ust <= alt:\n            for j in range(sag, sol - 1, -1):\n                sonuc.append(m[alt][j])\n            alt -= 1\n        if sol <= sag:\n            for i in range(alt, ust - 1, -1):\n                sonuc.append(m[i][sol])\n            sol += 1\n    return sonuc\n```\n\n- `if not m or not m[0]` → boş matris ya da boş satır; `m[0]` okumadan önce kontrol.\n- `ust, alt, sol, sag` → henüz okunmamış dikdörtgenin **kapalı** sınırları.\n- `while ust <= alt and sol <= sag` → okunmamış alan kaldıkça sür.\n- İlk iki `for` → üst satır ve sağ sütun; her birinden sonra ilgili sınır içeri kayar.\n- `if ust <= alt` → tek satır kaldıysa alt kenar zaten okundu; tekrar okumayı engeller.\n- `if sol <= sag` → tek sütun kaldıysa sol kenar zaten okundu; aynı koruma."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 5: Dönüşümler ve Matriste Arama\n\nDöndürme, yansıtma, köşegen gezintisi ve sıralı matriste arama aynı koordinat düşüncesinin varyantlarıdır.\n\n**Yerinde 90 derece döndürme (saat yönü)**\n\n- Sinyal: kare matris, \"ek matris kullanma\".\n- Fark: önce **devrik** (`m[i][j]` ↔ `m[j][i]`), sonra her satırı **ters** çevir. Saat yönünün tersi için önce satırları ters çevirip sonra devrik al.\n\n```python\ndef dondur(m):\n    n = len(m)\n    for i in range(n):\n        for j in range(i + 1, n):\n            m[i][j], m[j][i] = m[j][i], m[i][j]\n    for satir in m:\n        satir.reverse()\n```\n\n- `j` döngüsü `i + 1`'den başlar; aksi halde her çift iki kez yer değiştirir ve matris eski haline döner.\n- Ek alana izin varsa kısa yol: `[list(r) for r in zip(*m[::-1])]`.\n\n**Köşegenler**\n\n- Sinyal: \"köşegen boyunca\", \"zikzak\".\n- Fark: aynı ters köşegendeki hücrelerde `i + j`, aynı ana köşegendekilerde `i - j` **sabittir**; bu değeri anahtar yap.\n\n```python\nfrom collections import defaultdict\n\ndef kosegenler(m):\n    gruplar = defaultdict(list)\n    for i, satir in enumerate(m):\n        for j, x in enumerate(satir):\n            gruplar[i + j].append(x)\n    return [gruplar[k] for k in sorted(gruplar)]\n```\n\n- Zikzak sırası istenirse tek numaralı grupları ters çevir.\n\n**Sıralı matriste arama**\n\n- Satırlar ve sütunlar **ayrı ayrı** sıralıysa: **sağ üst** köşeden başla; değer büyükse sola, küçükse aşağı git. Her adım bir satır ya da sütunu eler.\n\n```python\ndef ara(m, hedef):\n    if not m or not m[0]:\n        return False\n    i, j = 0, len(m[0]) - 1\n    while i < len(m) and j >= 0:\n        if m[i][j] == hedef:\n            return True\n        if m[i][j] > hedef:\n            j -= 1\n        else:\n            i += 1\n    return False\n```\n\n- Matris **tek sıra halinde** sıralıysa (her satır bir öncekinin bitiminden büyük başlar): düz indeks `k` ↔ `(k // C, k % C)` ile ikili arama.\n\n```python\ndef duz_ara(m, hedef):\n    R, C = len(m), len(m[0])\n    sol, sag = 0, R * C - 1\n    while sol <= sag:\n        orta = (sol + sag) // 2\n        x = m[orta // C][orta % C]\n        if x == hedef:\n            return True\n        if x < hedef:\n            sol = orta + 1\n        else:\n            sag = orta - 1\n    return False\n```"
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 6: Simülasyon\n\nKurallar verilir, sen adım adım uygularsın. Zorluk, kuralları **eksiksiz** ve **doğru sırada** uygulamaktır.\n\n**Eş zamanlı güncelleme (hücresel kurallar)**\n\n- Sinyal: \"her hücrenin yeni durumu komşularının **şu anki** durumuna bağlı\", \"yerinde yap\".\n- Fark: yeni değeri ayrı bir matrise yazmak en kolayıdır; ek alan yoksa hücrenin **ikinci bitine** yaz, birinci bit eski değer olarak kalsın.\n\n```python\ndef hayat(t):\n    R, C = len(t), len(t[0])\n    for i in range(R):\n        for j in range(C):\n            canli = 0\n            for di in (-1, 0, 1):\n                for dj in (-1, 0, 1):\n                    if (di or dj) and 0 <= i + di < R and 0 <= j + dj < C:\n                        canli += t[i + di][j + dj] & 1\n            if canli == 3 or (t[i][j] & 1 and canli == 2):\n                t[i][j] |= 2\n    for i in range(R):\n        for j in range(C):\n            t[i][j] >>= 1\n```\n\n- `& 1` → komşunun **eski** değeri; ikinci bite yazılmış yeni değer okumayı bozmaz.\n- `>>= 1` → bütün hücreler hesaplandıktan sonra yeni değer birinci bite iner.\n- Aynı hile \"satırında ya da sütununda 0 olanları sıfırla\" sorusunda da kullanılır: işaretleri **ilk satır ve ilk sütunda** tutarsın.\n\n**Yön dizisiyle hareket**\n\n- Sinyal: robot, yılan, \"sağa/sola dön\", engeller.\n- Fark: yönü bir indeks olarak tut; sağa dönüş `+1`, sola dönüş `+3` (yani `-1`) mod 4. Engelleri **küme** olarak tut ki kontrol O(1) olsun.\n\n```python\nYONLER = [(-1, 0), (0, 1), (1, 0), (0, -1)]\n\ndef robot(komutlar, engeller):\n    x = y = d = 0\n    engel = set(map(tuple, engeller))\n    for k in komutlar:\n        if k == \"R\":\n            d = (d + 1) % 4\n        elif k == \"L\":\n            d = (d + 3) % 4\n        else:\n            dx, dy = YONLER[d]\n            if (x + dx, y + dy) not in engel:\n                x, y = x + dx, y + dy\n    return x, y\n```\n\n**Çok uzun simülasyon**\n\n- Sinyal: adım sayısı 10⁹ gibi; durum uzayı ise küçük.\n- Fark: her durumu ilk görüldüğü adımla sözlüğe yaz; tekrar görünce **periyodu** bul, kalan adımları periyoda göre kısalt.\n\n```python\ndef uzun_simulasyon(durum, adim, sonraki):\n    gorulen = {}\n    t = 0\n    while t < adim:\n        if durum in gorulen:\n            periyot = t - gorulen[durum]\n            kalan = (adim - t) % periyot\n            for _ in range(kalan):\n                durum = sonraki(durum)\n            return durum\n        gorulen[durum] = t\n        durum = sonraki(durum)\n        t += 1\n    return durum\n```"
+  },
+  {
+    "type": "text",
+    "md": "**Izgarada gezinti** (sinyal: \"en kısa yol\", \"kaç ada\", \"en yakın 0\", \"her hücreden en yakın\"): ızgara örtük bir graftır; komşular `YONLER` ile üretilir, sınır ve engel kontrolü her adımda yapılır.\n\n```python\nfrom collections import deque\n\ndef bfs(m, baslangiclar):\n    R, C = len(m), len(m[0])\n    uzak = [[-1] * C for _ in range(R)]\n    kuyruk = deque()\n    for x, y in baslangiclar:\n        uzak[x][y] = 0\n        kuyruk.append((x, y))\n    while kuyruk:\n        x, y = kuyruk.popleft()\n        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):\n            a, b = x + dx, y + dy\n            if 0 <= a < R and 0 <= b < C and m[a][b] != 1 and uzak[a][b] < 0:\n                uzak[a][b] = uzak[x][y] + 1\n                kuyruk.append((a, b))\n    return uzak\n```\n\n- **Çok kaynaklı BFS (genişlik öncelikli arama):** tüm kaynakları başta kuyruğa koy; tek geçişte her hücrenin en yakın kaynağa uzaklığı çıkar. \"Her hücreden en yakın 0\" ve \"çürüyen meyve\" bu kalıptır.\n- **Ters yayılma:** hedefler çoksa ya da \"hangi hücreler hedefe ulaşabilir\" soruluyorsa aramayı hedeflerden başlat.\n- **Ada sayma / sel doldurma:** tarama ile bulduğun hücreyi ziyaret edilmiş işaretle; her yeni işaretlenmemiş kara hücresinde sayaç bir artar. Derin ızgarada özyineleme yerine açık yığın kullan.\n- **Durum uzayı BFS:** durum yalnız konum değilse (anahtar maskesi, kalan hak, kırılan duvar sayısı) ziyaret dizisine ek boyut ekle: `gorulen[x][y][durum]`.\n- **Ağırlıklı ızgara** (hücre maliyeti farklıysa) BFS yetmez; öncelik kuyruğu (Dijkstra) kullan."
+  },
+  {
+    "type": "text",
+    "md": "**Izgara üzerinde dinamik programlama ve histogram:**\n\n- **Yol sayma / en ucuz yol** (yalnız sağa ve aşağıya): `d[i][j] = d[i-1][j] + d[i][j-1]` ya da `min(...) + m[i][j]`. Bir önceki satır yeter; belleği tek satıra indir.\n- **En büyük kare:** `d[i][j] = 1 + min(d[i-1][j], d[i][j-1], d[i-1][j-1])` hücre 1 ise; en büyük `d` kenar uzunluğudur.\n- **En büyük dikdörtgen:** her satırı alt kenar kabul edip sütun yüksekliklerini biriktir; satırın yüksekliklerine **histogramdaki en büyük dikdörtgen** uygula.\n\n```python\ndef histogram(h):\n    yigin = []\n    en_iyi = 0\n    h = h + [0]\n    for i, x in enumerate(h):\n        bas = i\n        while yigin and yigin[-1][1] >= x:\n            bas, y = yigin.pop()\n            en_iyi = max(en_iyi, y * (i - bas))\n        yigin.append((bas, x))\n    return en_iyi\n```\n\n- Yığın artan yükseklikte tutulur; bir çubuk, kendinden alçak bir çubuk gelince genişleyebileceği kadar sola uzanıp kapanır. Toplam O(R·C)."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 7: Karmaşıklık ve Karşılaştırma\n\n`R` satır, `C` sütun sayısı; kare matriste `n`."
+  },
+  {
+    "type": "table",
+    "header": [
+      "Yaklaşım",
+      "Zaman",
+      "Alan",
+      "Ne zaman"
+    ],
+    "rows": [
+      [
+        "Spiral / katman gezintisi",
+        "O(R·C)",
+        "O(1) ek",
+        "Her hücre bir kez, özel sıra"
+      ],
+      [
+        "Yerinde döndürme",
+        "O(n²)",
+        "O(1)",
+        "Kare matris, ek alan yok"
+      ],
+      [
+        "zip ile döndürme",
+        "O(R·C)",
+        "O(R·C)",
+        "Ek alan serbestse, kısa kod"
+      ],
+      [
+        "Merdiven araması",
+        "O(R + C)",
+        "O(1)",
+        "Satır ve sütun ayrı ayrı sıralı"
+      ],
+      [
+        "Düz indeksle ikili arama",
+        "O(log(R·C))",
+        "O(1)",
+        "Tüm matris tek sıra halinde sıralı"
+      ],
+      [
+        "Eş zamanlı güncelleme (bit hilesi)",
+        "O(R·C·8)",
+        "O(1)",
+        "Komşu kuralı, yerinde"
+      ],
+      [
+        "Döngü yakalamalı simülasyon",
+        "O(durum sayısı)",
+        "O(durum sayısı)",
+        "Adım sayısı çok büyük"
+      ]
+    ],
+    "caption": "Matris ve simülasyon desenleri"
+  },
+  {
+    "type": "text",
+    "md": "**Matris çarpımı ve üs alma** (sinyal: \"n. terim\", n ~10^18, doğrusal özyineleme, sabit sayıda geçmiş terim): geçişi bir **matrise** çevir, n kez uygulamak yerine matrisin üssünü **kare alarak** hesapla.\n\n```python\ndef carp(A, B, M):\n    n, k, m = len(A), len(B), len(B[0])\n    return [[sum(A[i][t] * B[t][j] for t in range(k)) % M for j in range(m)] for i in range(n)]\n\ndef us(A, n, M):\n    N = len(A)\n    sonuc = [[int(i == j) for j in range(N)] for i in range(N)]\n    while n:\n        if n & 1:\n            sonuc = carp(sonuc, A, M)\n        A = carp(A, A, M)\n        n >>= 1\n    return sonuc\n```\n\n- Fibonacci için durum `(F(n), F(n-1))`, geçiş matrisi `[[1, 1], [1, 0]]`; `n`. üs ilk sütunda terimleri verir.\n- Sabit terim ya da toplam da gerekiyorsa durum vektörüne **ek bir 1** koy; matris bir boyut büyür.\n- Karmaşıklık O(k³ log n); `k` küçük, `n` çok büyükse işe yarar. Her çarpımdan sonra mod al.\n- Aynı fikir graf üzerinde \"tam n adımlı yol sayısı\"nı verir: komşuluk matrisinin n. kuvveti."
+  },
+  {
+    "type": "text",
+    "md": "**Yerinde işaretleme ve bit gömme:** ekstra bellek yasaksa durumu **verinin kendisine** sakla.\n\n- **Sıfırlama:** ilk satır ve ilk sütunu sıfır bayrağı olarak kullan; kendi sıfır olup olmadığını iki ayrı değişkende tut, yoksa bayraklar birbirini bozar.\n- **Değerlerin aralığı küçükse:** yeni durumu eski değerin **yüksek bitlerine** yaz (`m[i][j] |= yeni << 1`), tüm hücreler işlenince `>> 1` ile aç. Eski değeri okurken `& 1` kullan.\n- **Dizide eksik / tekrar eden sayı:** `1..n` aralığındaysa `a[abs(x) - 1]`'i negatif yaparak ziyareti işaretle; sonra pozitif kalan konum eksik sayıdır.\n\n**Halka ve düzleştirme dönüşümleri:** döndürme, çevirme ya da yılan dolaşımı soruluyorsa hücreyi tek indekse indir.\n\n- `(i, j)` ↔ `i * C + j`; `k` kez sola döndürme dizide `(k % uzunluk)` kayma demektir.\n- Halka halka dolaşmada `kat` değişkeni 0'dan başlar; her katın üst, sağ, alt, sol kenarı sınır `kat` ve `R-1-kat` ile belirlenir. Tek satırlı / tek sütunlu katta kenarların çift sayılmasına dikkat et.\n- Yılan (zigzag) çaprazlarında `i + j` sabittir; çapraz numarası çift ya da tek olunca gezi yönü ters çevrilir."
+  },
+  {
+    "type": "text",
+    "md": "**Tahta denetimi ve sayaç:** (sinyal: \"geçerli mi\", \"çakışma var mı\", \"komşu sayısı\") her satır, sütun ve blok için **küme** ya da **bit maskesi** tut.\n\n```python\ndef gecerli(tahta):\n    satir = [set() for _ in range(9)]\n    sutun = [set() for _ in range(9)]\n    kutu = [set() for _ in range(9)]\n    for i in range(9):\n        for j in range(9):\n            x = tahta[i][j]\n            if x == \".\":\n                continue\n            k = i // 3 * 3 + j // 3\n            if x in satir[i] or x in sutun[j] or x in kutu[k]:\n                return False\n            satir[i].add(x)\n            sutun[j].add(x)\n            kutu[k].add(x)\n    return True\n```\n\n- Blok numarası `(i // b) * (N // b) + j // b` formülüyle bulunur.\n- Vezir yerleşimlerinde çapraz denetimi için `i + j` ve `i - j` değerlerini ayrı kümelerde tut; her sütun, `/` ve `\\` çaprazı bir bayrak olur.\n- Komşu sayacı: 8 yönün farklarını bir demete koy, sınır içindeki canlıları topla. Büyük ve seyrek tahtada tüm ızgara yerine **canlı hücrelerin sözlüğü** ya da kümesi üzerinde çalış."
+  },
+  {
+    "type": "text",
+    "md": "**Olay simülasyonu ve seyrek düzlem:**\n\n- **Zamanla ilerleyen olaylar** (çarpışma, kuyruk, görev zamanlama): olayları **min-yığında** `(zaman, tür, ...)` olarak tut; her adımda en erken olayı çıkar, sonuçta yeni olaylar ekle. Eşit zamanda hangi olayın önce geleceğini tuple sırası belirler, bunu soruya göre kur.\n- **Yığınla simülasyon:** aynı yönde giden öğeler birleşir ya da yok olur (asteroit, ardışık eşler); yeni gelen yığının tepesiyle karşılaştırılır, yok edilenler `while` ile çıkarılır.\n- **Işın taraması:** bir hücreden bir yönde engele kadar bak; her hücre için dört yönü ayrı ayrı gezmek yerine satır / sütun başına **tek geçişte** sayaç tutarak O(R·C) yap.\n- **Sonsuz düzlem:** koordinatlar sınırsızsa ızgara kurma; gezilen noktaları `dict` / `set` içinde sakla. Adım sayısı çoksa önce **yinelenen biçimi** (periyodu) bul ve kalan adımları doğrudan ekle."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 8: Sık Hatalar\n\nBu bölümdeki hatalar neredeyse hep **indeks** ve **sıra** hatasıdır; kodu 1×1, 1×n ve n×1 matriste kafanda çalıştır."
+  },
+  {
+    "type": "hint",
+    "md": "**Paylaşılan satır tuzağı.** `[[0] * C] * R` aynı satırı R kez gösterir; bir hücreyi değiştirmek bütün sütunu değiştirir. Doğrusu `[[0] * C for _ in range(R)]`."
+  },
+  {
+    "type": "hint",
+    "md": "**Spiralde çift okuma.** Tek satır ya da tek sütun kaldığında alt ve sol kenar kontrolleri (`if ust <= alt`, `if sol <= sag`) olmazsa aynı hücreler iki kez yazılır."
+  },
+  {
+    "type": "hint",
+    "md": "**R ile C'yi karıştırmak.** Kare olmayan matriste `len(m)` satır, `len(m[0])` sütun sayısıdır; düz indekste bölen **sütun** sayısıdır."
+  },
+  {
+    "type": "hint",
+    "md": "**Güncellenmiş hücreyi okumak.** Simülasyonda yeni değeri doğrudan yazarsan sıradaki hücre yanlış komşu sayar; ayrı matris ya da bit hilesi kullan."
+  },
+  {
+    "type": "hint",
+    "md": "**Komşu sınırı.** `0 <= i + di < R` kontrolünü atlamak Python'da hata vermeyebilir: `-1` indeksi sessizce **son** satırı okur ve yanlış sonuç üretir."
+  },
+  {
+    "type": "hint",
+    "md": "**Devrikte çift değişim.** İç döngü `j` için `0`'dan başlarsa her çift iki kez yer değiştirir; `i + 1`'den başlat."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 9: Mülakatta Nasıl Anlatırsın\n\nOtuz saniyelik kalıp: **koordinat → gezinti/kural → sınırlar → uç durum → maliyet**.\n\n- \"Matrisi satır-sütun koordinatı olarak düşünüyorum; hareketleri yön dizisiyle yazıyorum.\"\n- \"Okunmamış alanı dört sınırla tutup her kenardan sonra daraltıyorum\" ya da \"yeni durumu eski durumu bozmadan hesaplıyorum.\"\n- \"Tek satır, tek sütun ve boş matris durumlarını ayrıca kontrol ediyorum.\"\n- \"Her hücreye sabit sayıda dokunuyorum: O(R·C) zaman, ek alan O(1).\""
+  }
+]

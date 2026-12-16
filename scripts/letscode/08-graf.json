@@ -1,0 +1,463 @@
+{
+  "chapter": "Graflar: BFS, DFS, Topolojik Sıra",
+  "concept": "graf",
+  "tell": "Graf, düğümlerin ve onları bağlayan kenarların oluşturduğu bir ağdır. Ağaçtan farkı döngü olabilmesidir; bu yüzden her gezide **ziyaret edilenler kümesi** tutulur. Komşuluk listesi, çoğu mülakat grafı için doğru gösterimdir.\n\n- **BFS** katman katman ilerler; ağırlıksız grafta en kısa yolu (kenar sayısı) verir.\n- **DFS** bir yolun sonuna kadar iner; bağlı bileşen saymak ve döngü aramak için uygundur.\n- Komşuluk listesiyle gezinin maliyeti **O(V + E)** olur (V düğüm, E kenar).\n- **Topolojik sıra**, yönlü ve döngüsüz grafta bağımlılığı bozmayan dizilimdir; giriş derecesi sıfır olan düğümlerle başlanır.\n- Izgara (matris) da örtük bir graftır: hücreler düğüm, dört yön kenardır.\n- Ağırlıklı kenarlarda (negatif olmayan) BFS yetmez; öncelik kuyruğu gerekir.",
+  "questions": [
+    {
+      "key": "en-az-aktarma",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan'ın ilinde şehirler otobüs hatlarıyla bağlı; bir hat iki şehir arasında doğrudan gider. Serkan A şehrinden B şehrine en az sayıda otobüse binerek gitmek istiyor. Hatların uzunluğu ya da ücreti önemsiz. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "en az sayıda otobüse binerek"
+      ],
+      "choices": [
+        "A'dan BFS yaparım; B'ye ilk ulaştığım katman numarası biniş sayısıdır",
+        "A'dan DFS yapıp B'ye ilk ulaştığım yolu alırım; komşuları listedeki sırayla derine inerek denerim",
+        "Şehirleri sıralayıp tüm permütasyonları denerim ve A'dan B'ye giden en kısa dizilimi seçerim",
+        "Şehirleri alfabetik sıraya dizip A'dan B'ye doğru her adımda adı B'ye en yakın şehre giderim"
+      ],
+      "why": [
+        "DFS bulduğu ilk yolu verir; bu, en az binişli yol olmak zorunda değildir.",
+        "Permütasyonlar üssel sayıdadır ve gereksizdir; yol zaten komşuluktan gelir.",
+        "Alfabetik sıranın bağlantıyla ilgisi yoktur."
+      ],
+      "steps": [
+        "Komşuluk listesini kur",
+        "A'yı kuyruğa koy, uzaklığı 0 yap",
+        "Kuyruktan çıkan şehrin ziyaret edilmemiş komşularına uzaklık + 1 ver",
+        "B'ye varınca uzaklığı döndür; hiç varılmazsa -1"
+      ],
+      "complexity": "O(V + E) zaman, O(V) alan",
+      "hint": "Ziyaret edildi bilgisini kuyruğa koyarken işaretle; çıkarırken işaretlersen aynı şehir birden fazla girer.",
+      "code": [
+        {
+          "kod": "from collections import deque\n\ndef en_az_aktarma(hat, bas, hedef):\n    uzak = {bas: 0}\n    kuyruk = deque([bas])",
+          "md": "**Kurulum:** BFS kuyruğu ve başlangıçtan uzaklık tablosu hazırlanır; tablo aynı zamanda ziyaret işaretidir."
+        },
+        {
+          "kod": "    while kuyruk:\n        d = kuyruk.popleft()\n        if d == hedef:\n            return uzak[d]",
+          "md": "**Düğümü al:** Kuyruktan sıradaki durak alınır; hedefse uzaklığı hemen döner, çünkü BFS düğümlere artan uzaklık sırasıyla uğrar ve ilk bulunan en kısadır."
+        },
+        {
+          "kod": "        for k in hat[d]:\n            if k not in uzak:\n                uzak[k] = uzak[d] + 1\n                kuyruk.append(k)",
+          "md": "**Komşuları ekle:** Henüz görülmemiş komşunun uzaklığı bir fazla yazılır ve kuyruğa girer; her durak bir kez eklenir."
+        },
+        {
+          "kod": "    return -1",
+          "md": "**Ulaşılamadı:** Kuyruk bitti ama hedef görülmediyse yol yoktur."
+        }
+      ]
+    },
+    {
+      "key": "ziyaret-isareti",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa bir şehir grafını DFS ile gezen şu kodu yazdı, ama bazı graflarda sonsuza kadar çalışıyor:\n\n```python\ndef gez(hat, d, sonuc):\n    sonuc.append(d)\n    for k in hat[d]:\n        gez(hat, k, sonuc)\n```\n\nSorun ne ve doğru düzeltme nedir?",
+      "vurgu": [
+        "sonsuza kadar çalışıyor"
+      ],
+      "choices": [
+        "Graf döngülü olabilir; görülen düğümleri kümede tutup tekrar girmemeliyim",
+        "Özyineleme yerine açık bir yığın kullanıp düğümü çıkardıkça tüm komşularını yığına iterim",
+        "Her düğümün komşu listesini önceden sıralarım, böylece gezi aynı düğüme ikinci kez dönmez",
+        "Özyineleme derinliğine bir üst sınır koyarım; sınıra gelince o koldan geri dönerim"
+      ],
+      "why": [
+        "Yığınla da aynı düğümler tekrar tekrar eklenir; döngü yine sonsuza gider.",
+        "Sıralama döngüyü kırmaz; yalnızca sırayı değiştirir.",
+        "Sınır keyfidir; tekrarlı ziyaretlere ve yanlış sonuca yol açar."
+      ],
+      "steps": [
+        "Boş bir ziyaret kümesi kur",
+        "Düğüme girerken kümeye ekle",
+        "Komşusu kümede değilse özyinele",
+        "Sonda kümeyi döndür"
+      ],
+      "complexity": "O(V + E) zaman, O(V) alan",
+      "hint": "Ağaçta ebeveyne dönmek sorun olmaz; grafta olur. Kümeyi unutma.",
+      "code": [
+        {
+          "kod": "def gez(hat, d, gorulen=None):\n    if gorulen is None:\n        gorulen = set()",
+          "md": "**Ziyaret kümesi:** İlk çağrıda boş küme açılır; varsayılan değerin `None` olması çağrılar arası ortak liste hatasını önler."
+        },
+        {
+          "kod": "    gorulen.add(d)",
+          "md": "**Düğümü işaretle:** Düğüm özyinelemeye girmeden önce işaretlenir."
+        },
+        {
+          "kod": "    for k in hat[d]:\n        if k not in gorulen:\n            gez(hat, k, gorulen)",
+          "md": "**Komşulara in:** Yalnızca görülmemiş komşulara gidilir; işaret olmasaydı döngülü grafikte sonsuz özyineleme olurdu."
+        },
+        {
+          "kod": "    return gorulen",
+          "md": "**Sonuç:** Ulaşılabilen tüm düğümler döner."
+        }
+      ]
+    },
+    {
+      "key": "bfs-maliyeti",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal'in grafında V düğüm ve E kenar var; graf komşuluk listesiyle tutuluyor. Ali Kemal her düğümü bir kez kuyruğa koyup, çıkan düğümün tüm komşularına bakan bir BFS ile bütün grafı geziyor. Toplam zaman maliyeti nedir?",
+      "vurgu": [
+        "komşuluk listesiyle tutuluyor"
+      ],
+      "choices": [
+        "O(V + E); her düğüm bir kez çıkar, her kenara sabit sayıda bakılır",
+        "O(V · E); her düğüm çıkarılırken kenarların tamamı baştan sona taranır",
+        "O(V²); her düğüm için diğer tüm düğümlerle bağlantı olup olmadığı sorgulanır",
+        "O(E²); kenarlar ikişer ikişer eşleştirilip her çift için karşılaştırma yapılır"
+      ],
+      "why": [
+        "Liste kullanıldığı için her düğüm yalnızca kendi komşularına bakar, tüm kenarlara değil.",
+        "V² komşuluk matrisinde geçerlidir; listede bir düğümün komşu listesi kadar iş yapılır.",
+        "Kenar çiftlerini karşılaştıran hiçbir adım yoktur."
+      ],
+      "steps": [
+        "Her düğümü en fazla bir kez kuyruğa koy",
+        "Çıkarken komşu listesini bir kez tara",
+        "Düğüm başına iş + kenar başına iş = V + E"
+      ],
+      "complexity": "O(V + E) zaman, O(V) alan",
+      "hint": "Komşuluk matrisiyle aynı gezi O(V²) olur; gösterimi karmaşıklıkla birlikte düşün.",
+      "code": [
+        {
+          "kod": "from collections import deque\n\ndef bfs_gez(hat, bas):\n    gorulen = {bas}\n    kuyruk = deque([bas])\n    sira = []",
+          "md": "**Kurulum:** Kuyruk, görülenler kümesi ve ziyaret sırası listesi hazırlanır; başlangıç düğümü baştan işaretlenir."
+        },
+        {
+          "kod": "    while kuyruk:\n        d = kuyruk.popleft()\n        sira.append(d)",
+          "md": "**Düğümü al:** Kuyruğun başı alınır ve gezi sırasına yazılır."
+        },
+        {
+          "kod": "        for k in hat[d]:\n            if k not in gorulen:\n                gorulen.add(k)\n                kuyruk.append(k)",
+          "md": "**Komşuları ekle:** Görülmemiş komşular kuyruğa girerken işaretlenir; böylece aynı düğüm kuyruğa iki kez girmez ve her kenar bir kez işlenir."
+        },
+        {
+          "kod": "    return sira",
+          "md": "**Sonuç:** Gezi sırası döner; toplam süre O(düğüm + kenar)."
+        }
+      ]
+    },
+    {
+      "key": "ada-sayisi",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes'in haritası bir ızgara: '1' kara, '0' su. Yatay ya da dikey bitişik kara hücreleri aynı adayı oluşturuyor. Harita üzerindeki ada sayısını bulmak istiyor. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "dikey bitişik"
+      ],
+      "choices": [
+        "Izgarayı tararım; görülmemiş kara hücrede sayacı artırıp adayı DFS/BFS ile işaretlerim",
+        "Her kara hücreyi ayrı bir ada sayarım; bitişik hücreler olsa bile hücre sayısı cevaptır",
+        "Her satırdaki ardışık kara öbeklerini sayıp satır toplamlarını toplarım; alt satıra bakmam",
+        "Toplam kara hücre sayısını en büyük adanın hücre sayısına bölüp sonucu yukarı yuvarlarım"
+      ],
+      "why": [
+        "Bitişik hücreler aynı adaya aittir; bu yöntem adaları kat kat fazla sayar.",
+        "Dikey bitişiklik kaçırılır; aynı ada birden çok kez sayılır.",
+        "Adalar farklı boyutta olabilir; bu bölme ada sayısı vermez."
+      ],
+      "steps": [
+        "Izgarayı hücre hücre tara",
+        "Görülmemiş kara bulunca sayacı artır",
+        "O hücreden dört yönde yayılarak adanın tamamını işaretle",
+        "Tarama bitince sayacı döndür"
+      ],
+      "complexity": "O(satır · sütun) zaman ve alan",
+      "hint": "Izgara sınırlarını yayılırken kontrol et; negatif indeks Python'da sessizce yanlış hücreye gider.",
+      "code": [
+        {
+          "kod": "def ada_say(g):\n    satir = len(g)\n    sutun = len(g[0]) if g else 0\n    gorulen = set()\n    say = 0",
+          "md": "**Hazırlık:** Tablonun boyutları, görülen hücreler ve ada sayacı kurulur."
+        },
+        {
+          "kod": "    for i in range(satir):\n        for j in range(sutun):\n            if g[i][j] == \"1\" and (i, j) not in gorulen:",
+          "md": "**Her hücreye bak:** Tüm hücreler gezilir; henüz görülmemiş bir kara hücre yeni bir adanın başlangıcıdır."
+        },
+        {
+          "kod": "                say += 1\n                gorulen.add((i, j))\n                yigin = [(i, j)]",
+          "md": "**Yeni ada:** Sayaç artar, hücre işaretlenir ve gezi için açık bir yığın başlatılır."
+        },
+        {
+          "kod": "                while yigin:\n                    a, b = yigin.pop()\n                    for x, y in ((a + 1, b), (a - 1, b), (a, b + 1), (a, b - 1)):",
+          "md": "**Yığından dört yöne:** Yığındaki hücrenin dört komşusu denenir; özyineleme yerine yığın kullanıldığı için büyük adalarda çağrı yığını taşmaz."
+        },
+        {
+          "kod": "                        if 0 <= x < satir and 0 <= y < sutun and g[x][y] == \"1\" and (x, y) not in gorulen:\n                            gorulen.add((x, y))\n                            yigin.append((x, y))",
+          "md": "**Karayı genişlet:** Sınır içindeki, kara ve görülmemiş komşular işaretlenip yığına eklenir; ada tamamen yutulur."
+        },
+        {
+          "kod": "    return say",
+          "md": "**Sonuç:** Başlatılan her gezi bir adadır, toplam sayı döner."
+        }
+      ]
+    },
+    {
+      "key": "ders-sirasi",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan'ın okulunda n ders var ve bazı derslerin önkoşulu var: (a, b) çifti, b dersini almadan önce a dersini bitirmen gerektiği anlamına geliyor. Furkan önkoşulları bozmayan bir ders sırası çıkarmak istiyor. Hangi yaklaşım uygun?",
+      "vurgu": [
+        "önkoşulları bozmayan"
+      ],
+      "choices": [
+        "Derecesi sıfır dersleri kuyruğa alır, çıkanı sıraya yazıp bağlılarının derecesini azaltırım",
+        "Dersleri adlarına göre alfabetik sıralayıp o sırayla alırım; önkoşul çiftlerine hiç bakmam",
+        "En çok önkoşulu olan dersi sıranın başına koyar, önkoşul sayısına göre azalan sırayla dizerim",
+        "Her dersten DFS yapıp bulduğum en uzun zinciri ders sırası olarak alırım; kalan dersleri atlarım"
+      ],
+      "why": [
+        "Ad sırasının bağımlılıkla ilgisi yoktur.",
+        "Önkoşul sayısı değil, bağımlılığın yönü belirleyicidir; çok önkoşullu ders sona yakın olmalıdır.",
+        "Tek bir zincir tüm dersleri kapsamaz ve diğer dersleri atlar."
+      ],
+      "steps": [
+        "Her ders için giriş derecesini ve bağlı dersleri çıkar",
+        "Derecesi 0 olanları kuyruğa koy",
+        "Çıkan dersi sıraya yaz, bağlılarının derecesini bir azalt",
+        "Sıfıra inen dersi kuyruğa ekle"
+      ],
+      "complexity": "O(V + E) zaman, O(V + E) alan",
+      "hint": "Kuyruğun boşalması sıranın bittiği anlamına gelir; sıranın uzunluğunu da kontrol et.",
+      "code": [
+        {
+          "kod": "from collections import deque\n\ndef ders_sirasi(n, onkosul):",
+          "md": "**Fonksiyon:** Ön koşullu derslerin sıralanması topolojik sıralama problemidir."
+        },
+        {
+          "kod": "    komsu = [[] for _ in range(n)]\n    derece = [0] * n\n    for once, sonra in onkosul:\n        komsu[once].append(sonra)\n        derece[sonra] += 1",
+          "md": "**Grafı kur:** Her ön koşul bir kenardır; `derece` her dersin kaç ön koşulu olduğunu tutar."
+        },
+        {
+          "kod": "    kuyruk = deque(i for i in range(n) if derece[i] == 0)\n    sira = []",
+          "md": "**Hazır dersler:** Ön koşulu olmayan dersler kuyruğa girer, `sira` alınan dersleri tutar."
+        },
+        {
+          "kod": "    while kuyruk:\n        d = kuyruk.popleft()\n        sira.append(d)\n        for k in komsu[d]:\n            derece[k] -= 1\n            if derece[k] == 0:\n                kuyruk.append(k)",
+          "md": "**Dersi al, kilidi aç:** Alınan dersin bağlı olduğu derslerin derecesi bir azalır; derecesi sıfıra inenler artık alınabilir ve kuyruğa girer."
+        },
+        {
+          "kod": "    return sira",
+          "md": "**Sonuç:** Liste bütün dersleri içeriyorsa geçerli bir sıradır; döngü varsa bazı dersler listeye hiç girmez."
+        }
+      ],
+      "devam": "bitirilebilir"
+    },
+    {
+      "key": "bitirilebilir",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Az önce Furkan giriş derecesi sıfır olanları kuyruğa alan bir düzen kurdu. Ali Kemal bu düzeni başka bir müfredata uyguladı: kuyruk boşaldı ama sıraya yazılan ders sayısı toplam derslerden az çıktı. Ali Kemal bundan ne anlamalı?",
+      "vurgu": [
+        "sıraya yazılan ders sayısı toplam derslerden az"
+      ],
+      "choices": [
+        "Önkoşullar döngü oluşturuyor; kalan derslerin hepsini bitirmek mümkün değil",
+        "Kod hatalı; farklı bir başlangıç dersiyle kuyruğu yeniden kurup baştan denemeli",
+        "Eksik kalanlar önkoşulsuz derslerdir; sıranın sonuna eklenerek liste tamamlanabilir",
+        "Giriş derecesi sıfır ders kalmadıysa en küçük dereceli dersi seçip kuyruktan devam etmeli"
+      ],
+      "why": [
+        "Algoritma doğru çalışmıştır; kalan dersler birbirini beklemektedir.",
+        "Önkoşulsuz dersler en başta işlenmişti; kalanlar tam tersine önkoşul bağımlısıdır.",
+        "Kalan derslerin hiçbirinin dereceleri sıfırlanamaz; zorla başlamak önkoşulu bozar."
+      ],
+      "steps": [
+        "Topolojik sırayı kur",
+        "Sıranın uzunluğunu ders sayısıyla karşılaştır",
+        "Eşitse bitirilebilir, değilse döngü vardır"
+      ],
+      "complexity": "O(V + E) zaman, O(V + E) alan",
+      "hint": "Aynı sayaç hem sırayı hem de döngü kontrolünü verir; ayrı bir döngü araması gerekmez.",
+      "code": [
+        {
+          "kod": "from collections import deque\n\ndef bitirilebilir(n, onkosul):",
+          "md": "**Fonksiyon:** Tüm derslerin bitirilebilmesi, ön koşul grafında döngü olmaması demektir."
+        },
+        {
+          "kod": "    komsu = [[] for _ in range(n)]\n    derece = [0] * n\n    for once, sonra in onkosul:\n        komsu[once].append(sonra)\n        derece[sonra] += 1",
+          "md": "**Grafı kur:** Her ön koşul bir kenardır; `derece` her dersin kaç ön koşulu olduğunu tutar."
+        },
+        {
+          "kod": "    kuyruk = deque(i for i in range(n) if derece[i] == 0)\n    say = 0",
+          "md": "**Hazır dersler:** Ön koşulu olmayan dersler kuyruğa girer, `say` alınan ders sayısını tutar."
+        },
+        {
+          "kod": "    while kuyruk:\n        d = kuyruk.popleft()\n        say += 1\n        for k in komsu[d]:\n            derece[k] -= 1\n            if derece[k] == 0:\n                kuyruk.append(k)",
+          "md": "**Dersi al, kilidi aç:** Alınan dersin bağlı olduğu derslerin derecesi azalır, sıfıra inenler kuyruğa girer."
+        },
+        {
+          "kod": "    return say == n",
+          "md": "**Karar:** Alınan ders sayısı toplama eşitse döngü yoktur; döngüdeki dersler hiç sıfır dereceye inmediği için sayı eksik kalır."
+        }
+      ]
+    },
+    {
+      "key": "cok-kaynakli",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit'in bahçesi bir ızgara; birkaç hücrede musluk açık ve su her dakika dört komşu hücreye yayılıyor. Sabit bahçenin tamamı ıslanana kadar kaç dakika geçeceğini bulmak istiyor. Hangi yaklaşım verimli ve doğrudur?",
+      "vurgu": [
+        "birkaç hücrede musluk açık"
+      ],
+      "choices": [
+        "Tüm muslukları baştan kuyruğa koyup tek BFS yaparım; en geç ıslanan hücrenin dakikası cevaptır",
+        "Her musluk için ayrı bir BFS çalıştırır, hücre başına en küçük mesafeyi tabloda tutup en büyüğünü alırım",
+        "Yalnızca ilk musluktan BFS çalıştırır, öteki muslukları yok sayarak en uzak hücrenin dakikasını alırım",
+        "Her musluktan DFS yapıp ulaşım uzunluklarını karşılaştırır, hücre başına en kısasını dakika sayarım"
+      ],
+      "why": [
+        "Doğru sonuç verir ama musluk sayısı kadar tarama yapılır; tek BFS yeterlidir.",
+        "Diğer musluklar yok sayılır; bahçenin bir kısmı geç ıslanmış görünür.",
+        "DFS en kısa yolu garanti etmez; dakika hesabı yanlış çıkar."
+      ],
+      "steps": [
+        "Tüm kaynakları uzaklık 0 ile kuyruğa koy",
+        "Kuyruktan çıkan hücrenin ziyaret edilmemiş komşularına uzaklık + 1 ver",
+        "Kuyruk boşalınca en büyük uzaklığı al"
+      ],
+      "complexity": "O(satır · sütun) zaman ve alan",
+      "hint": "Başlangıç kümesini kuyruğa aynı anda koymak, görünmez bir süper kaynağa BFS yapmaya denktir.",
+      "code": [
+        {
+          "kod": "from collections import deque\n\ndef islanma(satir, sutun, kaynaklar):\n    uzak = {k: 0 for k in kaynaklar}\n    kuyruk = deque(kaynaklar)",
+          "md": "**Çok kaynaktan başla:** Tüm kaynaklar aynı anda uzaklık 0 ile kuyruğa girer; böylece her hücreye en yakın kaynaktan uzaklık hesaplanır."
+        },
+        {
+          "kod": "    while kuyruk:\n        a, b = kuyruk.popleft()\n        for x, y in ((a + 1, b), (a - 1, b), (a, b + 1), (a, b - 1)):",
+          "md": "**Hücreyi al:** Kuyruktan bir hücre alınır ve dört komşusuna bakılır."
+        },
+        {
+          "kod": "            if 0 <= x < satir and 0 <= y < sutun and (x, y) not in uzak:\n                uzak[(x, y)] = uzak[(a, b)] + 1\n                kuyruk.append((x, y))",
+          "md": "**Yayıl:** Sınır içindeki ve henüz görülmemiş komşu bir adım uzaklıkla işaretlenip kuyruğa girer; her hücre bir kez işlenir."
+        },
+        {
+          "kod": "    return max(uzak.values())",
+          "md": "**Sonuç:** En büyük uzaklık, yayılmanın tüm hücreleri kaplama süresidir."
+        }
+      ]
+    },
+    {
+      "key": "iki-takim",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa'nın sınıfında bazı öğrenci çiftleri birbiriyle kavgalı. Mustafa herkesi iki takıma bölmek istiyor; kavgalı hiçbir çift aynı takımda olmayacak. Sınıfta birbirinden bağımsız arkadaş grupları da var. Bunun mümkün olup olmadığını nasıl anlarsın?",
+      "vurgu": [
+        "birbirinden bağımsız arkadaş grupları"
+      ],
+      "choices": [
+        "Her grupta BFS/DFS ile komşuyu karşı renge boyarım; komşu aynı renkteyse imkânsızdır",
+        "Öğrenci sayısının çift olup olmadığına bakıp çiftse bölünebilir, tekse bölünemez derim",
+        "Kavga sayısını öğrenci sayısıyla karşılaştırırım; kavga daha azsa bölme mümkündür derim",
+        "Tek bir gruptan başlayıp onu boyarım, kalan öğrencileri rastgele iki takıma dağıtırım"
+      ],
+      "why": [
+        "Çift sayı yeterli de gerekli de değildir; kavgaların yapısı belirler.",
+        "Az kenarlı bir tek döngü bile imkânsız yapabilir; kenar sayısı karar vermez.",
+        "Diğer gruplarda da çelişki çıkabilir; her grup sınanmalıdır."
+      ],
+      "steps": [
+        "Renksiz her öğrenci için yeni bir boyama başlat",
+        "Komşuları karşı renge boya",
+        "Komşu aynı renkteyse False dön",
+        "Tüm gruplar bitince True dön"
+      ],
+      "complexity": "O(V + E) zaman, O(V) alan",
+      "hint": "Tek uzunluklu döngü iki renkle boyanamaz; bağlantısız parçaları unutma.",
+      "code": [
+        {
+          "kod": "from collections import deque\n\ndef iki_takim(n, kavga):",
+          "md": "**Fonksiyon:** İki takıma bölünebilmek, kavga grafının iki renkle boyanabilmesidir."
+        },
+        {
+          "kod": "    komsu = [[] for _ in range(n)]\n    for a, b in kavga:\n        komsu[a].append(b)\n        komsu[b].append(a)",
+          "md": "**Grafı kur:** Kavgalar iki yönlü kenar olarak kaydedilir."
+        },
+        {
+          "kod": "    renk = {}\n    for bas in range(n):\n        if bas in renk:\n            continue\n        renk[bas] = 0\n        kuyruk = deque([bas])",
+          "md": "**Her bileşenden başla:** Graf bağlı olmayabilir; görülmemiş her kişi yeni bir bileşenin başlangıcıdır ve bir renk alır."
+        },
+        {
+          "kod": "        while kuyruk:\n            d = kuyruk.popleft()\n            for k in komsu[d]:\n                if k not in renk:\n                    renk[k] = 1 - renk[d]\n                    kuyruk.append(k)",
+          "md": "**BFS ile boya:** Komşu henüz renksizse karşı renk alır; kişiler sırayla kuyruğa girer."
+        },
+        {
+          "kod": "                elif renk[k] == renk[d]:\n                    return False\n    return True",
+          "md": "**Çelişki:** Komşu aynı renkteyse takımlar bölünemez, `False` döner; çelişki çıkmadıysa `True`."
+        }
+      ]
+    },
+    {
+      "key": "kelime-donusumu",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Serkan'ın kelime oyununda başlangıç kelimesinden hedef kelimeye giderken her adımda tek bir harf değiştirilebiliyor ve her ara kelime verilen sözlükte bulunmak zorunda. Hedefe en az kaç adımda varılır? Ana hattı anlat.",
+      "vurgu": [
+        "tek bir harf değiştirilebiliyor"
+      ],
+      "beklenen": "Kelimeler düğüm, tek harfle birbirine dönüşenler kenar olan bir graf düşünürüm. Başlangıçtan BFS yaparım; komşuları her konumda her harfi deneyip sözlük kümesinde arayarak üretirim; hedefe ulaşılan katman cevaptır.",
+      "steps": [
+        "Kelimeleri düğüm, tek harf farkını kenar say",
+        "Başlangıçtan BFS yap",
+        "Her konumda harfleri değiştirip sözlükte olanları komşu say",
+        "Kullanılan kelimeyi kümeden çıkar, hedefe varınca adım sayısını döndür"
+      ],
+      "complexity": "O(N · L · 26) zaman (N kelime, L uzunluk)",
+      "code": [
+        {
+          "kod": "from collections import deque\n\ndef adim(basla, hedef, sozluk):\n    kalan = set(sozluk)\n    kuyruk = deque([(basla, 1)])",
+          "md": "**Kurulum:** Sözlük kümeye alınır; kuyrukta kelime ve adım sayısı birlikte taşınır."
+        },
+        {
+          "kod": "    while kuyruk:\n        k, a = kuyruk.popleft()\n        if k == hedef:\n            return a",
+          "md": "**Kelimeyi al:** Hedefe ulaşıldıysa adım sayısı döner; BFS olduğu için ilk ulaşan en kısa dönüşümdür."
+        },
+        {
+          "kod": "        for i in range(len(k)):\n            for h in \"abcdefghijklmnopqrstuvwxyz\":\n                y = k[:i] + h + k[i + 1:]\n                if y in kalan:\n                    kalan.remove(y)\n                    kuyruk.append((y, a + 1))",
+          "md": "**Tek harf değiştir:** Her konumda her harf denenir; sözlükte kalan kelime kuyruğa girer ve kümeden silinir, böylece aynı kelime iki kez işlenmez."
+        },
+        {
+          "kod": "    return 0",
+          "md": "**Ulaşılamadı:** Hedefe yol yoksa 0 döner."
+        }
+      ]
+    },
+    {
+      "key": "en-ucuz-rota",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Ali Kemal'in kargo ağında her yolun negatif olmayan bir ücreti var. Merkez depodan her şehre ya da belirli bir şehre en ucuz rotayı bulmak istiyor. Sıradan BFS neden yetmez ve ne kullanırsın? Ana hattı anlat.",
+      "vurgu": [
+        "negatif olmayan bir ücreti"
+      ],
+      "beklenen": "Dijkstra: öncelik kuyruğunda (toplam ücret, şehir) tutarım; en ucuz şehri çıkarırım, eskimiş girdileri atlarım, komşuların ücretini iyileştirebiliyorsam kuyruğa eklerim. BFS her kenarı aynı ağırlıkta saydığı için ücreti hesaba katamaz.",
+      "steps": [
+        "En ucuz toplam ücretle şehri çıkar",
+        "Eskimiş girdiyse atla",
+        "Komşular için yeni toplam ücreti hesapla",
+        "Daha ucuzsa kaydet ve kuyruğa ekle"
+      ],
+      "complexity": "O((V + E) log V) zaman",
+      "code": [
+        {
+          "kod": "import heapq\n\ndef en_ucuz(hat, bas, hedef):\n    en = {bas: 0}\n    yigin = [(0, bas)]",
+          "md": "**Kurulum:** En ucuz maliyet tablosu ve öncelik kuyruğu (yığın) hazırlanır; yığının en tepesi her zaman en ucuz yoldur."
+        },
+        {
+          "kod": "    while yigin:\n        m, d = heapq.heappop(yigin)\n        if d == hedef:\n            return m\n        if m > en.get(d, float(\"inf\")):\n            continue",
+          "md": "**En ucuzu al:** Hedefe ilk ulaşan en ucuz yoldur; kuyruğa eski, daha pahalı bir kayıt kalmış olabilir, bu yüzden güncel maliyetten büyük kayıt atlanır."
+        },
+        {
+          "kod": "        for k, w in hat.get(d, []):\n            y = m + w\n            if y < en.get(k, float(\"inf\")):\n                en[k] = y\n                heapq.heappush(yigin, (y, k))",
+          "md": "**Komşuları gevşet:** Yeni maliyet kayıtlı olandan ucuzsa tablo güncellenir ve komşu kuyruğa girer."
+        },
+        {
+          "kod": "    return -1",
+          "md": "**Ulaşılamadı:** Kuyruk bitti ama hedef bulunmadıysa yol yoktur."
+        }
+      ]
+    }
+  ]
+}

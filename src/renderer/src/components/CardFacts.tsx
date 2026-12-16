@@ -50,12 +50,10 @@ export function CardInfo({
 
 export function CardMeter({
   total,
-  retired,
-  partial
+  retired
 }: {
   total: number
   retired: number
-  partial: number
 }): React.JSX.Element {
   const percent = total ? Math.round((retired / total) * 100) : 0
   return (
@@ -64,7 +62,7 @@ export function CardMeter({
         <span className="tk-hint">
           {t('library.card.questions', { count: total })} · {t('goals.percent', { percent })}
         </span>
-        <span className="tk-hint">{t('library.card.split', { retired, partial })}</span>
+        <span className="tk-hint">{t('library.card.split', { retired })}</span>
       </p>
       <div
         className="ql-progress"

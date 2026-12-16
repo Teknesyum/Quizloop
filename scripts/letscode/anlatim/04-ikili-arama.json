@@ -1,0 +1,173 @@
+[
+  {
+    "type": "text",
+    "md": "İkili arama, aday aralığını her adımda **yarıya** indirir. Bunun için sıralı bir dizi şart değildir; aralık boyunca **önce hep yanlış, sonra hep doğru** olan bir koşul (monotonluk) yeter."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 1: Ne Zaman Aklına Gelmeli\n\nProblem metninde şu sinyalleri gördüğünde ikili aramayı düşün:\n\n- Girdi **sıralı** ve \"var mı\", \"kaçıncı sırada\", \"nereye eklenir\" soruluyor.\n- \"**İlk** ya da **son** konum\", \"**kaç kez** geçiyor\" ve dizi çok uzun.\n- Sıralı dizi bir noktadan **döndürülmüş**, ya da değerler önce artıp sonra azalıyor (**tepe**).\n- \"**O(log n)**\" isteniyor ya da n milyonlarca, sorgu çok.\n- Doğrudan dizi yok ama \"**en küçük** hız/kapasite **ki** iş yetişsin\", \"**en büyük** mesafe **ki** hepsi sığsın\" deniyor → **cevap uzayında arama**.\n- \"Bir sürüm bozuksa sonrakiler de bozuk\" gibi **eşik** davranışı.\n- Kök, kare gibi hesaplar **fonksiyonsuz** ve büyük sayılarla isteniyor."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 2: Temel Fikir\n\nAli Kemal sözlükte bir kelime ararken ilk sayfadan başlamaz; ortadan açar, kelime öncesindeyse **sağ yarıyı**, sonrasındaysa **sol yarıyı** tamamen unutur.\n\n- Her bakışta aday sayısı **yarıya** iner: 1 milyon kayıt yaklaşık **20** bakışta biter (2²⁰ ≈ 1 milyon).\n- Sıralılık şart değil; asıl şart **monotonluk**: \"bu konum için koşul doğru mu?\" sorusunun cevabı bir yerden sonra hep **doğru** kalmalı.\n- Böyle bir koşulda aradığın şey çoğu zaman bir **sınır**: koşulun **ilk doğru** olduğu yer ya da **son doğru** olduğu yer.\n- **Cevap uzayı:** dizi yoksa bile olası cevapları (1'den üst sınıra kadar) bir dizi gibi düşün; \"bu cevap **yeter mi**?\" sorusu monotonsa aynı yöntem çalışır."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 3: Adım Adım İz\n\nSıralı dizi `[3, 7, 11, 15, 19, 24, 30, 41]`, aranan **20** (dizide yok):\n\n- Her satırda aralığın ortasına bakılır ve yarısı atılır.\n- `sol > sag` olunca aralık boşalmıştır."
+  },
+  {
+    "type": "table",
+    "header": [
+      "Adım",
+      "sol",
+      "sag",
+      "orta (değer)",
+      "Karar"
+    ],
+    "rows": [
+      [
+        "1",
+        "0",
+        "7",
+        "3 (15)",
+        "15 < 20 → sol yarıyı at, sol = 4"
+      ],
+      [
+        "2",
+        "4",
+        "7",
+        "5 (24)",
+        "24 > 20 → sağ yarıyı at, sag = 4"
+      ],
+      [
+        "3",
+        "4",
+        "4",
+        "4 (19)",
+        "19 < 20 → sol = 5"
+      ],
+      [
+        "4",
+        "5",
+        "4",
+        "—",
+        "sol > sag → yok; sol = 5 aynı zamanda ekleme konumu"
+      ]
+    ],
+    "caption": "Döngü bittiğinde sol, hedeften büyük ya da eşit ilk elemanın konumunu gösterir."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 4: Şablon Kod\n\n**Klasik arama** (kapalı aralık `[sol, sag]`):\n\n```python\ndef ara(dizi, hedef):\n    sol, sag = 0, len(dizi) - 1\n    while sol <= sag:\n        orta = (sol + sag) // 2\n        if dizi[orta] == hedef:\n            return orta\n        if dizi[orta] < hedef:\n            sol = orta + 1\n        else:\n            sag = orta - 1\n    return -1\n```\n\n- `sag = len(dizi) - 1` → iki uç da **dahil**; aralık kapalı.\n- `while sol <= sag` → tek elemanlı aralık da denenmeli; `<` yazarsan son adayı **atlarsın**.\n- `orta = (sol + sag) // 2` → aşağı yuvarlanan orta. Taşma olan dillerde `sol + (sag - sol) // 2`.\n- `sol = orta + 1` / `sag = orta - 1` → orta zaten denendi, **dışarıda** bırakılır; aralık her turda küçülür.\n- `return -1` → aralık boşaldı, hedef yok.\n\n**Sınır arama** (ilk doğru): bütün varyantların anahtarı budur. Koşul `[sol, sag)` boyunca önce yanlış sonra doğruysa ilk doğruyu verir; hiç doğru yoksa `sag` döner.\n\n```python\ndef ilk_dogru(sol, sag, kosul):\n    while sol < sag:\n        orta = (sol + sag) // 2\n        if kosul(orta):\n            sag = orta\n        else:\n            sol = orta + 1\n    return sol\n```\n\n- `while sol < sag` → aralık **tek adaya** inince durur; cevap o aday.\n- `if kosul(orta): sag = orta` → orta **cevap olabilir**, atılmaz.\n- `else: sol = orta + 1` → orta kesin cevap değil, atılır.\n- `kosul = lambda i: dizi[i] >= h` → **ilk ≥ h** (ekleme konumu, ilk geçiş). `> h` → **ilk > h** (son geçişin bir sağı).\n- Python'da hazırları: `bisect.bisect_left` ve `bisect.bisect_right`. Bir değerin adedi: `bisect_right - bisect_left`.\n\n**Son doğru** (koşul önce doğru sonra yanlış): ortayı **yukarı** yuvarla, yoksa `sol = orta` adımı iki adaylı aralıkta **sonsuz döngü** yapar.\n\n```python\ndef son_dogru(sol, sag, kosul):\n    while sol < sag:\n        orta = (sol + sag + 1) // 2\n        if kosul(orta):\n            sol = orta\n        else:\n            sag = orta - 1\n    return sol\n```"
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 5: Bozulmuş Sıralar ve Özel Diziler\n\n**Döndürülmüş sıralı dizi.** Sinyal: \"sıralı dizi bir noktadan döndürülmüş\". Ortadan bölünce **yarılardan biri mutlaka sıralıdır**. Hedef o sıralı yarının aralığındaysa oraya, değilse öbür yarıya git:\n\n```python\ndef donmus_ara(a, hedef):\n    sol, sag = 0, len(a) - 1\n    while sol <= sag:\n        orta = (sol + sag) // 2\n        if a[orta] == hedef:\n            return orta\n        if a[sol] <= a[orta]:\n            if a[sol] <= hedef < a[orta]:\n                sag = orta - 1\n            else:\n                sol = orta + 1\n        else:\n            if a[orta] < hedef <= a[sag]:\n                sol = orta + 1\n            else:\n                sag = orta - 1\n    return -1\n```\n\n- **Tekrarlı değerler:** `a[sol] == a[orta] == a[sag]` olunca hangi yarının sıralı olduğu anlaşılmaz; iki ucu birer **daralt**. En kötü durum **O(n)** olur.\n\n```python\ndef donmus_var(a, hedef):\n    sol, sag = 0, len(a) - 1\n    while sol <= sag:\n        orta = (sol + sag) // 2\n        if a[orta] == hedef:\n            return True\n        if a[sol] == a[orta] == a[sag]:\n            sol, sag = sol + 1, sag - 1\n        elif a[sol] <= a[orta]:\n            if a[sol] <= hedef < a[orta]:\n                sag = orta - 1\n            else:\n                sol = orta + 1\n        else:\n            if a[orta] < hedef <= a[sag]:\n                sol = orta + 1\n            else:\n                sag = orta - 1\n    return False\n```\n\n**Döndürülmüş dizide en küçük.** Ortayı **sağ uçla** karşılaştır: orta büyükse dönüş noktası sağda, değilse orta dahil solda.\n\n```python\ndef donmus_min(a):\n    sol, sag = 0, len(a) - 1\n    while sol < sag:\n        orta = (sol + sag) // 2\n        if a[orta] > a[sag]:\n            sol = orta + 1\n        else:\n            sag = orta\n    return a[sol]\n```\n\n**Tepe noktası.** Sinyal: \"komşular eşit değil, bir tepe bul\". Yokuş yukarıysan (`a[orta] < a[orta + 1]`) sağda **mutlaka** bir tepe var; değilse orta dahil solda.\n\n```python\ndef tepe(a):\n    sol, sag = 0, len(a) - 1\n    while sol < sag:\n        orta = (sol + sag) // 2\n        if a[orta] < a[orta + 1]:\n            sol = orta + 1\n        else:\n            sag = orta\n    return sol\n```\n\n**Çiftler arasında tek kalan.** Sinyal: \"her değer iki kez, biri tek kez, sıralı\". Tek elemandan **önce** çiftler çift indeksten başlar, **sonra** bozulur. Ortayı çift indekse çek, eşine bak:\n\n```python\ndef tek_olan(a):\n    sol, sag = 0, len(a) - 1\n    while sol < sag:\n        orta = (sol + sag) // 2\n        if orta % 2:\n            orta -= 1\n        if a[orta] == a[orta + 1]:\n            sol = orta + 2\n        else:\n            sag = orta\n    return a[sol]\n```\n\n**Uzunluğu bilinmeyen dizi.** Önce sağ sınırı **ikiye katlayarak** hedefi aşan yeri bul (üstel arama), sonra o aralıkta klasik ara. Toplam yine **O(log n)**:\n\n```python\ndef akista_ara(oku, hedef):\n    sag = 1\n    while oku(sag) < hedef:\n        sag *= 2\n    sol = sag // 2\n    while sol <= sag:\n        orta = (sol + sag) // 2\n        deger = oku(orta)\n        if deger == hedef:\n            return orta\n        if deger < hedef:\n            sol = orta + 1\n        else:\n            sag = orta - 1\n    return -1\n```\n\n**Tamamen sıralı tablo.** Her satır artan ve satır başı bir öncekinin sonundan büyükse tablo **tek uzun dizidir**: `k` konumu `(k // sutun, k % sutun)` hücresidir.\n\n```python\ndef matriste_var(m, hedef):\n    if not m or not m[0]:\n        return False\n    sutun = len(m[0])\n    sol, sag = 0, len(m) * sutun - 1\n    while sol <= sag:\n        orta = (sol + sag) // 2\n        deger = m[orta // sutun][orta % sutun]\n        if deger == hedef:\n            return True\n        if deger < hedef:\n            sol = orta + 1\n        else:\n            sag = orta - 1\n    return False\n```\n\n**Diğer kısa kalıplar:**\n\n- **Zamana göre son değer:** artan zamanlar listesinde `bisect_right(zamanlar, t) - 1`; -1 ise o zamandan önce yazı yok.\n- **Dairesel sonraki:** hedeften kesin büyük ilk eleman `bisect_right`; sona taşarsa `% len(a)` ile başa dön.\n- **İlk bozuk sürüm:** `ilk_dogru(1, n + 1, bozuk_mu)`; bozuk olma durumu tam bir eşik.\n- **En yakın k eleman:** cevap k uzunluklu bir pencere; **pencerenin başlangıcını** `[0, n - k]` aralığında ara. Soldaki uç sağdakinden uzaksa pencere sağa kaymalı:\n\n```python\ndef en_yakin_k(a, k, x):\n    sol, sag = 0, len(a) - k\n    while sol < sag:\n        orta = (sol + sag) // 2\n        if x - a[orta] > a[orta + k] - x:\n            sol = orta + 1\n        else:\n            sag = orta\n    return a[sol:sol + k]\n```"
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 6: Cevap Uzayında Arama\n\nSinyal: \"**en küçük** X öyle ki iş yetişsin\" ya da \"**en büyük** X öyle ki kural bozulmasın\". Dizi yerine **olası cevapları** ara:\n\n- **1. Aralık:** cevabın alabileceği en küçük ve en büyük değer.\n- **2. Kontrol fonksiyonu:** \"bu X ile olur mu?\" sorusunu çoğu zaman **açgözlü tek geçişle** O(n)'de cevapla.\n- **3. Yön:** X büyüdükçe iş kolaylaşıyorsa **ilk doğru**, X büyüdükçe zorlaşıyorsa **son doğru** şablonu.\n- Maliyet: **O(n · log(aralık))**.\n\n**Hız ya da kapasite (en küçük yeterli).** Aralık `[1, en büyük yığın]`; kontrol: her yığın için gereken süre `ceil(p / k)`, yani `(p + k - 1) // k`:\n\n```python\ndef en_kucuk_hiz(yiginlar, saat):\n    def yetisir(k):\n        return sum((p + k - 1) // k for p in yiginlar) <= saat\n    sol, sag = 1, max(yiginlar)\n    while sol < sag:\n        orta = (sol + sag) // 2\n        if yetisir(orta):\n            sag = orta\n        else:\n            sol = orta + 1\n    return sol\n```\n\n**Sırayı bozmadan ardışık gruplara bölme (en büyük grubu en aza indir).** Gemi kapasitesi, kitapları öğrencilere dağıtma gibi. Alt sınır **en büyük eleman** (tek eleman bile sığmalı), üst sınır **toplam**. Kontrol: kapasite dolunca yeni grup aç, grup sayısı izin verileni aşmasın:\n\n```python\ndef parca_sayisi(dizi, kapasite):\n    parca, yuk = 1, 0\n    for x in dizi:\n        if yuk + x > kapasite:\n            parca += 1\n            yuk = 0\n        yuk += x\n    return parca\n\ndef en_kucuk_kapasite(dizi, gun):\n    sol, sag = max(dizi), sum(dizi)\n    while sol < sag:\n        orta = (sol + sag) // 2\n        if parca_sayisi(dizi, orta) <= gun:\n            sag = orta\n        else:\n            sol = orta + 1\n    return sol\n```\n\n- Tersi \"en küçük grubu **en büyük** yap\" türündedir (dilimleri paylaşırken en az tatlı parça en tatlı olsun): kontrol \"toplamı en az X olan **kaç grup** çıkıyor ≥ gereken mi\", şablon **son doğru**.\n\n**Aralarındaki en küçük mesafeyi en büyük yapmak.** Konumları sırala; kontrol: soldan açgözlü yerleştir, mesafe X'ten azsa atla. X büyüdükçe zorlaşır → **son doğru**, orta **yukarı** yuvarlanır:\n\n```python\ndef yerlesir(konumlar, k, mesafe):\n    adet, son = 1, konumlar[0]\n    for x in konumlar[1:]:\n        if x - son >= mesafe:\n            adet += 1\n            son = x\n    return adet >= k\n\ndef en_buyuk_mesafe(konumlar, k):\n    konumlar = sorted(konumlar)\n    sol, sag = 0, konumlar[-1] - konumlar[0]\n    while sol < sag:\n        orta = (sol + sag + 1) // 2\n        if yerlesir(konumlar, k, orta):\n            sol = orta\n        else:\n            sag = orta - 1\n    return sol\n```\n\n**Tamsayı karekök ve tam kare.** `son_dogru(0, x, lambda m: m * m <= x)`; tam kare için bulunanın karesi x mi diye bak. Kayan nokta yok, büyük sayıda da doğru.\n\n**Kayan noktada kök.** Tamsayı aralığı olmadığı için `while` yerine **sabit tur** dön (100 tur fazlasıyla yeter). x < 1 ise kök x'ten **büyüktür**; üst sınır `max(1, x)`:\n\n```python\ndef kok(x):\n    sol, sag = 0.0, max(1.0, x)\n    for _ in range(100):\n        orta = (sol + sag) / 2\n        if orta * orta < x:\n            sol = orta\n        else:\n            sag = orta\n    return sol\n```\n\n**Satır ve sütunu sıralı tabloda k'ıncı küçük.** Konum yerine **değer** üzerinde ara. Kontrol: \"≤ v olan kaç eleman var?\" sorusu sol alt köşeden **merdiven** yürüyüşüyle O(n):\n\n```python\ndef kucuk_esit_say(m, v):\n    n, i, j, say = len(m), len(m) - 1, 0, 0\n    while i >= 0 and j < n:\n        if m[i][j] <= v:\n            say += i + 1\n            j += 1\n        else:\n            i -= 1\n    return say\n\ndef k_inci_kucuk(m, k):\n    sol, sag = m[0][0], m[-1][-1]\n    while sol < sag:\n        orta = (sol + sag) // 2\n        if kucuk_esit_say(m, orta) >= k:\n            sag = orta\n        else:\n            sol = orta + 1\n    return sol\n```\n\n**İki sıralı listenin ortancası.** Kısa listede bir **bölme noktası** ara: sol parçalar toplamı yarıyı versin ve iki sol parçanın en büyüğü, iki sağ parçanın en küçüğünden büyük olmasın. Maliyet **O(log(min(m, n)))**:\n\n```python\ndef ortanca(a, b):\n    if len(a) > len(b):\n        a, b = b, a\n    m, n = len(a), len(b)\n    sol, sag, yari = 0, m, (m + n + 1) // 2\n    while sol <= sag:\n        i = (sol + sag) // 2\n        j = yari - i\n        a_sol = a[i - 1] if i > 0 else float(\"-inf\")\n        a_sag = a[i] if i < m else float(\"inf\")\n        b_sol = b[j - 1] if j > 0 else float(\"-inf\")\n        b_sag = b[j] if j < n else float(\"inf\")\n        if a_sol <= b_sag and b_sol <= a_sag:\n            if (m + n) % 2:\n                return max(a_sol, b_sol)\n            return (max(a_sol, b_sol) + min(a_sag, b_sag)) / 2\n        if a_sol > b_sag:\n            sag = i - 1\n        else:\n            sol = i + 1\n```"
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 7: Karmaşıklık ve Karşılaştırma\n\nArama yöntemleri yan yana:"
+  },
+  {
+    "type": "table",
+    "header": [
+      "Yaklaşım",
+      "Zaman",
+      "Ek alan",
+      "Ne zaman"
+    ],
+    "rows": [
+      [
+        "Doğrusal tarama",
+        "O(n)",
+        "O(1)",
+        "Sırasız dizi ya da tek sorgu"
+      ],
+      [
+        "Klasik ikili arama",
+        "O(log n)",
+        "O(1)",
+        "Sıralı dizi, eleman var mı"
+      ],
+      [
+        "Sınır arama (ilk/son doğru)",
+        "O(log n)",
+        "O(1)",
+        "İlk/son konum, adet, ekleme yeri"
+      ],
+      [
+        "Döndürülmüş dizide arama",
+        "O(log n); tekrarlıda kötü durum O(n)",
+        "O(1)",
+        "Sıralı dizi bir noktadan dönmüş"
+      ],
+      [
+        "Üstel + ikili arama",
+        "O(log n)",
+        "O(1)",
+        "Uzunluk bilinmiyor"
+      ],
+      [
+        "Cevap uzayında arama",
+        "O(n · log aralık)",
+        "O(1)",
+        "En küçük yeterli / en büyük uygun değer"
+      ],
+      [
+        "Değer üzerinde arama + sayma",
+        "O(n · log aralık)",
+        "O(1)",
+        "Sıralı tabloda k'ıncı küçük"
+      ],
+      [
+        "Bölme noktası arama",
+        "O(log min(m, n))",
+        "O(1)",
+        "İki sıralı listenin ortancası"
+      ],
+      [
+        "Birleştirip ortanca",
+        "O(m + n)",
+        "O(m + n)",
+        "Kısıt gevşekse, basit çözüm"
+      ]
+    ],
+    "caption": "log₂(1 000 000) ≈ 20: bir milyon kayıtta en fazla yaklaşık 20 karşılaştırma."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 8: Sık Hatalar\n\nİkili aramada hataların çoğu sınırlardadır:"
+  },
+  {
+    "type": "hint",
+    "md": "**Aralık türünü karıştırmak:** kapalı aralıkta (`sag = n - 1`) `while sol <= sag` ve `sag = orta - 1`; yarı açık aralıkta (`sag = n`) `while sol < sag` ve `sag = orta`. İkisini karıştırmak ya son adayı atlar ya da dizinin dışına taşar."
+  },
+  {
+    "type": "hint",
+    "md": "**Sonsuz döngü:** `sol = orta` adımı varsa ortayı **yukarı** yuvarla: `(sol + sag + 1) // 2`. Aşağı yuvarlarsan iki adaylı aralıkta orta hep `sol` olur ve aralık hiç küçülmez."
+  },
+  {
+    "type": "hint",
+    "md": "**Eşitlikte durmak:** ilk ya da son konum isteniyorsa eşitliği bulunca **dönme**; aralığı o yönde daraltmaya devam et. Eşleşmeyi bulup doğrusal yürümek kötü durumda **O(n)** olur."
+  },
+  {
+    "type": "hint",
+    "md": "**Taşma:** sabit genişlikli tamsayı kullanan dillerde `(sol + sag) / 2` taşabilir; `sol + (sag - sol) / 2` yaz. Kökte `orta * orta` da taşabilir; `orta <= x / orta` biçiminde karşılaştır."
+  },
+  {
+    "type": "hint",
+    "md": "**Cevap uzayının sınırları:** alt sınır gerçekten mümkün en küçük değer olmalı (kapasitede **en büyük eleman**, hızda **1**). Sınır yanlışsa kontrol fonksiyonu hiç doğru olmayabilir."
+  },
+  {
+    "type": "hint",
+    "md": "**Boş ve tek elemanlı dizi:** `len(dizi) - 1 = -1` iken döngü hiç dönmemeli; `a[orta + 1]` erişimi yapan varyantlarda `sol < sag` koşulu bu erişimi güvenli tutar."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 9: Mülakatta Nasıl Anlatırsın\n\n30 saniyelik ana hat kalıbı:\n\n- **Monotonluk:** \"Şu koşul önce hep yanlış, sonra hep doğru; ben ilk doğruyu arıyorum.\"\n- **Aralık:** \"Aday aralığım şu; aralığı kapalı ya da yarı açık tutuyorum.\"\n- **Adım:** \"Ortaya bakıp koşula göre bir yarıyı atıyorum; orta cevap olabiliyorsa onu atmıyorum.\"\n- **Maliyet:** \"**O(log n)** adım; cevap uzayındaysa her adımda O(n) kontrol, toplam **O(n log aralık)**.\"\n- **Kenarlar:** \"Boş dizi, hedef yok, hepsi eşit, iki adaylı aralıkta sonsuz döngü.\""
+  }
+]

@@ -1,0 +1,1079 @@
+{
+  "questions": [
+    {
+      "key": "e2-en-az-maliyet-yol",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan'ın robotu r satırlı, c sütunlu bir ızgaranın sol üst köşesinden sağ alt köşesine yalnızca sağa ya da aşağı hareket ediyor. Her hücreden geçmek belli bir ücret tutuyor. Toplam ücreti en az yapan yolun ücretini nasıl bulursun?",
+      "vurgu": [
+        "Her hücreden geçmek belli bir ücret"
+      ],
+      "choices": [
+        "dp[i][j] = ücret[i][j] + min(dp[i-1][j], dp[i][j-1]); ilk satır ve sütun birikimli toplam",
+        "Her hücrede komşu iki hücreden ücreti küçük olanı seçip ilerle, geri dönme, ücretleri topla",
+        "Tüm yolların sayısını bulup ücretlerin toplamını bu yol sayısına bölerim",
+        "Yalnızca ilk satırın ve son sütunun ücret toplamını alıp bunu cevap kabul et"
+      ],
+      "why": [
+        "Yerel olarak ucuz görünen komşu, ileride pahalı hücrelere götürebilir; bu seçim en iyi toplamı garanti etmez",
+        "Yolların sayısı ve bölüm, en ucuz yolun ücretini vermez",
+        "Bu tek yol diğerlerinden ucuz olmak zorunda değil; ızgaranın içi hiç hesaba katılmıyor"
+      ],
+      "steps": [
+        "Durumu hücre olarak tanımla",
+        "Bir hücreye yukarıdan ya da soldan gelinir; ucuz olanı seç",
+        "İlk satır ve sütunu birikimli toplamla başlat"
+      ],
+      "complexity": "O(r*c) zaman, O(r*c) alan",
+      "hint": "Yol sayarken toplama yaptık, burada min alıyoruz; geçiş aynı komşulara bakar.",
+      "code": [
+        {
+          "kod": "def en_az(g):\n    r, c = len(g), len(g[0])\n    dp = [[0] * c for _ in range(r)]\n    dp[0][0] = g[0][0]",
+          "md": "**Kurulum:** tablo ızgarayla aynı boyda; başlangıç hücresinin maliyeti kendi ücretidir."
+        },
+        {
+          "kod": "    for i in range(1, r):\n        dp[i][0] = dp[i - 1][0] + g[i][0]\n    for j in range(1, c):\n        dp[0][j] = dp[0][j - 1] + g[0][j]",
+          "md": "**Kenarlar:** ilk satır ve sütuna tek yönden gelinir, o yüzden değerler birikimli toplamdır."
+        },
+        {
+          "kod": "    for i in range(1, r):\n        for j in range(1, c):\n            dp[i][j] = g[i][j] + min(dp[i - 1][j], dp[i][j - 1])",
+          "md": "**Geçiş:** hücreye ucuz gelinen komşuyu seçer ve kendi ücretini ekler; komşular önceden hesaplı olduğundan sıra satır satırdır."
+        },
+        {
+          "kod": "    return dp[-1][-1]",
+          "md": "**Sonuç:** sağ alt köşe tüm yolların en ucuzunu tutar."
+        }
+      ],
+      "devam": "e2-ucgen-yol"
+    },
+    {
+      "key": "e2-ucgen-yol",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan'ın önünde satırları yukarıdan aşağı uzayan bir sayı üçgeni var: i. satırda i+1 sayı bulunuyor. Tepeden başlayıp her adımda hemen altındaki iki komşu sayıdan birine inerek tabana ulaşıyor. İzlediği sayıların toplamı en az olsun istiyor. Nasıl çözersin?",
+      "vurgu": [
+        "altındaki iki komşu sayıdan birine"
+      ],
+      "choices": [
+        "Tabandan yukarı ilerle; dp[j] = üçgen[i][j] + min(dp[j], dp[j+1]), cevap dp[0]",
+        "Her satırda en küçük sayıyı seçip hepsini topla, altındaki komşuluğa bakmadan sonucu yaz",
+        "Her satırı kendi içinde sıralayıp küçükten başlayarak ilk elemanları topla",
+        "Yalnızca en soldaki sayıları topla, çünkü hepsi tepeye en yakın yoldur"
+      ],
+      "why": [
+        "Seçilen sayılar altındaki komşuyla bağlantılı olmak zorunda; bağımsız satır seçimi geçerli bir yol vermez",
+        "Sıralama konumları bozar; yol komşuluk bilgisine dayanır",
+        "Tek bir sabit kenar yolu en ucuz olmayabilir"
+      ],
+      "steps": [
+        "Alt satırı başlangıç dizisi yap",
+        "Alttan üste her sayıya iki alt komşusunun küçüğünü ekle",
+        "Tepe değeri sonuçtur"
+      ],
+      "complexity": "O(n^2) zaman, O(n) alan",
+      "hint": "Yukarıdan inersen son satırda en küçüğü aramak gerekir; aşağıdan başlayınca cevap tek hücrede kalır.",
+      "code": [
+        {
+          "kod": "def ucgen(t):\n    dp = t[-1][:]",
+          "md": "**Taban:** son satırın kendi değerleri başlangıçtır; kopyalanır ki girdi bozulmasın."
+        },
+        {
+          "kod": "    for i in range(len(t) - 2, -1, -1):\n        for j in range(i + 1):",
+          "md": "**Yön:** alttan yukarı çıkılır; satır i'de i+1 sayı olduğundan j en fazla i'ye gider."
+        },
+        {
+          "kod": "            dp[j] = t[i][j] + min(dp[j], dp[j + 1])",
+          "md": "**Geçiş:** hücrenin iki alt komşusundan küçüğü eklenir; dp[j] aynı anda eski satırın değerini okuyup yenisini yazar."
+        },
+        {
+          "kod": "    return dp[0]",
+          "md": "**Sonuç:** tepeden başlayan en ucuz yol dp[0]'da toplanır."
+        }
+      ]
+    },
+    {
+      "key": "e2-dusen-yol",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit n x n bir sayı tablosunda ilk satırın herhangi bir sütunundan başlıyor. Her adımda bir alt satıra, aynı sütuna ya da yanındaki sütunlardan birine geçiyor ve son satıra kadar iniyor. Gezdiği sayıların toplamı en az olsun istiyor. Hangi yaklaşım doğru?",
+      "vurgu": [
+        "herhangi bir sütunundan"
+      ],
+      "choices": [
+        "dp[i][j] = a[i][j] + min(üst satırın j-1, j, j+1 hücreleri); cevap son satırın en küçüğü",
+        "Sol üst köşeden sağ alt köşeye yalnızca üst ve soldan gelen iki yönlü dp kurup köşeyi oku",
+        "Her satırda bir önceki sütuna en yakın küçük hücreyi seçerek aşağı inip topla",
+        "Yalnızca son satırın en küçük değerini alıp ona giden yolu hiç hesaplamam"
+      ],
+      "why": [
+        "Başlangıç ve bitiş serbest; köşelere bağlamak geçerli yolların çoğunu dışarıda bırakır",
+        "Yerel seçimler ileride ağır hücrelere götürebilir ve toplamı en aza indirmez",
+        "Son satıra giden yolun bedelini hiç saymıyor"
+      ],
+      "steps": [
+        "Üç komşudan gelinebilir",
+        "Sınır dışı sütunları atla",
+        "Son satırdaki en küçük toplam cevaptır"
+      ],
+      "complexity": "O(n^2) zaman, O(n) alan",
+      "hint": "Başlangıç serbest olduğundan ilk satır doğrudan taban değerdir.",
+      "code": [
+        {
+          "kod": "def dusen(a):\n    n = len(a)\n    dp = a[0][:]",
+          "md": "**Taban:** ilk satırın her sütunu başlangıç olabileceğinden dp kendi değerleriyle başlar."
+        },
+        {
+          "kod": "    for i in range(1, n):\n        yeni = [0] * n",
+          "md": "**Satır döngüsü:** her satır önceki satıra bağlı olduğundan yeni bir dizi kurulur; yerinde yazmak yan komşuyu bozardı."
+        },
+        {
+          "kod": "        for j in range(n):\n            yeni[j] = a[i][j] + min(dp[max(0, j - 1):j + 2])",
+          "md": "**Geçiş:** dilimler sınır dışı sütunları kendiliğinden eler; üç komşunun küçüğü eklenir."
+        },
+        {
+          "kod": "        dp = yeni\n    return min(dp)",
+          "md": "**Sonuç:** bitiş serbest olduğu için son satırın en küçüğü alınır."
+        }
+      ]
+    },
+    {
+      "key": "e2-sinirsiz-canta",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes'in çantası W kilo taşıyor. Dükkanda her eşyadan istediği kadar var; her eşyanın bir ağırlığı ve değeri bulunuyor. Çantaya sığacak toplam değeri en çok yapmak istiyor. Tek dizili dp ile nasıl ilerlersin?",
+      "vurgu": [
+        "istediği kadar"
+      ],
+      "choices": [
+        "Her eşya için w'yi soldan sağa tara: dp[w] = max(dp[w], dp[w-ağırlık] + değer)",
+        "Aynı güncellemeyi w'yi sağdan sola tarayarak yap ve her eşyayı kapasiteye tek kez ekle",
+        "Değer/ağırlık oranı en yüksek eşyayı kapasite bitene kadar al, kalan boşluğa bakma",
+        "Eşyaları ağırlığa göre sırala, yalnızca en hafif olandan kapasiteyi dolduracak kadar al"
+      ],
+      "why": [
+        "Bu tarama düzeni her eşyayı en fazla bir kez sayar, soruda ise böyle bir sınır yok",
+        "Oranı yüksek eşya kalan boşluğu kötü doldurabilir; bu seçim her zaman en iyisini vermez",
+        "Hafif eşya düşük değerli olabilir; değer hiç hesaba katılmıyor"
+      ],
+      "steps": [
+        "dp'yi kapasiteye göre kur",
+        "Güncellemeyi artan kapasite sırasında yap",
+        "dp[W] cevabı verir"
+      ],
+      "complexity": "O(n*W) zaman, O(W) alan",
+      "hint": "Tarama yönü, bir eşyanın aynı tur içinde tekrar kullanılıp kullanılamayacağını belirler.",
+      "code": [
+        {
+          "kod": "def sinirsiz(esya, W):\n    dp = [0] * (W + 1)",
+          "md": "**Tablo:** dp[w], w kilo kapasiteyle erişilen en yüksek değerdir; hiçbir eşya yokken hepsi 0."
+        },
+        {
+          "kod": "    for a, d in esya:\n        for w in range(a, W + 1):",
+          "md": "**Yön:** w artan sırayla gezilir; böylece dp[w-a] aynı eşyayı zaten içerebilir ve eşya tekrar seçilebilir."
+        },
+        {
+          "kod": "            dp[w] = max(dp[w], dp[w - a] + d)",
+          "md": "**Geçiş:** eşyayı bir kez daha almak ya da almamak arasında iyisini seçer."
+        },
+        {
+          "kod": "    return dp[W]",
+          "md": "**Sonuç:** kapasite tam dolmak zorunda olmadığından dp[W] en iyi değeri tutar."
+        }
+      ]
+    },
+    {
+      "key": "e2-hedef-isaretler",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal'in elinde negatif olmayan sayılardan oluşan bir liste var. Her sayının önüne + ya da - koyuyor ve toplamın T olmasını istiyor. Bunu sağlayan kaç farklı işaret dizilimi vardır?",
+      "vurgu": [
+        "+ ya da -"
+      ],
+      "choices": [
+        "Artı grubunun toplamı P = (toplam + T) / 2; tek ya da negatifse 0, değilse P toplamlı alt küme say",
+        "2^n işaretlemenin hepsini bellekleme olmadan üret, toplamlarını tek tek kontrol edip hedefe eşit olanları say",
+        "Sayıları sırala, ilk yarısına + ver, kalanına - ver ve toplamı hedefle kıyasla",
+        "Hedefi sayıların toplamına bölüp çıkan bölümü, işaret dizilimi sayısı olarak kabul et"
+      ],
+      "why": [
+        "n büyüdükçe işaretleme sayısı patlar; bellekleme ya da indirgeme olmadan çalışmaz",
+        "Tek bir sabit dizilim denenir, diğer olasılıklar sayılmaz",
+        "Bölüm işaret kombinasyonlarını saymaz ve sayıların değerlerini yok sayar"
+      ],
+      "steps": [
+        "İşaretleri iki gruba ayır",
+        "Gruplardan biri için hedef toplamı türet",
+        "Alt küme sayma dp'sini kullan"
+      ],
+      "complexity": "O(n*P) zaman, O(P) alan",
+      "hint": "Sıfırlar iki yönlü sayılır; dp doğal olarak ikiye katlar.",
+      "code": [
+        {
+          "kod": "def isaret(a, t):\n    s = sum(a)\n    if abs(t) > s or (s + t) % 2:\n        return 0",
+          "md": "**Ön eleme:** + grubu P ve - grubu N için P - N = T ve P + N = toplam; bu yüzden toplam + T çift olmalıdır."
+        },
+        {
+          "kod": "    p = (s + t) // 2\n    dp = [0] * (p + 1)\n    dp[0] = 1",
+          "md": "**Tablo:** dp[k], toplamı k olan alt küme sayısıdır; boş küme tek yoldur."
+        },
+        {
+          "kod": "    for x in a:\n        for k in range(p, x - 1, -1):\n            dp[k] += dp[k - x]",
+          "md": "**Geçiş:** her sayı en fazla bir kez kullanılabilir, o yüzden k büyükten küçüğe taranır."
+        },
+        {
+          "kod": "    return dp[p]",
+          "md": "**Sonuç:** toplamı P olan her alt küme tam bir işaretlemeye karşılık gelir."
+        }
+      ]
+    },
+    {
+      "key": "e2-son-tas",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa'nın elinde ağırlıkları belli taşlar var. Taşları iki yığına bölüyor ve yığınların ağırlık toplamlarının farkının olabildiğince küçük olmasını istiyor. En küçük fark nasıl bulunur?",
+      "vurgu": [
+        "iki yığına bölüyor"
+      ],
+      "choices": [
+        "Toplam S ise S/2'yi geçmeyen ulaşılabilir en büyük alt küme toplamı m bulunur; cevap S - 2m",
+        "Taşları büyükten küçüğe dizip her taşı o an toplamı hafif olan yığına koy, kalan farkı cevap yap",
+        "Taşları sırala, çift ve tek sıradakileri iki yığına ayırıp farkı hesapla",
+        "Toplamın yarısına en yakın tek bir taşı seç, geri kalan tüm taşları öbür yığına at"
+      ],
+      "why": [
+        "Yerel dengeleme bazı girdilerde en iyi bölmeyi kaçırır",
+        "Konuma göre ayırmak toplamların yakın olmasını garanti etmez",
+        "Tek taş yeterli olmayabilir; birden çok taşın birleşimi gerekir"
+      ],
+      "steps": [
+        "Toplamı hesapla",
+        "Yarıya kadar ulaşılabilir toplamları işaretle",
+        "Ulaşılabilir en büyüğü bul ve farkı yaz"
+      ],
+      "complexity": "O(n*S) zaman, O(S) alan",
+      "hint": "Bir yığının toplamı m ise öbürü S - m olur; fark S - 2m'dir.",
+      "code": [
+        {
+          "kod": "def fark(a):\n    s = sum(a)\n    h = s // 2\n    dp = [False] * (h + 1)\n    dp[0] = True",
+          "md": "**Hedef:** küçük yığın en fazla S/2 olabilir; dp[k], toplamı k olan alt küme var mı bilgisidir."
+        },
+        {
+          "kod": "    for x in a:\n        for k in range(h, x - 1, -1):\n            dp[k] = dp[k] or dp[k - x]",
+          "md": "**Geçiş:** her taş bir yığına yalnızca bir kez katılır, bu yüzden k geriye doğru taranır."
+        },
+        {
+          "kod": "    for m in range(h, -1, -1):\n        if dp[m]:\n            return s - 2 * m",
+          "md": "**Sonuç:** yarıdan aşağı inen ilk ulaşılabilir toplam farkı en küçük yapar."
+        }
+      ]
+    },
+    {
+      "key": "e2-ortak-parca",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan iki dizgiyi karşılaştırıyor ve ikisinde de aynı sırayla, bitişik olarak geçen en uzun parçanın uzunluğunu arıyor. Uyuşmazlık durumunda tablo hücresine ne yazmalı ve cevabı nereden almalı?",
+      "vurgu": [
+        "bitişik olarak"
+      ],
+      "choices": [
+        "a[i-1], b[j-1] ile biten parça: eşitse dp[i-1][j-1] + 1, değilse 0; cevap en büyük hücre",
+        "Uyuşmazlıkta max(üst, sol) yaz, harfler arasında atlamaya izin ver ve cevap olarak son hücreyi oku",
+        "Her iki dizgiyi ayrı ayrı sıralayıp harfleri sırayla karşılaştırarak eşleşenleri say",
+        "Harf sayaçlarını karşılaştırıp ortak harflerin toplam sayısını cevap olarak ver"
+      ],
+      "why": [
+        "Bu kural harfler arasında atlamaya izin verir; sorunun istediği sürekli bir parça olmaz",
+        "Sıralama konumları siler; parça sırası bozulur",
+        "Sayaçlar yalnızca çoklukları bilir, sırayı bilmez"
+      ],
+      "steps": [
+        "Önek çifti ile biten parçayı tanımla",
+        "Eşleşirse köşegenden uzat, bozulursa sıfırla",
+        "Tüm hücrelerdeki maksimumu tut"
+      ],
+      "complexity": "O(n*m) zaman, O(n*m) alan",
+      "hint": "Hücre sıfırlandığı için son hücre cevabı taşımaz.",
+      "code": [
+        {
+          "kod": "def parca(a, b):\n    n, m = len(a), len(b)\n    dp = [[0] * (m + 1) for _ in range(n + 1)]\n    en = 0",
+          "md": "**Kurulum:** ekstra bir satır ve sütun boş öneki temsil eder; en, bulunan en iyi uzunluğu tutar."
+        },
+        {
+          "kod": "    for i in range(1, n + 1):\n        for j in range(1, m + 1):\n            if a[i - 1] == b[j - 1]:",
+          "md": "**Karşılaştırma:** iki önekin son harfleri eşitse bir parça uzayabilir."
+        },
+        {
+          "kod": "                dp[i][j] = dp[i - 1][j - 1] + 1\n                en = max(en, dp[i][j])",
+          "md": "**Uzatma:** parça köşegen komşudan devralınır; cevap her hücrede güncellenir çünkü en uzun parça herhangi bir yerde bitebilir."
+        },
+        {
+          "kod": "    return en",
+          "md": "**Sonuç:** uyuşmazlıkta hücre 0 kaldığı için parça bitişik kalır."
+        }
+      ],
+      "devam": "e2-silme-esitle"
+    },
+    {
+      "key": "e2-silme-esitle",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Önceki soruda iki dizgi arasında tablo kurup ortak bir yapıyı ölçmüştük. Şimdi Ali Kemal iki kelimeyi eşitlemek istiyor ve her adımda iki kelimeden birinin herhangi bir harfini silebiliyor. Başka işlem yok. En az kaç silme gerekir?",
+      "vurgu": [
+        "herhangi bir harfini silebiliyor"
+      ],
+      "choices": [
+        "En uzun ortak alt dizinin uzunluğu L bulunur; cevap n + m - 2L",
+        "Bitişik ortak parçanın uzunluğu L bulunur; cevap yine n + m - 2L olur",
+        "Düzenleme mesafesindeki gibi değiştirme işlemini de sayarak en küçüğü seç",
+        "max(n, m) - L; uzun olandan L harfi silmek yeter"
+      ],
+      "why": [
+        "Ortak harfler bitişik olmak zorunda değil; bu yaklaşım silme sayısını gereğinden fazla bulur",
+        "Soruda değiştirme yok; fazladan bir seçenek eklemek yanlış sayı üretir",
+        "Bu formül iki taraftan silinen harfleri doğru saymaz"
+      ],
+      "steps": [
+        "Kalan ortak kısım iki kelimenin ortak alt dizisidir",
+        "Ortak kısım ne kadar uzunsa silme o kadar azalır",
+        "İki uzunluktan ortak kısmı iki kez çıkar"
+      ],
+      "complexity": "O(n*m) zaman, O(n*m) alan",
+      "hint": "Silmeler bağımsızdır; hedef, ortak kalan kısmı büyütmektir.",
+      "code": [
+        {
+          "kod": "def silme(a, b):\n    n, m = len(a), len(b)\n    dp = [[0] * (m + 1) for _ in range(n + 1)]",
+          "md": "**Tablo:** dp[i][j], a'nın ilk i ve b'nin ilk j harfi arasındaki en uzun ortak alt dizinin uzunluğudur."
+        },
+        {
+          "kod": "    for i in range(1, n + 1):\n        for j in range(1, m + 1):\n            if a[i - 1] == b[j - 1]:\n                dp[i][j] = dp[i - 1][j - 1] + 1",
+          "md": "**Eşleşme:** son harfler eşitse ortak alt dizi bir uzar."
+        },
+        {
+          "kod": "            else:\n                dp[i][j] = max(dp[i - 1][j], dp[i][j - 1])",
+          "md": "**Atlama:** uyuşmazsa bir tarafın son harfi atılır ve iyi sonuç korunur."
+        },
+        {
+          "kod": "    return n + m - 2 * dp[n][m]",
+          "md": "**Sonuç:** korunan harfler iki kelimede de kalır; geri kalan her harf bir silme demektir."
+        }
+      ]
+    },
+    {
+      "key": "e2-ascii-silme",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Serkan iki dizgiyi eşitlemek için harf siliyor. Her silmenin maliyeti harfin ASCII kodu. Silinen harflerin kod toplamı en az olacak şekilde iki dizgiyi eşitlemek için gereken minimum maliyeti nasıl bulursun? Durum, geçiş ve tabanı anlat.",
+      "vurgu": [
+        "ASCII kodu"
+      ],
+      "beklenen": "Önek tablosu: dp[i][j] = a'nın ilk i ve b'nin ilk j harfini eşitlemenin en az silme maliyeti. Taban: dp[i][0] = a'nın ilk i harfinin kod toplamı, dp[0][j] benzeri. Harfler eşitse dp[i-1][j-1]; değilse min(dp[i-1][j] + kod(a[i-1]), dp[i][j-1] + kod(b[j-1])).",
+      "steps": [
+        "Önek çifti durumunu kur",
+        "Tabanı kod toplamlarıyla doldur",
+        "Eşleşmede köşegenden devral",
+        "Eşleşmezse iki silmeden ucuzunu seç"
+      ],
+      "complexity": "O(n*m) zaman, O(n*m) alan",
+      "hint": "Uzunluk yerine kod toplamı tuttuğun için sayı 1 değil ord ile artar.",
+      "code": [
+        {
+          "kod": "def ascii_silme(a, b):\n    n, m = len(a), len(b)\n    dp = [[0] * (m + 1) for _ in range(n + 1)]",
+          "md": "**Tablo:** her hücre iki önekten eşitlenmesi en ucuza gelen yolu tutar."
+        },
+        {
+          "kod": "    for i in range(1, n + 1):\n        dp[i][0] = dp[i - 1][0] + ord(a[i - 1])\n    for j in range(1, m + 1):\n        dp[0][j] = dp[0][j - 1] + ord(b[j - 1])",
+          "md": "**Taban:** boş dizgiyle eşitlemek için öbürünün tüm harfleri silinir ve kodları toplanır."
+        },
+        {
+          "kod": "    for i in range(1, n + 1):\n        for j in range(1, m + 1):\n            if a[i - 1] == b[j - 1]:\n                dp[i][j] = dp[i - 1][j - 1]",
+          "md": "**Eşleşme:** aynı harfler ücretsiz korunur."
+        },
+        {
+          "kod": "            else:\n                dp[i][j] = min(dp[i - 1][j] + ord(a[i - 1]), dp[i][j - 1] + ord(b[j - 1]))\n    return dp[n][m]",
+          "md": "**Silme seçimi:** a'nın ya da b'nin son harfi silinir; iki yolun ucuzu alınır."
+        }
+      ]
+    },
+    {
+      "key": "e2-ortak-ust-dizi",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes iki dizgiyi de alt dizi olarak içeren en kısa dizginin uzunluğunu bulmak istiyor. Hangi yaklaşım doğru?",
+      "vurgu": [
+        "alt dizi olarak içeren en kısa"
+      ],
+      "choices": [
+        "En uzun ortak alt dizinin uzunluğu L bulunur; cevap n + m - L",
+        "İki dizgiyi art arda ekle ve ortak harfleri paylaşmadan n + m uzunluğunu al",
+        "n + m - 2L; iki dizgiden de ortak harfler silinir ve kalan uzunluk alınır",
+        "max(n, m); uzun dizgi kısa olanı içerir diye kabul edip uzunluğunu al"
+      ],
+      "why": [
+        "Ortak harfler paylaşılmadığı için bu en kötü sınırdır",
+        "Bu, iki taraftan da silinen harflerin sayısıdır; ortak harfler hâlâ bir kez yer almalı",
+        "Dizgiler birbirinin alt dizisi olmak zorunda değil; bu sınır yetmeyebilir"
+      ],
+      "steps": [
+        "Ortak harfler yalnızca bir kez yazılır",
+        "Önce ortak alt dizi tablosunu kur",
+        "Toplam uzunluktan ortak kısmı çıkar"
+      ],
+      "complexity": "O(n*m) zaman, O(n*m) alan",
+      "hint": "Ortak harfler bir kez yazılır, ötekiler ayrı ayrı eklenir.",
+      "code": [
+        {
+          "kod": "def ust(a, b):\n    n, m = len(a), len(b)\n    dp = [[0] * (m + 1) for _ in range(n + 1)]",
+          "md": "**Tablo:** dp, iki önekin en uzun ortak alt dizisinin uzunluğunu saklar."
+        },
+        {
+          "kod": "    for i in range(1, n + 1):\n        for j in range(1, m + 1):\n            if a[i - 1] == b[j - 1]:\n                dp[i][j] = dp[i - 1][j - 1] + 1\n            else:\n                dp[i][j] = max(dp[i - 1][j], dp[i][j - 1])",
+          "md": "**Geçiş:** eşleşen harf bir kez sayılır, aksi halde daha iyi olan taraf alınır."
+        },
+        {
+          "kod": "    return n + m - dp[n][m]",
+          "md": "**Sonuç:** ortak harfler iki kez yazılmaz, toplam uzunluktan bir kez düşülür."
+        }
+      ]
+    },
+    {
+      "key": "e2-farkli-altdizi",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit, s dizgisinden bazı harfleri silerek t dizgisini elde etmenin kaç farklı yolu olduğunu sayıyor. Konumları farklı seçimler ayrı sayılıyor. Nasıl ilerlersin?",
+      "vurgu": [
+        "kaç farklı yolu olduğunu"
+      ],
+      "choices": [
+        "dp[i][j] = s[:i]'den t[:j] üretme yolu; dp[i][0] = 1, dp[i][j] = dp[i-1][j] + (eşitse dp[i-1][j-1])",
+        "Eşleşmede yalnızca dp[i-1][j-1] al, eşleşmezse 0 yaz ve s'nin harfini hiç atlama",
+        "t'nin her harfini s'de ilk bulunduğu konumdan eşle ve yol sayısına 1 ver",
+        "En uzun ortak alt dizinin t'ye eşit olup olmadığına bak; evet ise 1 değilse 0 dön, yol sayısını hesaplama"
+      ],
+      "why": [
+        "Bu s'nin eşleşen harfini atlayarak oluşan yolları saymaz",
+        "Aynı harf birçok konumda bulunabilir; tek bir eşleme tüm yolları temsil etmez",
+        "Bu yalnızca var/yok bilgisi verir, kaç yol olduğunu hesaplamaz"
+      ],
+      "steps": [
+        "Önek çifti durumunu tanımla",
+        "Boş hedefin tek yolu vardır",
+        "Eşleşen harfi kullan ya da atla ve yolları topla"
+      ],
+      "complexity": "O(n*m) zaman, O(n*m) alan",
+      "hint": "Kullan ve atla seçeneklerinin sayıları toplanır.",
+      "code": [
+        {
+          "kod": "def say(s, t):\n    n, m = len(s), len(t)\n    dp = [[0] * (m + 1) for _ in range(n + 1)]\n    for i in range(n + 1):\n        dp[i][0] = 1",
+          "md": "**Taban:** boş t dizgisini üretmenin tek yolu bütün harfleri atmaktır."
+        },
+        {
+          "kod": "    for i in range(1, n + 1):\n        for j in range(1, m + 1):\n            dp[i][j] = dp[i - 1][j]",
+          "md": "**Atla:** s'nin son harfi kullanılmazsa yollar bir üst satırdan gelir."
+        },
+        {
+          "kod": "            if s[i - 1] == t[j - 1]:\n                dp[i][j] += dp[i - 1][j - 1]",
+          "md": "**Kullan:** son harfler eşitse o harf t'nin son harfini üretebilir ve yollar eklenir."
+        },
+        {
+          "kod": "    return dp[n][m]",
+          "md": "**Sonuç:** tüm s ve tüm t için yolların toplamı."
+        }
+      ]
+    },
+    {
+      "key": "e2-palindrom-sayisi",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal bir dizgide palindrom olan kaç farklı bitişik alt dizgi bulunduğunu sayıyor; konumu farklı olanlar ayrı sayılıyor. Hangi yaklaşım doğru?",
+      "vurgu": [
+        "bitişik alt dizgi"
+      ],
+      "choices": [
+        "dp[i][j]: s[i]==s[j] ve (aralık kısa ya da dp[i+1][j-1] doğru) ise doğru; doğru hücreleri say",
+        "Dizgiyi tersiyle en uzun ortak alt dizi hesabıyla karşılaştırıp bulunan uzunluğu cevap olarak yaz",
+        "Her harfin dizgide kaç kez geçtiğini sayıp çift sayıda geçen harflerin toplamını al",
+        "Yalnızca tüm dizginin palindrom olup olmadığına bakıp 1 ya da 0 olarak döndür"
+      ],
+      "why": [
+        "Bu bir uzunluk verir, palindrom olan alt dizgilerin sayısını vermez",
+        "Harf sayıları sıralamayı hesaba katmaz",
+        "Alt dizgilerin çoğu yok sayılır, yalnızca tek aday kontrol edilir"
+      ],
+      "steps": [
+        "Aralık palindromluğunu tablola",
+        "İç aralık palindromsa dış harfler eşitse büyür",
+        "Doğru hücreleri say"
+      ],
+      "complexity": "O(n^2) zaman, O(n^2) alan",
+      "hint": "dp[i][j]'nin dp[i+1][j-1]'e bağlı olduğunu unutma, bu yüzden i sondan başa gider.",
+      "code": [
+        {
+          "kod": "def say_pal(s):\n    n = len(s)\n    dp = [[False] * n for _ in range(n)]\n    sayi = 0",
+          "md": "**Tablo:** dp[i][j], s[i..j] aralığının palindrom olup olmadığını saklar."
+        },
+        {
+          "kod": "    for i in range(n - 1, -1, -1):\n        for j in range(i, n):",
+          "md": "**Sıra:** dp[i+1][j-1] önceden dolmalı; bu yüzden i sondan başa gider."
+        },
+        {
+          "kod": "            if s[i] == s[j] and (j - i < 3 or dp[i + 1][j - 1]):\n                dp[i][j] = True\n                sayi += 1",
+          "md": "**Geçiş:** uç harfler eşit ve içerisi palindromsa (ya da içerisi 0-1 harfse) aralık palindromdur."
+        },
+        {
+          "kod": "    return sayi",
+          "md": "**Sonuç:** doğru hücrelerin sayısı."
+        }
+      ],
+      "devam": "e2-uzun-palindrom-parca"
+    },
+    {
+      "key": "e2-uzun-palindrom-parca",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Önceki soruda palindrom aralıklarını bir tabloyla işaretlemiştik. Şimdi Furkan dizgideki en uzun palindrom bitişik alt dizgiyi bulmak ve kendisini yazdırmak istiyor. Hangi yaklaşım doğru?",
+      "vurgu": [
+        "en uzun palindrom bitişik alt dizgiyi"
+      ],
+      "choices": [
+        "Aynı aralık tablosunu kur; doğru hücrelerde en büyük j - i + 1'i ve başlangıcı sakla",
+        "Dizgi ile tersinin en uzun ortak alt dizisini hesaplayıp bulunan dizgiyi cevap olarak yazdır",
+        "Her harfin ilk ve son geçtiği konumlar arasını alıp en uzununu yazdır",
+        "Harfleri sayıp çift sayıda geçenlerden bir palindrom kurarak yazdır"
+      ],
+      "why": [
+        "Ortak alt dizi bitişik olmak zorunda değil ve tersteki eşleşme aynı konuma denk gelmeyebilir",
+        "Uçlardaki aynı harfler arası palindrom olmak zorunda değil",
+        "Harf çoklukları yerleşimi belirtmez; ortaya çıkan dizgi orijinalin parçası olmaz"
+      ],
+      "steps": [
+        "Palindrom aralık tablosu",
+        "Doğru hücrelerden en geniş olanı hatırla",
+        "Başlangıç ve uzunlukla dilimle"
+      ],
+      "complexity": "O(n^2) zaman, O(n^2) alan",
+      "hint": "Uzunluk ve başlangıç kaydedilmezse dizgiyi geri kuramazsın.",
+      "code": [
+        {
+          "kod": "def uzun_pal(s):\n    n = len(s)\n    dp = [[False] * n for _ in range(n)]\n    bas, uz = 0, 1",
+          "md": "**Kurulum:** bas ve uz, şimdiye kadarki en uzun palindromun yerini tutar."
+        },
+        {
+          "kod": "    for i in range(n - 1, -1, -1):\n        for j in range(i, n):",
+          "md": "**Sıra:** iç aralık önce hazır olsun diye i sondan başa gider."
+        },
+        {
+          "kod": "            if s[i] == s[j] and (j - i < 3 or dp[i + 1][j - 1]):\n                dp[i][j] = True",
+          "md": "**Geçiş:** uçlar eşit ve içerisi palindromsa aralık palindromdur."
+        },
+        {
+          "kod": "                if j - i + 1 > uz:\n                    bas, uz = i, j - i + 1\n    return s[bas:bas + uz]",
+          "md": "**Kayıt:** daha uzun bir palindrom bulununca başlangıç ve uzunluk güncellenir, sonunda dilimlenir."
+        }
+      ]
+    },
+    {
+      "key": "e2-palindrom-kesim",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Serkan bir dizgiyi, her parçası palindrom olacak şekilde bitişik parçalara ayırmak istiyor. En az kaç kesim gerekir? İki aşamalı yaklaşımı ve durumları anlat.",
+      "vurgu": [
+        "her parçası palindrom"
+      ],
+      "beklenen": "İki tablo: pal[i][j] aralığın palindrom olup olmadığını (uçlar eşit ve iç aralık palindrom) tutar, kes[i] ilk i harf için en az parça sayısıdır. kes[i] = min(kes[j] + 1), öyle ki pal[j][i-1] doğru. Cevap kes[n] - 1 kesim.",
+      "steps": [
+        "Palindrom aralık tablosunu kur",
+        "Önek için en az parça dp'si",
+        "Her son parçayı palindrom aralıklardan seç",
+        "Parça sayısından bir çıkarıp kesim say"
+      ],
+      "complexity": "O(n^2) zaman, O(n^2) alan",
+      "hint": "Kesim sayısı parça sayısının bir eksiğidir.",
+      "code": [
+        {
+          "kod": "def kesim(s):\n    n = len(s)\n    pal = [[False] * n for _ in range(n)]",
+          "md": "**Birinci tablo:** her aralığın palindrom olup olmadığı önceden bilinirse ikinci aşama hızlı olur."
+        },
+        {
+          "kod": "    for i in range(n - 1, -1, -1):\n        for j in range(i, n):\n            if s[i] == s[j] and (j - i < 3 or pal[i + 1][j - 1]):\n                pal[i][j] = True",
+          "md": "**Palindrom tablosu:** uç harfler eşit ve iç aralık palindromsa aralık palindromdur."
+        },
+        {
+          "kod": "    kes = [0] * (n + 1)",
+          "md": "**İkinci tablo:** kes[i], ilk i harf için gereken en az parça sayısıdır; boş önekte 0."
+        },
+        {
+          "kod": "    for i in range(1, n + 1):\n        kes[i] = min(kes[j] + 1 for j in range(i) if pal[j][i - 1])\n    return kes[n] - 1",
+          "md": "**Geçiş:** son parça j'den i-1'e kadar palindromsa öncekine bir parça eklenir; kesim sayısı parçadan bir eksiktir."
+        }
+      ]
+    },
+    {
+      "key": "e2-balon",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Mustafa Enes bir sıra balon diziyor ve her balonun üzerinde bir sayı var. i. balonu patlatırsa a[i-1] * a[i] * a[i+1] kadar puan kazanıyor (sınırın dışı 1 sayılır) ve balon sıradan çıkıyor. Patlatma sırasını seçerek toplam puanı en yükseğe çıkarmak istiyor. Yaklaşımı ve durumu anlat.",
+      "vurgu": [
+        "Patlatma sırasını"
+      ],
+      "beklenen": "Aralık dinamik programlaması: dizinin iki ucuna 1 ekle. dp[l][r], l ve r (ikisi dahil değil) arasındaki balonların tamamını patlatmanın en büyük puanı. Son patlatılan balon k olsun: dp[l][r] = max(dp[l][k] + dp[k][r] + a[l]*a[k]*a[r]). Aralık uzunluğuna göre artan doldur.",
+      "steps": [
+        "Uçlara 1 ekle",
+        "Son patlatılan balonu seç, böylece komşuları l ve r kalır",
+        "Alt aralıklar bağımsızlaşır",
+        "Aralığı kısadan uzuna doldur"
+      ],
+      "complexity": "O(n^3) zaman, O(n^2) alan",
+      "hint": "İlk değil, SON patlatılan balonu düşün; böylece iki yan aralık birbirinden bağımsız olur.",
+      "code": [
+        {
+          "kod": "def balon(n):\n    a = [1] + n + [1]\n    m = len(a)\n    dp = [[0] * m for _ in range(m)]",
+          "md": "**Kurulum:** uçlara eklenen 1'ler sınır dışı komşuları temsil eder."
+        },
+        {
+          "kod": "    for uz in range(2, m):\n        for l in range(m - uz):\n            r = l + uz",
+          "md": "**Aralık sırası:** küçük aralıklar önce çözülür; l ve r dahil değildir."
+        },
+        {
+          "kod": "            for k in range(l + 1, r):\n                dp[l][r] = max(dp[l][r], dp[l][k] + dp[k][r] + a[l] * a[k] * a[r])",
+          "md": "**Geçiş:** k son patlatılırsa komşuları l ve r'dir; sol ve sağ aralıklar daha önce bağımsız çözülür."
+        },
+        {
+          "kod": "    return dp[0][m - 1]",
+          "md": "**Sonuç:** bütün gerçek balonları kapsayan aralık."
+        }
+      ]
+    },
+    {
+      "key": "e2-matris-zincir",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit ardışık matrislerin boyutlarını biliyor: i. matris d[i-1] x d[i] boyutunda. Çarpma sırası serbest ama komşuluk korunmalı. Toplam skaler çarpma sayısını en aza indirmek için hangi yaklaşım?",
+      "vurgu": [
+        "Çarpma sırası serbest"
+      ],
+      "choices": [
+        "dp[i][j] = min(dp[i][k] + dp[k+1][j] + d[i-1]*d[k]*d[j]); aralık uzunluğuna göre doldur",
+        "Her adımda o an en ucuz olan komşu çifti çarpıp matris sayısı azalana kadar sürdür",
+        "Matrisleri boyutlarına göre küçükten büyüğe sıralayıp sırayla çarparak toplam maliyeti hesapla",
+        "Matrisleri soldan sağa sırayla çarpıp ara maliyetleri toplayarak cevabı bul"
+      ],
+      "why": [
+        "Yerel olarak ucuz çarpma, sonraki ara matrislerin boyutunu büyütüp toplamı artırabilir",
+        "Çarpma yalnızca komşu matrisler arasında tanımlı; sıralama kullanılamaz",
+        "Sabit bir sıra ucuz parantezlemeyi aramaz"
+      ],
+      "steps": [
+        "Aralık durumu tanımla",
+        "Son çarpımın ayrım noktasını dene",
+        "Kısa aralıktan uzuna doldur"
+      ],
+      "complexity": "O(n^3) zaman, O(n^2) alan",
+      "hint": "Maliyet matris sayısına değil boyutlara bağlıdır; son çarpım d[i-1]*d[k]*d[j] ister.",
+      "code": [
+        {
+          "kod": "def zincir(d):\n    n = len(d) - 1\n    dp = [[0] * (n + 1) for _ in range(n + 1)]",
+          "md": "**Tablo:** dp[i][j] i. ile j. matris arasındaki en ucuz çarpım; tek matrisin maliyeti 0."
+        },
+        {
+          "kod": "    for uz in range(2, n + 1):\n        for i in range(1, n - uz + 2):\n            j = i + uz - 1",
+          "md": "**Aralık sırası:** daha kısa aralıklar önceden hazır olmalı."
+        },
+        {
+          "kod": "            dp[i][j] = min(dp[i][k] + dp[k + 1][j] + d[i - 1] * d[k] * d[j] for k in range(i, j))",
+          "md": "**Geçiş:** son çarpımda sol sonuç d[i-1] x d[k], sağ sonuç d[k] x d[j] boyutundadır; maliyetleri toplanır."
+        },
+        {
+          "kod": "    return dp[1][n]",
+          "md": "**Sonuç:** bütün zinciri kapsayan aralık."
+        }
+      ]
+    },
+    {
+      "key": "e2-joker",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal bir dizgiyi bir desenle karşılaştırıyor. Desende ? tam bir harfi, * ise boş dahil herhangi uzunlukta dizgiyi temsil ediyor. Desen dizginin tamamıyla eşleşiyor mu? Hangi yaklaşım doğru?",
+      "vurgu": [
+        "boş dahil herhangi uzunlukta"
+      ],
+      "choices": [
+        "dp[i][j]: * için dp[i][j-1] ya da dp[i-1][j]; ? veya eşit harf için dp[i-1][j-1]",
+        "Yıldızı görünce sonraki desen harfine kadar dizgiden harf atlayıp eşleşmeyi sürdür, geri dönmem",
+        "Dizgiyi ve deseni ayrı ayrı sıralayıp harf sayılarını eşleştirerek karar ver",
+        "Yıldızı da ? gibi tek bir harf say ve yalnızca köşegendeki hücrelere bakarak karar ver"
+      ],
+      "why": [
+        "Yıldız çok ya da az harf yutabilir; sabit bir tercih bazı girdilerde başarısız olur",
+        "Sıralama konumu siler; desen sıra bilgisine dayanır",
+        "Yıldız yalnızca bir harfe eşlenemez; boş ya da uzun eşleşmeleri kaçırır"
+      ],
+      "steps": [
+        "Önek çifti durumu",
+        "Yıldız boş ya da bir harf yutar",
+        "Tabanda yalnızca yıldızlar boşu eşleyebilir"
+      ],
+      "complexity": "O(n*m) zaman, O(n*m) alan",
+      "hint": "İlk satırda yıldızlar boş dizgiyi eşleyebilir, başka karakter eşleyemez.",
+      "code": [
+        {
+          "kod": "def joker(s, p):\n    n, m = len(s), len(p)\n    dp = [[False] * (m + 1) for _ in range(n + 1)]\n    dp[0][0] = True",
+          "md": "**Taban:** boş dizgi ile boş desen eşleşir."
+        },
+        {
+          "kod": "    for j in range(1, m + 1):\n        if p[j - 1] == '*':\n            dp[0][j] = dp[0][j - 1]",
+          "md": "**Boş dizgi:** yalnızca baştaki yıldızlar boş dizgiyi eşleyebilir."
+        },
+        {
+          "kod": "    for i in range(1, n + 1):\n        for j in range(1, m + 1):\n            if p[j - 1] == '*':\n                dp[i][j] = dp[i][j - 1] or dp[i - 1][j]",
+          "md": "**Yıldız:** ya boş eşler (desenden bir adım geri) ya da bir harf yutar (dizgiden bir adım geri, yıldız kalır)."
+        },
+        {
+          "kod": "            elif p[j - 1] == '?' or p[j - 1] == s[i - 1]:\n                dp[i][j] = dp[i - 1][j - 1]\n    return dp[n][m]",
+          "md": "**Tek harf:** ? ya da aynı harf köşegenden devralır."
+        }
+      ]
+    },
+    {
+      "key": "e2-duzenli-ifade",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Furkan bir dizgiyi bir desenle karşılaştırıyor. Desende nokta tek bir herhangi harfi, bir harften sonra gelen yıldız ise o harfin sıfır ya da daha fazla tekrarını temsil ediyor. Desen dizginin tamamını eşliyor mu? Durumu, yıldız geçişini ve tabanı anlat.",
+      "vurgu": [
+        "sıfır ya da daha fazla tekrarını"
+      ],
+      "beklenen": "dp[i][j] = dizginin ilk i harfi desenin ilk j karakteriyle eşleşiyor mu. Yıldız varsa: öğeyi sıfır kez kullan dp[i][j-2], ya da öğe dizginin son harfiyle uyuyorsa bir tane tüket dp[i-1][j]. Normal karakter için uyuyorsa dp[i-1][j-1]. Taban: dp[0][0] doğru, dp[0][j] yıldızlıysa dp[0][j-2].",
+      "steps": [
+        "Önek çifti durumunu kur",
+        "Yıldızda sıfır kullanım ve bir tüketim seçeneği",
+        "Normal karakterde köşegen",
+        "Boş dizgi tabanını yıldızlarla doldur"
+      ],
+      "complexity": "O(n*m) zaman, O(n*m) alan",
+      "hint": "Yıldız tek başına anlamsızdır, hep bir önceki öğeye bağlıdır.",
+      "code": [
+        {
+          "kod": "def duzenli(s, p):\n    n, m = len(s), len(p)\n    dp = [[False] * (m + 1) for _ in range(n + 1)]\n    dp[0][0] = True",
+          "md": "**Taban:** boş dizgi boş deseni eşler."
+        },
+        {
+          "kod": "    for j in range(2, m + 1):\n        if p[j - 1] == '*':\n            dp[0][j] = dp[0][j - 2]",
+          "md": "**Boş dizgi:** x* kalıbı sıfır tekrarla yok sayılabilir."
+        },
+        {
+          "kod": "    for i in range(1, n + 1):\n        for j in range(1, m + 1):\n            if p[j - 1] == '*':\n                dp[i][j] = dp[i][j - 2] or (p[j - 2] in (s[i - 1], '.') and dp[i - 1][j])",
+          "md": "**Yıldız:** önceki öğe yok sayılır ya da son harfi yutar ve yıldız yerinde kalır."
+        },
+        {
+          "kod": "            else:\n                dp[i][j] = p[j - 1] in (s[i - 1], '.') and dp[i - 1][j - 1]\n    return dp[n][m]",
+          "md": "**Normal karakter:** nokta ya da aynı harf köşegenden devralır."
+        }
+      ]
+    },
+    {
+      "key": "e2-gecme-dizgi",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit, s3 dizgisinin s1 ve s2'nin her birinin kendi içindeki sırası bozulmadan iç içe geçirilmesiyle oluşup oluşmadığını kontrol ediyor. Hangi yaklaşım doğru?",
+      "vurgu": [
+        "iç içe geçirilmesiyle"
+      ],
+      "choices": [
+        "dp[i][j]: son harf s1'inkiyle eşitse dp[i-1][j], s2'ninkiyle eşitse dp[i][j-1]",
+        "Önce s3'te s1'in harflerini soldan sağa ilk bulunduğu yerlerden seç, kalan harfleri s2 ile karşılaştır",
+        "s3'ü sıralayıp s1 ve s2'nin birleşiminin sıralanmış haliyle karşılaştır ve eşitse doğru de",
+        "s1 ile s2'yi art arda ekleyip birleşimin s3'ün öneki olup olmadığına bak"
+      ],
+      "why": [
+        "Aynı harf iki dizgide de bulunabilir; sabit seçim bazı girdilerde yanlış olur",
+        "Harf çoklukları aynı olsa da sıra bilgisi kaybolur",
+        "Yalnızca ardışık yerleşimi dener, iç içe geçişi yok sayar"
+      ],
+      "steps": [
+        "Uzunlukları kontrol et",
+        "Önek çifti durumu",
+        "Son harf hangi dizgiden gelmiş olabilir"
+      ],
+      "complexity": "O(n1*n2) zaman, O(n1*n2) alan",
+      "hint": "s3'ün konumu i+j ile bellidir; ek bir indeks gerekmez.",
+      "code": [
+        {
+          "kod": "def gecme(s1, s2, s3):\n    n1, n2 = len(s1), len(s2)\n    if n1 + n2 != len(s3):\n        return False",
+          "md": "**Ön kontrol:** uzunluklar tutmuyorsa geçiş imkansızdır."
+        },
+        {
+          "kod": "    dp = [[False] * (n2 + 1) for _ in range(n1 + 1)]\n    dp[0][0] = True",
+          "md": "**Tablo:** dp[i][j], s1'in i ve s2'nin j harfi ile s3'ün ilk i+j harfinin kurulabildiği anlamına gelir."
+        },
+        {
+          "kod": "    for i in range(n1 + 1):\n        for j in range(n2 + 1):\n            if i > 0 and s1[i - 1] == s3[i + j - 1] and dp[i - 1][j]:\n                dp[i][j] = True",
+          "md": "**s1'den harf:** s3'ün son harfi s1'in son harfiyle eşitse bir önceki durumdan gelinebilir."
+        },
+        {
+          "kod": "            if j > 0 and s2[j - 1] == s3[i + j - 1] and dp[i][j - 1]:\n                dp[i][j] = True\n    return dp[n1][n2]",
+          "md": "**s2'den harf:** aynı mantık s2 için de denenir; ikisi de mümkünse biri yeter."
+        }
+      ]
+    },
+    {
+      "key": "e2-tas-oyunu",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa ile Serkan sırayla oynuyor. Bir sıra taş yığını var. Oyuncu sırası geldiğinde soldaki ya da sağdaki yığını alıyor. Sonunda en çok taş toplayan kazanıyor; iki oyuncu da en iyi oynuyor. Başlayanın elde edebileceği en büyük fark nasıl bulunur?",
+      "vurgu": [
+        "en iyi oynuyor"
+      ],
+      "choices": [
+        "dp[i][j] = sıradakinin farkı; max(a[i] - dp[i+1][j], a[j] - dp[i][j-1])",
+        "Her turda iki uçtaki yığınlardan büyük olanı alıp farkı hesapla",
+        "Çift sıralı yığınların toplamını tek sıralılarla kıyasla ve aradaki farkı yaz",
+        "Rakibin hamlelerini rastgele varsay ve ortalama farkı hesapla"
+      ],
+      "why": [
+        "Büyük yığını almak rakibe daha büyük bir yığını açabilir",
+        "Konuma göre ayırma, hamlelerin sırasını ve iki uçtan seçimi yok sayar",
+        "Rakip de en iyi oynuyor; rastgele varsayım yanlış modeldir"
+      ],
+      "steps": [
+        "Aralık durumu tanımla",
+        "Farkı oyuncudan bağımsız tut",
+        "Rakibin en iyi hamlesini çıkar"
+      ],
+      "complexity": "O(n^2) zaman, O(n^2) alan",
+      "hint": "Rakibin kazancı senin kaybın olur, bu yüzden fark olarak yazılır.",
+      "code": [
+        {
+          "kod": "def oyun(a):\n    n = len(a)\n    dp = [[0] * n for _ in range(n)]\n    for i in range(n):\n        dp[i][i] = a[i]",
+          "md": "**Taban:** tek yığın kalınca sırası gelen onu alır."
+        },
+        {
+          "kod": "    for uz in range(2, n + 1):\n        for i in range(n - uz + 1):\n            j = i + uz - 1",
+          "md": "**Aralık sırası:** daha kısa aralıklar önce çözülmeli."
+        },
+        {
+          "kod": "            dp[i][j] = max(a[i] - dp[i + 1][j], a[j] - dp[i][j - 1])",
+          "md": "**Geçiş:** bir uçtan alınca kalan aralıkta rakip öne geçer, o yüzden onun farkı çıkarılır."
+        },
+        {
+          "kod": "    return dp[0][n - 1]",
+          "md": "**Sonuç:** pozitifse başlayan kazanır, değerin kendisi farktır."
+        }
+      ]
+    },
+    {
+      "key": "e2-bir-sifir",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal'in elinde sıfır ve birlerden oluşan dizgiler var. Bir kutuya en fazla m tane sıfır ve n tane bir sığıyor. Kutuya kaç dizgiyi (her biri en çok bir kez) koyabilir?",
+      "vurgu": [
+        "en fazla m tane sıfır ve n tane bir"
+      ],
+      "choices": [
+        "Dizgi başına (z, o) say; a, b büyükten küçüğe: dp[a][b] = max(dp[a][b], dp[a-z][b-o] + 1)",
+        "Dizgileri kısadan uzuna sırala ve kutu dolana kadar sırayla alıp toplam sayıyı yaz, geri dönme",
+        "Sıfır ve bir sayılarının toplamını tek sayıya indirip tek boyutlu bir dp kur ve tara",
+        "Dizgileri sıfır sayısına göre sıralayıp ikili aramayla sığan en büyük kümeyi bul"
+      ],
+      "why": [
+        "Kısa dizgi dengesiz bileşimle iki sınırdan birini hızla tüketebilir",
+        "İki ayrı sınır var; toplamı tek sayıya indirmek hangisinin aşıldığını gizler",
+        "Sıralama kümenin en büyük boyutunu garanti etmez"
+      ],
+      "steps": [
+        "İki kapasite sınırı için iki boyutlu tablo",
+        "Her dizgi bir kez kullanılır, tablo geriye doğru taranır",
+        "Dizgi başına sıfır ve bir say"
+      ],
+      "complexity": "O(L*m*n) zaman, O(m*n) alan",
+      "hint": "Sırt çantasının kapasitesi iki boyutlu, yani 0/1 çantanın iki boyutlu hâlidir.",
+      "code": [
+        {
+          "kod": "def bir_sifir(dizgiler, m, n):\n    dp = [[0] * (n + 1) for _ in range(m + 1)]",
+          "md": "**Tablo:** iki kapasite sınırı iki boyutla temsil edilir."
+        },
+        {
+          "kod": "    for s in dizgiler:\n        z = s.count('0')\n        o = s.count('1')",
+          "md": "**Maliyet:** dizgi iki kaynağı birden tüketir; her birini say."
+        },
+        {
+          "kod": "        for a in range(m, z - 1, -1):\n            for b in range(n, o - 1, -1):",
+          "md": "**Yön:** her dizgi en fazla bir kez kullanılacağından iki sınır da büyükten küçüğe taranır."
+        },
+        {
+          "kod": "                dp[a][b] = max(dp[a][b], dp[a - z][b - o] + 1)\n    return dp[m][n]",
+          "md": "**Geçiş:** dizgiyi almak ya da almamak arasında büyüğü seç."
+        }
+      ]
+    },
+    {
+      "key": "e2-en-buyuk-dikdortgen",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Sabit içinde yalnızca 0 ve 1 olan bir matriste yalnızca 1'lerden oluşan en büyük dikdörtgenin alanını bulmak istiyor. Yaklaşımı, her satırda neyi tuttuğunu ve ikinci aşamayı anlat.",
+      "vurgu": [
+        "en büyük dikdörtgenin alanını"
+      ],
+      "beklenen": "Satır satır ilerle ve her sütun için o satıra kadarki ardışık 1 yüksekliğini tut (0 gelince sıfırla). Her satırı bir histogram say ve en büyük dikdörtgeni yığınla bul: bir çubuğu kendisinden kısa ilk sol ve sağ çubuk sınırlar. Alan = yükseklik * genişlik, tüm satırlarda en büyüğü al.",
+      "steps": [
+        "Yükseklik dizisini satır satır güncelle",
+        "Her satırı histogram olarak ele al",
+        "Yığınla sol-sağ sınırları bul",
+        "Satırlar boyunca en büyük alanı tut"
+      ],
+      "complexity": "O(r*c) zaman, O(c) alan",
+      "hint": "Kare bulurken tablo yeterliydi; dikdörtgende genişlik değişken olduğundan histogram gerekir.",
+      "code": [
+        {
+          "kod": "def dikdortgen(m):\n    if not m:\n        return 0\n    c = len(m[0])\n    h = [0] * c\n    en = 0",
+          "md": "**Kurulum:** h[j], j. sütunda son satıra kadar ardışık 1'lerin yüksekliği."
+        },
+        {
+          "kod": "    for satir in m:\n        for j in range(c):\n            h[j] = h[j] + 1 if satir[j] == 1 else 0",
+          "md": "**Yükseklik:** 1 gelirse yükseklik artar, 0 gelirse sıfırlanır."
+        },
+        {
+          "kod": "        st = []\n        for j in range(c + 1):\n            y = h[j] if j < c else 0",
+          "md": "**Yığın:** sona eklenen 0 yüksekliği, kalan çubukları boşaltır."
+        },
+        {
+          "kod": "            while st and h[st[-1]] >= y:\n                yuk = h[st.pop()]\n                gen = j if not st else j - st[-1] - 1\n                en = max(en, yuk * gen)\n            st.append(j)\n    return en",
+          "md": "**Alan:** kısa çubuk gelince yığının üstü çıkar; sol sınır yığındaki yeni üst, sağ sınır j'dir."
+        }
+      ]
+    },
+    {
+      "key": "e2-palindrom-ekle",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan bir dizgiyi, herhangi konumlara harf ekleyerek palindrom yapmak istiyor. En az kaç harf eklemelidir?",
+      "vurgu": [
+        "herhangi konumlara harf ekleyerek"
+      ],
+      "choices": [
+        "n - (dizgi ile tersinin en uzun ortak alt dizisinin uzunluğu)",
+        "n - (en uzun bitişik palindrom alt dizginin uzunluğu), ekleme bu kadardır",
+        "Dizginin tersini sonuna ekleyip palindrom elde et, yani tam n harf ekle",
+        "Dizgide tek sayıda geçen harflerin sayısı kadar harf ekle, fazlası gerekmez"
+      ],
+      "why": [
+        "Bitişik olmayan harfler de palindromun parçası olabilir; bu sayım fazla ekleme verir",
+        "Bu her zaman işe yarar ama en az harfle değil",
+        "Harf çoklukları yerleşim sırasını hesaba katmaz"
+      ],
+      "steps": [
+        "Korunacak harfler bir palindromik alt dizi oluşturur",
+        "Eşleşmeyenlere karşılık harf eklenir",
+        "Tersiyle ortak alt dizi hesapla"
+      ],
+      "complexity": "O(n^2) zaman, O(n^2) alan",
+      "hint": "Eklenecek harf sayısı, dışarıda kalan harf sayısına eşittir.",
+      "code": [
+        {
+          "kod": "def ekle(s):\n    t = s[::-1]\n    n = len(s)\n    dp = [[0] * (n + 1) for _ in range(n + 1)]",
+          "md": "**Ters kopya:** palindromik alt dizi, dizgi ile tersinin ortak alt dizisidir."
+        },
+        {
+          "kod": "    for i in range(1, n + 1):\n        for j in range(1, n + 1):\n            if s[i - 1] == t[j - 1]:\n                dp[i][j] = dp[i - 1][j - 1] + 1",
+          "md": "**Eşleşme:** aynı harfler ortak alt diziyi uzatır."
+        },
+        {
+          "kod": "            else:\n                dp[i][j] = max(dp[i - 1][j], dp[i][j - 1])",
+          "md": "**Atlama:** uyuşmazsa daha iyi olan taraf alınır."
+        },
+        {
+          "kod": "    return n - dp[n][n]",
+          "md": "**Sonuç:** palindromda yer almayan harflerin her biri için bir eşi eklenir."
+        }
+      ]
+    },
+    {
+      "key": "e2-tekrarlayan-altdizi",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan, bir dizgide aynı konumdaki harfi iki kez kullanmadan, iki ayrık alt dizi olarak tekrarlanan en uzun alt dizinin uzunluğunu arıyor. Hangi yaklaşım doğru?",
+      "vurgu": [
+        "aynı konumdaki harfi iki kez kullanmadan"
+      ],
+      "choices": [
+        "Dizgi-dizgi en uzun ortak alt dizi tablosu; eşit ve i != j ise dp[i-1][j-1] + 1 al",
+        "Dizgiyi tersiyle en uzun ortak alt dizi hesabına sokup bulunan uzunluğu cevap olarak yaz",
+        "Dizgiyi kendisiyle koşulsuz karşılaştırıp bulunan uzunluğu cevap olarak yaz",
+        "En sık geçen harfin sayısını verip bunu alt dizi uzunluğu say"
+      ],
+      "why": [
+        "Ters kopya palindromik alt diziyi ölçer; sorunun aradığı tekrar yapısı değil",
+        "Cevap her zaman dizgi uzunluğu çıkar, yani sorunun istediği ayrıklığı ölçmez",
+        "Tek harfin sayısı alt dizi uzunluğunu temsil etmez"
+      ],
+      "steps": [
+        "Dizgiyi kendisiyle karşılaştır",
+        "Aynı konumdaki eşleşmeyi engelle",
+        "Ortak alt dizi geçişi geri kalan her şey için aynı"
+      ],
+      "complexity": "O(n^2) zaman, O(n^2) alan",
+      "hint": "Tek fark eşleşme koşulundaki i != j testidir.",
+      "code": [
+        {
+          "kod": "def tekrar(s):\n    n = len(s)\n    dp = [[0] * (n + 1) for _ in range(n + 1)]",
+          "md": "**Tablo:** aynı dizgi iki kez karşılaştırılır."
+        },
+        {
+          "kod": "    for i in range(1, n + 1):\n        for j in range(1, n + 1):\n            if s[i - 1] == s[j - 1] and i != j:\n                dp[i][j] = dp[i - 1][j - 1] + 1",
+          "md": "**Ayrıklık:** i != j şartı bir harfin kendisiyle eşleşmesini engeller."
+        },
+        {
+          "kod": "            else:\n                dp[i][j] = max(dp[i - 1][j], dp[i][j - 1])",
+          "md": "**Atlama:** diğer durumlar en uzun ortak alt dizideki gibidir."
+        },
+        {
+          "kod": "    return dp[n][n]",
+          "md": "**Sonuç:** iki ayrık kopyada en uzun tekrar."
+        }
+      ]
+    },
+    {
+      "key": "e2-tamsayi-bolumu",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal n tane bilyeyi, her grupta en çok k bilye olacak şekilde gruplara ayırıyor. Grupların sırası önemli değil (3+1 ile 1+3 aynıdır). Kaç farklı ayırma vardır?",
+      "vurgu": [
+        "Grupların sırası önemli değil"
+      ],
+      "choices": [
+        "dp[i][j] = parçaları en fazla j olan ayırma sayısı; dp[i][j] = dp[i][j-1] + dp[i-j][j]",
+        "2^(n-1) hesaplayıp k'dan büyük grupları çıkar, çünkü her iki bilye arasında bölme seçilebilir",
+        "n'yi k'ya bölüp yukarı yuvarlayıp çıkan değeri ayırma sayısı olarak yaz",
+        "n'yi k eşit parçaya bölüp tek bir ayırma say, diğerlerini yok say"
+      ],
+      "why": [
+        "2^(n-1) sıra önemli ayırmaları sayar; 3+1 ile 1+3 iki ayrı sayılır",
+        "Bölme işlemi ayırma sayısı vermez",
+        "Eşit olmayan ayırmalar da geçerli; tek bir bölme yetmez"
+      ],
+      "steps": [
+        "Parça büyüklüğünü yukarı doğru sınırla",
+        "Parçayı kullan ya da kullanma",
+        "Boş toplam bir yoldur"
+      ],
+      "complexity": "O(n*k) zaman, O(n*k) alan",
+      "hint": "Büyüklüğe göre sıralı parçalar sırayı sabitler ve çift saymayı önler.",
+      "code": [
+        {
+          "kod": "def bolum(n, k):\n    dp = [[0] * (k + 1) for _ in range(n + 1)]\n    for j in range(k + 1):\n        dp[0][j] = 1",
+          "md": "**Taban:** sıfırı bölmenin tek yolu boş toplamdır."
+        },
+        {
+          "kod": "    for i in range(1, n + 1):\n        for j in range(1, k + 1):\n            dp[i][j] = dp[i][j - 1]",
+          "md": "**Kullanma:** parça büyüklüğü j hiç kullanılmazsa sayı j-1 ile aynıdır."
+        },
+        {
+          "kod": "            if i >= j:\n                dp[i][j] += dp[i - j][j]",
+          "md": "**Kullan:** j büyüklüğünde bir parça alınırsa kalan i-j, yine j'ye kadar parça kullanabilir."
+        },
+        {
+          "kod": "    return dp[n][k]",
+          "md": "**Sonuç:** n'nin en büyük parçası k olan bölümleri."
+        }
+      ]
+    }
+  ]
+}

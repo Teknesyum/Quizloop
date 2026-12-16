@@ -1,0 +1,1094 @@
+{
+  "questions": [
+    {
+      "key": "e2-ters-aralik",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes'in vagon dizisinde yalnızca m'inci vagondan n'inci vagona kadar olan kısım ters çevrilecek; öndeki ve sondaki vagonlar yerinde kalacak. m bir olabilir, yani baş vagon da değişebilir. İş tek geçişte ve O(1) ek bellekle yapılmalı. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "tek geçişte"
+      ],
+      "choices": [
+        "Sahte baş koyar, m'den önceki vagonda durur ve aralıktaki vagonları tek tek o noktanın arkasına taşıyarak çeviririm",
+        "Aralıktaki vagonların değerlerini bir diziye kopyalar, diziyi ters yazar ve değerleri aynı vagonlara geri yerleştiririm",
+        "Tüm listeyi ters çevirir, sonra aralığın dışında kalan vagonları eski yerlerine döndürmek için ikinci bir geçiş yaparım",
+        "Yavaş ve hızlı işaretçiyle listenin ortasını bulur, ters çevirmeyi m ve n yerine bu noktadan başlatırım"
+      ],
+      "why": [
+        "Aralık uzunluğu kadar ek bellek gerektirir; soru O(1) ek bellek istiyor.",
+        "Aralık dışındaki vagonların yerini bozup sonra düzeltmek fazladan iş ve hata kaynağıdır.",
+        "Orta nokta m ve n değerlerinden bağımsızdır; aralığı belirlemez."
+      ],
+      "steps": [
+        "Sahte baş ekle, m'den önceki vagonu bul",
+        "Aralıktaki sıradaki vagonu çıkarıp o vagonun önüne al",
+        "n - m kez tekrarla",
+        "sahte.next'i döndür"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "hint": "Başı da etkileyebilen her işlemde sahte baş vagon işi kolaylaştırır.",
+      "code": [
+        {
+          "kod": "class ListNode:\n    def __init__(self, val=0, next=None):\n        self.val = val\n        self.next = next",
+          "md": "**Düğüm:** her vagon bir değer ve sonraki vagonu gösteren bir bağlantı taşır."
+        },
+        {
+          "kod": "def ters_aralik(bas, m, n):\n    sahte = ListNode(0, bas)\n    onceki = sahte\n    for _ in range(m - 1):\n        onceki = onceki.next\n    mevcut = onceki.next",
+          "md": "**Hazırlık:** sahte baş, baş vagonun da değişebilmesini sağlar; `onceki` aralıktan hemen önceki vagonda durur, `mevcut` ise çevrilecek aralığın ilk vagonudur ve sonda aralığın son vagonu olacaktır."
+        },
+        {
+          "kod": "    for _ in range(n - m):\n        tasinan = mevcut.next\n        mevcut.next = tasinan.next",
+          "md": "**Çıkarma:** her turda `mevcut`'un sonrasındaki vagon aralıktan koparılır; `mevcut` sonrasını atlayarak bir sonraki turun adayını hazırlar."
+        },
+        {
+          "kod": "        tasinan.next = onceki.next\n        onceki.next = tasinan\n    return sahte.next",
+          "md": "**Öne ekleme:** koparılan vagon aralığın başına konur; n - m tur sonunda aralık ters sırada dizilmiş olur ve dışarıdaki bağlantılar zaten doğru kalır."
+        }
+      ],
+      "devam": "e2-ters-k-grup"
+    },
+    {
+      "key": "e2-ters-k-grup",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Ali Kemal vagon dizisini k'şarlı gruplar halinde ters çevirecek: ilk k vagon kendi içinde çevrilir, sonraki k vagon da öyle. Sondaki grup k'dan kısaysa olduğu gibi kalır. Vagonlar yeniden yaratılmayacak, ek bellek O(1) olacak. Ana hattı anlat.",
+      "vurgu": [
+        "O(1)"
+      ],
+      "beklenen": "Grup grup ilerle: önce önümüzde k vagon var mı say. Varsa o grubu yerinde ters çevir; grubun eski başı (artık sonu) bir sonraki grubun çevrilmiş başına bağlansın. k vagon yoksa dur ve kalanı olduğu gibi bırak.",
+      "steps": [
+        "Sahte baş koy, her grup için önce k vagon var mı kontrol et",
+        "Varsa grubu bağlantıları çevirerek ters yap",
+        "Grubun yeni sonunu bir sonraki grubun başına bağla",
+        "Önceki grubun sonunu yeni başa bağla ve ilerle"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "code": [
+        {
+          "kod": "class ListNode:\n    def __init__(self, val=0, next=None):\n        self.val = val\n        self.next = next",
+          "md": "**Düğüm:** her vagon bir değer ve sonraki vagonu gösteren bir bağlantı taşır."
+        },
+        {
+          "kod": "def k_grup(bas, k):\n    sahte = ListNode(0, bas)\n    onceki = sahte\n    while True:\n        uc = onceki\n        for _ in range(k):\n            uc = uc.next\n            if not uc:\n                return sahte.next",
+          "md": "**Grup var mı:** `uc` k adım ilerleyerek grubun son vagonunu bulur; yetmiyorsa kalan vagonlar olduğu gibi bırakılır ve işlem biter."
+        },
+        {
+          "kod": "        yeni_son = onceki.next\n        gecici = yeni_son\n        geri = uc.next",
+          "md": "**Başlangıç:** grubun ilk vagonu çevirmeden sonra grubun sonu olacak; `geri` başta bir sonraki grubun başıdır, böylece çevrilen grup doğrudan ona bağlanır."
+        },
+        {
+          "kod": "        for _ in range(k):\n            sonraki = gecici.next\n            gecici.next = geri\n            geri = gecici\n            gecici = sonraki",
+          "md": "**Ters çevirme:** klasik üç işaretçili çevirme k kez uygulanır; her bağlantı bir öncekini gösterir, sonrakini saklamak listenin kalanını kaybetmeyi önler."
+        },
+        {
+          "kod": "        onceki.next = geri\n        onceki = yeni_son",
+          "md": "**Bağlama:** önceki grubun sonu çevrilmiş grubun yeni başına bağlanır; eski baş artık grubun sonu olduğundan bir sonraki turun `onceki`'si olur."
+        }
+      ]
+    },
+    {
+      "key": "e2-k-liste-birlestir",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan'ın artan sıralı k vagon hattı var ve toplam n vagon bulunuyor. Hepsini tek bir artan sıralı hatta birleştirecek. Hangi genel yaklaşım en verimlidir?",
+      "vurgu": [
+        "en verimlidir"
+      ],
+      "choices": [
+        "Her hattın başını min-yığına koyar, en küçüğü çekerken o hattın sıradaki vagonunu yığına eklerim",
+        "Tüm vagonları tek bir diziye döker, diziyi baştan sona sıralar ve vagonları yeniden birbirine bağlarım",
+        "Hatları sırayla ele alır, her seferinde o ana kadar oluşan sonucu bir sonraki hatla birleştirerek ilerlerim",
+        "Her adımda k hattın başına tek tek bakar, doğrusal taramayla en küçüğünü seçip sonuca eklerim"
+      ],
+      "why": [
+        "Hatların zaten sıralı olması kullanılmıyor ve O(n) ek dizi gerekiyor; O(n log n) zaman olur.",
+        "Büyüyen sonuç her seferinde yeniden gezildiği için en kötü durumda O(n·k) zaman gerekir.",
+        "Her vagon için k başa bakmak toplamda O(n·k) maliyet getirir."
+      ],
+      "steps": [
+        "Boş olmayan her hattın başını yığına koy",
+        "En küçüğü çıkar, sonuca bağla",
+        "Çıkan vagonun sıradakisini yığına ekle",
+        "Yığın boşalınca sonucu döndür"
+      ],
+      "complexity": "O(n log k) zaman, O(k) alan",
+      "hint": "Yığında en fazla k eleman olduğu için her işlem log n değil log k sürer.",
+      "code": [
+        {
+          "kod": "class ListNode:\n    def __init__(self, val=0, next=None):\n        self.val = val\n        self.next = next",
+          "md": "**Düğüm:** her vagon bir değer ve sonraki vagonu gösteren bir bağlantı taşır."
+        },
+        {
+          "kod": "import heapq\n\ndef k_birlestir(hatlar):\n    yigin = []\n    for i, d in enumerate(hatlar):\n        if d:\n            heapq.heappush(yigin, (d.val, i, d))",
+          "md": "**Yığını kur:** her hattın ilk vagonu (değer, hat numarası, vagon) olarak yığına girer; hat numarası, değerler eşit olduğunda vagonların kıyaslanmasını önler."
+        },
+        {
+          "kod": "    sahte = son = ListNode()\n    while yigin:\n        _, i, d = heapq.heappop(yigin)\n        son.next = d\n        son = d",
+          "md": "**En küçüğü al:** yığının tepesi k hattın başlarındaki en küçük vagondur; sonuç hattının sonuna bağlanır."
+        },
+        {
+          "kod": "        if d.next:\n            heapq.heappush(yigin, (d.next.val, i, d.next))\n    return sahte.next",
+          "md": "**Hattı ilerlet:** çekilen vagonun hattındaki sıradaki vagon yığına girer; yığında en fazla k eleman kaldığı için her işlem log k sürer."
+        }
+      ]
+    },
+    {
+      "key": "e2-sayi-topla",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit iki büyük sayıyı vagon dizisi olarak tutuyor: her vagonda tek rakam var ve en küçük basamak başta (342 sayısı 2, 4, 3 olarak durur). Sayılar tamsayı sınırlarına sığmayacak kadar uzun. İki sayının toplamını da aynı biçimde bir dizi olarak üretmesi gerekiyor. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "tamsayı sınırlarına sığmayacak"
+      ],
+      "choices": [
+        "İki diziyi gezer, rakamları ve elde'yi toplar, 10'a bölümünden kalanı yazarım; sonda elde kalırsa vagon eklerim",
+        "Her diziyi tek bir tamsayıya çevirir, iki sayıyı toplar ve sonucu yeniden rakamlarına ayırarak yeni bir dizi kurarım",
+        "Kısa diziyi başına sıfır vagonu ekleyerek uzun olanla aynı boya getirir, sonra iki diziyi uçtan uca toplarım",
+        "Kısa dizi bitince toplamı bırakır, uzun dizinin kalan vagonlarını olduğu gibi sonuca kopyalayıp bitiririm"
+      ],
+      "why": [
+        "Sayılar tamsayı sınırını aştığı için ara değer taşar ya da çok büyük hesap gerektirir; basamak basamak ilerlemek asıl amaç.",
+        "En küçük basamak başta olduğundan sıfırlar başa eklenirse basamak hizası bozulur.",
+        "Elde kısa dizi bittikten sonra da taşınabilir; kalanı kopyalamak 999 + 1 gibi durumlarda yanlış sonuç verir."
+      ],
+      "steps": [
+        "Sahte baş ve elde = 0 ile başla",
+        "İki vagonun rakamı ile elde'yi topla",
+        "Toplamın 10'a bölümünden kalanı yeni vagon yap, bölümü elde olarak taşı",
+        "İkisi de bitip elde de sıfır olunca dur"
+      ],
+      "complexity": "O(max(n, m)) zaman, O(1) ek alan",
+      "code": [
+        {
+          "kod": "class ListNode:\n    def __init__(self, val=0, next=None):\n        self.val = val\n        self.next = next",
+          "md": "**Düğüm:** her vagon bir değer ve sonraki vagonu gösteren bir bağlantı taşır."
+        },
+        {
+          "kod": "def topla(a, b):\n    sahte = son = ListNode()\n    elde = 0\n    while a or b or elde:",
+          "md": "**Döngü koşulu:** iki dizi de bitse bile elde kaldıysa son bir vagon gerekir; bu yüzden `elde` de koşula katılır."
+        },
+        {
+          "kod": "        t = elde + (a.val if a else 0) + (b.val if b else 0)\n        elde, r = divmod(t, 10)",
+          "md": "**Basamak toplamı:** biten dizi sıfır sayılır; `divmod` hem yeni rakamı hem taşınacak elde'yi tek adımda verir."
+        },
+        {
+          "kod": "        son.next = ListNode(r)\n        son = son.next\n        a = a.next if a else None\n        b = b.next if b else None\n    return sahte.next",
+          "md": "**Sonuca ekleme:** rakam yeni bir vagonla sonuç hattının sonuna eklenir; en küçük basamak başta olduğundan sıra doğal olarak korunur."
+        }
+      ],
+      "devam": "e2-sayi-topla-ileri"
+    },
+    {
+      "key": "e2-sayi-topla-ileri",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Aynı iki sayı bu kez en büyük basamak başta olacak biçimde tutuluyor (7243 sayısı 7, 2, 4, 3). Mustafa iki dizinin vagonlarını değiştirmeden toplamlarını yeni bir dizi olarak üretecek; tek yönlü hatta geriye gidilemez. Nasıl yaparsın? Ana hattı anlat.",
+      "vurgu": [
+        "geriye gidilemez"
+      ],
+      "beklenen": "İki diziyi iki yığına at ya da uzunlukları eşitle. Yığınlardan en küçük basamaktan başlayarak elde ile topla; çıkan her rakam için yeni bir vagon oluşturup bunu sonuç dizisinin önüne ekle. Sonda elde kalırsa onu da öne ekle.",
+      "steps": [
+        "Her iki dizinin rakamlarını yığına at",
+        "Yığınların tepesinden elde ile topla",
+        "Rakamı yeni vagon yapıp sonucun önüne bağla",
+        "Yığınlar ve elde bitince sonucu döndür"
+      ],
+      "complexity": "O(n + m) zaman, O(n + m) alan",
+      "code": [
+        {
+          "kod": "class ListNode:\n    def __init__(self, val=0, next=None):\n        self.val = val\n        self.next = next",
+          "md": "**Düğüm:** her vagon bir değer ve sonraki vagonu gösteren bir bağlantı taşır."
+        },
+        {
+          "kod": "def topla_ileri(a, b):\n    x, y = [], []\n    while a:\n        x.append(a.val)\n        a = a.next\n    while b:\n        y.append(b.val)\n        b = b.next",
+          "md": "**Yığınlara al:** tek yönlü hatta geriye gidilemediği için rakamlar yığına konur; yığının tepesi en küçük basamaktır."
+        },
+        {
+          "kod": "    sonuc = None\n    elde = 0\n    while x or y or elde:\n        t = elde + (x.pop() if x else 0) + (y.pop() if y else 0)\n        elde, r = divmod(t, 10)",
+          "md": "**Sondan topla:** her turda iki yığından en küçük basamaklar çekilir ve elde ile toplanır."
+        },
+        {
+          "kod": "        sonuc = ListNode(r, sonuc)\n    return sonuc",
+          "md": "**Öne ekle:** rakamlar en küçükten en büyüğe üretildiği için her yeni vagon sonucun başına eklenir; böylece en büyük basamak başa gelir."
+        }
+      ]
+    },
+    {
+      "key": "e2-yeniden-sirala",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Ali Kemal'in 1, 2, 3, 4, 5 sırasındaki vagon dizisi 1, 5, 2, 4, 3 olacak biçimde yeniden dizilecek: önce ilk, sonra son, sonra ikinci, sonra sondan ikinci vagon. Vagonların değerleri değiştirilmeyecek, ek bellek O(1) olacak. Ana hattı anlat.",
+      "vurgu": [
+        "değerleri değiştirilmeyecek"
+      ],
+      "beklenen": "Yavaş-hızlı işaretçiyle ortayı bul ve listeyi ikiye ayır. İkinci yarıyı yerinde ters çevir. Sonra iki yarıdan sırayla birer vagon alarak birbirine geçir.",
+      "steps": [
+        "Ortayı iki işaretçiyle bul, listeyi kes",
+        "İkinci yarıyı ters çevir",
+        "İki yarıyı birer vagon karıştırarak bağla",
+        "Tek sayıda vagon varsa fazlalık ilk yarıda kalır"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "code": [
+        {
+          "kod": "class ListNode:\n    def __init__(self, val=0, next=None):\n        self.val = val\n        self.next = next",
+          "md": "**Düğüm:** her vagon bir değer ve sonraki vagonu gösteren bir bağlantı taşır."
+        },
+        {
+          "kod": "def yeniden(bas):\n    if not bas or not bas.next:\n        return bas\n    yavas = hizli = bas\n    while hizli.next and hizli.next.next:\n        yavas = yavas.next\n        hizli = hizli.next.next\n    ikinci = yavas.next\n    yavas.next = None",
+          "md": "**Ortadan kes:** yavaş işaretçi ilk yarının sonunda durur; bağlantı koparılınca iki ayrı liste elde edilir ve tek sayıda vagonda fazlalık ilk yarıda kalır."
+        },
+        {
+          "kod": "    ters = None\n    while ikinci:\n        sonraki = ikinci.next\n        ikinci.next = ters\n        ters = ikinci\n        ikinci = sonraki",
+          "md": "**İkinci yarıyı çevir:** son vagonlar öne gelsin diye ikinci yarı yerinde ters çevrilir."
+        },
+        {
+          "kod": "    birinci = bas\n    while ters:\n        a, b = birinci.next, ters.next\n        birinci.next = ters\n        ters.next = a\n        birinci, ters = a, b\n    return bas",
+          "md": "**Karıştır:** önce iki sonraki vagon saklanır, sonra birinci yarıdan bir, çevrilmiş yarıdan bir vagon sırayla bağlanır."
+        }
+      ]
+    },
+    {
+      "key": "e2-rastgele-kopya",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan'ın her vagonunda sonraki bağlantısının yanında, listedeki herhangi bir vagonu (ya da hiçbirini) gösteren bir özel bağlantı daha var. Listenin derin kopyası çıkarılacak: tüm vagonlar yeni olacak ve hiçbir bağlantı eski vagonlara gitmeyecek. Çıktı dışında O(1) ek bellek isteniyor. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "O(1) ek bellek"
+      ],
+      "choices": [
+        "Her vagonun arkasına kopyasını ekler, kopyanın özelini eskinin özelinin kopyasına bağlar, listeleri ayırırım",
+        "Eski vagonu yeni vagona eşleyen bir sözlük tutar, ikinci geçişte tüm bağlantıları bu sözlükten bakarak kurarım",
+        "Önce yalnızca sonraki bağlantılarla bir kopya kurar, her özel bağlantı için baştan yürüyüp karşılığını ararım",
+        "Özel bağlantıları eski listeden aynen alıp yeni vagonlara yazar, böylece tüm bağlantıları kopyalamış olurum"
+      ],
+      "why": [
+        "Sözlük O(n) ek bellek kullanır; soru bunu yasaklıyor.",
+        "Her vagon için baştan aramak O(n²) zaman demektir; ek bellek sorunu çözmek için gerekmez.",
+        "Bu durumda kopya vagonlar eski vagonlara bağlı kalır, derin kopya olmaz."
+      ],
+      "steps": [
+        "Her vagonun arkasına kopyasını ekle",
+        "Kopyanın özelini eskinin özelinin kopyasına bağla",
+        "İki listeyi ayır, eski listeyi eski haline getir",
+        "Kopya listenin başını döndür"
+      ],
+      "complexity": "O(n) zaman, O(1) ek alan",
+      "code": [
+        {
+          "kod": "class Dugum:\n    def __init__(self, val, next=None, ozel=None):\n        self.val = val\n        self.next = next\n        self.ozel = ozel",
+          "md": "**Düğüm:** sonraki bağlantısının yanında listede herhangi bir vagonu gösterebilen bir `ozel` bağlantı taşır."
+        },
+        {
+          "kod": "def kopyala(bas):\n    if not bas:\n        return None\n    d = bas\n    while d:\n        d.next = Dugum(d.val, d.next)\n        d = d.next.next",
+          "md": "**Araya kopya ekle:** her eski vagonun hemen arkasına kopyası girer; böylece eski vagondan kopyasına tek adımda gidilir ve sözlük gerekmez."
+        },
+        {
+          "kod": "    d = bas\n    while d:\n        if d.ozel:\n            d.next.ozel = d.ozel.next\n        d = d.next.next",
+          "md": "**Özel bağlantıları kur:** eski vagonun özelinin hemen arkasındaki vagon onun kopyasıdır; kopyanın özeli bu vagona çevrilir."
+        },
+        {
+          "kod": "    yeni = bas.next\n    d = bas\n    while d:\n        k = d.next\n        d.next = k.next\n        k.next = d.next.next if d.next else None\n        d = d.next\n    return yeni",
+          "md": "**Ayır:** iç içe geçmiş iki liste birbirinden çözülür; eski liste eski haline döner, kopya liste bağımsız kalır."
+        }
+      ]
+    },
+    {
+      "key": "e2-dondur-k",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit'in vagon dizisi sağa k adım döndürülecek: son k vagon başa geçer. k, vagon sayısından büyük olabilir. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "k, vagon sayısından büyük olabilir"
+      ],
+      "choices": [
+        "Uzunluğu bulup sonu başa bağlayarak halka yapar, n - (k mod n) adım ilerleyip orada keserim",
+        "k kez tekrarlayarak her seferinde son vagonu bulur ve onu listenin başına taşırım, böylece k adım dönmüş olur",
+        "k'yı olduğu gibi kullanıp baştan k'ıncı vagona kadar ilerler ve bağlantıyı orada keserim, fazlasını önemsemem",
+        "Baştaki ilk k vagonu koparıp listenin sonuna eklerim, kalan vagonlar zaten doğru yerde kalır"
+      ],
+      "why": [
+        "Her taşıma O(n) sürer ve k çok büyük olabilir; toplam O(n·k) olur.",
+        "k vagon sayısını aşınca kesilecek yer bulunamaz ve kesim yönü de yanlış olur.",
+        "Bu işlem listeyi sola döndürür; istenen yön sağ."
+      ],
+      "steps": [
+        "Uzunluk n'yi ve son vagonu bul",
+        "k = k mod n; sıfırsa dön",
+        "Son vagonu başa bağla",
+        "n - k - 1 adım git, bir sonrası yeni baş, orada kes"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "code": [
+        {
+          "kod": "class ListNode:\n    def __init__(self, val=0, next=None):\n        self.val = val\n        self.next = next",
+          "md": "**Düğüm:** her vagon bir değer ve sonraki vagonu gösteren bir bağlantı taşır."
+        },
+        {
+          "kod": "def dondur(bas, k):\n    if not bas or not bas.next:\n        return bas\n    n, son = 1, bas\n    while son.next:\n        son = son.next\n        n += 1",
+          "md": "**Uzunluk:** hem vagon sayısı hem son vagon tek geçişte bulunur."
+        },
+        {
+          "kod": "    k %= n\n    if k == 0:\n        return bas",
+          "md": "**Fazla turu at:** n tur dönmek listeyi değiştirmez, bu yüzden yalnızca `k mod n` önemlidir."
+        },
+        {
+          "kod": "    son.next = bas\n    yeni_son = bas\n    for _ in range(n - k - 1):\n        yeni_son = yeni_son.next",
+          "md": "**Halka yap:** son vagon başa bağlanınca listede kesilecek yer aranır; sağa k adım dönünce yeni son, baştan n - k - 1 adım ilerideki vagondur."
+        },
+        {
+          "kod": "    yeni_bas = yeni_son.next\n    yeni_son.next = None\n    return yeni_bas",
+          "md": "**Kes:** halka tam yeni sonun arkasından açılır ve bir sonraki vagon yeni baş olur."
+        }
+      ]
+    },
+    {
+      "key": "e2-bol-x",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes vagonları x değerine göre ayıracak: x'ten küçükler öne, geri kalanlar arkaya geçecek. Her iki grubun içinde vagonların eski göreli sırası aynen korunacak. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "göreli sırası aynen korunacak"
+      ],
+      "choices": [
+        "İki hat kurup küçükleri ve diğerlerini sırayla bunlara eklerim; sonda hatları bağlar, sonu boşa çeviririm",
+        "Baştan ve sondan iki işaretçi yürütür, yanlış yerde duran değerleri takas ederek iki grubu birbirinden ayırırım",
+        "Listeyi önce baştan sona sıralar, sonra x'in bulunduğu yerden listeyi ikiye bölerek iki grubu elde ederim",
+        "Küçük bir vagon görünce onu bulunduğu yerden koparır ve listenin en başına taşıyarak ilerlerim"
+      ],
+      "why": [
+        "Tek yönlü listede sondan geriye gidilmez ve takaslar göreli sırayı bozar.",
+        "Sıralamak sırayı bozar ve gereksiz yere O(n log n) harcar.",
+        "Başa taşınan vagonlar birbirine göre ters sırada kalır."
+      ],
+      "steps": [
+        "Küçükler ve büyük-eşitler için iki sahte baş kur",
+        "Her vagonu uygun hattın sonuna bağla",
+        "Büyük hattın sonunu boş yap (döngüyü önle)",
+        "Küçük hattın sonunu büyük hattın başına bağla"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "hint": "Büyük hattın sonunu boş bırakmayı unutursan liste döngüye girebilir.",
+      "code": [
+        {
+          "kod": "class ListNode:\n    def __init__(self, val=0, next=None):\n        self.val = val\n        self.next = next",
+          "md": "**Düğüm:** her vagon bir değer ve sonraki vagonu gösteren bir bağlantı taşır."
+        },
+        {
+          "kod": "def bol(bas, x):\n    kucuk_sahte = kucuk_son = ListNode()\n    buyuk_sahte = buyuk_son = ListNode()",
+          "md": "**İki hat:** küçükler ve büyük-eşitler için ayrı sahte baş kurulur; vagonlar yeni yaratılmaz, yalnızca yeniden bağlanır."
+        },
+        {
+          "kod": "    while bas:\n        if bas.val < x:\n            kucuk_son.next = bas\n            kucuk_son = bas\n        else:\n            buyuk_son.next = bas\n            buyuk_son = bas\n        bas = bas.next",
+          "md": "**Dağıt:** her vagon uygun hattın sonuna eklendiği için iki grupta da eski sıra aynen korunur."
+        },
+        {
+          "kod": "    buyuk_son.next = None\n    kucuk_son.next = buyuk_sahte.next\n    return kucuk_sahte.next",
+          "md": "**Birleştir:** büyük hattın sonu boşaltılmazsa eski bağlantı döngü yaratabilir; sonra küçük hattın sonu büyük hattın başına bağlanır."
+        }
+      ]
+    },
+    {
+      "key": "e2-tekrar-sil-sirali",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal'in sıralı vagon dizisinde bazı değerler birden fazla vagonda geçiyor. Her değerden yalnızca bir vagon kalacak. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "sıralı"
+      ],
+      "choices": [
+        "Tek işaretçiyle gezerim; sonraki vagon aynı değerdeyse onu atlayıp bağlarım, değilse ilerlerim",
+        "Gördüğüm değerleri bir kümede tutar, aynı değeri ikinci kez görünce o vagonu listeden çıkarırım",
+        "İç içe iki döngüyle her vagonu listenin geri kalanındaki tüm vagonlarla karşılaştırır, eşitleri silerim",
+        "Bir vagonu tutup bir sonrakini atlayarak ilerler, atladığım vagonları listeden silerek sonuca varırım"
+      ],
+      "why": [
+        "Sıralılık sayesinde ek bellek gerekmiyor; küme gereksiz yere O(n) alan harcar.",
+        "Tekrarlar zaten yan yana olduğundan tüm çiftleri denemek O(n²) maliyetle boşa gider.",
+        "Konuma göre silmek değere bakmaz; farklı değerli vagonları da yok eder."
+      ],
+      "steps": [
+        "Sıralı olduğu için eşit değerler yan yana",
+        "Vagon ile sonraki eşitse sonrakini bağlantıdan çıkar",
+        "Eşit değilse ilerle"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "code": [
+        {
+          "kod": "class ListNode:\n    def __init__(self, val=0, next=None):\n        self.val = val\n        self.next = next",
+          "md": "**Düğüm:** her vagon bir değer ve sonraki vagonu gösteren bir bağlantı taşır."
+        },
+        {
+          "kod": "def tekrar_sil(bas):\n    d = bas\n    while d and d.next:",
+          "md": "**Gezinme:** tek işaretçi yeter, çünkü sıralı listede eşit değerler hep yan yana durur."
+        },
+        {
+          "kod": "        if d.val == d.next.val:\n            d.next = d.next.next",
+          "md": "**Tekrarı at:** sonraki vagon aynı değerdeyse bağlantı onu atlar; `d` ilerlemez, çünkü yeni sonraki de aynı değerde olabilir."
+        },
+        {
+          "kod": "        else:\n            d = d.next\n    return bas",
+          "md": "**Farklıysa ilerle:** değer değişince işaretçi sonraki vagona geçer."
+        }
+      ],
+      "devam": "e2-tekrarli-hepsini-sil"
+    },
+    {
+      "key": "e2-tekrarli-hepsini-sil",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan bu kez sıralı vagon dizisinde birden fazla geçen değerlerin tüm vagonlarını çıkarmak istiyor; yalnızca tek geçen değerler kalacak (1, 2, 2, 3 yerine 1, 3). Baştaki vagonlar da tekrarlı olabilir. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "tüm vagonlarını"
+      ],
+      "choices": [
+        "Sahte baş ve önceki işaretçisi kurarım; tekrar eden değerin tüm vagonlarını atlayıp önceki işaretçiyi sonrasına bağlarım",
+        "Tekrar eden değerin yalnızca ilk vagonunu bırakır, sonraki eş vagonları atlayarak listeyi tek geçişte temizler, kalan vagonları art arda bağlarım",
+        "Her vagonu sonrakiyle karşılaştırır, eşitse bu iki vagonu birlikte çıkarıp listede ilerlemeye devam ederim",
+        "Sahte baş kullanmadan baştan gezer, bağlantıyı yalnızca listenin ortasındaki tekrarlar için güncellerim"
+      ],
+      "why": [
+        "Bu yaklaşım değeri tamamen silmez, bir kopyasını bırakır.",
+        "Üç ve daha fazla tekrarda bir vagon artakalır.",
+        "Baştaki tekrarlı vagonlar silindiğinde yeni baş belirlenemez."
+      ],
+      "steps": [
+        "Sahte baş koy, önceki = sahte",
+        "Vagon ile sonrakisi eşitse eşit olanların hepsini geç",
+        "Önceki'nin sonrasını geçilen grubun sonrasına bağla",
+        "Eşit değilse önceki'yi ilerlet"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "code": [
+        {
+          "kod": "class ListNode:\n    def __init__(self, val=0, next=None):\n        self.val = val\n        self.next = next",
+          "md": "**Düğüm:** her vagon bir değer ve sonraki vagonu gösteren bir bağlantı taşır."
+        },
+        {
+          "kod": "def tekrarlari_sil(bas):\n    sahte = ListNode(0, bas)\n    onceki = sahte",
+          "md": "**Sahte baş:** baştaki vagonlar da silinebileceği için sağlam bir `onceki` başlangıcı gerekir."
+        },
+        {
+          "kod": "    while bas:\n        if bas.next and bas.val == bas.next.val:\n            while bas.next and bas.val == bas.next.val:\n                bas = bas.next\n            onceki.next = bas.next",
+          "md": "**Grubu atla:** aynı değerli vagonların sonuna kadar gidilir ve `onceki` doğrudan grubun ardındaki vagona bağlanır; `onceki` ilerlemez."
+        },
+        {
+          "kod": "        else:\n            onceki = onceki.next\n        bas = bas.next\n    return sahte.next",
+          "md": "**Tek değeri koru:** tekrarsız vagonda `onceki` ilerler; sonra `bas` sıradaki vagona geçer."
+        }
+      ]
+    },
+    {
+      "key": "e2-liste-sirala",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Sabit'in sırasız vagon dizisi O(n log n) zamanda sıralanacak. Vagonları bir diziye kopyalamak istemiyor, vagonların kendisi yeniden bağlanacak. Hangi algoritmayı seçersin ve ana hattı nedir?",
+      "vurgu": [
+        "O(n log n)"
+      ],
+      "beklenen": "Birleştirme sıralaması (merge sort): yavaş-hızlı işaretçiyle listeyi ortadan ikiye böl, iki yarıyı özyinelemeyle sırala, sonra sıralı iki yarıyı tek hatta birleştir. Bağlı listede rastgele erişim olmadığından quicksort ve yığın sıralaması uygun değildir.",
+      "steps": [
+        "Tek vagon ya da boşsa olduğu gibi döndür",
+        "Ortayı bulup listeyi iki parçaya kes",
+        "İki parçayı ayrı ayrı özyinelemeyle sırala",
+        "Sıralı iki hattı birleştir"
+      ],
+      "complexity": "O(n log n) zaman, O(log n) özyineleme yığını",
+      "code": [
+        {
+          "kod": "class ListNode:\n    def __init__(self, val=0, next=None):\n        self.val = val\n        self.next = next",
+          "md": "**Düğüm:** her vagon bir değer ve sonraki vagonu gösteren bir bağlantı taşır."
+        },
+        {
+          "kod": "def sirala(bas):\n    if not bas or not bas.next:\n        return bas",
+          "md": "**Taban durum:** boş ya da tek vagonlu liste zaten sıralıdır."
+        },
+        {
+          "kod": "    yavas, hizli = bas, bas.next\n    while hizli and hizli.next:\n        yavas = yavas.next\n        hizli = hizli.next.next\n    ikinci = yavas.next\n    yavas.next = None",
+          "md": "**Böl:** hızlı işaretçi bir vagon önde başladığı için yavaş ilk yarının sonunda durur; bağlantı koparılınca iki bağımsız liste olur."
+        },
+        {
+          "kod": "    a, b = sirala(bas), sirala(ikinci)",
+          "md": "**Özyineleme:** her yarı kendi içinde sıralanır; derinlik log n olduğundan yığın alanı O(log n)'dir."
+        },
+        {
+          "kod": "    sahte = son = ListNode()\n    while a and b:\n        if a.val <= b.val:\n            son.next = a\n            a = a.next\n        else:\n            son.next = b\n            b = b.next\n        son = son.next\n    son.next = a or b\n    return sahte.next",
+          "md": "**Birleştir:** iki sıralı hat küçük baştan çekilerek bağlanır; `<=` eşit değerlerin sırasını koruyarak sıralamayı kararlı yapar."
+        }
+      ]
+    },
+    {
+      "key": "e2-cift-tek",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa'nın vagonlarında sıra numarası tek olanlar öne, sıra numarası çift olanlar arkaya toplanacak (değerlere değil konuma göre). Her grubun içindeki göreli sıra korunacak ve ek bellek O(1) olacak. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "konuma göre"
+      ],
+      "choices": [
+        "İki işaretçiyle tek ve çift sıralıları ayrı zincire bağlar, tek zincirin sonunu çiftin başına eklerim",
+        "Değeri çift olan vagonları bulup tek tek koparır ve listenin sonuna taşıyarak çift değerleri arkaya toplarım",
+        "Çift sıradaki vagonları ayrı bir diziye alır, tek sıradakilerden sonra o diziden okuyup yeniden bağlarım",
+        "Listeyi önce ters çevirir, ardından tek ve çift sıradaki vagonları birbirinden ayırarak yeniden dizerim"
+      ],
+      "why": [
+        "Soru değerleri değil, konumları ayırmayı istiyor.",
+        "Ek dizi O(n) bellek kullanır; soru O(1) istiyor.",
+        "Ters çevirme göreli sırayı bozar ve ayrımı çözmez."
+      ],
+      "steps": [
+        "Çift grubun başını sakla",
+        "Tek işaretçi çiftin sonrasına, çift işaretçi tekin sonrasına bağlansın",
+        "İşaretçileri ilerlet",
+        "Tek grubun sonunu çift grubun başına bağla"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "code": [
+        {
+          "kod": "class ListNode:\n    def __init__(self, val=0, next=None):\n        self.val = val\n        self.next = next",
+          "md": "**Düğüm:** her vagon bir değer ve sonraki vagonu gösteren bir bağlantı taşır."
+        },
+        {
+          "kod": "def tek_cift(bas):\n    if not bas:\n        return None\n    tek, cift = bas, bas.next\n    cift_basi = cift",
+          "md": "**Hazırlık:** tek sıralıların başı `bas`, çift sıralıların başı `bas.next`'tir; sonda birleştirmek için çift grubun başı saklanır."
+        },
+        {
+          "kod": "    while cift and cift.next:\n        tek.next = cift.next\n        tek = tek.next\n        cift.next = tek.next\n        cift = cift.next",
+          "md": "**Ayır:** her turda tek sıralı vagon bir sonraki tek sıralıya, çift sıralı vagon bir sonraki çift sıralıya bağlanır; iki grup iç içe geçmiş zincirden çözülür."
+        },
+        {
+          "kod": "    tek.next = cift_basi\n    return bas",
+          "md": "**Birleştir:** tek grubun sonu çift grubun başına bağlanır; her grupta eski sıra korunmuştur."
+        }
+      ]
+    },
+    {
+      "key": "e2-duzlestir",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan'ın çift yönlü vagon hattında bazı vagonların altında ayrı bir yan hat bağlı; yan hatlardaki vagonların altında da yan hatlar olabilir. Hepsi tek düz hatta çevrilecek: bir vagonun yan hattı, o vagonun hemen arkasına, ana hattın geri kalanından önce gelecek. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "hemen arkasına"
+      ],
+      "choices": [
+        "Hat boyunca ilerler, yan hattı olan vagonda yan hattı o vagon ile sonrakinin arasına bağlayıp yan bağlantıyı temizlerim",
+        "Tüm yan hatları bulunduğu sırayla ana hattın en sonuna ekler, iç içe olanları da aynı şekilde sona taşıyıp böylece tek hat elde ederim",
+        "Her yan hat için ana hattı baştan yürür, yan hattın hangi vagonun arkasına konacağını bu şekilde ararım",
+        "Yan hatları önce kendi içinde sıralar, sonra ana hatla değer sırasına göre birleştirerek düz hat kurarım"
+      ],
+      "why": [
+        "Bu sıra yan hatları vagonlarının hemen arkasına değil, sona koyar; istenen sıra bozulur.",
+        "Yer zaten elindeki vagonun yanıdır; baştan aramak gereksiz O(n²) maliyet katar.",
+        "Sıralama istenmiyor; yan hat vagonları konumlarına göre yerleşmeli."
+      ],
+      "steps": [
+        "Hattı baştan sona gez",
+        "Yan hattı olan vagonda yan hattın sonunu bul",
+        "Yan hattı vagon ile sonrakinin arasına bağla (prev bağlantılarını da düzelt)",
+        "Yan bağlantıyı boşalt ve devam et"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "code": [
+        {
+          "kod": "class Dugum:\n    def __init__(self, val, prev=None, next=None, child=None):\n        self.val = val\n        self.prev = prev\n        self.next = next\n        self.child = child",
+          "md": "**Düğüm:** çift yönlü bağlantıların yanında yan hat için bir `child` bağlantısı taşır."
+        },
+        {
+          "kod": "def duzlestir(bas):\n    d = bas\n    while d:\n        if d.child:\n            c = d.child\n            son = c\n            while son.next:\n                son = son.next",
+          "md": "**Yan hattın sonu:** yan hat bulunduğu vagonda açılır ve sonu aranır; iç içe yan hatlar sonradan aynı gezinti sırasında zaten karşılanır."
+        },
+        {
+          "kod": "            son.next = d.next\n            if d.next:\n                d.next.prev = son\n            d.next = c\n            c.prev = d\n            d.child = None",
+          "md": "**Araya bağla:** yan hat, vagon ile onun eski sonraki vagonu arasına girer; çift yönlü olduğu için `prev` bağlantıları da düzeltilir ve yan bağlantı temizlenir."
+        },
+        {
+          "kod": "        d = d.next\n    return bas",
+          "md": "**Devam:** gezinti artık yan hattın vagonlarından sürer; bu yüzden iç içe yan hatlar da aynı geçişte düzleşir."
+        }
+      ]
+    },
+    {
+      "key": "e2-cift-degis",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit vagonları ikişerli komşu çiftler halinde yer değiştirecek (1, 2, 3, 4 yerine 2, 1, 4, 3). Değerleri takas etmek yasak; vagonların kendisi taşınacak. Sayı tekse son vagon yerinde kalır. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "vagonların kendisi taşınacak"
+      ],
+      "choices": [
+        "Sahte baş ve önceki işaretçisiyle her çiftte üç bağlantıyı güncellerim: önceki ikinciyi, birinci üçüncüyü, ikinci birinciyi gösterir",
+        "Her çiftin içindeki iki vagonun değerlerini takas eder, bağlantılara hiç dokunmadan sonraki çifte ilerler, sonda tüm çiftleri böyle değiştirmiş olurum",
+        "Listeyi önce baştan sona ters çevirir, sonra ters çevrilmiş listeden çiftleri yeniden eşleştirerek dizerim",
+        "Çiftleri sırayla bir yığına atar, sonra yığından ters sırayla çıkarıp vagonları yeniden birbirine bağlarım"
+      ],
+      "why": [
+        "Soru değer takasını açıkça yasaklıyor; vagonlar yer değiştirmiş olmaz.",
+        "Ters çevirme çiftlerin dışındaki sırayı da bozar.",
+        "Yığın ek bellek kullanır ve gerekli değildir."
+      ],
+      "steps": [
+        "Sahte baş koy, önceki = sahte",
+        "Önünde iki vagon varsa birinci ve ikinci olarak al",
+        "Üç bağlantıyı güncelle",
+        "Önceki'yi birinci vagona taşı ve tekrarla"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "code": [
+        {
+          "kod": "class ListNode:\n    def __init__(self, val=0, next=None):\n        self.val = val\n        self.next = next",
+          "md": "**Düğüm:** her vagon bir değer ve sonraki vagonu gösteren bir bağlantı taşır."
+        },
+        {
+          "kod": "def cift_degis(bas):\n    sahte = ListNode(0, bas)\n    onceki = sahte\n    while onceki.next and onceki.next.next:\n        a = onceki.next\n        b = a.next",
+          "md": "**Çifti seç:** önünde iki vagon kaldığı sürece ilk ikisi `a` ve `b` olarak alınır; tek kalan vagon yerinde bırakılır."
+        },
+        {
+          "kod": "        a.next = b.next\n        b.next = a\n        onceki.next = b",
+          "md": "**Üç bağlantı:** sıra önemlidir: önce `a` üçüncüye, sonra `b` `a`'ya, en sonda `onceki` `b`'ye bağlanır; ters sırada yapılırsa liste kopar."
+        },
+        {
+          "kod": "        onceki = a\n    return sahte.next",
+          "md": "**İlerle:** yer değiştirmeden sonra `a` çiftin sonudur ve bir sonraki çiftin `onceki`'si olur."
+        }
+      ]
+    },
+    {
+      "key": "e2-dugum-sil-yalniz",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes'e listede son vagon olmayan bir vagon veriliyor; listenin başı verilmemiş. Bu vagonu listeden \"silmesi\" isteniyor. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "başı verilmemiş"
+      ],
+      "choices": [
+        "Sonraki vagonun değerini bu vagona kopyalar, sonra sonraki vagonu atlayacak şekilde bağlantıyı güncellerim",
+        "Önceki vagonu bulmak için listenin başına gidip oradan bu vagona kadar yürür, bağlantıyı düzeltirim",
+        "Bu vagonun sonraki bağlantısını boş yapar, böylece kendisinden sonraki zinciri koparıp bu vagonu bitiş yaparım",
+        "Verilen vagonun kendisini bellekten silmesini isteyip önceki vagonun otomatik güncellenmesini beklerim"
+      ],
+      "why": [
+        "Baş verilmediği için baştan yürümek mümkün değil.",
+        "Bu yalnızca kendinden sonrasını kaybettirir, kendini çıkarmaz.",
+        "Önceki vagon hâlâ ona bağlı kalır ve zincir bozulur."
+      ],
+      "steps": [
+        "Önceki vagona erişilemediğini fark et",
+        "Sonraki vagonun değerini bu vagona yaz",
+        "Bu vagonun sonrakini, sonraki vagonun sonrakine çevir"
+      ],
+      "complexity": "O(1) zaman ve alan",
+      "hint": "Son vagon verilemez; çünkü sonrakinin değerini kopyalayacak vagon kalmaz.",
+      "code": [
+        {
+          "kod": "class ListNode:\n    def __init__(self, val=0, next=None):\n        self.val = val\n        self.next = next",
+          "md": "**Düğüm:** her vagon bir değer ve sonraki vagonu gösteren bir bağlantı taşır."
+        },
+        {
+          "kod": "def sil(dugum):\n    dugum.val = dugum.next.val",
+          "md": "**Değeri devral:** önceki vagona erişilemediğinden vagon kendi yerinde kalır, ama sonraki vagonun değerini üstlenir."
+        },
+        {
+          "kod": "    dugum.next = dugum.next.next",
+          "md": "**Sonrakini atla:** artık değeri kopyalanmış olan sonraki vagon bağlantıdan çıkarılır; dışarıdan bakınca verilen vagon silinmiş gibi görünür."
+        }
+      ],
+      "devam": "e2-deger-sil"
+    },
+    {
+      "key": "e2-deger-sil",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal'in vagonlarından belirli bir değeri taşıyan tüm vagonlar kaldırılacak; baştaki vagonlar da bu değerde olabilir. Hangi yaklaşım kodu en sade ve doğru yapar?",
+      "vurgu": [
+        "tüm vagonlar"
+      ],
+      "choices": [
+        "Başa sahte vagon ekler, önceki işaretçisiyle gezerim; sonraki hedefse atlar, değilse ilerletirim",
+        "Değerleri bir diziye alır, hedef dışındakileri süzer ve bu değerlerle tamamen yeni bir liste kurarım",
+        "Eşleşen vagonun değerini sonrakinin değeriyle ezip ilerler, böylece vagonu silmeden değeri yok ederim",
+        "Her eşleşme bulduğumda listeyi baştan yeniden gezer ve eşleşen vagonu önceki vagonuyla birlikte çıkarırım"
+      ],
+      "why": [
+        "Yeni liste kurmak vagonları yeniden yaratır ve fazladan O(n) bellek harcar.",
+        "Art arda eşleşmelerde ve son vagonda bu yöntem çalışmaz.",
+        "Bu O(n²) zaman demektir ve gereksizdir."
+      ],
+      "steps": [
+        "Sahte baş ekle",
+        "Sonraki vagon hedefse bağlantıyı onun sonrasına çevir",
+        "Değilse önceki'yi ilerlet",
+        "sahte.next'i döndür"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "code": [
+        {
+          "kod": "class ListNode:\n    def __init__(self, val=0, next=None):\n        self.val = val\n        self.next = next",
+          "md": "**Düğüm:** her vagon bir değer ve sonraki vagonu gösteren bir bağlantı taşır."
+        },
+        {
+          "kod": "def degeri_sil(bas, hedef):\n    sahte = ListNode(0, bas)\n    onceki = sahte",
+          "md": "**Sahte baş:** baş vagon da silinebileceği için onun için ayrı koşul yazmak yerine her vagon bir öncekinin gözünden işlenir."
+        },
+        {
+          "kod": "    while onceki.next:\n        if onceki.next.val == hedef:\n            onceki.next = onceki.next.next",
+          "md": "**Eşleşeni atla:** `onceki` yerinde kalır, çünkü yeni sonraki vagon da hedef değerde olabilir."
+        },
+        {
+          "kod": "        else:\n            onceki = onceki.next\n    return sahte.next",
+          "md": "**Eşleşmiyorsa ilerle:** değer farklıysa vagon kalır ve `onceki` ona geçer."
+        }
+      ]
+    },
+    {
+      "key": "e2-ikili-sayi",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan'ın tek yönlü vagon hattında yalnızca 0 ve 1 değerli vagonlar var; baştan sona okununca bir ikili sayı oluşuyor (1, 0, 1 sayısı beş eder). Hattın uzunluğu bilinmiyor. Sayının değeri nasıl bulunur?",
+      "vurgu": [
+        "uzunluğu bilinmiyor"
+      ],
+      "choices": [
+        "Baştan sona gezip her adımda sonucu 2 ile çarpar, vagonun değerini eklerim",
+        "Tüm vagonların değerlerini baştan sona toplar, çıkan toplamı ikili sayının değeri olarak döndürürüm",
+        "İlk vagonu en küçük basamak sayıp vagonları sırayla 2'nin artan üsleriyle çarpar ve toplarım",
+        "Uzunluğu sayar, sonra her vagonu 10'un uygun üssüyle çarpıp toplayarak sayıyı hesaplarım"
+      ],
+      "why": [
+        "Bu yalnızca bir sayısını verir, basamak değerlerini yok sayar.",
+        "Okuma yönü ters olur; ilk vagon en büyük basamaktır.",
+        "Bu onluk tabanda okuma verir, ikili değer olmaz."
+      ],
+      "steps": [
+        "Sonucu 0 ile başlat",
+        "Her vagonda sonucu 2 ile çarp",
+        "Vagonun değerini ekle",
+        "Hat bitince sonucu döndür"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "code": [
+        {
+          "kod": "class ListNode:\n    def __init__(self, val=0, next=None):\n        self.val = val\n        self.next = next",
+          "md": "**Düğüm:** her vagon bir değer ve sonraki vagonu gösteren bir bağlantı taşır."
+        },
+        {
+          "kod": "def ikili(bas):\n    sonuc = 0",
+          "md": "**Başlangıç:** boş okumanın değeri sıfırdır; uzunluğu önceden bilmek gerekmez."
+        },
+        {
+          "kod": "    while bas:\n        sonuc = sonuc * 2 + bas.val\n        bas = bas.next",
+          "md": "**Basamak ekle:** yeni bir bit gelince şimdiye kadarki değer bir basamak sola kayar (2 ile çarpım) ve bit eklenir."
+        },
+        {
+          "kod": "    return sonuc",
+          "md": "**Sonuç:** en büyük basamak baştan okunduğu için tek geçiş yeterlidir."
+        }
+      ]
+    },
+    {
+      "key": "e2-sokma-siralama",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes vagonları sokma sıralamasıyla dizecek: her adımda sıralanmamış kısımdan bir vagon alıp sıralı kısımda uygun yere bağlayacak. Bu yöntemi bağlı listede uygularken maliyet hakkında hangi çıkarım doğrudur?",
+      "vurgu": [
+        "maliyet"
+      ],
+      "choices": [
+        "O(n²) zaman, O(1) ek bellek; bağlama O(1) ama sıralı kısımda yeri bulmak doğrusal arama ister",
+        "O(n log n) zaman; sıralı kısımda doğru yeri ikili aramayla bulduğum için toplam bu kadar sürer",
+        "O(n) zaman; bağlantı değiştirmek O(1) sürdüğü için her vagon sabit sürede yerleşir ve toplam doğrusal olur",
+        "O(n²) zaman ve O(n) alan; diziler gibi vagonlar kaydırıldığı için hem zaman hem bellek harcanır"
+      ],
+      "why": [
+        "Bağlı listede ortaya doğrudan erişilemez, ikili arama yapılamaz.",
+        "Her vagon için doğru yeri bulmak gerekir, bu da toplamı doğrusal yapmaz.",
+        "Bağlı listede kaydırma gerekmez; bağlantı değiştirmek yeter."
+      ],
+      "steps": [
+        "Sonuç için sahte baş kur",
+        "Her vagonu al, sonucu baştan gezerek yerini bul",
+        "Vagonu araya bağla",
+        "Bütün vagonlar bitince sahte.next'i döndür"
+      ],
+      "complexity": "O(n²) zaman, O(1) ek alan",
+      "code": [
+        {
+          "kod": "class ListNode:\n    def __init__(self, val=0, next=None):\n        self.val = val\n        self.next = next",
+          "md": "**Düğüm:** her vagon bir değer ve sonraki vagonu gösteren bir bağlantı taşır."
+        },
+        {
+          "kod": "def sokma(bas):\n    sahte = ListNode()\n    while bas:\n        sonraki = bas.next",
+          "md": "**Vagonu al:** sıralanmamış listeden sıradaki vagon koparılmadan önce sonrası saklanır."
+        },
+        {
+          "kod": "        p = sahte\n        while p.next and p.next.val < bas.val:\n            p = p.next",
+          "md": "**Yeri ara:** sıralı kısım baştan gezilir; bu doğrusal arama toplam maliyetin O(n²) olmasının nedenidir."
+        },
+        {
+          "kod": "        bas.next = p.next\n        p.next = bas\n        bas = sonraki\n    return sahte.next",
+          "md": "**Araya bağla:** kaydırma gerekmeden iki bağlantı değiştirilir; `<` kullanımı eşit değerlerin sırasını korur."
+        }
+      ]
+    },
+    {
+      "key": "e2-k-parcaya-bol",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Ali Kemal vagon dizisini ardışık k parçaya bölecek. Parçaların uzunlukları birbirinden en fazla bir farklı olmalı ve uzun parçalar öne gelmeli. Vagon sayısı k'dan azsa bazı parçalar boş kalır. Nasıl yaparsın? Ana hattı anlat.",
+      "vurgu": [
+        "en fazla bir farklı"
+      ],
+      "beklenen": "Önce toplam uzunluğu n say. Her parçanın tabanı n // k, ilk n % k parçaya bir fazladır. Listeyi gezerken her parçanın sonunda bağlantıyı keser, parçanın başını sonuç dizisine koyarsın.",
+      "steps": [
+        "Uzunluğu say",
+        "Taban uzunluk ve fazlalık sayısını hesapla",
+        "Her parça için uzunluğu kadar ilerle",
+        "Parçanın sonunda bağlantıyı kes ve başı kaydet"
+      ],
+      "complexity": "O(n + k) zaman, O(k) çıktı alanı",
+      "code": [
+        {
+          "kod": "class ListNode:\n    def __init__(self, val=0, next=None):\n        self.val = val\n        self.next = next",
+          "md": "**Düğüm:** her vagon bir değer ve sonraki vagonu gösteren bir bağlantı taşır."
+        },
+        {
+          "kod": "def parcala(bas, k):\n    n, d = 0, bas\n    while d:\n        n += 1\n        d = d.next\n    taban, fazla = divmod(n, k)",
+          "md": "**Boyutlar:** her parça en az `n // k` uzunluğundadır; kalan `n % k` vagon ilk parçalara birer birer dağıtılır, bu yüzden uzun parçalar öne gelir."
+        },
+        {
+          "kod": "    sonuc = []\n    for i in range(k):\n        sonuc.append(bas)\n        uzun = taban + (1 if i < fazla else 0)",
+          "md": "**Parça başı:** parçanın ilk vagonu kaydedilir; vagon azsa `bas` boştur ve boş parça kaydedilir."
+        },
+        {
+          "kod": "        for _ in range(uzun - 1):\n            bas = bas.next\n        if bas:\n            sonraki = bas.next\n            bas.next = None\n            bas = sonraki\n    return sonuc",
+          "md": "**Kes:** parçanın son vagonuna gidilir, sonrası saklanır ve bağlantı koparılır; sıradaki parça saklanan vagondan başlar."
+        }
+      ]
+    },
+    {
+      "key": "e2-sonraki-buyuk",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan her vagon için kendisinden sonra gelen ilk daha büyük değerli vagonu bulmak istiyor (yoksa sıfır yazacak). Çıktı, vagonların sırasına göre bir değer dizisi. Hat tek yönlü. Hangi yaklaşım en verimlidir?",
+      "vurgu": [
+        "en verimlidir"
+      ],
+      "choices": [
+        "Bekleyen vagonların konumlarını yığında tutarım; büyük değer gelince tepedekileri çıkarıp cevaplarını ona eşitlerim",
+        "Her vagon için listenin geri kalanını baştan sona tarar ve karşılaştığım ilk daha büyük değeri cevap yazarım, bulamazsam sıfır yazarım",
+        "Listeyi ters çevirir, ardından her vagonun yalnızca hemen yanındaki vagona bakarak cevabı belirlerim",
+        "Değerlerin sıralı bir kopyasını çıkarır, her vagon için sıralı kopyada ikili arama yaparak cevabı bulurum"
+      ],
+      "why": [
+        "Çalışır ama en kötü durumda O(n²) zaman harcar.",
+        "Yalnızca komşuya bakmak en yakın büyüğü bulmaz.",
+        "Sıralamak konum bilgisini kaybettirir; sonraki büyük konuma bağlıdır."
+      ],
+      "steps": [
+        "Değerleri ve konumları diziye al",
+        "Cevap dizisini sıfırlarla başlat",
+        "Yeni değer yığın tepesinden büyükse tepeyi çıkar ve cevabını yaz",
+        "Konumu yığına ekle"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "code": [
+        {
+          "kod": "class ListNode:\n    def __init__(self, val=0, next=None):\n        self.val = val\n        self.next = next",
+          "md": "**Düğüm:** her vagon bir değer ve sonraki vagonu gösteren bir bağlantı taşır."
+        },
+        {
+          "kod": "def sonraki_buyuk(bas):\n    degerler = []\n    while bas:\n        degerler.append(bas.val)\n        bas = bas.next",
+          "md": "**Diziye al:** değerlere konumla erişmek için liste bir kez gezilip diziye aktarılır."
+        },
+        {
+          "kod": "    cevap = [0] * len(degerler)\n    yigin = []",
+          "md": "**Hazırlık:** cevap dizisi sıfırlarla başlar; bulunamayanlar sıfır kalır. Yığın, cevabını bekleyen vagonların konumlarını tutar."
+        },
+        {
+          "kod": "    for i, v in enumerate(degerler):\n        while yigin and degerler[yigin[-1]] < v:\n            cevap[yigin.pop()] = v",
+          "md": "**Cevabı bul:** yeni değer, bekleyenlerden küçük olanların ilk büyüğüdür; bu vagonların cevabı hemen yazılıp yığından çıkarılır."
+        },
+        {
+          "kod": "        yigin.append(i)\n    return cevap",
+          "md": "**Beklemeye al:** her konum yığına bir kez girip bir kez çıktığı için toplam iş O(n) olur."
+        }
+      ]
+    },
+    {
+      "key": "e2-bilesen-say",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit'in vagonlarında 0'dan n-1'e kadar farklı sayılar var ve ayrıca bir seçili değerler kümesi verilmiş. Seçili değerleri taşıyan ve listede yan yana duran vagon gruplarının (bileşenlerin) sayısı isteniyor. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "yan yana duran"
+      ],
+      "choices": [
+        "Seçilileri kümeye koyup gezerim; vagon seçili, sonrakisi yok ya da seçili değilse sayacı artırırım",
+        "Listedeki seçili değerli vagonların toplam sayısını bulur ve bu sayıyı bileşen sayısı olarak döndürürüm",
+        "Her seçili değer için listeyi baştan yeniden tarar, değeri bulduğum her seferde sayacı bir artırırım",
+        "İlk ve son seçili vagonu bulur, aradaki uzaklığı ölçer ve bunu bileşen sayısı olarak kabul ederim"
+      ],
+      "why": [
+        "Yan yana duran seçili vagonlar tek bileşen sayılır; yalnızca toplam sayı bunu vermez.",
+        "Bu hem yavaştır hem de ardışıklığı hesaba katmaz.",
+        "Aradaki seçili olmayan vagonlar birden çok bileşen yaratabilir."
+      ],
+      "steps": [
+        "Seçili değerleri kümeye al",
+        "Listeyi bir kez gez",
+        "Seçili bir grubun sonunu tespit ettiğinde sayacı artır"
+      ],
+      "complexity": "O(n + m) zaman, O(m) alan",
+      "code": [
+        {
+          "kod": "class ListNode:\n    def __init__(self, val=0, next=None):\n        self.val = val\n        self.next = next",
+          "md": "**Düğüm:** her vagon bir değer ve sonraki vagonu gösteren bir bağlantı taşır."
+        },
+        {
+          "kod": "def bilesen(bas, secili):\n    kume = set(secili)\n    say = 0",
+          "md": "**Küme:** bir değerin seçili olup olmadığı ortalama O(1)'de sorulabilsin diye küme kullanılır."
+        },
+        {
+          "kod": "    while bas:\n        if bas.val in kume and (bas.next is None or bas.next.val not in kume):\n            say += 1",
+          "md": "**Grup sonu:** her bileşenin yalnızca son vagonu sayılır; seçili bir vagonun ardı seçili değilse ya da hat bitiyorsa grup kapanmıştır."
+        },
+        {
+          "kod": "        bas = bas.next\n    return say",
+          "md": "**Tek geçiş:** liste bir kez gezilir; ardışık seçili vagonlar tek grup olarak bir kez sayılır."
+        }
+      ]
+    },
+    {
+      "key": "e2-ortayi-sil",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes yavaş ve hızlı işaretçiyle ortadaki vagonu (çift sayıda vagon varsa ikinci ortadaki) bulup söküyor. Ama yavaş işaretçi orta vagonda durunca vagonu hattan çıkaramıyor. Sorun nedir ve çözüm hangisidir?",
+      "vurgu": [
+        "çıkaramıyor"
+      ],
+      "choices": [
+        "Silmek için ortadan önceki vagon gerekir; sahte başla bir geriden başlar ya da önceki tutarım",
+        "Yavaş işaretçi orta vagonun değerini sonrakinin değeriyle ezmeli; bu yöntem her durumda yeterli olur",
+        "Hızlı işaretçi iki değil üç adım atmalı ki yavaş işaretçi orta vagonun bir gerisinde dursun",
+        "Önce listeyi ters çevirmeli, sonra ortayı baştan sayarak bulup vagonu çıkarmalıyım"
+      ],
+      "why": [
+        "Orta vagon son vagon da olabilir (tek vagonlu hat); orada bu yöntem çalışmaz.",
+        "Adım oranını değiştirmek ortayı yanlış yere taşır.",
+        "Ters çevirmek gereksiz iş ve ortayı bulmaya yardımcı olmaz."
+      ],
+      "steps": [
+        "Sahte baş ekle, önceki = sahte, hızlı = baş",
+        "Hızlı iki, önceki bir adım ilerlesin",
+        "Hızlı bitince önceki.next orta vagondur",
+        "Önceki.next'i atla"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "code": [
+        {
+          "kod": "class ListNode:\n    def __init__(self, val=0, next=None):\n        self.val = val\n        self.next = next",
+          "md": "**Düğüm:** her vagon bir değer ve sonraki vagonu gösteren bir bağlantı taşır."
+        },
+        {
+          "kod": "def ortayi_sil(bas):\n    sahte = ListNode(0, bas)\n    onceki = sahte\n    hizli = bas",
+          "md": "**Bir geriden başla:** `onceki` sahte başta, hızlı ise baş vagonda başlar; böylece yavaş rolündeki işaretçi hep ortanın bir gerisinde kalır."
+        },
+        {
+          "kod": "    while hizli and hizli.next:\n        onceki = onceki.next\n        hizli = hizli.next.next",
+          "md": "**Birlikte ilerle:** hızlı iki, `onceki` bir adım atar; hızlı bitince `onceki.next` ortadaki (çift sayıda ise ikinci ortadaki) vagondur."
+        },
+        {
+          "kod": "    onceki.next = onceki.next.next\n    return sahte.next",
+          "md": "**Çıkar:** önceki vagonun bağlantısı ortayı atlar; tek vagonlu listede de sahte baş sayesinde sonuç boş liste olur."
+        }
+      ]
+    },
+    {
+      "key": "e2-dongu-uzunlugu",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal'in hattında hızlı ve yavaş işaretçiler döngü içinde bir vagonda buluştu. Şimdi döngünün kaç vagondan oluştuğunu bulmak istiyor. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "kaç vagondan oluştuğunu"
+      ],
+      "choices": [
+        "Buluşma vagonunda durup bir işaretçiyi aynı vagona dönene kadar yürütür, adımları sayarım",
+        "Hızlı işaretçinin attığı toplam adım sayısından yavaş işaretçinin attığı adım sayısını çıkarırım",
+        "Başa dönüp buluşma vagonuna kadar yürür, attığım adım sayısını döngünün uzunluğu olarak alırım",
+        "Hattın toplam vagon sayısından döngüye girmeden önceki kuyruk uzunluğunu çıkararak bulurum"
+      ],
+      "why": [
+        "Bu fark döngü uzunluğunun bir katıdır, tam uzunluğu vermeyebilir.",
+        "Bu adım sayısı döngüye girmeden önceki kuyruğu da içerir.",
+        "Döngü varken toplam vagon sayısı sayılamaz bile; kuyruk da bilinmiyor."
+      ],
+      "steps": [
+        "Buluşma vagonunu işaretle",
+        "Bir işaretçiyi vagon vagon ilerlet",
+        "Aynı vagona dönünce adım sayısını döndür"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "code": [
+        {
+          "kod": "class ListNode:\n    def __init__(self, val=0, next=None):\n        self.val = val\n        self.next = next",
+          "md": "**Düğüm:** her vagon bir değer ve sonraki vagonu gösteren bir bağlantı taşır."
+        },
+        {
+          "kod": "def dongu_uzunlugu(bas):\n    yavas = hizli = bas\n    while hizli and hizli.next:\n        yavas = yavas.next\n        hizli = hizli.next.next",
+          "md": "**Buluşma:** yavaş bir, hızlı iki adım atar; döngü varsa ikisi mutlaka döngünün içinde bir vagonda karşılaşır."
+        },
+        {
+          "kod": "        if yavas is hizli:\n            say = 1\n            d = yavas.next",
+          "md": "**Sayacı kur:** buluşma vagonu döngünün içindedir; sayaç bu vagonla başlar ve bir adım sonrasından ilerlenir."
+        },
+        {
+          "kod": "            while d is not yavas:\n                d = d.next\n                say += 1\n            return say\n    return 0",
+          "md": "**Bir tur at:** döngü boyunca yürüyüp aynı vagona dönülünce sayılan vagon sayısı döngü uzunluğudur; döngü yoksa sıfır döner."
+        }
+      ]
+    },
+    {
+      "key": "e2-mutlu-sayi",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan bir sayının rakamlarının karelerini toplayıp yeni sayı üretiyor ve bunu tekrarlıyor. Sayı bir noktada 1'e ulaşırsa \"mutlu\", ulaşamayıp bir döngüde dolanırsa \"mutsuz\" diyor. Ek küme kullanmadan karar vermek istiyor. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "Ek küme kullanmadan"
+      ],
+      "choices": [
+        "Yavaş (1 adım) ve hızlı (2 adım) işaretçiyle ilerlerim; hızlı 1 olunca ya da eşleşince dururum",
+        "Gördüğüm tüm sayıları bir kümede saklar, aynı sayıyı ikinci kez görürsem döngü var diyerek dururum, 1 çıkarsa mutlu derim",
+        "Adım sayısını sabit bir sınırla (örneğin 1000) kısıtlar, 1'e ulaşamazsam sayıyı mutsuz kabul ederim",
+        "Sayı bir adımda büyümeye başladığı an mutsuz olduğunu varsayıp ilk büyümede hesabı bırakırım"
+      ],
+      "why": [
+        "Küme O(n) ek bellek kullanır; soru bunu yasaklıyor.",
+        "Keyfi bir sınır doğruluk garantisi vermez.",
+        "Sayı geçici olarak büyüyüp yine de 1'e inebilir."
+      ],
+      "steps": [
+        "Bir sonraki sayıyı hesaplayan adım fonksiyonu yaz",
+        "Yavaş bir, hızlı iki adım ilerlesin",
+        "Hızlı 1 olursa mutlu, yavaşla eşitlenirse (1 değilse) mutsuz"
+      ],
+      "complexity": "Zaman sabit sınırlı, O(1) alan",
+      "code": [
+        {
+          "kod": "def mutlu(n):\n    def adim(x):\n        t = 0\n        while x:\n            x, r = divmod(x, 10)\n            t += r * r\n        return t",
+          "md": "**Sonraki sayı:** rakamların kareleri toplamı, dizideki \"sonraki düğüm\"ün yerini tutar; her sayının tek bir sonraki sayısı vardır."
+        },
+        {
+          "kod": "    yavas, hizli = n, adim(n)",
+          "md": "**İki işaretçi:** yavaş ve hızlı, bağlı listedeki döngü tespitindeki gibi aynı diziyi farklı hızlarda gezer."
+        },
+        {
+          "kod": "    while hizli != 1 and yavas != hizli:\n        yavas = adim(yavas)\n        hizli = adim(adim(hizli))",
+          "md": "**Döngü ya da 1:** dizi 1'e ulaşırsa orada sabit kalır; ulaşamazsa bir döngüye girer ve hızlı, yavaşa yetişir."
+        },
+        {
+          "kod": "    return hizli == 1",
+          "md": "**Karar:** hızlı 1'deyse sayı mutlu, yavaşla buluşmuşsa mutsuzdur."
+        }
+      ]
+    }
+  ]
+}

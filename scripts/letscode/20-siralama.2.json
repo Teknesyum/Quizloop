@@ -1,0 +1,1004 @@
+{
+  "questions": [
+    {
+      "key": "e2-log-sirala",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan'ın sunucusundan 'kimlik içerik' biçiminde satırlar geliyor. İçeriği harflerden oluşan satırlar önce gelecek ve kendi aralarında içeriğe, içerik eşitse kimliğe göre sıralanacak; içeriği rakamlardan oluşan satırlar ise giriş sırası bozulmadan sona yazılacak. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "harflerden oluşan"
+      ],
+      "choices": [
+        "İki gruba ayırmak; yalnızca harfli grubu (içerik, kimlik) çiftiyle sıralayıp rakamlıları olduğu gibi sona eklemek",
+        "Tüm satırları tek bir anahtarla, içeriğe göre sıralamak ve eşitliklerde kararlı sıralamanın düzeni korumasını beklemek",
+        "Tüm satırları sözlük sırasına dizip rakamlı olanları sonradan sona doğru kaydırmak için ikinci bir geçiş yapmak",
+        "Rakamlı satırları da kimliğe göre sıralayıp harflilerin ardından yazmak, böylece tek bir sıralamayla yetinmek"
+      ],
+      "why": [
+        "Rakamlı satırlar da sıralanmış olur; oysa onların giriş sırası korunmalıdır.",
+        "Satırların asıl sırası ikinci geçişte kaybolur ve rakamlı grubun sırası geri getirilemez.",
+        "Rakamlı satırların sırası kimliğe göre değişir; istenen ise girişteki sıranın aynen durmasıdır."
+      ],
+      "steps": [
+        "Satırı ilk boşluktan kimlik ve içeriğe böl",
+        "İçeriğin ilk karakteri rakamsa rakamlı gruba ayır",
+        "Harfli grubu (içerik, kimlik) ile sırala, rakamlıları sona ekle"
+      ],
+      "complexity": "O(n log n) zaman, O(n) alan",
+      "hint": "Rakamlı grubu sıralamamak hem işi azaltır hem sırayı korur.",
+      "code": [
+        {
+          "kod": "def logla(satirlar):\n    harf, rakam = [], []",
+          "md": "**Hazırlık:** iki ayrı liste tutulur; biri sıralanacak, diğeri girişteki sırayla bekleyecek."
+        },
+        {
+          "kod": "    for s in satirlar:\n        kimlik, icerik = s.split(\" \", 1)\n        if icerik[0].isdigit():\n            rakam.append(s)\n        else:\n            harf.append((icerik, kimlik, s))",
+          "md": "**Ayırma:** ilk boşluk kimliği içerikten ayırır; içeriğin ilk karakteri grubu belirler, çünkü bir satırdaki tüm sözcükler aynı türdendir."
+        },
+        {
+          "kod": "    harf.sort()\n    return [s for _, _, s in harf] + rakam",
+          "md": "**Sıralama:** demetler önce içeriğe, eşitse kimliğe göre dizilir; rakamlı liste dokunulmadan sona eklenir."
+        }
+      ]
+    },
+    {
+      "key": "e2-bagil-sira",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal'in elinde bir sayı dizisi ve bir de 'referans sıra' listesi var. Dizinin elemanları referans listedeki sıraya göre dizilecek, referansta olmayanlar ise küçükten büyüğe sona yazılacak. Hangi yaklaşım en temizidir?",
+      "vurgu": [
+        "referans sıra"
+      ],
+      "choices": [
+        "Referanstaki konumu sözlüğe yazıp anahtar yapmak; listede olmayanlara büyük bir konum verip değerle ayırmak",
+        "Her eleman için referans listeyi baştan sona gezip konumunu bulmak ve bu konuma göre kabarcık sıralaması uygulamak",
+        "Diziyi önce küçükten büyüğe sıralayıp referanstaki her değeri tek tek öne taşımak için elemanları kaydırmak",
+        "Referans listeyi sıralayıp dizideki elemanları ikili aramayla bu sıralı listenin içine yerleştirmek"
+      ],
+      "why": [
+        "Her karşılaştırmada doğrusal arama yapılır ve toplam iş gereksiz yere çok büyür.",
+        "Tek tek öne taşıma her seferinde diziyi kaydırır ve sırayı karıştırır.",
+        "Referans listeyi sıralamak istenen özel sırayı yok eder; konum bilgisi kaybolur."
+      ],
+      "steps": [
+        "Referanstaki her değerin konumunu sözlüğe yaz",
+        "Olmayan değerlere konum olarak referans uzunluğunu ver",
+        "(konum, değer) anahtarıyla sırala"
+      ],
+      "complexity": "O(n log n + m) zaman, O(m) alan",
+      "hint": "Anahtar çiftinin ikinci parçası, referansta olmayanları kendi aralarında küçükten büyüğe dizer.",
+      "code": [
+        {
+          "kod": "def bagil(a, ref):\n    rutbe = {v: i for i, v in enumerate(ref)}",
+          "md": "**Rütbe sözlüğü:** her referans değerin sırası tek geçişte kaydedilir, böylece sonraki aramalar sabit zamanlı olur."
+        },
+        {
+          "kod": "    son = len(ref)",
+          "md": "**Sona atılanlar:** referansta olmayanlara en büyük konumdan daha büyük bir sayı verilir; hepsi sonda toplanır."
+        },
+        {
+          "kod": "    return sorted(a, key=lambda x: (rutbe.get(x, son), x))",
+          "md": "**Sıralama:** önce konum, eşitse değer karşılaştırılır; referanstaki değerler tekrar sayısı kadar yan yana kalır."
+        }
+      ]
+    },
+    {
+      "key": "e2-bit-sayisi-sirala",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit tam sayıları ikili gösterimlerindeki 1 bitlerinin sayısına göre artan sıralamak istiyor; 1 sayısı eşit olanlar kendi değerlerine göre küçükten büyüğe gelecek. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "1 bitlerinin sayısına"
+      ],
+      "choices": [
+        "Her sayı için (1 bit sayısı, değer) çiftini anahtar yapıp tek seferde sıralamak",
+        "Önce yalnızca değere göre sıralayıp ardından kararsız bir algoritmayla bit sayısına göre bir kez daha sıralamak",
+        "Sayıların ikili gösterimlerini metin olarak sözlük sırasına göre sıralamak",
+        "Yalnızca bit sayısına göre sıralayıp eşit olanları girişteki yerinde bırakmak"
+      ],
+      "why": [
+        "Kararsız ikinci sıralama değere göre elde edilen düzeni bozabilir.",
+        "Metin sırası bit sayısını değil, rakam dizisinin sözlük düzenini yansıtır.",
+        "Giriş sırası değere göre sıralı değilse eşitler yanlış sırada kalır."
+      ],
+      "steps": [
+        "Her sayı için 1 bitlerini say",
+        "Anahtarı (bit sayısı, değer) çifti yap",
+        "Yerleşik sıralamayla diz"
+      ],
+      "complexity": "O(n log n) zaman, O(n) alan",
+      "hint": "Demet anahtarı, ikinci ölçütü ayrı bir sıralama geçişine gerek bırakmadan uygular.",
+      "code": [
+        {
+          "kod": "def bit_say(x):\n    return bin(x).count(\"1\")",
+          "md": "**Bit sayısı:** ikili gösterimdeki 1 karakterleri sayılır; bu değer birinci ölçüttür."
+        },
+        {
+          "kod": "def bite_gore(a):\n    anahtar = lambda x: (bit_say(x), x)",
+          "md": "**Çift anahtar:** demetin ikinci parçası eşit bit sayılı sayıları değerle ayırır, ikinci bir geçiş gerekmez."
+        },
+        {
+          "kod": "    return sorted(a, key=anahtar)",
+          "md": "**Tek sıralama:** anahtar her eleman için bir kez hesaplanır, toplam iş sıralamayla sınırlı kalır."
+        }
+      ]
+    },
+    {
+      "key": "e2-renk-sirala",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes'in dizisinde yalnızca 0, 1 ve 2 değerleri var. Diziyi yerinde ve tek geçişle, ek dizi kullanmadan sıralaması gerekiyor. Hangi yaklaşım uygundur?",
+      "vurgu": [
+        "tek geçişle"
+      ],
+      "choices": [
+        "Üç işaretçi: solu 0'lara, sağı 2'lere ayırıp ortadaki işaretçiyle gezerken değeri uygun uca takas etmek",
+        "Her değerin kaç kez geçtiğini sayıp diziyi bu sayılara göre baştan yazmak; bunun için dizi iki kez taranır",
+        "Yerleşik sıralamayı çağırıp O(n log n) zamanı kabullenmek, çünkü üç değer için daha iyisi mümkün değildir",
+        "Komşu elemanları karşılaştırıp takas ederek her turda en büyük değeri sona taşımak"
+      ],
+      "why": [
+        "Değerler tek geçişte yerine oturmaz; dizi önce sayılır, sonra yeniden yazılır.",
+        "Değer kümesinin küçük olması bilgisi kullanılmaz ve zaman gereksiz büyür.",
+        "Her tur yalnızca bir elemanı yerine koyar ve toplam iş n karesiyle büyür."
+      ],
+      "steps": [
+        "Sol, orta ve sağ işaretçileri kur",
+        "0'ı sol uca, 2'yi sağ uca takas et",
+        "Orta işaretçi sağ işaretçiyi geçince dur"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "hint": "Sıra dışı küçük değer kümeleri için bölüştürme çoğu zaman sıralamadan daha ucuzdur.",
+      "code": [
+        {
+          "kod": "def renk(a):\n    lo, i, hi = 0, 0, len(a) - 1",
+          "md": "**İşaretçiler:** `lo` sıfırların biteceği sınır, `hi` ikilerin başlayacağı sınır, `i` ise gezen işaretçidir."
+        },
+        {
+          "kod": "    while i <= hi:\n        if a[i] == 0:\n            a[lo], a[i] = a[i], a[lo]\n            lo += 1\n            i += 1",
+          "md": "**Sıfır:** sol uca takas edilir; soldan gelen değer daha önce görüldüğü için `i` de ilerler."
+        },
+        {
+          "kod": "        elif a[i] == 2:\n            a[i], a[hi] = a[hi], a[i]\n            hi -= 1",
+          "md": "**İki:** sağ uca takas edilir; gelen değer henüz incelenmediğinden `i` yerinde kalır."
+        },
+        {
+          "kod": "        else:\n            i += 1\n    return a",
+          "md": "**Bir:** doğru bölgede olduğundan atlanır; `i` `hi`'yi geçince tüm elemanlar yerine oturmuştur."
+        }
+      ],
+      "devam": "e2-renk-sinir"
+    },
+    {
+      "key": "e2-renk-sinir",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes'in tek geçişli kodunda döngü, değer 2 ise sağ uçla takas edip i'yi ilerletmiyor; değer 0 ise sol uçla takas edip hem sol sınırı hem i'yi ilerletiyor. Bu asimetri neden gerekli?",
+      "vurgu": [
+        "i'yi ilerletmiyor"
+      ],
+      "choices": [
+        "Soldan gelen eleman daha önce görülmüştür, sağdan gelen ise hiç incelenmemiştir ve yeniden bakılması gerekir",
+        "Sağdan gelen eleman her zaman 0 olacağından hemen sol uca götürülmesi gerekir ve bunun için yer açmak lazımdır",
+        "i'yi ilerletmek 2 durumunda dizinin sınırı dışına taşmaya yol açar, bu yüzden bekletilir",
+        "Asimetri yalnızca hız içindir; iki durumda da i'yi ilerletmek yine doğru sonuç verir"
+      ],
+      "why": [
+        "Sağ uçtaki değer üç değerden biri olabilir; hakkında önceden bir bilgi yoktur.",
+        "Sınır denetimi döngü koşuluyla zaten yapılır; taşma kaygısı bu yüzden yersizdir.",
+        "İncelenmemiş bir değer atlanırsa yanlış bölgede kalabilir ve sonuç bozulur."
+      ],
+      "steps": [
+        "Sol bölgede yalnızca 0 ve 1 vardır",
+        "Sağdan gelen değere henüz bakılmamıştır",
+        "Bu yüzden yalnızca 0 durumunda i ilerler"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "hint": "Aynı kural üç bölgeli herhangi bir pivot bölüştürmesinde geçerlidir.",
+      "code": [
+        {
+          "kod": "def bol(a, p):\n    lo, i, hi = 0, 0, len(a) - 1",
+          "md": "**Genel bölüştürme:** 0/1/2 yerine herhangi bir pivot `p` kullanılır; bölgeler küçük, eşit, büyük olur."
+        },
+        {
+          "kod": "    while i <= hi:\n        if a[i] < p:\n            a[lo], a[i] = a[i], a[lo]\n            lo += 1\n            i += 1",
+          "md": "**Küçük:** sol sınıra gider; oradan gelen eleman eşit bölgededir, yani `p`'ye eşittir ve `i` rahatça ilerler."
+        },
+        {
+          "kod": "        elif a[i] > p:\n            a[i], a[hi] = a[hi], a[i]\n            hi -= 1",
+          "md": "**Büyük:** sağ sınıra gider; yer değiştiren eleman hiç görülmediği için `i` bekler."
+        },
+        {
+          "kod": "        else:\n            i += 1\n    return a",
+          "md": "**Eşit:** doğru bölgededir, atlanır."
+        }
+      ]
+    },
+    {
+      "key": "e2-ters-cift",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan'ın 200 bin elemanlı dizisinde i < j olup a[i] > a[j] koşulunu sağlayan çiftlerin sayısını bulması gerekiyor. İç içe iki döngü çok yavaş kalıyor. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "i < j olup a[i] > a[j]"
+      ],
+      "choices": [
+        "Birleştirme sıralamasında sağdan eleman alırken, sol yarıda kalan eleman sayısını sayaca eklemek",
+        "Diziyi sıralayıp sıralı halin ilk konumundan farklı olduğu elemanları saymak ve sonucu ikiye bölmek",
+        "Hızlı sıralamada her takas edilen çift için sayacı bir artırmak ve sıralama bitince sayacı okumak",
+        "Her eleman için ondan sonra gelen en küçük elemanı tutup yalnızca onunla karşılaştırmak"
+      ],
+      "why": [
+        "Konumu değişen eleman sayısı ters çift sayısıyla bağlı değildir; bir eleman çok çifte girebilir.",
+        "Hızlı sıralamanın takasları ters çiftlerin tamamını tek tek saymaz; uzak mesafeli takaslar birçok çifti birden çözer.",
+        "Tek bir en küçük elemanla yapılan karşılaştırma diğer büyük-küçük çiftleri kaçırır."
+      ],
+      "steps": [
+        "Diziyi ortadan ikiye böl, iki yarıyı özyinelemeyle say",
+        "Birleştirirken sağdan alınan her eleman için sol yarıda kalanları say",
+        "Alt sayaçları ve birleştirme sayacını topla"
+      ],
+      "complexity": "O(n log n) zaman, O(n) alan",
+      "hint": "Birleştirme sırasında sol yarı sıralı olduğundan, kalan elemanların hepsi de sağdan alınan elemandan büyüktür.",
+      "code": [
+        {
+          "kod": "def say(a):\n    if len(a) <= 1:\n        return a, 0\n    m = len(a) // 2",
+          "md": "**Taban durumu:** tek elemanlı dizide ters çift yoktur; dizi ortadan bölünür."
+        },
+        {
+          "kod": "    sol, x = say(a[:m])\n    sag, y = say(a[m:])\n    cikis, i, j, c = [], 0, 0, x + y",
+          "md": "**Alt problemler:** iki yarı kendi içinde sıralanır ve ters çiftleri sayılır; yarılar arası çiftler ayrıca sayılacaktır."
+        },
+        {
+          "kod": "    while i < len(sol) and j < len(sag):\n        if sol[i] <= sag[j]:\n            cikis.append(sol[i])\n            i += 1\n        else:\n            cikis.append(sag[j])\n            c += len(sol) - i\n            j += 1",
+          "md": "**Birleştirme:** sağdan eleman alınırsa sol yarıda kalan her eleman ondan büyüktür; `<=` eşitleri ters çift saymaz."
+        },
+        {
+          "kod": "    cikis += sol[i:] + sag[j:]\n    return cikis, c",
+          "md": "**Artıklar:** kalan eleman yeni bir çift oluşturmaz; sıralı dizi ve toplam sayaç döner."
+        }
+      ],
+      "devam": "e2-onemli-ters"
+    },
+    {
+      "key": "e2-onemli-ters",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Serkan şimdi i < j olup a[i] > 2 * a[j] koşulunu sağlayan çiftleri sayacak. Ters çiftler için kullandığı birleştirme sayacı burada neden doğrudan çalışmaz ve nasıl uyarlarsın?",
+      "vurgu": [
+        "a[i] > 2 * a[j]"
+      ],
+      "beklenen": "Beklenen cevap: Sayma koşulu ile birleştirme koşulu artık aynı değildir. Çözüm: iki yarı sıralıyken, birleştirmeden önce ayrı bir iki işaretçi geçişi yapmak; sol yarıdaki her değer için 2 katından küçük kalan sağ elemanları saymak (sol artan olduğundan sağ işaretçi geri gitmez), sonra normal birleştirmek. Toplam O(n log n).",
+      "steps": [
+        "Yarıları özyinelemeyle sırala ve say",
+        "Birleştirmeden önce sol değer için v > 2 * sag[j] olan j'leri say; işaretçi yalnızca ilerler",
+        "Sonra yarıları birleştir ve toplamı döndür"
+      ],
+      "complexity": "O(n log n) zaman, O(n) alan",
+      "hint": "Sayma geçişi ile birleştirme geçişini ayır; ikisini tek döngüde yapmaya çalışmak hata getirir.",
+      "code": [
+        {
+          "kod": "def onemli(a):\n    if len(a) <= 1:\n        return a, 0\n    m = len(a) // 2",
+          "md": "**Taban durumu:** tek elemanlı dizide çift yoktur; dizi ortadan bölünür."
+        },
+        {
+          "kod": "    sol, x = onemli(a[:m])\n    sag, y = onemli(a[m:])\n    c, j = x + y, 0",
+          "md": "**Alt problemler:** iki yarı sıralı ve kendi çift sayılarıyla döner; `j` sağ yarıdaki işaretçidir."
+        },
+        {
+          "kod": "    for v in sol:\n        while j < len(sag) and v > 2 * sag[j]:\n            j += 1\n        c += j",
+          "md": "**Ayrı sayma:** sol artan olduğu için koşulu sağlayan sağ eleman sayısı yalnızca artar, `j` geri gitmez."
+        },
+        {
+          "kod": "    return sorted(sol + sag), c",
+          "md": "**Birleştirme:** iki sıralı parçayı birleştirmek doğrusal sürer; sayma bittiği için artık serbesttir."
+        }
+      ]
+    },
+    {
+      "key": "e2-kucuk-sayi",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Ali Kemal bir dizide her i için kendisinden sonra gelen ve ondan küçük olan eleman sayısını istiyor (çıktı bir sayı dizisi). Dizi 100 bin elemanlı. Nasıl çözersin?",
+      "vurgu": [
+        "kendisinden sonra gelen"
+      ],
+      "beklenen": "Beklenen cevap: Elemanların indekslerini birleştirme sıralamasıyla sıralamak. Birleştirirken sol yarıdaki bir elemandan önce sağ yarıdan geçen eleman sayısı, o elemanın cevabına eklenir; indeks takip edildiği için cevap kendi konumuna yazılır. Alternatif: Fenwick ağacı. O(n log n).",
+      "steps": [
+        "Değerleri değil indeksleri sırala, cevap dizisi indekse göre tutulsun",
+        "Birleştirmede sol elemandan önce alınan sağ elemanları say",
+        "Sayıyı o sol elemanın cevabına ekle"
+      ],
+      "complexity": "O(n log n) zaman, O(n) alan",
+      "hint": "Eşit değerlerde sağdan alma koşulu kesin küçüktür olmalı.",
+      "code": [
+        {
+          "kod": "def sonrakiler(a):\n    sayi = [0] * len(a)",
+          "md": "**Cevap dizisi:** değerler yer değiştirse de cevaplar özgün konumlarına yazılsın diye indekse göre tutulur."
+        },
+        {
+          "kod": "    def coz(ix):\n        if len(ix) <= 1:\n            return ix\n        m = len(ix) // 2\n        sol, sag = coz(ix[:m]), coz(ix[m:])",
+          "md": "**Özyineleme:** değer yerine indeks listesi sıralanır; sıralama anahtarı `a[indeks]` olur."
+        },
+        {
+          "kod": "        out, j = [], 0\n        for i in sol:\n            while j < len(sag) and a[sag[j]] < a[i]:\n                out.append(sag[j])\n                j += 1\n            sayi[i] += j\n            out.append(i)",
+          "md": "**Sayma:** sağdan bu ana kadar alınan eleman sayısı `j`, sol elemandan küçük ve sonra gelenlerdir; kesin küçük olduğundan eşitler sayılmaz."
+        },
+        {
+          "kod": "        out.extend(sag[j:])\n        return out\n    coz(list(range(len(a))))\n    return sayi",
+          "md": "**Artıklar ve dönüş:** kalan sağ elemanlar eklenir; sıralama yalnızca yardımcıdır, sonuç `sayi` dizisidir."
+        }
+      ]
+    },
+    {
+      "key": "e2-h-indeksi",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa bir araştırmacının makalelerinin atıf sayılarını içeren sırasız bir liste aldı. H-indeksi, en az h atıf almış en az h makale olacak şekildeki en büyük h sayısıdır. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "en az h atıf almış"
+      ],
+      "choices": [
+        "Atıfları azalan sıralayıp atıfı sırasına eşit ya da büyük kalan en büyük sırayı bulmak",
+        "Atıf sayılarının ortalamasını hesaplayıp aşağı yuvarlayarak h değeri olarak döndürmek",
+        "En büyük atıf sayısını makale sayısıyla karşılaştırıp bunlardan küçük olanı h değeri olarak almak",
+        "Atıfı sıfırdan büyük olan makalelerin sayısını bulup bunu doğrudan h değeri olarak vermek"
+      ],
+      "why": [
+        "Ortalama, dağılımın biçimini yansıtmaz; tek bir çok atıflı makale sonucu bozar.",
+        "En büyüğü ve makale sayısı yalnızca iki uç değerdir; aradaki dağılım hiç kullanılmaz.",
+        "Bir makalenin tek atıfı olması h değeri için yeterli bir koşul sayılmaz."
+      ],
+      "steps": [
+        "Atıfları azalan sırala",
+        "Sırayı 1'den numaralandır",
+        "Atıf >= sıra olan en büyük sırayı döndür"
+      ],
+      "complexity": "O(n log n) zaman, O(n) alan",
+      "hint": "Azalan sırada koşul bir noktaya kadar doğru, sonra hep yanlıştır.",
+      "code": [
+        {
+          "kod": "def hind(c):\n    c = sorted(c, reverse=True)\n    h = 0",
+          "md": "**Hazırlık:** azalan sıralamada i. makale, en az i makalenin atıfının bu değerden büyük olduğunu söyler."
+        },
+        {
+          "kod": "    for i, v in enumerate(c, 1):\n        if v >= i:\n            h = i",
+          "md": "**Koşul:** i. makalenin atıfı i'den küçüğe düşünce sonraki makaleler de koşulu sağlamaz; son geçerli i saklanır."
+        },
+        {
+          "kod": "    return h",
+          "md": "**Sonuç:** koşulu hiç sağlamayan listede h sıfır kalır."
+        }
+      ],
+      "devam": "e2-h-indeksi-kova"
+    },
+    {
+      "key": "e2-h-indeksi-kova",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa bu kez bir milyon makalenin atıf sayısıyla uğraşıyor ve sıralamanın n log n maliyetini istemiyor. Atıf sayıları çok büyük olabilir. Doğrusal zamanda H-indeksini nasıl bulur?",
+      "vurgu": [
+        "Doğrusal zamanda"
+      ],
+      "choices": [
+        "Atıfları n ile sınırlayıp sayaç dizisine yazmak, sonra büyük h'den başlayıp toplamı biriktirmek",
+        "Atıf sayısının en büyük değeri kadar büyük bir sayaç dizisi açıp her atıf değerini ayrı hücreye yazmak",
+        "Dizinin ortancasını bulup H-indeksinin bu ortancaya eşit olduğunu varsayarak doğrudan döndürmek",
+        "Atıfları sıralamak yerine yığına atıp tepedeki elemanı n kez çıkararak sıralı biçimde okumak"
+      ],
+      "why": [
+        "Değer aralığı çok büyük olduğundan bellek ve süre kabul edilemez olur.",
+        "Ortanca ile H-indeksi arasında genel bir eşitlik yoktur.",
+        "Yığından n eleman çıkarmak da sıralama kadar maliyetlidir."
+      ],
+      "steps": [
+        "h, makale sayısından büyük olamaz; atıfları n'de kes",
+        "Kaç makalenin tam x atıf aldığını say",
+        "h = n'den başlayıp geriye doğru toplam >= h olunca dur"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "Kesme işlemi sonucu değiştirmez çünkü h hiçbir zaman n'yi aşamaz.",
+      "code": [
+        {
+          "kod": "def hkova(c):\n    n = len(c)\n    kova = [0] * (n + 1)",
+          "md": "**Kovalar:** 0'dan n'ye kadar n + 1 hücre; hücre x, `min(atıf, n)` değeri x olan makale sayısını tutar."
+        },
+        {
+          "kod": "    for v in c:\n        kova[min(v, n)] += 1",
+          "md": "**Sayma:** büyük atıflar n kovasına katılır; h zaten n'yi geçemeyeceği için bilgi kaybolmaz."
+        },
+        {
+          "kod": "    toplam = 0\n    for h in range(n, -1, -1):\n        toplam += kova[h]\n        if toplam >= h:\n            return h",
+          "md": "**Sondan tarama:** `toplam`, atıfı en az h olan makale sayısıdır; ilk sağlayan h en büyük olandır."
+        }
+      ]
+    },
+    {
+      "key": "e2-medyan-iki",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Furkan'ın elinde sıralı iki dizi var (uzunlukları n ve m). İkisi birleştirildiğinde ortaya çıkacak dizinin ortancasını birleştirmeden, O(log(min(n, m))) sürede bulmak istiyor. Yaklaşımın nedir?",
+      "vurgu": [
+        "birleştirmeden"
+      ],
+      "beklenen": "Beklenen cevap: Küçük dizi üzerinde ikili arama ile bölüm noktası seçmek: iki dizi de soldan ve sağdan ikiye bölünür, sol parçalar toplamı (n+m+1)//2 eleman içerir. Geçerli bölümde sol parçaların en büyüğü sağ parçaların en küçüğünden büyük olmaz; değilse arama aralığı kaydırılır. Ortanca bu dört sınır değerinden okunur.",
+      "steps": [
+        "Küçük diziyi ikili aramanın alanı yap (bölüm noktası i)",
+        "j = yarım - i ile ikinci dizideki bölümü bul",
+        "Sınır koşulu bozuksa aralığı daralt, sağlanınca ortancayı çift/tek toplama göre hesapla"
+      ],
+      "complexity": "O(log(min(n, m))) zaman, O(1) alan",
+      "hint": "Uç durumları sonsuzlarla örtmek, ayrı denetim kodlarını ortadan kaldırır.",
+      "code": [
+        {
+          "kod": "def medyan(a, b):\n    if len(a) > len(b):\n        a, b = b, a\n    n, m = len(a), len(b)\n    yarim = (n + m + 1) // 2\n    lo, hi = 0, n",
+          "md": "**Hazırlık:** kısa dizi `a` yapılır, arama yalnızca onun üzerinde olur; `yarim` sol parçadaki toplam eleman sayısıdır."
+        },
+        {
+          "kod": "    while lo <= hi:\n        i = (lo + hi) // 2\n        j = yarim - i\n        al = a[i - 1] if i > 0 else float(\"-inf\")\n        ar = a[i] if i < n else float(\"inf\")\n        bl = b[j - 1] if j > 0 else float(\"-inf\")\n        br = b[j] if j < m else float(\"inf\")",
+          "md": "**Bölüm sınırları:** her dizinin bölüm noktasına komşu iki değeri alınır; dizi dışı için sonsuzlar kullanılır."
+        },
+        {
+          "kod": "        if al > br:\n            hi = i - 1\n        elif bl > ar:\n            lo = i + 1",
+          "md": "**Daraltma:** `a`'dan çok eleman alındıysa bölüm sola, az alındıysa sağa kaydırılır."
+        },
+        {
+          "kod": "        elif (n + m) % 2:\n            return max(al, bl)\n        else:\n            return (max(al, bl) + min(ar, br)) / 2",
+          "md": "**Sonuç:** koşul sağlanınca tek toplamda sol parçanın en büyüğü, çift toplamda iki orta değerin ortalaması döner."
+        }
+      ]
+    },
+    {
+      "key": "e2-harici-sirala",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit'in 10 GB'lık bir sayı dosyasını sıralaması gerekiyor ama makinede yalnızca 1 GB boş bellek var. Hangi yaklaşım uygundur?",
+      "vurgu": [
+        "1 GB boş bellek"
+      ],
+      "choices": [
+        "Dosyayı sığan parçalara bölüp her parçayı sıralayarak yazmak, sonra parçaları çok yollu birleştirmek",
+        "Tüm dosyayı sanal belleğe güvenerek tek seferde yerleşik sıralamayla sıralamak",
+        "Sayıları tek tek okuyup bellekteki bir ikili arama ağacına eklemek ve ağaç dolunca durmak",
+        "Dosyayı yerinde kabarcık sıralamasıyla sıralamak için komşu satırları diskte tekrar tekrar karşılaştırmak"
+      ],
+      "why": [
+        "Sanal bellek sürekli diske kayar ve sistem aşırı yavaşlar ya da çöker.",
+        "Ağaç bellek sınırını kısa sürede aşar ve dosyanın tamamını kapsamaz.",
+        "Disk erişimi çok pahalı olduğundan n karesi kadar okuma-yazma kabul edilemez."
+      ],
+      "steps": [
+        "Dosyayı 1 GB'a sığan parçalara böl",
+        "Her parçayı belleğe alıp sırala ve sıralı koşu olarak yaz",
+        "Koşuları k yollu birleştirme ile tek dosyada topla"
+      ],
+      "complexity": "O(n log n) karşılaştırma, O(n) disk okuma-yazma",
+      "hint": "Koşu sayısı bir seferde birleştirilebilecek tampon sayısını aşarsa birleştirme birkaç tura bölünür.",
+      "code": [
+        {
+          "kod": "import heapq\n\ndef harici(veri, parca):",
+          "md": "**Benzetim:** `veri` dosya, `parca` bellekteki en çok eleman sayısıdır; gerçek disk okumaları listelerle taklit edilir."
+        },
+        {
+          "kod": "    kosular = []\n    for i in range(0, len(veri), parca):\n        kosular.append(sorted(veri[i:i + parca]))",
+          "md": "**Koşular:** her dilim belleğe sığar, sıralanır ve ayrı bir sıralı koşu olarak saklanır."
+        },
+        {
+          "kod": "    return list(heapq.merge(*kosular))",
+          "md": "**Çok yollu birleştirme:** `heapq.merge` her koşunun başını yığında tutarak tek geçişte sıralı çıktı üretir."
+        }
+      ],
+      "devam": "e2-harici-medyan"
+    },
+    {
+      "key": "e2-harici-medyan",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Sabit'in dosyasında 10 milyar adet 32 bitlik işaretsiz tam sayı var ve bellek yalnızca birkaç MB. Dosyayı sıralamadan ortancayı bulması gerekiyor. Yaklaşımın nedir?",
+      "vurgu": [
+        "ortancayı bulması"
+      ],
+      "beklenen": "Beklenen cevap: Sayıları üst bitlerine göre kovalayan sayma geçişi: ilk geçişte üst 16 bitin 65536 sayacı tutulur, kümülatif toplamla ortancanın düştüğü kova bulunur. İkinci geçişte yalnızca o kovadaki sayıların alt 16 biti için sayaç tutulur ve aynı yöntemle sonuç okunur. İki okuma geçişi, sabit bellek.",
+      "steps": [
+        "Üst 16 bitin sayaç dizisini doldur",
+        "Kümülatif toplamla hedef sıranın hangi kovada olduğunu bul",
+        "İkinci geçişte o kovanın alt bit sayaçlarıyla kesin değeri bul"
+      ],
+      "complexity": "O(n) zaman, iki geçiş, O(65536) alan",
+      "hint": "Hedef sıra, kovaya girmeden önceki toplam çıkarılarak kova içine çevrilir.",
+      "code": [
+        {
+          "kod": "def orta(veri):\n    n = len(veri)\n    hedef = (n - 1) // 2\n    ust = [0] * 16",
+          "md": "**Hazırlık:** gösterim için değerler 8 bit alınmıştır; üst 4 bitin 16 sayacı gerçekteki 65536 sayacın küçük bir benzeridir. `hedef` alt ortanca sırasıdır."
+        },
+        {
+          "kod": "    for v in veri:\n        ust[v >> 4] += 1",
+          "md": "**İlk geçiş:** her değer üst bitleriyle bir kovaya sayılır; hiçbir değer saklanmaz."
+        },
+        {
+          "kod": "    toplam = 0\n    for k in range(16):\n        if toplam + ust[k] > hedef:\n            break\n        toplam += ust[k]",
+          "md": "**Kova bulma:** kümülatif toplam hedefi aştığı ilk kova ortancayı içerir; `toplam` o kovadan öncekilerin sayısıdır."
+        },
+        {
+          "kod": "    alt = [0] * 16\n    for v in veri:\n        if v >> 4 == k:\n            alt[v & 15] += 1\n    for t in range(16):\n        if toplam + alt[t] > hedef:\n            return (k << 4) | t\n        toplam += alt[t]",
+          "md": "**İkinci geçiş:** yalnızca seçilen kovadaki değerlerin alt bitleri sayılır ve aynı taramayla kesin değer bulunur."
+        }
+      ]
+    },
+    {
+      "key": "e2-ilk-eksik",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Mustafa Enes'in sırasız tam sayı dizisinde negatifler, sıfır ve tekrarlar da olabilir. Dizide bulunmayan en küçük pozitif tam sayıyı O(n) zamanda ve ek bellek kullanmadan bulmak istiyor. Nasıl yaparsın?",
+      "vurgu": [
+        "en küçük pozitif"
+      ],
+      "beklenen": "Beklenen cevap: Dizinin kendisini sayaç gibi kullanmak: 1..n aralığındaki her değeri döngüsel yer değiştirmeyle değer - 1 konumuna yerleştirmek (yerinde sıralama), sonra ilk a[i] != i + 1 olan konumdan cevabı okumak. Hepsi yerindeyse cevap n + 1. Cevap en fazla n + 1 olabilir.",
+      "steps": [
+        "Cevabın 1..n+1 aralığında olduğunu gözlemle",
+        "Her değeri uygunsa kendi konumuna takas et; tekrarlarda dur",
+        "İlk uyuşmayan konum cevaptır"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "hint": "Takas döngüsü her takasta bir elemanı kalıcı yerine koyar; bu yüzden toplam doğrusal kalır.",
+      "code": [
+        {
+          "kod": "def eksik(a):\n    n = len(a)",
+          "md": "**Aralık gözlemi:** n elemanla 1..n+1'in hepsi dolu olamaz; cevap bu aralıktadır."
+        },
+        {
+          "kod": "    for i in range(n):\n        while 1 <= a[i] <= n and a[a[i] - 1] != a[i]:\n            j = a[i] - 1\n            a[i], a[j] = a[j], a[i]",
+          "md": "**Yerleştirme:** değer uygun aralıktaysa ve hedefte henüz kendisi yoksa takas edilir; `!=` denetimi tekrarlarda sonsuz döngüyü önler."
+        },
+        {
+          "kod": "    for i in range(n):\n        if a[i] != i + 1:\n            return i + 1\n    return n + 1",
+          "md": "**Okuma:** ilk yanlış konum eksik sayıyı verir; hepsi doğruysa cevap n + 1'dir."
+        }
+      ]
+    },
+    {
+      "key": "e2-kesisim-sirali",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan'ın iki sıralı listesi var ve ortak elemanları bulmak istiyor; bir değer iki listede de en az kaç kez geçiyorsa sonuçta o kadar kez yer almalı. Ek karma tablo kullanmak istemiyor. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "iki sıralı listesi"
+      ],
+      "choices": [
+        "İki işaretçi: küçük olanı ilerletmek, eşit olunca sonuca ekleyip ikisini birden ilerletmek",
+        "İlk listenin tüm elemanlarını ikinci listeye ekleyip sıralamak ve tekrar edenleri ayıklamak",
+        "Her eleman için diğer listeyi baştan sona taramak ve bulunca sonuca eklemek",
+        "Her iki listenin ortancasını bulup yalnızca ortancaya yakın elemanları karşılaştırmak"
+      ],
+      "why": [
+        "Birleştirme ortak elemanları değil bütün elemanları toplar ve çoklu sayımı bozar.",
+        "Doğru sonuç verir ama sıralı olma bilgisini kullanmadığından iş uzunlukların çarpımı kadar büyür.",
+        "Ortancaya uzak ortak elemanlar atlanır ve sonuç eksik çıkar."
+      ],
+      "steps": [
+        "Her listeye bir işaretçi koy",
+        "Küçük olanın işaretçisini ilerlet",
+        "Eşitlikte sonuca ekle ve ikisini ilerlet"
+      ],
+      "complexity": "O(n + m) zaman, O(1) ek alan",
+      "hint": "Her adımda en az bir işaretçi ilerlediği için toplam adım n + m'yi geçmez.",
+      "code": [
+        {
+          "kod": "def kesisim(a, b):\n    i = j = 0\n    sonuc = []",
+          "md": "**Hazırlık:** iki işaretçi listelerin başında; ikisi de yalnızca ileri gider."
+        },
+        {
+          "kod": "    while i < len(a) and j < len(b):\n        if a[i] < b[j]:\n            i += 1\n        elif a[i] > b[j]:\n            j += 1",
+          "md": "**Küçüğü ilerlet:** küçük değer diğer listede artık bulunamaz, çünkü orada kalanlar daha büyüktür."
+        },
+        {
+          "kod": "        else:\n            sonuc.append(a[i])\n            i += 1\n            j += 1\n    return sonuc",
+          "md": "**Eşitlik:** değer her iki listeden birer kez tüketilir; bu çoklu sayımı doğru tutar."
+        }
+      ],
+      "devam": "e2-kesisim-cok"
+    },
+    {
+      "key": "e2-kesisim-cok",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan'ın iki sıralı listesinden biri yalnızca 10 elemanlı, diğeri diskte duran 10^9 elemanlı. Önceki iki işaretçili çözüm artık çok yavaş. Ortak elemanları (çoklu sayımla) hangi yaklaşım en az okumayla bulur?",
+      "vurgu": [
+        "10^9 elemanlı"
+      ],
+      "choices": [
+        "Küçük listedeki her değeri büyük listede ikili aramayla aramak, bulunan konumdan sürdürmek",
+        "Yine iki işaretçi kullanıp büyük listeyi baştan sona taramak, çünkü okuma sırası hiç değişmez",
+        "Büyük listeyi bir karma tabloya yükleyip küçük listedeki her değeri tabloda sorgulamak",
+        "Küçük listeyi büyük listenin sonuna ekleyip tüm diziyi yeniden sıralamak"
+      ],
+      "why": [
+        "Büyük listenin tamamı okunur ve küçük listenin kısalığından yararlanılmaz.",
+        "Bir milyar elemanı belleğe almak gerekir; bu mümkün olmayabilir ve gereksizdir.",
+        "Yeniden sıralama devasa bir maliyet getirir ve ortak elemanlar yine ayrıca aranır."
+      ],
+      "steps": [
+        "Küçük listeyi sırayla gez",
+        "Her değeri büyük listede ikili aramayla bul",
+        "Bulununca bir sonraki konumdan aramaya devam et"
+      ],
+      "complexity": "O(k log n) zaman, O(1) alan",
+      "hint": "Aramanın başlangıç sınırını ilerletmek aynı değerin tekrarlarını doğru tüketir.",
+      "code": [
+        {
+          "kod": "from bisect import bisect_left\n\ndef kesis(kucuk, buyuk):\n    sonuc, basla = [], 0",
+          "md": "**Hazırlık:** `basla` büyük listede artık geri dönülmeyecek konumu tutar."
+        },
+        {
+          "kod": "    for v in kucuk:\n        i = bisect_left(buyuk, v, basla)",
+          "md": "**İkili arama:** `bisect_left`, v'nin ilk konumunu O(log n)'de bulur; arama `basla`'dan başladığı için aralık küçülür."
+        },
+        {
+          "kod": "        if i < len(buyuk) and buyuk[i] == v:\n            sonuc.append(v)\n            basla = i + 1\n        else:\n            basla = i\n    return sonuc",
+          "md": "**Tüketme:** bulunan örnek harcanır, yani sonraki aynı değer bir sonraki kopyayı arar; bulunamayan için başlangıç yine ilerler."
+        }
+      ]
+    },
+    {
+      "key": "e2-pankek",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Mustafa'nın tek izinli işlemi var: dizinin ilk k elemanını ters çevirmek (k istediği değer olabilir). Bu işlemle diziyi küçükten büyüğe sıralayacak çevirme dizisini en fazla 2n adımda üretmek istiyor. Nasıl yaparsın?",
+      "vurgu": [
+        "ilk k elemanını ters çevirmek"
+      ],
+      "beklenen": "Beklenen cevap: Pankek sıralaması: en büyük elemandan başlayarak her turda henüz yerleşmemiş kısmın en büyüğünü bulmak; önce onu başa getirecek bir çevirme, sonra o kısmın sonuna indirecek ikinci bir çevirme yapmak. Böylece her tur en çok iki çevirmeyle bir eleman kalıcı yerine oturur ve kısım küçülür.",
+      "steps": [
+        "Yerleşmemiş kısmın en büyüğünün konumunu bul",
+        "Konum 0 değilse onu başa getirmek için bu konuma kadar çevir",
+        "Sonra kısmın tamamını çevirip en büyüğü sona oturt, kısmı bir azalt"
+      ],
+      "complexity": "O(n²) zaman, en çok 2n çevirme",
+      "hint": "Zaten sonda olan en büyük eleman için çevirme yapılmaz.",
+      "code": [
+        {
+          "kod": "def pankek(a):\n    adim = []",
+          "md": "**Çıktı:** uygulanan çevirmelerin uzunlukları sırayla kaydedilir."
+        },
+        {
+          "kod": "    for n in range(len(a), 1, -1):\n        i = a.index(max(a[:n]))\n        if i == n - 1:\n            continue",
+          "md": "**Hedef:** `a[:n]` henüz yerleşmemiş kısımdır; en büyük zaten sonda ise tur atlanır."
+        },
+        {
+          "kod": "        if i > 0:\n            a[:i + 1] = a[:i + 1][::-1]\n            adim.append(i + 1)",
+          "md": "**Başa getirme:** en büyük elemanı başa taşır; konum sıfırsa gerek yoktur."
+        },
+        {
+          "kod": "        a[:n] = a[:n][::-1]\n        adim.append(n)\n    return adim",
+          "md": "**Sona oturtma:** kısmın tamamını çevirmek başta duran en büyüğü sona götürür; sonraki tur bir eleman daha küçük kısımda çalışır."
+        }
+      ]
+    },
+    {
+      "key": "e2-anagram-grupla",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan'ın elinde sözcüklerden oluşan bir liste var ve harfleri aynı olan (anagram) sözcükleri aynı gruba koymak istiyor. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "harfleri aynı olan"
+      ],
+      "choices": [
+        "Harfleri sıralanmış sözcüğü anahtar yapıp aynı anahtarlıları aynı listeye koymak",
+        "Sözcükleri kendi aralarında alfabetik sıralayıp yan yana gelen komşu olanları aynı gruba koymak",
+        "Sözcükleri uzunluklarına göre sıralayıp aynı uzunluktaki bütün sözcükleri tek gruba toplamak",
+        "Her sözcüğün yalnızca ilk harfini anahtar yapıp aynı harfle başlayan sözcükleri gruplamak"
+      ],
+      "why": [
+        "Anagramlar alfabetik sırada yan yana gelmez; harfleri karışık olduğundan uzakta kalırlar.",
+        "Aynı uzunluktaki sözcüklerin harfleri farklı olabilir; ortak bir kimlik oluşmaz.",
+        "İlk harf aynı olan sözcüklerin geri kalan harfleri farklıdır; anagram olmak için yetmez."
+      ],
+      "steps": [
+        "Her sözcüğün harflerini sırala",
+        "Sıralı dizgiyi sözlük anahtarı yap",
+        "Sözcüğü o anahtarın listesine ekle"
+      ],
+      "complexity": "O(n · k log k) zaman, O(n · k) alan",
+      "hint": "Harf sayılarından oluşan bir demet de anahtar olabilir; o zaman sözcük başına O(k) olur.",
+      "code": [
+        {
+          "kod": "from collections import defaultdict\n\ndef grupla(sozcukler):\n    gruplar = defaultdict(list)",
+          "md": "**Hazırlık:** anahtar başına bir liste tutan sözlük; ilk kez görülen anahtar için liste kendiliğinden açılır."
+        },
+        {
+          "kod": "    for s in sozcukler:\n        gruplar[\"\".join(sorted(s))].append(s)",
+          "md": "**Kimlik:** anagramların sıralanmış hali aynıdır; bu yüzden sıralı harf dizgisi grup kimliği olur."
+        },
+        {
+          "kod": "    return list(gruplar.values())",
+          "md": "**Sonuç:** her değer bir anagram grubudur; grup sırası ilk görülme sırasındadır."
+        }
+      ]
+    },
+    {
+      "key": "e2-oda-sayisi",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal bir toplantı listesi (başlangıç, bitiş) alıyor ve hepsini yapabilmek için gereken en az oda sayısını bulmak istiyor; bir toplantı biterken diğeri aynı anda başlayabilir. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "en az oda sayısını"
+      ],
+      "choices": [
+        "Başlangıç ve bitişleri ayrı sıralayıp iki işaretçiyle gezmek; yeni başlangıç biten yoksa oda açar",
+        "Toplantıları başlangıca göre sıralayıp yalnızca ardışık toplantıların çakışıp çakışmadığına bakmak",
+        "Toplantıları süresine göre sıralayıp en uzun olanı ayrı bir odaya koymak, kalanları tek odada toplamak",
+        "Toplam toplantı süresini günün uzunluğuna bölüp sonucu yukarı yuvarlayarak oda sayısı saymak"
+      ],
+      "why": [
+        "Çakışma yalnızca komşular arasında olmaz; uzun bir toplantı sonrakilerin hepsiyle çakışabilir.",
+        "Kalan toplantılar kendi aralarında çakışabilir; tek oda yetmeyebilir.",
+        "Toplantıların zamanları yerleşimi etkiler; toplam süre tek başına çakışmayı anlatmaz."
+      ],
+      "steps": [
+        "Başlangıçları ve bitişleri ayrı sırala",
+        "Her başlangıç için en erken biten toplantıyla karşılaştır",
+        "Başlangıç >= en erken bitiş ise odayı yeniden kullan, değilse yeni oda aç"
+      ],
+      "complexity": "O(n log n) zaman, O(n) alan",
+      "hint": "Eşitlikte bitiş önce işlenir; bu yüzden karşılaştırma >= olmalı.",
+      "code": [
+        {
+          "kod": "def oda(t):\n    b = sorted(x[0] for x in t)\n    s = sorted(x[1] for x in t)",
+          "md": "**Ayrı sıralama:** hangi başlangıcın hangi bitişe ait olduğu önemsizdir; yalnızca anların sırası gerekir."
+        },
+        {
+          "kod": "    j = 0\n    oda = 0",
+          "md": "**Sayaçlar:** `j` en erken bitişi gösterir, `oda` şu ana kadar açılan oda sayısıdır."
+        },
+        {
+          "kod": "    for i in range(len(b)):\n        if b[i] >= s[j]:\n            j += 1\n        else:\n            oda += 1\n    return oda",
+          "md": "**Tarama:** bitmiş bir toplantı varsa onun odası boşalır (`j` ilerler), yoksa yeni oda açılır; `>=` aynı anda biten ve başlayanı çakışmaz sayar."
+        }
+      ]
+    },
+    {
+      "key": "e2-dalgali",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit bir sayı dizisini a[0] <= a[1] >= a[2] <= a[3] ... düzenine sokmak istiyor (tam sıralı olması gerekmiyor). Hangi yaklaşım en verimlidir?",
+      "vurgu": [
+        "a[0] <= a[1] >= a[2]"
+      ],
+      "choices": [
+        "Dizide tek geçiş yapıp her konumda istenen yöne uymayan komşu çifti takas etmek",
+        "Diziyi sıralayıp baştan sona komşu çiftleri takas etmek",
+        "Diziyi sıralayıp küçük ve büyük yarıdan sırayla birer eleman alarak serpiştirmek",
+        "Her eleman için en yakın küçük ve büyük elemanı bulup oraya yerleştirmek"
+      ],
+      "why": [
+        "Sıralama n log n maliyetlidir ve gereksiz bir ön adımdır; tek geçiş zaten yeter.",
+        "Aynı sıralama maliyeti vardır; bu serpiştirme eşitliğe izin veren düzen için gereğinden fazlasıdır.",
+        "En yakın eleman aramak her seferinde ek tarama ister ve çözümü karmaşıklaştırır."
+      ],
+      "steps": [
+        "Konumun tek mi çift mi olduğuna bak",
+        "İstenen yöne uymuyorsa a[i] ile a[i-1]'i takas et",
+        "Önceki konumlar bozulmaz, tek geçiş yeter"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "hint": "Takas önceki ilişkiyi bozmaz çünkü yer değiştiren değer o ilişkide zaten daha uygun yöne gelir.",
+      "code": [
+        {
+          "kod": "def dalgali(a):\n    for i in range(1, len(a)):",
+          "md": "**Tek geçiş:** her konum yalnızca soldaki komşusuyla karşılaştırılır."
+        },
+        {
+          "kod": "        yukari = i % 2 == 1",
+          "md": "**Beklenen yön:** tek konumda değer sol komşudan küçük olmamalıdır (yukarı), çift konumda büyük olmamalıdır."
+        },
+        {
+          "kod": "        if (yukari and a[i] < a[i - 1]) or (not yukari and a[i] > a[i - 1]):\n            a[i], a[i - 1] = a[i - 1], a[i]\n    return a",
+          "md": "**Takas:** yön bozuksa iki değer yer değiştirir; sol ilişki bozulmaz, çünkü sol komşu yeni durumda daha uygun yönde kalır."
+        }
+      ]
+    },
+    {
+      "key": "e2-karsilastirici-hata",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal öğrencileri puanı büyükten küçüğe dizen bir karşılaştırıcı yazdı: a'nın puanı büyükse -1, değilse 1 döndürüyor. Puanları eşit iki öğrenci olduğunda bazı dillerde sıralama beklenmedik davranıyor ya da hata veriyor. Sorun nedir?",
+      "vurgu": [
+        "değilse 1 döndürüyor"
+      ],
+      "choices": [
+        "Eşit puanlı iki öğe için karşılaştırıcı iki yönde de 'öne gelmeli' diyor; tutarlı bir sıra oluşmuyor",
+        "Karşılaştırıcı yalnızca -1 ve 1 yerine sıfır ve pozitif sayı döndürmek zorundadır",
+        "Büyükten küçüğe sıralama için karşılaştırıcı yazılamaz; önce küçükten sıralayıp tersini almak gerekir",
+        "Karşılaştırıcılar yalnızca tam sayılarla çalışır, puanlar ondalıklıysa sonuç bozulur"
+      ],
+      "why": [
+        "Dönüş değerlerinin türü değil, eşitlik durumunun tanımsız kalması sorun yaratır.",
+        "Büyükten küçüğe karşılaştırıcı yazmak mümkündür; mesele eşitlik durumudur.",
+        "Ondalık puanlar karşılaştırmayı bozmaz; kural aynı kalır."
+      ],
+      "steps": [
+        "Eşitlik durumunu ayrı ele al",
+        "Büyükse -1, küçükse 1, eşitse 0 döndür",
+        "Sıralamanın kararlı kalması için eşitlikte 0 şarttır"
+      ],
+      "complexity": "O(n log n) zaman, O(n) alan",
+      "hint": "Karşılaştırıcı simetrik olmalı: karşılaştır(a, b) = -karşılaştır(b, a).",
+      "code": [
+        {
+          "kod": "from functools import cmp_to_key\n\ndef karsilastir(a, b):",
+          "md": "**Karşılaştırıcı:** iki kaydı alıp önce gelmesi gerekeni söyler; Python'da bunu anahtara çevirmek için `cmp_to_key` kullanılır."
+        },
+        {
+          "kod": "    if a[1] > b[1]:\n        return -1\n    if a[1] < b[1]:\n        return 1\n    return 0",
+          "md": "**Üç durum:** büyükse -1, küçükse 1, eşitse 0; sıfır, iki öğenin yer değiştirmeden kalacağını bildirir ve karşılaştırıcıyı simetrik yapar."
+        },
+        {
+          "kod": "def sirala(liste):\n    return sorted(liste, key=cmp_to_key(karsilastir))",
+          "md": "**Kullanım:** kararlı olan yerleşik sıralama eşit puanlıların giriş sırasını korur."
+        }
+      ]
+    },
+    {
+      "key": "e2-iki-anahtar",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes'in elinde (sınıf, ad) kayıtları var. Önce sınıfa, sınıf eşitse ada göre sıralayacak ama yalnızca tek anahtarlı kararlı bir sıralama çağrısı kullanabiliyor. Nasıl yapar?",
+      "vurgu": [
+        "tek anahtarlı kararlı"
+      ],
+      "choices": [
+        "Önce ada göre, ardından sınıfa göre iki kez kararlı sıralamak",
+        "Önce sınıfa, ardından ada göre iki kez kararlı sıralamak",
+        "Yalnızca sınıfa göre bir kez sıralamak; ad sırası kararlılıktan kendiliğinden gelir",
+        "İki sıralamayı da kararsız bir algoritmayla yapıp sonucu kontrol etmek"
+      ],
+      "why": [
+        "Son yapılan sıralama öncelikli olur; bu sıra ad ölçütünü baskın yapar.",
+        "Girişte adlar sıralı değilse hiçbir ad sırası oluşmaz; kararlılık sıra icat etmez.",
+        "Kararsız algoritma önceki sıralamanın eşitlerdeki düzenini bozabilir."
+      ],
+      "steps": [
+        "En az öncelikli ölçütle başla",
+        "Sonra daha öncelikli ölçütle sırala",
+        "Kararlılık eski düzeni eşitlerde korur"
+      ],
+      "complexity": "O(n log n) zaman, O(n) alan",
+      "hint": "Çok anahtarlı sıralamada sıra, önceliğin tersidir: son sıralanan en öncelikli olandır.",
+      "code": [
+        {
+          "kod": "def sirala(kayitlar):",
+          "md": "**İşlev:** kayıtlar (sınıf, ad) çiftleridir."
+        },
+        {
+          "kod": "    kayitlar.sort(key=lambda k: k[1])",
+          "md": "**Önce ad:** en düşük öncelikli ölçüt ilk sıralanır; ad düzeni sonraki adımda eşitler içinde korunacaktır."
+        },
+        {
+          "kod": "    kayitlar.sort(key=lambda k: k[0])\n    return kayitlar",
+          "md": "**Sonra sınıf:** kararlı sıralama aynı sınıftaki kayıtların ad sırasını bozmaz; sonuç önce sınıfa sonra ada göre dizilir."
+        }
+      ]
+    },
+    {
+      "key": "e2-pencere-kisa",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Furkan'ın dizisinde yalnızca bir alt aralığı küçükten büyüğe sıralarsa tüm dizi sıralı hale gelecek. Bu en kısa alt aralığın uzunluğunu bulmak istiyor (dizi zaten sıralıysa 0). Yaklaşımın nedir?",
+      "vurgu": [
+        "en kısa alt aralığın"
+      ],
+      "beklenen": "Beklenen cevap: Sıralamanın bir kopyasıyla karşılaştırmak ya da O(n) iki tarama: soldan sağa giderken şimdiye kadarki en büyükten küçük olan son konum aralığın sağ ucudur; sağdan sola giderken şimdiye kadarki en küçükten büyük olan son konum sol ucudur. Aralık uzunluğu sağ - sol + 1, hiç bozukluk yoksa 0.",
+      "steps": [
+        "Soldan sağa en büyüğü tut, ondan küçük gelen en son konumu sağ uç al",
+        "Sağdan sola en küçüğü tut, ondan büyük gelen en son konumu sol uç al",
+        "Bozukluk bulunamadıysa 0, aksi halde sağ - sol + 1"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "hint": "Sıralı kopyayla karşılaştırma da çalışır ama O(n log n) ve O(n) alan ister.",
+      "code": [
+        {
+          "kod": "def kisa(a):\n    n = len(a)\n    sag, mx = -1, float(\"-inf\")",
+          "md": "**Sağ uç için hazırlık:** o ana kadarki en büyük değer tutulur."
+        },
+        {
+          "kod": "    for i in range(n):\n        if a[i] < mx:\n            sag = i\n        else:\n            mx = a[i]",
+          "md": "**Soldan tarama:** en büyükten küçük gelen değer, kendisinden önceki bir büyüğün gerisinde kaldığı için sıralanacak aralığın içindedir."
+        },
+        {
+          "kod": "    sol, mn = n, float(\"inf\")\n    for i in range(n - 1, -1, -1):\n        if a[i] > mn:\n            sol = i\n        else:\n            mn = a[i]",
+          "md": "**Sağdan tarama:** aynı mantığın aynadaki hali; en küçükten büyük gelen son konum sol ucu verir."
+        },
+        {
+          "kod": "    return 0 if sag == -1 else sag - sol + 1",
+          "md": "**Sonuç:** hiç bozukluk yoksa sağ uç -1 kalır ve cevap 0 olur."
+        }
+      ]
+    },
+    {
+      "key": "e2-dosya-dogal",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit dosya adlarını sıralıyor: 'rapor2', 'rapor10', 'rapor1'. Düz sözlük sırası 'rapor10' adını 'rapor2'den önce koyuyor; Sabit sayıların sayısal değerine göre ('rapor1', 'rapor2', 'rapor10') sıralama istiyor. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "sayıların sayısal değerine"
+      ],
+      "choices": [
+        "Adı sayı ve sayı olmayan parçalara bölüp (tür, değer) parçalarından oluşan listeyi anahtar yapmak",
+        "Adları olduğu gibi sözlük sırasına göre sıralayıp ardından yalnızca sondaki rakamlara ayrıca bakmak",
+        "Adların ASCII değerlerini toplayıp bu toplamı sıralama anahtarı olarak kullanmak",
+        "Adları uzunluğa göre sıralamak ve eşit uzunluktakilerde sözlük sırasını kullanmak"
+      ],
+      "why": [
+        "Ad ortasındaki sayılar ya da birden fazla sayı grubu olduğunda ayrıca bakmak yetmez.",
+        "Farklı adlar aynı toplama sahip olabilir ve harf düzeni korunmaz.",
+        "Sıra, sayı değerinden değil metin uzunluğundan çıkar; farklı önekler karışır."
+      ],
+      "steps": [
+        "Adı rakam ve rakam olmayan gruplara ayır",
+        "Rakam gruplarını sayıya çevir",
+        "Parça listesini sıralama anahtarı olarak ver"
+      ],
+      "complexity": "O(n · k log n) zaman, O(n · k) alan",
+      "hint": "Her parçaya bir tür etiketi koymak sayı ve metnin karşılaştırılmasını güvenli kılar.",
+      "code": [
+        {
+          "kod": "import re\n\ndef anahtar(ad):",
+          "md": "**Anahtar işlevi:** her ad için bir kez çalışır ve karşılaştırılabilir bir liste üretir."
+        },
+        {
+          "kod": "    parcalar = re.findall(r\"\\d+|\\D+\", ad)",
+          "md": "**Parçalama:** art arda rakamlar tek parça, rakam olmayanlar da tek parça olur."
+        },
+        {
+          "kod": "    return [(0, int(p), \"\") if p.isdigit() else (1, 0, p) for p in parcalar]",
+          "md": "**Tür etiketi:** sayı parçası (0, değer, \"\"), metin parçası (1, 0, metin) olur; farklı türler karıştığında bile karşılaştırma hata vermez."
+        },
+        {
+          "kod": "def sirala(adlar):\n    return sorted(adlar, key=anahtar)",
+          "md": "**Sıralama:** anahtar listeleri parça parça karşılaştırılır; 2 < 10 sayısal olarak değerlendirilir."
+        }
+      ]
+    },
+    {
+      "key": "e2-sik-kova",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal bir listedeki en sık geçen k sayıyı doğrusal zamanda bulmak istiyor (sıralama kullanılmasın). Hangi yaklaşım uygundur?",
+      "vurgu": [
+        "en sık geçen k sayıyı"
+      ],
+      "choices": [
+        "Sıklıkları sayıp sıklığı indeks yapan kovalara koymak, sonra kovaları büyükten küçüğe taramak",
+        "Sayıları sıralayıp yan yana olan eşit elemanları sayarak her sayının sıklığını belirlemek",
+        "Her sayı için listeyi baştan sona tarayıp geçiş sayısını hesaplamak ve sıklıkları karşılaştırmak",
+        "Listeyi k boyutlu pencerelerle gezip her pencerenin en sık sayısını bulup kaydetmek"
+      ],
+      "why": [
+        "Sıralama n log n maliyetlidir ve istenen doğrusal zamanı sağlamaz.",
+        "Her eleman için tüm listeyi taramak n karesine çıkar.",
+        "Pencere içindeki sıklık, tüm listedeki sıklığı yansıtmaz."
+      ],
+      "steps": [
+        "Sayıları sözlükte say",
+        "Sıklıkları 1..n arasında kovalara yerleştir",
+        "Kovaları sondan başa tarayıp k sayı topla"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "Bir sayının sıklığı en fazla n olabileceği için kova sayısı n + 1 yeter.",
+      "code": [
+        {
+          "kod": "def sik(a, k):\n    sayac = {}\n    for x in a:\n        sayac[x] = sayac.get(x, 0) + 1",
+          "md": "**Sayım:** her sayının sıklığı tek geçişte bulunur."
+        },
+        {
+          "kod": "    kova = [[] for _ in range(len(a) + 1)]\n    for x, c in sayac.items():\n        kova[c].append(x)",
+          "md": "**Kovalama:** sıklık c olan sayılar `kova[c]` listesine konur; kovalar zaten sıklığa göre dizilidir."
+        },
+        {
+          "kod": "    sonuc = []\n    for c in range(len(a), 0, -1):\n        for x in kova[c]:\n            sonuc.append(x)\n            if len(sonuc) == k:\n                return sonuc\n    return sonuc",
+          "md": "**Tarama:** en yüksek sıklıktan geriye inilir; k sayı toplanınca durulur."
+        }
+      ]
+    }
+  ]
+}

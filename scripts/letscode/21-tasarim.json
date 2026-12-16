@@ -1,0 +1,462 @@
+{
+  "chapter": "Veri Yapısı Tasarımı",
+  "concept": "tasarim",
+  "tell": "Tasarım sorularında önce istenen işlemlerin her birinin hedef maliyeti belirlenir, sonra bu maliyetleri birlikte sağlayan veri yapıları birleştirilir. Tek bir yapı nadiren yeter; çoğu zaman iki yapı birbirinin eksiğini kapatır.\n\n- Bir yapı **hızlı erişim** verir (sözlük), diğeri **sıra bilgisini** tutar (bağlı liste, dizi, kuyruk).\n- Sözlük değeri olarak düğümü ya da indeksi saklamak, ikinci yapıda aramayı ortadan kaldırır.\n- **Sentinel** (nöbetçi) düğümler uç durumlardaki if kontrollerini siler.\n- Her işlemin maliyetini ayrı ayrı yaz; bazı işlemler **amorti** O(1) olabilir.\n- Önce tek bir işlem için sade yapıyı kur, sonra eksik kalan işlemi hangi yardımcı yapının karşılayacağını sor.",
+  "questions": [
+    {
+      "key": "min-yigin-notlar",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa'nın not uygulamasında bir yığın var: ekle (push), çıkar (pop) ve o an yığındaki en küçük sayıyı söyle (min) işlemleri isteniyor. Üçünün de O(1) çalışması şart. Hangi tasarımı seçersin?",
+      "vurgu": [
+        "en küçük sayıyı",
+        "O(1)"
+      ],
+      "choices": [
+        "Her elemanla birlikte, o eleman eklendiği andaki en küçük değeri de sakla",
+        "Min istenince yığındaki bütün elemanları baştan sona tarayıp en küçüğünü bul",
+        "Tek bir değişkende en küçüğü tut ve yalnızca yeni eleman gelince güncelle",
+        "Yığını her eklemede araya sokma ile sıralı tut ve min için ilk elemanı oku"
+      ],
+      "why": [
+        "Her sorguda tüm elemanlar gezilir, maliyet eleman sayısıyla büyür",
+        "Çıkarma sırasında o değişkenin bir sonraki değeri bilinemez, yanlış sonuç kalır",
+        "Sıralı tutmak LIFO sırasını bozar ve ekleme maliyeti artar"
+      ],
+      "steps": [
+        "Yığına yalnızca eleman değil (eleman, o ana kadarki minimum) çifti koy",
+        "Yeni minimum, gelen değer ile üstteki çiftin minimumundan küçük olandır",
+        "Min sorusu üstteki çiftin ikinci alanını okur, pop çifti birlikte atar"
+      ],
+      "complexity": "Her işlem O(1) zaman, O(n) ek alan",
+      "hint": "Çıkarma sonrası eski minimumun geri gelmesi gerektiğini unutma.",
+      "code": [
+        {
+          "kod": "class MinYigin:\n    def __init__(self):\n        self.s = []\n\n    def push(self, x):",
+          "md": "**Çiftli yığın:** her öğe `(değer, o ana kadarki en küçük)` çifti olarak saklanır; asıl yığın `s`, en küçük değeri ayrıca aramayı gereksiz kılar."
+        },
+        {
+          "kod": "        m = min(x, self.s[-1][1]) if self.s else x\n        self.s.append((x, m))\n\n    def pop(self):",
+          "md": "**Push:** yeni en küçük, öğe ile yığının tepesindeki en küçüğün küçüğüdür; yığın boşsa öğenin kendisi. Böylece her öğe kendi altındakilerin minimumunu taşır."
+        },
+        {
+          "kod": "        return self.s.pop()[0]\n\n    def min(self):",
+          "md": "**Pop:** tepeyi çıkarmak, onunla birlikte saklanan minimumu da çıkarır; kalan öğelerin minimumu zaten altta duran çiftte hazırdır."
+        },
+        {
+          "kod": "        return self.s[-1][1]",
+          "md": "**Min sorgusu O(1):** tepe çiftin ikinci elemanı, tüm yığındaki en küçük değeri verir. Her işlem sabit sürede çalışır."
+        }
+      ]
+    },
+    {
+      "key": "kuyrukla-yigin",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan'ın elinde yalnızca kuyruk işlemleri var: sona ekle ve baştan çıkar. Ondan yığın gibi davranan bir yapı yapması isteniyor; yani en son eklenen eleman ilk çıkacak. Hangi yöntem çalışır?",
+      "vurgu": [
+        "yalnızca kuyruk işlemleri",
+        "en son eklenen"
+      ],
+      "choices": [
+        "Tek kuyruk kullan; eleman eklenince önceki tüm elemanları sırayla çıkarıp tekrar sona ekle",
+        "Çıkarmada kuyruğun sonundaki en yeni elemanı doğrudan al; baştan çıkarma işlemini hiç kullanma",
+        "Her çıkarmada kuyruktaki bütün elemanları değere göre sıralayıp en sondakini yani en büyüğü ver",
+        "Elemanları sırayla ekleyip hiç düzenlemeden tut ve çıkarmada kuyruğun ortasındaki elemanı ver"
+      ],
+      "why": [
+        "Kuyruk arayüzü sondan çıkarmaya izin vermez, bu işlem tanımsızdır",
+        "Sıralama ekleme sırasını değil değeri kullanır, LIFO davranışı oluşmaz",
+        "Ortadaki eleman ne en yeni ne en eski, sıra kuralıyla ilgisi yok"
+      ],
+      "steps": [
+        "Yeni elemanı kuyruğun sonuna ekle",
+        "Kendisinden önceki n-1 elemanı sırayla baştan çıkarıp sona ekle",
+        "Böylece yeni eleman başa gelir, pop doğrudan baştan çıkarır"
+      ],
+      "complexity": "push O(n), pop ve top O(1), ek alan O(1)",
+      "hint": "Döndürme işlemini eklemeden önce değil, eklemeden sonra yap.",
+      "code": [
+        {
+          "kod": "from collections import deque\n\nclass Yigin:",
+          "md": "**Tek kuyruk:** yığının LIFO davranışı yalnızca `deque` (çift uçlu kuyruk) üzerinde ekleme ve baştan çıkarmayla taklit edilir."
+        },
+        {
+          "kod": "    def __init__(self):\n        self.k = deque()\n\n    def push(self, x):",
+          "md": "**Kurulum ve push başlangıcı:** `k` boş kuyruktur; push, öğeyi önce sona ekler."
+        },
+        {
+          "kod": "        self.k.append(x)\n        for _ in range(len(self.k) - 1):\n            self.k.append(self.k.popleft())\n\n    def pop(self):",
+          "md": "**Döndür:** son eklenen öğeyi öne getirmek için eski öğelerin hepsi baştan alınıp sona eklenir; böylece yeni öğe baş olur ve `pop` doğrudan `popleft` yapabilir. Maliyet push'ta O(n), pop'ta O(1)."
+        },
+        {
+          "kod": "        return self.k.popleft()\n\n    def top(self):",
+          "md": "**Pop:** baştaki, yani en son eklenen öğe çıkarılır; ardından üst sorgusu başlar."
+        },
+        {
+          "kod": "        return self.k[0]",
+          "md": "**Top:** yığının tepesi kuyruğun başındadır, silmeden okunur."
+        }
+      ]
+    },
+    {
+      "key": "hiz-sinirlayici",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan'ın servisi, aynı kullanıcıdan gelen istekleri son 60 saniye içinde en fazla 100 ile sınırlamak istiyor. İstek geldiğinde 'izin ver' ya da 'reddet' demesi gerekiyor. Hangi tasarım pencerenin her anında doğru sonuç verir?",
+      "vurgu": [
+        "son 60 saniye",
+        "en fazla 100"
+      ],
+      "choices": [
+        "Zaman damgalarını kuyrukta tut, pencereden eskiyenleri baştan at, kuyruk boyutuna bak",
+        "Tek bir sayaç tutup 100'e ulaşınca reddet, sayacı her dakikanın başında sıfırla",
+        "Yalnızca son isteğin zamanını sakla ve yeni istek gelince aradan geçen süreye göre karar ver",
+        "Tüm geçmişi bir listede biriktir; her istekte listeyi sıralayıp son 60 saniyedekileri say"
+      ],
+      "why": [
+        "Dakika sınırında iki pencerenin ucu birleşir, kısa sürede iki katı istek geçer",
+        "Kaç isteğin pencerede olduğu bilgisi kaybolur, sayı kontrol edilemez",
+        "Geçmiş sonsuza kadar büyür ve her istek gereksiz yere pahalı olur"
+      ],
+      "steps": [
+        "Her kullanıcı için zaman damgası kuyruğu tut",
+        "İstek gelince pencere dışında kalan eski damgaları baştan at",
+        "Kuyruk dolu değilse damgayı ekle ve izin ver, doluysa reddet"
+      ],
+      "complexity": "İstek başına amorti O(1), alan O(pencere içindeki istek sayısı)",
+      "hint": "Reddedilen isteğin damgasını kuyruğa eklemek sınırı gereğinden uzun tutar.",
+      "code": [
+        {
+          "kod": "from collections import deque\n\nclass Sinirlayici:",
+          "md": "**Kayan pencere:** `deque` son isteklerin zaman damgalarını sırayla tutar; `n` izin verilen istek sayısı, `p` pencere süresidir."
+        },
+        {
+          "kod": "    def __init__(self, n, pencere):\n        self.n, self.p, self.q = n, pencere, deque()\n\n    def izin(self, t):",
+          "md": "**Kurulum:** üç değer tek satırda atanır; `izin(t)` her istekte çağrılır."
+        },
+        {
+          "kod": "        while self.q and self.q[0] <= t - self.p:\n            self.q.popleft()",
+          "md": "**Eski kayıtları at:** pencereden çıkan, yani `t - p` ya da daha eski damgalar baştan atılır; sıra zamana göre sıralı olduğundan yalnızca baştakilere bakmak yeter."
+        },
+        {
+          "kod": "        if len(self.q) < self.n:\n            self.q.append(t)\n            return True",
+          "md": "**Limit dolu değilse kabul et:** pencerede `n`den az istek varsa yeni damga sona eklenir ve izin verilir."
+        },
+        {
+          "kod": "        return False",
+          "md": "**Reddet:** pencere doluysa istek kaydedilmez, `False` döner; reddedilen istek pencereyi doldurmaz."
+        }
+      ]
+    },
+    {
+      "key": "lru-onbellek",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit'in galeri uygulaması en çok n resmi bellekte tutuyor. Bir resme bakılınca o resim 'en yeni kullanılan' olur; bellek dolunca en uzun süredir dokunulmayan resim atılır. Hem okuma hem ekleme O(1) olmalı. Hangi yapı ikilisini kurarsın?",
+      "vurgu": [
+        "en uzun süredir dokunulmayan",
+        "O(1)"
+      ],
+      "choices": [
+        "Anahtardan düğüme giden sözlük ile kullanım sırasını tutan çift yönlü bağlı liste",
+        "Zaman damgalı bir dizi; atılacak en eski kaydı bulmak için her seferinde diziyi baştan sona tara",
+        "Yalnızca bir sözlük; bellek dolunca sözlükten rastgele seçilen bir anahtarı silip yenisini ekle",
+        "Zaman damgasına göre min-yığın ve anahtarları tutan bir liste; her erişimde damgayı güncelle"
+      ],
+      "why": [
+        "Atma kararı için tarama gerekir, işlem eleman sayısıyla yavaşlar",
+        "Rastgele atmak en eski kullanılanı atma kuralını sağlamaz",
+        "Yığın tepesi en eskiyi verir ama araya giren erişimde güncelleme O(log n) olur"
+      ],
+      "steps": [
+        "Sözlük anahtardan listedeki düğüme gider, liste kullanım sırasını tutar",
+        "Okuma ve yazmada düğümü listenin yeni ucuna taşı",
+        "Kapasite aşılınca eski uçtaki düğümü listeden ve sözlükten sil"
+      ],
+      "complexity": "get ve put O(1), alan O(n)",
+      "hint": "Sözlükte yalnızca değeri değil, düğümün kendisini sakla.",
+      "code": [
+        {
+          "kod": "from collections import OrderedDict\n\nclass LRU:",
+          "md": "**OrderedDict:** hem sözlük erişimi hem sıra bilgisini birlikte tutar; sıranın sonu en yakın zamanda kullanılanı, başı en eskiyi temsil eder."
+        },
+        {
+          "kod": "    def __init__(self, kap):\n        self.kap, self.d = kap, OrderedDict()\n\n    def get(self, k):",
+          "md": "**Kurulum:** kapasite `kap` ve sıralı sözlük `d` saklanır; ardından `get` başlar."
+        },
+        {
+          "kod": "        if k not in self.d:\n            return -1\n        self.d.move_to_end(k)\n        return self.d[k]\n\n    def put(self, k, v):",
+          "md": "**get:** anahtar yoksa -1; varsa `move_to_end` onu en yeni yapar, çünkü okumak da kullanım sayılır. İşlem O(1) sürer."
+        },
+        {
+          "kod": "        self.d[k] = v\n        self.d.move_to_end(k)\n        if len(self.d) > self.kap:\n            self.d.popitem(last=False)",
+          "md": "**put:** değer yazılır ve anahtar sona taşınır. Kapasite aşıldıysa `popitem(last=False)` baştaki, yani en uzun süredir kullanılmayanı atar."
+        }
+      ],
+      "devam": "lru-dugum-tasima"
+    },
+    {
+      "key": "lru-dugum-tasima",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Önceki soruda sözlük ile çift yönlü bağlı liste kurmuştuk. Şimdi Mustafa Enes, bir anahtar okunduğunda listede tam olarak ne olması gerektiğini ve neden tek yönlü listenin yetmediğini soruyor. Hangi açıklama doğrudur?",
+      "vurgu": [
+        "çift yönlü bağlı liste",
+        "tek yönlü"
+      ],
+      "choices": [
+        "Sözlükten bulunan düğümün komşuları birbirine bağlanır, düğüm yeni uca eklenir; ters bağ öncekine erişmek içindir",
+        "Düğüm silinip yeni bir düğüm olarak yeni uca oluşturulur; ters bağ yalnızca hata ayıklama içindir",
+        "Liste baştan sona gezilerek düğüm bulunur, komşuları birbirine bağlanır ve düğüm yeni uca taşınır; ters bağa gerek yoktur",
+        "Düğümün değeri yeni uçtaki düğüme kopyalanır, eski düğüm olduğu yerde kalır ve hiçbir bağlantı değişmez"
+      ],
+      "why": [
+        "Yeniden oluşturmak sözlükteki işaretçiyi geçersiz kılar ve ters bağın asıl işlevi atlanır",
+        "Gezinerek bulmak her okumayı eleman sayısıyla orantılı yavaşlatır",
+        "Değer kopyalayınca sözlükteki işaretçiler yanlış düğümü gösterir"
+      ],
+      "steps": [
+        "Sözlükten düğümü doğrudan al, aranacak yer yok",
+        "Düğümün önceki ve sonraki komşularını birbirine bağla",
+        "Düğümü listenin yeni ucuna iliştir, sentinel düğümler kenar durumu siler"
+      ],
+      "complexity": "Taşıma O(1), alan O(1) ek",
+      "hint": "Önceki komşuyu bulmak için baştan gezmen gerekiyorsa tek yönlü liste yanlış seçimdir.",
+      "code": [
+        {
+          "kod": "class D:\n    def __init__(self, k=0, v=0):\n        self.k, self.v, self.p, self.n = k, v, None, None\n\ndef cikar(x):",
+          "md": "**Çift yönlü düğüm:** her düğüm anahtar, değer ve iki yan (`p` önceki, `n` sonraki) tutar; çift yön, düğümü listeden bulunduğu yerden çıkarmayı O(1) yapar."
+        },
+        {
+          "kod": "    x.p.n, x.n.p = x.n, x.p\n\ndef sona_ekle(son, x):",
+          "md": "**Çıkar:** bağlantıları komşular birbirine bağlanacak şekilde düzeltir; düğümün kendi komşuluğu önemsiz hâle gelir. Ardından sona ekleme başlar."
+        },
+        {
+          "kod": "    x.p, x.n = son.p, son\n    son.p.n = x\n    son.p = x",
+          "md": "**Sona ekle:** düğüm `son` nöbetçisinin hemen önüne bağlanır (dört işaretçi güncellenir); en yeni kullanılan öğe listenin sonundadır."
+        }
+      ]
+    },
+    {
+      "key": "rastgele-kume",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal'in çekiliş sisteminde üç işlem var: bir sayı ekle, bir sayıyı sil ve kümeden eşit olasılıkla rastgele bir sayı seç. Üçünün de ortalama O(1) olması isteniyor. Hangi yapı ikilisi bunu sağlar?",
+      "vurgu": [
+        "eşit olasılıkla",
+        "ortalama O(1)"
+      ],
+      "choices": [
+        "Dizi ile değerden konuma sözlük; silerken son elemanla takas edip sondan at",
+        "Yalnızca kümeyi bir sözlükte tut; seçerken anahtarları listeye çevirip rastgele birini seç",
+        "Sıralı bir dizi tut, ikili aramayla bulup sil, rastgele seçimde dizi indeksini kullan",
+        "Bağlı liste kullan, seçimde rastgele bir sıra numarası üretip başından o kadar ilerle"
+      ],
+      "why": [
+        "Seçimde her seferinde tüm eleman listesi çıkarılır, maliyet büyür",
+        "Ortadan silmek elemanları kaydırır, işlem O(n) olur",
+        "Rastgele sıra numarasına ulaşmak için baştan ilerlemek gerekir"
+      ],
+      "steps": [
+        "Elemanları dizide, yerlerini sözlükte tut",
+        "Silerken silinecek elemanı son elemanla takas et, sözlüğü güncelle",
+        "Son elemanı diziden at, rastgele seçim dizide rastgele indekstir"
+      ],
+      "complexity": "Üç işlem de ortalama O(1), alan O(n)",
+      "hint": "Takastan sonra son elemanın yeni yerini sözlükte düzeltmeyi unutma.",
+      "code": [
+        {
+          "kod": "import random\n\nclass RastgeleKume:",
+          "md": "**Dizi ve sözlük birlikte:** dizi `a` rastgele seçimi O(1) yapar, sözlük `yer` her değerin dizideki konumunu bulur."
+        },
+        {
+          "kod": "    def __init__(self):\n        self.a, self.yer = [], {}\n\n    def ekle(self, x):",
+          "md": "**Kurulum:** iki yapı boş başlar; ardından ekleme başlar."
+        },
+        {
+          "kod": "        if x in self.yer:\n            return False\n        self.yer[x] = len(self.a)\n        self.a.append(x)\n        return True\n\n    def sil(self, x):",
+          "md": "**Ekle:** değer zaten varsa `False`; yoksa dizinin sonuna eklenir ve konumu sözlüğe yazılır. Sonra silme başlar."
+        },
+        {
+          "kod": "        if x not in self.yer:\n            return False\n        i, son = self.yer.pop(x), self.a.pop()\n        if i < len(self.a):\n            self.a[i] = son\n            self.yer[son] = i\n        return True\n\n    def rastgele(self):",
+          "md": "**Sil: sonuncuyla yer değiştir:** diziden ortadan silmek O(n) olurdu; bunun yerine silinecek konuma son eleman taşınır ve dizinin sonu atılır. Konum sözlüğü de güncellenir, silinen son elemansa taşıma gerekmez."
+        },
+        {
+          "kod": "        return random.choice(self.a)",
+          "md": "**Rastgele:** dizi boşluksuz olduğundan `random.choice` her öğeyi eşit olasılıkla seçer."
+        }
+      ],
+      "devam": "tekrarli-rastgele-kume"
+    },
+    {
+      "key": "tekrarli-rastgele-kume",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Önceki sorudaki rastgele küme, şimdi aynı sayının birden çok kez bulunmasına izin veriyor. Mustafa, rastgele seçimde bir sayının gelme olasılığının o sayıdan kaç tane olduğuyla orantılı olmasını istiyor. Ekle, sil ve rastgele seç yine ortalama O(1) olmalı. Yapıyı nasıl uyarlarsın?",
+      "vurgu": [
+        "kaç tane olduğuyla orantılı"
+      ],
+      "beklenen": "Elemanlar yine tek bir dizide tutulur, tekrarlar dizide ayrı yerler kaplar. Her değer için bulunduğu indekslerin kümesi sözlükte saklanır. Silerken değerin herhangi bir indeksi alınır, son elemanla takas edilir; son elemanın indeks kümesinde eski son indeks çıkarılıp yeni indeks eklenir. Rastgele seçim dizide rastgele indekstir, olasılık adetle orantılı olur.",
+      "steps": [
+        "Dizi tüm kopyaları içerir, her değerin indekslerini bir kümede sakla",
+        "Silmede değerin bir indeksini çıkar ve son elemanla takas et",
+        "Son elemanın indeks kümesini güncelle: eski son çıkar, yeni yer girer",
+        "Rastgele seçimi dizide rastgele indeks ile yap"
+      ],
+      "complexity": "Üç işlem de ortalama O(1), alan O(n)",
+      "code": [
+        {
+          "kod": "import random\nfrom collections import defaultdict\n\nclass TekrarliKume:",
+          "md": "**Konum kümeleri:** aynı değer birden çok kez bulunabilir, bu yüzden her değerin dizideki bütün konumları bir kümede tutulur."
+        },
+        {
+          "kod": "    def __init__(self):\n        self.a, self.yer = [], defaultdict(set)\n\n    def ekle(self, x):",
+          "md": "**Kurulum:** dizi `a` ve konumlar sözlüğü `yer` boş başlar."
+        },
+        {
+          "kod": "        yeni = not self.yer[x]\n        self.yer[x].add(len(self.a))\n        self.a.append(x)\n        return yeni\n\n    def sil(self, x):",
+          "md": "**Ekle:** değer ilk kez ekleniyorsa (`yer[x]` boşsa) `True` döner; her halükârda yeni konum eklenir ve değer dizinin sonuna konur. Ardından silme başlar."
+        },
+        {
+          "kod": "        if not self.yer[x]:\n            return False\n        i = self.yer[x].pop()\n        son = self.a[-1]",
+          "md": "**Silinecek konumu seç:** değer yoksa `False`; varsa konumlarından biri alınır ve dizinin son elemanı bulunur."
+        },
+        {
+          "kod": "        self.a[i] = son\n        self.yer[son].add(i)\n        self.yer[son].discard(len(self.a) - 1)\n        self.a.pop()\n        return True\n\n    def rastgele(self):",
+          "md": "**Son elemanla yer değiştir:** son eleman silinen konuma taşınır, konum kümeleri buna göre güncellenir (yeni konum eklenir, eski son konum çıkarılır) ve dizinin sonu atılır. Sıra önemlidir: son elemanın değeri silinen değerle aynıysa önce ekleyip sonra çıkarmak doğru sonucu verir."
+        },
+        {
+          "kod": "        return random.choice(self.a)",
+          "md": "**Rastgele:** dizide her kopya ayrı yer tuttuğu için sık geçen değerin seçilme olasılığı da orantılı olarak artar."
+        }
+      ]
+    },
+    {
+      "key": "zaman-damgali-sozluk",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan'ın ayar servisi bir anahtara farklı zamanlarda değer yazıyor: set(anahtar, değer, zaman) ve get(anahtar, zaman). Sorgu, verilen zamana eşit ya da ondan önceki en son yazılan değeri döndürmeli. Yazmalar zamana göre artan sırada geliyor ve sorgu sayısı çok. Hangi tasarım uygundur?",
+      "vurgu": [
+        "zamana göre artan sırada",
+        "ondan önceki en son"
+      ],
+      "choices": [
+        "Her anahtar için zaman ve değer listesi tut; sorguda ikili arama yap",
+        "Her yazma için tüm tablonun bir kopyasını sakla ve sorguda ilgili kopyayı zamana göre bul",
+        "Her anahtar için yalnızca en son yazılan değeri sakla ve sorguda onu döndür",
+        "Zamanı anahtar yapıp sorgu zamanından başlayarak birer birer geriye giderek ilk bulunan değeri döndür"
+      ],
+      "why": [
+        "Alan hızla büyür ve her yazma tablo boyutuyla orantılı pahalı olur",
+        "Eski zamanlara yapılan sorgular cevaplanamaz",
+        "Zaman aralığı büyükse deneme sayısı çok artar, en kötü durumda zaman farkı kadar adım gerekir"
+      ],
+      "steps": [
+        "Anahtar başına zaman sıralı bir liste tut, yazma listenin sonuna eklenir",
+        "Sorguda verilen zamandan büyük ilk konumu ikili aramayla bul",
+        "Bir önceki konumdaki değeri döndür, yoksa boş yanıt ver"
+      ],
+      "complexity": "set O(1), get O(log k) (k: anahtarın yazma sayısı)",
+      "hint": "Sağdan ikili aramada (bisect_right) bir geri gitmek gerekir.",
+      "code": [
+        {
+          "kod": "from bisect import bisect_right\n\nclass ZamanliSozluk:",
+          "md": "**İki paralel liste:** her anahtar için zaman damgaları ve değerler ayrı listelerde sıralı gelir; ikili aramaya yalnızca damgalar yeter."
+        },
+        {
+          "kod": "    def __init__(self):\n        self.t, self.v = {}, {}\n\n    def set(self, k, v, t):",
+          "md": "**Kurulum:** iki sözlük boş başlar, `set` ve `get` ardından gelir."
+        },
+        {
+          "kod": "        self.t.setdefault(k, []).append(t)\n        self.v.setdefault(k, []).append(v)\n\n    def get(self, k, t):",
+          "md": "**set:** zamanlar artan sırada geldiğinden her yeni damga ve değer listelerin sonuna eklenir; liste hiçbir zaman yeniden sıralanmaz."
+        },
+        {
+          "kod": "        i = bisect_right(self.t.get(k, []), t) - 1\n        return self.v[k][i] if i >= 0 else \"\"",
+          "md": "**get:** `bisect_right` `t`den büyük ilk damgayı bulur, bir geri gitmek `t` ya da öncesindeki en son kaydı verir. Kayıt yoksa (`i < 0`) boş dizgi döner."
+        }
+      ]
+    },
+    {
+      "key": "iki-yiginla-kuyruk",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Furkan'ın elinde yalnızca yığın işlemleri var (üste ekle, üsttekini çıkar). Ondan kuyruk gibi çalışan bir yapı yapması isteniyor: ilk eklenen ilk çıkacak. Her işlemin amorti O(1) olması şart. Yapıyı ve neden amorti O(1) olduğunu anlat.",
+      "vurgu": [
+        "yalnızca yığın işlemleri",
+        "amorti O(1)"
+      ],
+      "beklenen": "İki yığın kullanılır: giriş yığınına eklenir. Çıkarken çıkış yığını boşsa giriş yığınındaki tüm elemanlar çıkış yığınına aktarılır (sıra tersine döner), sonra çıkış yığınının tepesi verilir. Her eleman en fazla bir kez her yığına girip çıktığı için n işlemin toplam maliyeti O(n)'dir, işlem başına amorti O(1).",
+      "steps": [
+        "Eklemeleri giriş yığınına yaz",
+        "Çıkış yığını boşsa girişin tamamını çıkışa boşalt",
+        "Çıkış yığınının tepesini ver",
+        "Her elemanın en çok iki taşıma yaptığını göstererek amorti analizi yap"
+      ],
+      "complexity": "Amorti O(1) işlem, O(n) alan",
+      "code": [
+        {
+          "kod": "class Kuyruk:\n    def __init__(self):\n        self.giren, self.cikan = [], []\n\n    def ekle(self, x):",
+          "md": "**İki yığın:** `giren` yeni gelenleri biriktirir, `cikan` çıkış sırasını taşır; yığınların ters sırası iki kez tersine çevrilince kuyruk sırası verir."
+        },
+        {
+          "kod": "        self.giren.append(x)\n\n    def cikar(self):",
+          "md": "**Ekle:** her zaman `giren`in üstüne konur; O(1) sürer."
+        },
+        {
+          "kod": "        if not self.cikan:\n            while self.giren:\n                self.cikan.append(self.giren.pop())",
+          "md": "**Boşsa aktar:** `cikan` boşalmışsa `giren`deki bütün öğeler tek tek çekilip aktarılır; sıra tersine döner, en eski öğe üste çıkar. Aktarma yalnızca `cikan` boşken yapıldığından sıralama bozulmaz."
+        },
+        {
+          "kod": "        return self.cikan.pop()",
+          "md": "**Çıkar:** tepe en eski öğedir. Her öğe en çok bir kez aktarıldığı için işlem başına amortize O(1) maliyet vardır."
+        }
+      ]
+    },
+    {
+      "key": "lfu-onbellek",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Sabit'in önbelleği artık en az kullanılanı atıyor: kapasite dolunca erişim sayısı en düşük olan anahtar çıkıyor, sayılar eşitse aralarından en eski kullanılan gidiyor. get ve put O(1) olmalı. Yapıyı anlat.",
+      "vurgu": [
+        "erişim sayısı en düşük",
+        "en eski kullanılan"
+      ],
+      "beklenen": "Üç parça: anahtardan (değer, sıklık) tablosu; her sıklık için o sıklıktaki anahtarları kullanım sırasıyla tutan sıralı bir yapı (bağlı liste ya da sıralı sözlük); bir de o anki en küçük sıklık sayısı. Erişimde anahtar bir üst sıklık grubuna taşınır, eski grup boşalmışsa ve en küçük sıklık oysa sayı bir artar. Taşmada en küçük sıklık grubunun en eski anahtarı atılır; yeni anahtar eklenince en küçük sıklık 1 olur.",
+      "steps": [
+        "Anahtar başına değer ve sıklığı tut",
+        "Her sıklık için anahtarları kullanım sırasıyla ayrı bir grupta tut",
+        "Erişimde anahtarı bir üst gruba taşı, en küçük sıklığı gerekirse artır",
+        "Taşmada en küçük sıklık grubunun en eski anahtarını at, yeniyi sıklık 1'e koy"
+      ],
+      "complexity": "get ve put O(1), alan O(n)",
+      "code": [
+        {
+          "kod": "from collections import defaultdict, OrderedDict\n\nclass LFU:",
+          "md": "**LFU:** kapasite dolunca en az kullanılan, eşitlikte en eskiden kullanılan atılır; bunun için hem sıklık hem sıra bilgisi gerekir."
+        },
+        {
+          "kod": "    def __init__(self, kap):\n        self.kap, self.deg, self.sik = kap, {}, {}\n        self.grup, self.en_az = defaultdict(OrderedDict), 0\n\n    def _artir(self, k):",
+          "md": "**Yapılar:** `deg` değerleri, `sik` kullanım sayısını, `grup` her sıklık için sıralı anahtarları (`OrderedDict`) tutar; `en_az` şu anki en düşük sıklıktır. Ardından sıklık artırma başlar."
+        },
+        {
+          "kod": "        f = self.sik[k]\n        del self.grup[f][k]\n        if not self.grup[f] and self.en_az == f:\n            self.en_az += 1\n        self.sik[k] = f + 1\n        self.grup[f + 1][k] = None\n\n    def get(self, k):",
+          "md": "**Sıklığı artır:** anahtar eski gruptan çıkarılır ve bir üst gruba eklenir; eski grup boşalmış ve en düşük sıklıksa `en_az` ilerler. Sonra get başlar."
+        },
+        {
+          "kod": "        if k not in self.deg:\n            return -1\n        self._artir(k)\n        return self.deg[k]\n\n    def put(self, k, v):",
+          "md": "**get:** anahtar yoksa -1; varsa kullanım sayısı artar ve değer döner. Sonra put başlar."
+        },
+        {
+          "kod": "        if self.kap == 0:\n            return\n        if k in self.deg:\n            self.deg[k] = v\n            self._artir(k)\n            return",
+          "md": "**Kapasite sıfırsa ve var olan anahtar:** kapasite 0 ise hiçbir şey saklanmaz; anahtar zaten varsa değeri güncellenir ve kullanımı artırılır."
+        },
+        {
+          "kod": "        if len(self.deg) >= self.kap:\n            eski, _ = self.grup[self.en_az].popitem(last=False)\n            del self.deg[eski], self.sik[eski]\n        self.deg[k], self.sik[k] = v, 1\n        self.grup[1][k] = None\n        self.en_az = 1",
+          "md": "**Yeni anahtar:** önbellek doluysa `en_az` grubunun başındaki (en eski) anahtar atılır; yeni anahtar sıklık 1 ile eklenir ve `en_az` 1 olur."
+        }
+      ]
+    }
+  ]
+}

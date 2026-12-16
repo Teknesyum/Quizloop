@@ -1,0 +1,164 @@
+[
+  {
+    "type": "text",
+    "md": "Bağlı liste, her düğümün yalnızca bir sonrakini gösterdiği bir zincirdir. Bu bölümde asıl beceri, **işaretçileri doğru sırayla çevirmek** ve boş liste, tek düğüm gibi uçları kaçırmamaktır."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 1: Ne Zaman Aklına Gelmeli\nProblem metninde şu sinyalleri görürsen bağlı liste tekniklerini düşün:\n- **\"Yalnızca baş düğüm elinde\"**, \"her düğüm bir sonrakini tanıyor\" → indeksle erişim yok, baştan yürümek gerekir.\n- **\"Ek bellek kullanma\"**, \"O(1) alan\" → diziye kopyalamak yasak; işaretçilerle yerinde çalış.\n- **\"Tek geçişte\"**, \"uzunluk bilinmiyor\" → **iki işaretçi** (yavaş/hızlı ya da k adım arayla).\n- **\"Döngü olabilir\"**, \"sonsuza dek dönüyor\" → yavaş/hızlı işaretçi buluşması.\n- **\"İki sıralı listeyi birleştir\"**, \"ilk düğüm için ayrı koşul yazma\" → **sahte baş düğüm**.\n- **\"Bul ve sırayı güncelle, ikisi de O(1)\"** → hash tablosu + çift yönlü bağlı liste."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 2: Temel Fikir\nBağlı listeyi Mustafa'nın oyuncak treni gibi düşün: her vagon yalnızca **arkasındaki vagonun kancasını** tutuyor.\n- Bir vagona ulaşmak için lokomotiften başlayıp **tek tek** ilerlersin; atlama yok.\n- Bir kancayı söktüğün an, arkasındaki tren **kaybolur**. Bu yüzden sökmeden önce arkadakini bir ele (değişkene) verirsin.\n- Elindeki vagonun arkasına vagon takmak ya da arkasındakini çıkarmak **O(1)**: yalnızca bir kanca değişir.\n- Serkan ile Furkan aynı rayda yürürse ve Furkan iki kat hızlıysa, Furkan sona vardığında Serkan **ortadadır**. İki işaretçi fikrinin özü budur.\n- Lokomotifin önüne boş bir **sahte vagon** koyarsan, \"ilk vagon\" diye özel bir durum kalmaz; herkesin bir öncüsü olur."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 3: Adım Adım İz\nÖrnek: `1 → 2 → 3` listesini yerinde ters çevirelim. Üç işaretçi var: `onceki`, `simdi`, `sonraki`."
+  },
+  {
+    "type": "table",
+    "header": [
+      "Adım",
+      "onceki",
+      "simdi",
+      "sonraki",
+      "Karar"
+    ],
+    "rows": [
+      [
+        "Başlangıç",
+        "None",
+        "1",
+        "-",
+        "Henüz hiçbir kanca çevrilmedi."
+      ],
+      [
+        "1",
+        "None",
+        "1",
+        "2",
+        "Önce 2'yi sakla, sonra 1.next = None yap; ilerle."
+      ],
+      [
+        "2",
+        "1",
+        "2",
+        "3",
+        "3'ü sakla, 2.next = 1 yap; ilerle."
+      ],
+      [
+        "3",
+        "2",
+        "3",
+        "None",
+        "None'ı sakla, 3.next = 2 yap; ilerle."
+      ],
+      [
+        "Bitiş",
+        "3",
+        "None",
+        "-",
+        "simdi boşaldı; yeni baş onceki = 3. Sonuç: 3 → 2 → 1."
+      ]
+    ],
+    "caption": "Ters çevirmede her adım: sakla, çevir, ilerle."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 4: Şablon Kod\nDüğüm tanımı ve bölümün en temel hareketi olan yerinde ters çevirme:\n```python\nclass Dugum:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\ndef ters_cevir(bas):\n    onceki, simdi = None, bas\n    while simdi:\n        sonraki = simdi.next\n        simdi.next = onceki\n        onceki, simdi = simdi, sonraki\n    return onceki\n```\n- `class Dugum` → her düğüm bir değer (`val`) ve bir sonraki düğümün adresini (`next`) tutar.\n- `onceki, simdi = None, bas` → ters listenin sonu `None` olacak; işe baştan başlıyoruz.\n- `sonraki = simdi.next` → kancayı sökmeden önce **listenin kalanını sakla**.\n- `simdi.next = onceki` → asıl iş: kanca geriye döner.\n- `onceki, simdi = simdi, sonraki` → iki işaretçi birlikte bir adım ilerler.\n- `return onceki` → döngü bittiğinde `simdi` boştur; yeni baş `onceki`dir.\n- Boş liste için döngü hiç dönmez ve `None` döner; ayrı koşul gerekmez."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 5: İki İşaretçi Desenleri\nSinyal: **tek geçiş**, **uzunluk bilinmiyor**, **ek bellek yok**. Şablondan farkı: kancaları çevirmezsin, iki işaretçiyi farklı hızda ya da arayla yürütürsün.\n- **Orta düğüm:** yavaş bir, hızlı iki adım atar. Hızlı sona varınca yavaş ortadadır.\n```python\ndef orta(bas):\n    yavas = hizli = bas\n    while hizli and hizli.next:\n        yavas = yavas.next\n        hizli = hizli.next.next\n    return yavas\n```\n- **Döngü var mı:** aynı yürüyüşte iki işaretçi **aynı düğüme** gelirse döngü vardır; hızlı `None`a ulaşırsa yoktur.\n- **Döngü nerede başlıyor:** buluşmadan sonra birini başa al, ikisini de **birer adım** yürüt; yeniden buluştukları düğüm döngünün girişidir.\n```python\ndef dongu_basi(bas):\n    yavas = hizli = bas\n    while hizli and hizli.next:\n        yavas, hizli = yavas.next, hizli.next.next\n        if yavas is hizli:\n            yavas = bas\n            while yavas is not hizli:\n                yavas, hizli = yavas.next, hizli.next\n            return yavas\n    return None\n```\n- **Sondan k. düğüm:** hızlıyı önce k adım öne gönder, sonra ikisini birlikte yürüt. Silme gerekiyorsa yavaşın **bir öncekinde** durması lazım; sahte baştan başlatırsan baştaki düğümün silinmesi de doğal çalışır.\n```python\ndef sondan_kinci_once(bas, k):\n    sahte = Dugum(0, bas)\n    hizli = yavas = sahte\n    for _ in range(k):\n        hizli = hizli.next\n    while hizli.next:\n        hizli, yavas = hizli.next, yavas.next\n    return sahte, yavas\n```"
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 6: Yeniden Bağlama Desenleri\nSinyal: **yeni düğüm üretme**, \"vagonları yeniden bağla\", \"iki listeyi karşılaştır\". Şablondan farkı: kancaları başka bir düzene göre takarsın.\n- **İki sıralı listeyi birleştirme:** sahte baş ve bir `kuyruk` işaretçisi; her adımda küçük olanı kuyruğa tak.\n```python\ndef birlestir(a, b):\n    sahte = kuyruk = Dugum(0)\n    while a and b:\n        if a.val <= b.val:\n            kuyruk.next, a = a, a.next\n        else:\n            kuyruk.next, b = b, b.next\n        kuyruk = kuyruk.next\n    kuyruk.next = a or b\n    return sahte.next\n```\n- **İki listenin kesiştiği düğüm:** iki işaretçi; sona gelen öbür listenin başından devam eder. İkisi de toplam **a + b** adım yürüdüğü için ortak düğümde (yoksa `None`da) aynı anda olurlar.\n```python\ndef ortak_nokta(a, b):\n    p, q = a, b\n    while p is not q:\n        p = p.next if p else b\n        q = q.next if q else a\n    return p\n```\n- **Palindrom kontrolü:** üç desenin birleşimi: ortayı bul, **ikinci yarıyı ters çevir**, iki yarıyı baştan birlikte karşılaştır. İstenirse sonra yarıyı geri çevir.\n- **O(1) bul ve güncelle önbelleği:** hash tablosu düğümü bulur, **çift yönlü** liste düğümü O(1) ile yerinden alıp en yeni uca taşır. Python'da `OrderedDict` bu ikiliyi hazır verir:\n```python\nfrom collections import OrderedDict\n\nclass Onbellek:\n    def __init__(self, kapasite):\n        self.kap = kapasite\n        self.d = OrderedDict()\n\n    def al(self, anahtar):\n        if anahtar not in self.d:\n            return None\n        self.d.move_to_end(anahtar)\n        return self.d[anahtar]\n\n    def koy(self, anahtar, deger):\n        self.d[anahtar] = deger\n        self.d.move_to_end(anahtar)\n        if len(self.d) > self.kap:\n            self.d.popitem(last=False)\n```"
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 7: Karmaşıklık ve Karşılaştırma\nAynı işi farklı yollarla yapmanın bedeli:"
+  },
+  {
+    "type": "table",
+    "header": [
+      "Yaklaşım",
+      "Zaman",
+      "Alan",
+      "Ne zaman"
+    ],
+    "rows": [
+      [
+        "k. düğüme baştan yürümek",
+        "O(k)",
+        "O(1)",
+        "Bağlı listede indeksli erişim yoktur; her zaman bu."
+      ],
+      [
+        "Diziye kopyala, sonra işle",
+        "O(n)",
+        "O(n)",
+        "Ek bellek serbestse en basit yol."
+      ],
+      [
+        "Yerinde ters çevirme",
+        "O(n)",
+        "O(1)",
+        "Sıra tersine dönmeli ya da yarı karşılaştırılmalı."
+      ],
+      [
+        "Yavaş/hızlı işaretçi",
+        "O(n)",
+        "O(1)",
+        "Orta, döngü, döngü başı; tek geçiş istenirse."
+      ],
+      [
+        "Görülenler kümesi (set)",
+        "O(n)",
+        "O(n)",
+        "Döngü ya da kesişim; bellek kısıtı yoksa."
+      ],
+      [
+        "Sahte baş ile birleştirme",
+        "O(n + m)",
+        "O(1)",
+        "İki sıralı listeyi tek listeye bağlamak."
+      ],
+      [
+        "Hash + çift yönlü liste",
+        "O(1) her işlem",
+        "O(kapasite)",
+        "Bul ve en yeniye taşı aynı anda O(1) olmalı."
+      ]
+    ],
+    "caption": "n ve m liste uzunlukları."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 8: Sık Hatalar\nBağlı liste hataları çoğunlukla uçlarda çıkar:"
+  },
+  {
+    "type": "hint",
+    "md": "**Kancayı sakla:** `simdi.next`i değiştirmeden önce `sonraki = simdi.next` yazmazsan listenin geri kalanını kaybedersin."
+  },
+  {
+    "type": "hint",
+    "md": "**None'a nokta koyma:** `hizli.next.next` yazmadan önce hem `hizli` hem `hizli.next` boş olmamalı. Döngü koşulu `while hizli and hizli.next`."
+  },
+  {
+    "type": "hint",
+    "md": "**Baştaki düğüm silinirse:** silinecek düğüm başın kendisi olabilir; o zaman önceki düğüm yoktur. **Sahte baş** bu durumu ortadan kaldırır, dönüşte `sahte.next` verilir."
+  },
+  {
+    "type": "hint",
+    "md": "**Boş ve tek düğümlü liste:** her fonksiyonu `None` ve tek düğümle zihninde bir kez çalıştır."
+  },
+  {
+    "type": "hint",
+    "md": "**Değer değil kimlik:** iki düğümün aynı olup olmadığını `is` ile sına; aynı değeri taşıyan farklı düğümler olabilir."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 9: Mülakatta Nasıl Anlatırsın\n30 saniyelik ana hat kalıbı:\n- **Gösterim:** \"Tek yönlü liste, yalnızca baş elimde; indeks yok.\"\n- **Desen:** \"Tek geçiş ve O(1) alan istendiği için iki işaretçi kullanırım\" ya da \"kancaları yerinde çeviririm\".\n- **Uç durum:** \"Baştaki düğüm de değişebileceği için sahte baş koyarım; boş liste doğal çalışır.\"\n- **Maliyet:** \"Her düğüme sabit sayıda dokunuyorum: O(n) zaman, O(1) alan.\""
+  }
+]

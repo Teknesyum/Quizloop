@@ -1,0 +1,1038 @@
+{
+  "questions": [
+    {
+      "key": "e6-dede-cift",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa'nın ikili aile ağacında bir kişinin dedesi (iki kuşak üstündeki düğüm) çift değerliyse o kişinin değerini toplama katıyor. Mustafa bu toplamı bulmak istiyor. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "iki kuşak üstündeki düğüm"
+      ],
+      "choices": [
+        "İnerken ebeveynin ve dedenin değerini yanımda taşırım; dede çiftse düğümün değerini toplama eklerim",
+        "Değeri çift olan her düğümün torunlarını ve daha derindeki tüm soyundan gelenleri toplama eklerim",
+        "Değeri çift olan her düğümün yalnızca doğrudan çocuklarının değerlerini toplama eklerim, başka düğüme bakmam",
+        "Kökten başlayıp çift derinlikteki düğümlerin değerlerini toplarım, tek derinlikleri atlarım"
+      ],
+      "why": [
+        "Yalnızca iki kuşak aşağıdaki torunlar sayılır; daha derin soy toplama girmemeli.",
+        "Bu bir kuşak aşağıyı sayar; aranan iki kuşak aşağıdaki torunlardır.",
+        "Derinliğin eşliği ile atanın değerinin eşliği arasında bir bağ yoktur."
+      ],
+      "steps": [
+        "Özyinelemeye ebeveyn ve dede değerlerini parametre olarak ver",
+        "Dede değeri çiftse düğümün değerini topla",
+        "Çocuklara geçerken ebeveyn yeni dede, düğüm yeni ebeveyn olur"
+      ],
+      "complexity": "O(n) zaman, O(h) alan",
+      "hint": "Kökün dedesi yok; başlangıç değeri olarak tek bir sayı ver ki çift sayılmasın.",
+      "code": [
+        {
+          "kod": "class TreeNode:\n    def __init__(self, val=0, left=None, right=None):\n        self.val = val\n        self.left = left\n        self.right = right\n",
+          "md": "**Düğüm sınıfı:** her düğüm bir değer ile sol ve sağ çocuk göstericisi taşır; çocuk yoksa `None` durur."
+        },
+        {
+          "kod": "def dede_toplam(kok):\n    def git(d, ebeveyn, dede):\n        if not d:\n            return 0\n        s = d.val if dede % 2 == 0 else 0",
+          "md": "**Parametreler:** her çağrı ebeveynin ve dedenin değerini taşır; dede çiftse düğümün değeri sayıya girer. Kökün ataları yok, o yüzden başlangıçta tek bir sayı verilir."
+        },
+        {
+          "kod": "        return s + git(d.left, d.val, ebeveyn) + git(d.right, d.val, ebeveyn)\n    return git(kok, 1, 1)",
+          "md": "**Kuşak kaydırma:** çocuğa inerken düğümün kendisi çocuğun ebeveyni, eski ebeveyn çocuğun dedesi olur; iki alt ağacın toplamları birleştirilir."
+        }
+      ]
+    },
+    {
+      "key": "e6-ortalama-alt",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan'ın ikili ağacında her düğümün kendi altındaki alt ağacı (kendisi dahil) düşünülüyor. Serkan bu alt ağaçlar arasında değer ortalaması en büyük olanın ortalamasını bulmak istiyor; ağaç büyük, tek geçişte çözmek istiyor. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "değer ortalaması en büyük"
+      ],
+      "choices": [
+        "Son sırada (toplam, sayı) çiftini yukarı taşır, her düğümde ortalamayı hesaplayıp en iyiyi güncellerim",
+        "Her düğüm için alt ağacı ayrıca baştan gezerek toplamı ve sayıyı hesaplar, ortalamaların en büyüğünü saklarım",
+        "Her katın ortalamasını hesaplar ve katlar arasında en büyük ortalamayı bulup döndürürüm",
+        "Yalnızca yaprakların en büyük değerini bulurum, çünkü hiçbir alt ağaç bu değeri aşamaz"
+      ],
+      "why": [
+        "Bu doğru sonucu verir ama her düğüm için alt ağacı yeniden gezer; tek geçiş koşulu bozulur ve zincir ağaçta O(n²) olur.",
+        "Alt ağaç kat değil, bir düğümden aşağı inen kümedir; kat ortalaması bu kümelerle örtüşmez.",
+        "İç düğümlü alt ağaçların ortalaması yaprak değerinden büyük olabilir; örneğin 10 değerli bir düğümün altında 9 değerli tek yaprak varsa ortalama 9,5 olur."
+      ],
+      "steps": [
+        "Son sırada her düğüm için alt ağacın toplamını ve düğüm sayısını hesapla",
+        "Her düğümde ortalamayı toplam / sayı olarak bul",
+        "Genel en büyük ortalamayı güncelle ve çifti yukarı taşı"
+      ],
+      "complexity": "O(n) zaman, O(h) alan",
+      "hint": "Ortalamayı yukarı taşımak yetmez; toplam ve sayı ayrı taşınmalı ki üst düğüm doğru birleştirsin.",
+      "code": [
+        {
+          "kod": "class TreeNode:\n    def __init__(self, val=0, left=None, right=None):\n        self.val = val\n        self.left = left\n        self.right = right\n",
+          "md": "**Düğüm sınıfı:** her düğüm bir değer ile sol ve sağ çocuk göstericisi taşır; çocuk yoksa `None` durur."
+        },
+        {
+          "kod": "def en_iyi_ort(kok):\n    en = float('-inf')\n\n    def git(d):\n        nonlocal en\n        if not d:\n            return 0, 0",
+          "md": "**Boş düğüm:** hiç düğüm içermeyen alt ağacın toplamı ve sayısı sıfırdır; en iyi ortalama eksi sonsuzdan başlar."
+        },
+        {
+          "kod": "        ts, sn = git(d.left)\n        tr, rn = git(d.right)\n        top = ts + tr + d.val\n        say = sn + rn + 1",
+          "md": "**Birleştirme:** düğümün alt ağacının toplamı ve düğüm sayısı iki çocuğun çiftlerine kendi değeri ve kendisi eklenerek bulunur."
+        },
+        {
+          "kod": "        en = max(en, top / say)\n        return top, say\n\n    git(kok)\n    return en",
+          "md": "**Güncelleme:** her düğümün kendi alt ağacı bir adaydır; çift yukarı döner ki üstteki düğüm de aynı hesabı yapabilsin."
+        }
+      ],
+      "devam": "e6-alt-ort-esit"
+    },
+    {
+      "key": "e6-alt-ort-esit",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Az önce Serkan en yüksek alt ağaç ortalamasını buldu. Şimdi Furkan'ın sorusu şu: bir düğümün değeri, kendi alt ağacındaki (kendisi dahil) değerlerin ortalamasının aşağı yuvarlanmış hâline eşitse o düğüm sayılacak. Kaç düğüm sayılır? Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "aşağı yuvarlanmış"
+      ],
+      "choices": [
+        "Son sırada (toplam, sayı) çiftini taşır, toplam // sayı düğüm değerine eşitse sayacı artırırım",
+        "Ortalamayı ondalıklı hesaplayıp düğümün değeriyle tam eşit olanları sayarım, yuvarlama yapmam",
+        "Düğümün değerini yalnızca iki çocuğunun değerlerinin ortalamasıyla karşılaştırıp eşitleri sayarım",
+        "Ağacı ön sırada gezerek yol toplamını yukarıdan aşağı taşır, düğüm değerini bu toplama bölerim"
+      ],
+      "why": [
+        "Aşağı yuvarlanmış ortalama isteniyor; ondalıklı eşitlik, tam bölünmeyen durumlarda sayılması gereken düğümleri kaçırır.",
+        "Ortalama torunlar dahil tüm alt ağaç üzerinden alınır, yalnızca çocuklarla sınırlı değildir.",
+        "Yukarıdan aşağı taşınan toplam kökten düğüme giden yolu anlatır, alt ağacı değil."
+      ],
+      "steps": [
+        "Son sırada özyinele, her düğümün alt ağaç toplamını ve sayısını hesapla",
+        "Tam sayı bölmesiyle ortalamayı bul",
+        "Düğümün değerine eşitse genel sayacı artır",
+        "Çifti yukarı taşı"
+      ],
+      "complexity": "O(n) zaman, O(h) alan",
+      "hint": "Python'da `//` aşağı yuvarlar; negatif değer yokken bu istenen davranıştır.",
+      "code": [
+        {
+          "kod": "class TreeNode:\n    def __init__(self, val=0, left=None, right=None):\n        self.val = val\n        self.left = left\n        self.right = right\n",
+          "md": "**Düğüm sınıfı:** her düğüm bir değer ile sol ve sağ çocuk göstericisi taşır; çocuk yoksa `None` durur."
+        },
+        {
+          "kod": "def say(kok):\n    adet = 0\n\n    def git(d):\n        nonlocal adet\n        if not d:\n            return 0, 0",
+          "md": "**Kurulum:** `adet` sayılan düğümleri tutar; boş alt ağaç için toplam ve sayı sıfırdır."
+        },
+        {
+          "kod": "        ts, sn = git(d.left)\n        tr, rn = git(d.right)\n        top = ts + tr + d.val\n        n = sn + rn + 1",
+          "md": "**Alt ağaç özeti:** çocukların özetleri ile düğümün kendisi birleşir; torunlar da bu yolla dahil olur."
+        },
+        {
+          "kod": "        if top // n == d.val:\n            adet += 1\n        return top, n\n\n    git(kok)\n    return adet",
+          "md": "**Karşılaştırma:** tam sayı bölmesi aşağı yuvarlanmış ortalamayı verir; eşitse düğüm sayılır."
+        }
+      ]
+    },
+    {
+      "key": "e6-calisan-onem",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit'in şirketinde her çalışanın bir kimliği, bir önem puanı ve doğrudan bağlı astlarının kimlik listesi var. Kayıtlar karışık sırada duruyor. Sabit, bir çalışanın ve onun doğrudan ya da dolaylı tüm astlarının önem puanları toplamını bulmak istiyor. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "doğrudan ya da dolaylı tüm astlarının"
+      ],
+      "choices": [
+        "Kimlikten kayda sözlük kurar, çalışandan ast listelerini izleyen bir DFS ile önemleri toplarım",
+        "Yalnızca çalışanın kendi doğrudan astlarının önem puanlarını toplarım, astların astlarına bakmam",
+        "Kayıt listesini baştan sona tarar, ast listesinde çalışanın kimliği geçen kayıtların önemlerini toplarım",
+        "Tüm çalışanların puanlarını toplar, çalışanın yöneticilerinin puanlarını bu toplamdan çıkarırım"
+      ],
+      "why": [
+        "Dolaylı astlar da isteniyor; bir kuşak aşağıyla sınırlı kalmak puanları eksik toplar.",
+        "Bu tarama çalışanın yöneticilerini bulur, astlarını değil; ayrıca dolaylı ilişkiler görülmez.",
+        "Yöneticileri çıkarmak, çalışanla ilgisiz kollardaki çalışanların puanlarını da toplamda bırakır."
+      ],
+      "steps": [
+        "Kayıtları kimliğe göre bir sözlüğe koy",
+        "Çalışandan başla ve önemini topla",
+        "Her astı aynı kuralla özyinelemeyle ziyaret et"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "Kayıtlar karışık olduğundan kimlikten kayda doğrudan erişim için sözlük şart.",
+      "code": [
+        {
+          "kod": "def onem_toplam(kayitlar, kim):\n    tablo = {k[0]: k for k in kayitlar}",
+          "md": "**Sözlük:** kayıtlar karışık sırada olduğu için kimlikten doğrudan erişim sağlanır; her ast aramada listeyi baştan taramak gerekmez."
+        },
+        {
+          "kod": "    def git(i):\n        _, puan, astlar = tablo[i]",
+          "md": "**Kayıt açma:** çalışanın puanı ve doğrudan astları kayıttan alınır."
+        },
+        {
+          "kod": "        return puan + sum(git(a) for a in astlar)\n    return git(kim)",
+          "md": "**Toplama:** kendi puanına her astın kendi alt hiyerarşisinin toplamı eklenir; dolaylı astlar özyineleme yoluyla kendiliğinden dahil olur."
+        }
+      ]
+    },
+    {
+      "key": "e6-artan-bst",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes'in ikili arama ağacını yeniden düzenlemesi gerekiyor: kök en küçük değer olacak, hiçbir düğümün sol çocuğu bulunmayacak ve her düğümün sağ çocuğu bir sonraki büyük değerli düğüm olacak (sağa yaslı bir zincir). Düğümler yeniden kullanılacak. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "Düğümler yeniden kullanılacak"
+      ],
+      "choices": [
+        "İç sırada gezerken son bağlanan düğümü tutarım; her düğümün sol çocuğunu boşaltıp onu son düğümün sağına bağlarım",
+        "Önce tüm değerleri iç sırada bir listeye alır, sonra her değer için yeni düğüm oluşturup sağa yaslı zinciri kurarım",
+        "Ağacı ön sırada gezerek her düğümü bir önceki düğümün sağ çocuğu yaparım ve sol çocukları boş bırakırım",
+        "Her düğümün sol alt ağacını, sağ alt ağacının en sağındaki düğümün sağına taşırım ve sol göstericiyi boşaltırım"
+      ],
+      "why": [
+        "Düğümlerin yeniden kullanılması istendi; liste ve yeni düğümler ek bellek getirir ve istenen koşula uymaz.",
+        "Ön sıra büyüklük sırasını vermez; zincir artan sırada olmaz.",
+        "Sol alt ağaçtaki değerler düğümden küçüktür; sağ alt ağacın sonuna eklemek artan sırayı bozar."
+      ],
+      "steps": [
+        "Başlık düğümü ve son bağlanan düğüm göstericisi kur",
+        "Sol alt ağacı iç sırada işle",
+        "Düğümün sol çocuğunu boşalt ve son düğümün sağına bağla",
+        "Sağ alt ağacı işle"
+      ],
+      "complexity": "O(n) zaman, O(h) alan",
+      "hint": "İç sıra zaten büyüklük sırasını verir; bağlama işini gezinti sırasında yap.",
+      "code": [
+        {
+          "kod": "class TreeNode:\n    def __init__(self, val=0, left=None, right=None):\n        self.val = val\n        self.left = left\n        self.right = right\n",
+          "md": "**Düğüm sınıfı:** her düğüm bir değer ile sol ve sağ çocuk göstericisi taşır; çocuk yoksa `None` durur."
+        },
+        {
+          "kod": "def artan(kok):\n    bas = TreeNode()\n    son = bas\n\n    def git(d):\n        nonlocal son\n        if not d:\n            return",
+          "md": "**Kurulum:** başlık düğümü zincirin başını sabitler; `son` zincirin şu anki ucudur."
+        },
+        {
+          "kod": "        git(d.left)\n        d.left = None\n        son.right = d\n        son = d",
+          "md": "**Bağlama:** sol alt ağaç bitince sıra düğümdedir; sol çocuk boşaltılır ve düğüm zincirin ucuna eklenir."
+        },
+        {
+          "kod": "        git(d.right)\n\n    git(kok)\n    return bas.right",
+          "md": "**Sağ tarafa geçiş:** sağ alt ağaçtaki değerler düğümden büyüktür ve zincirde onun ardından gelir; sonuç başlık düğümünün sağındadır."
+        }
+      ]
+    },
+    {
+      "key": "e6-nary-onsira",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal'in ağacında her düğümün çocuk sayısı sınırsız ve çocuklar listede soldan sağa sıralı. Ali Kemal düğümleri ön sırada (önce düğüm, sonra çocuklar soldan sağa) özyineleme kullanmadan yazmak istiyor. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "özyineleme kullanmadan"
+      ],
+      "choices": [
+        "Kökü yığına koyar, çıkan düğümü yazar, çocuklarını sondan başa doğru yığına iterim",
+        "Kökü yığına koyar, çıkan düğümün değerini yazar, çocuklarını listedeki sırayla yığına iterim",
+        "Kökü kuyruğa koyar, çıkan düğümün değerini yazar, çocuklarını listedeki sırayla kuyruğun sonuna eklerim",
+        "Düğümleri yığına itip ikinci çıkışlarında değer yazarım; ilk çıkışta çocuklarını yığına geri koyarım"
+      ],
+      "why": [
+        "Yığın son girenden çıkardığı için en sağdaki çocuk önce işlenir; sıra tersine döner.",
+        "Kuyruk kat sırasını verir, ön sırayı değil.",
+        "İkinci çıkışta yazmak çocuklardan sonra yazmaktır; bu son sıra düzenidir."
+      ],
+      "steps": [
+        "Yığına kökü koy",
+        "Düğümü çıkar ve değerini yaz",
+        "Çocukları tersten yığına it ki en soldaki çocuk ilk çıksın"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "Yığın ters sırada çıkardığı için çocukları da ters sırada it.",
+      "code": [
+        {
+          "kod": "class Dugum:\n    def __init__(self, val=0, cocuklar=None):\n        self.val = val\n        self.cocuklar = cocuklar or []\n",
+          "md": "**Düğüm sınıfı:** düğüm bir değer ve istenen sayıda çocuktan oluşan bir liste taşır."
+        },
+        {
+          "kod": "def on_sira(kok):\n    sonuc = []\n    yigin = [kok] if kok else []",
+          "md": "**Kurulum:** yığın özyinelemenin çağrı yığınının yerini tutar; boş ağaçta yığın boş başlar."
+        },
+        {
+          "kod": "    while yigin:\n        d = yigin.pop()\n        sonuc.append(d.val)\n        yigin.extend(reversed(d.cocuklar))\n    return sonuc",
+          "md": "**Gezinti:** düğümün değeri hemen yazılır; çocuklar tersten itildiği için en soldaki çocuk yığının tepesinde kalır ve ilk işlenir."
+        }
+      ]
+    },
+    {
+      "key": "e6-tek-degerli",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa'nın ikili ağacının bütün düğümleri aynı değeri taşıyor mu diye bakıyor. Ağaç büyük; farklı bir değer bulduğu anda aramayı bırakmak istiyor. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "farklı bir değer bulduğu anda"
+      ],
+      "choices": [
+        "Kökün değerini referans alıp ağacı gezer, farklı ilk düğümde hemen false döndürürüm",
+        "Tüm değerleri bir kümeye toplamak için ağacın tamamını gezer, sonunda kümenin boyutuna bakarım",
+        "Yalnızca yaprakların değerlerini birbiriyle karşılaştırırım, iç düğümlere hiç bakmam",
+        "Sol ve sağ alt ağaçların yüksekliklerini karşılaştırırım, eşitse hepsi aynı değerde sayılır"
+      ],
+      "why": [
+        "Sonuç doğru olur ama uyuşmazlıkta erken çıkış yoktur; her durumda tüm ağaç gezilir.",
+        "İç düğümler farklı değerde olabilir; yalnızca yapraklara bakmak bunları kaçırır.",
+        "Yükseklik değerlerle ilgisizdir; aynı yükseklikte farklı değerler olabilir."
+      ],
+      "steps": [
+        "Kökün değerini referans olarak sakla",
+        "Ağacı yığınla gez",
+        "Referanstan farklı değer görürsen false döndür; sonuna kadar uyuşursa true"
+      ],
+      "complexity": "O(n) zaman, O(h) alan",
+      "hint": "Referans olarak yalnızca kökün değeri yeterlidir; her düğümü onunla karşılaştır.",
+      "code": [
+        {
+          "kod": "class TreeNode:\n    def __init__(self, val=0, left=None, right=None):\n        self.val = val\n        self.left = left\n        self.right = right\n",
+          "md": "**Düğüm sınıfı:** her düğüm bir değer ile sol ve sağ çocuk göstericisi taşır; çocuk yoksa `None` durur."
+        },
+        {
+          "kod": "def tek_degerli(kok):\n    ref = kok.val\n    yigin = [kok]",
+          "md": "**Kurulum:** kökün değeri referanstır; yığın gezintinin ilerlemesini tutar."
+        },
+        {
+          "kod": "    while yigin:\n        d = yigin.pop()\n        if d.val != ref:\n            return False",
+          "md": "**Erken çıkış:** referanstan farklı ilk değer görülünce kalan düğümlere bakmadan cevap belli olur."
+        },
+        {
+          "kod": "        if d.left:\n            yigin.append(d.left)\n        if d.right:\n            yigin.append(d.right)\n    return True",
+          "md": "**Çocuklar:** uyuşan düğümün çocukları da denetim için yığına girer; hepsi uyuşursa sonuç true olur."
+        }
+      ]
+    },
+    {
+      "key": "e6-bst-ara",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan'ın ikili arama ağacında verilen değeri taşıyan düğümü, altındaki alt ağacıyla birlikte döndürmek istiyor; değer yoksa None. Özyineleme ya da yığın kullanmadan, ek bellek sabit ve adım sayısı ağacın yüksekliği kadar olsun istiyor. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "adım sayısı ağacın yüksekliği kadar"
+      ],
+      "choices": [
+        "Kökten değer küçükse sola, büyükse sağa inen bir döngü kurar, eşit düğümü döndürürüm",
+        "Ağacı iç sırada baştan gezip yazılan değerlerde hedefi ararım; bulunca düğümü döndürürüm",
+        "Her düğümde iki alt ağacı da özyinelemeyle ararım ve hangisi bulursa onun sonucunu döndürürüm",
+        "Kat sırasıyla kuyruk kullanıp hedefe rastlayana kadar tüm katları sırayla tararım"
+      ],
+      "why": [
+        "İç sıra sıralı olsa da tüm düğümleri tek tek gezer; yükseklik kadar adımda bitmez ve BST kuralı kullanılmaz.",
+        "Her düğümde iki dalı da aramak BST sırasını yok sayar ve özyineleme gerektirir.",
+        "Kuyruk ek bellek ister ve BST kuralı yerine tüm düğümleri tarar."
+      ],
+      "steps": [
+        "Gezici düğümü kökle başlat",
+        "Değer hedeften küçükse sağa, büyükse sola git",
+        "Eşit çıkarsa düğümü döndür; boşa düşersen None döndür"
+      ],
+      "complexity": "O(h) zaman, O(1) alan",
+      "hint": "BST'de her adım bir dalı eler; gezici göstericiyle döngü yeterlidir.",
+      "code": [
+        {
+          "kod": "class TreeNode:\n    def __init__(self, val=0, left=None, right=None):\n        self.val = val\n        self.left = left\n        self.right = right\n",
+          "md": "**Düğüm sınıfı:** her düğüm bir değer ile sol ve sağ çocuk göstericisi taşır; çocuk yoksa `None` durur."
+        },
+        {
+          "kod": "def bst_ara(kok, deger):\n    d = kok",
+          "md": "**Gezici:** `d` kökten başlar; özyineleme yerine tek bir gösterici ilerler."
+        },
+        {
+          "kod": "    while d and d.val != deger:\n        d = d.left if deger < d.val else d.right",
+          "md": "**İniş:** hedef düğümün değerinden küçükse sağ alt ağaçtaki hiçbir değer eşleşemez; bu yüzden tek yön seçilir."
+        },
+        {
+          "kod": "    return d",
+          "md": "**Sonuç:** döngü ya hedef düğümde ya da boşta (`None`) biter; ikisi de doğrudan döndürülür."
+        }
+      ]
+    },
+    {
+      "key": "e6-satir-ekle",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan'ın ikili ağacında kök 1. derinlik. Furkan d. derinliğe v değerli yeni bir düğüm satırı ekleyecek: d-1. derinlikteki her düğümün sol ve sağ çocuğu v değerli birer yeni düğüm olacak; eski sol alt ağaç yeni sol düğümün sol çocuğu, eski sağ alt ağaç yeni sağ düğümün sağ çocuğu olacak. d 1 ise yeni düğüm kök olup eski ağacı sol çocuğu yapacak. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "d-1. derinlikteki her düğümün"
+      ],
+      "choices": [
+        "d-1. derinliğe inip her düğüme yeni sol ve sağ düğüm açar, eski çocukları onların altına taşırım",
+        "d. derinlikteki düğümlerin değerini v yapar, eski değerleri bu düğümlerin çocuğu olarak aşağı kaydırırım",
+        "d-1. derinlikteki düğümlerin çocuklarını silip yerlerine v değerli iki yeni yaprak bağlarım",
+        "Yeni düğümleri yalnızca d-1. derinlikteki en soldaki düğüme ekler, diğer düğümlere dokunmam"
+      ],
+      "why": [
+        "Değerleri değiştirmek yapıyı koruyamaz; yeni düğümler eklenmeli ve eski düğümler yerinde kalmalı.",
+        "Eski alt ağaçlar kaybolur; onlar yeni düğümlerin altına taşınmalıydı.",
+        "Satırın tamamı eklenmeli; tek düğüme eklemek diğer düğümlerin altını eksik bırakır."
+      ],
+      "steps": [
+        "d 1 ise yeni kökü kur ve eski ağacı sol çocuğu yap",
+        "Aksi hâlde kat kat inerek d-1. derinliği topla",
+        "Her düğüm için yeni sol ve sağ düğümleri eski çocuklarla bağla"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "Eski çocukları yeni düğümlerin sol ve sağına bağlamayı unutursan alt ağaçlar kaybolur.",
+      "code": [
+        {
+          "kod": "class TreeNode:\n    def __init__(self, val=0, left=None, right=None):\n        self.val = val\n        self.left = left\n        self.right = right\n",
+          "md": "**Düğüm sınıfı:** her düğüm bir değer ile sol ve sağ çocuk göstericisi taşır; çocuk yoksa `None` durur."
+        },
+        {
+          "kod": "def satir_ekle(kok, v, d):\n    if d == 1:\n        return TreeNode(v, kok)",
+          "md": "**Kök özel durumu:** d 1 ise yeni düğüm kök olur ve eski ağaç onun sol çocuğu olarak kalır."
+        },
+        {
+          "kod": "    kat = [kok]\n    for _ in range(d - 2):\n        kat = [c for n in kat for c in (n.left, n.right) if c]",
+          "md": "**Hedef kat:** kök 1. derinlik olduğundan d-1. derinliğe d-2 adım inilir; her adımda var olan çocuklar yeni kat olur."
+        },
+        {
+          "kod": "    for n in kat:\n        n.left = TreeNode(v, n.left)\n        n.right = TreeNode(v, None, n.right)\n    return kok",
+          "md": "**Araya sokma:** yeni sol düğümün sol çocuğu eski sol alt ağaç, yeni sağ düğümün sağ çocuğu eski sağ alt ağaç olur; alt ağaçlar kaybolmaz."
+        }
+      ]
+    },
+    {
+      "key": "e6-bulasik-agac",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit'in ikili ağacı şu kurala göre kurulmuştu: kökün değeri 0, değeri x olan düğümün sol çocuğu 2x+1, sağ çocuğu 2x+2. Ağaç bozuldu: tüm değerler -1 oldu ama şekil duruyor. Sabit önce ağacı eski değerleriyle kurtarmak, sonra çok sayıda 'şu değer ağaçta var mı' sorgusuna hızlı yanıt vermek istiyor. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "çok sayıda"
+      ],
+      "choices": [
+        "Kuralı kökten uygulayıp değerleri doldurur, kümeye koyar, sorguları kümeden yanıtlarım",
+        "Değerleri doldurmadan her sorguda ağacı baştan gezer, düğümlerde hedefin bulunup bulunmadığına bakarım",
+        "Değerleri kat sırasıyla 0'dan başlayarak ardışık numaralandırır, sorguyu bu numaralarla yanıtlarım",
+        "Sol çocuğa 2x, sağ çocuğa 2x+1 vererek doldurur ve sorguları kümeden yanıtlarım"
+      ],
+      "why": [
+        "Bozuk ağaçta tüm değerler -1'dir, gezmek sonuç vermez; ayrıca her sorgu ağaç boyutunda iş yapar.",
+        "Ağaçta eksik dallar olabilir; ardışık numaralar eksik konumları atlamaz ve kurala uymaz.",
+        "Kök 0 olduğundan çocuk değerleri 2x+1 ve 2x+2 olmalı; 2x ve 2x+1, kökü 1 sayan numaralandırmaya aittir."
+      ],
+      "steps": [
+        "Köke 0 ver",
+        "Her düğümün çocuklarına 2x+1 ve 2x+2 ver",
+        "Tüm değerleri bir kümeye ekle",
+        "Her sorguyu kümede arayarak yanıtla"
+      ],
+      "complexity": "O(n) kurulum, O(1) sorgu",
+      "hint": "Kural değerleri tek anlamlı belirlediğinden bir küme tüm sorguları yanıtlar.",
+      "code": [
+        {
+          "kod": "class TreeNode:\n    def __init__(self, val=0, left=None, right=None):\n        self.val = val\n        self.left = left\n        self.right = right\n",
+          "md": "**Düğüm sınıfı:** her düğüm bir değer ile sol ve sağ çocuk göstericisi taşır; çocuk yoksa `None` durur."
+        },
+        {
+          "kod": "class Kurtarici:\n    def __init__(self, kok):\n        self.kume = set()\n        kok.val = 0\n        yigin = [kok]",
+          "md": "**Kurulum:** köke 0 verilir ve değerler bir kümede toplanacak."
+        },
+        {
+          "kod": "        while yigin:\n            d = yigin.pop()\n            self.kume.add(d.val)\n            if d.left:\n                d.left.val = 2 * d.val + 1\n                yigin.append(d.left)\n            if d.right:\n                d.right.val = 2 * d.val + 2\n                yigin.append(d.right)",
+          "md": "**Doldurma:** her çocuğun değeri ebeveynin değerinden kuralla hesaplanır, her değer kümeye eklenir."
+        },
+        {
+          "kod": "\n    def bul(self, hedef):\n        return hedef in self.kume",
+          "md": "**Sorgu:** küme üyeliği sabit sürede cevap verir."
+        }
+      ]
+    },
+    {
+      "key": "e6-tire-onsira",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Mustafa Enes'in elinde bir ikili ağacın ön sıra gezintisi var ama özel yazılmış: her düğüm, derinliği kadar tire ve ardından değeriyle yazılıyor (kök için tire yok). Örnek: '1-2--3--4-5--6--7'. Tek çocuklu düğümün çocuğu sol sayılıyor. Mustafa Enes bu metinden ağacı kurmak istiyor. Ana hattı anlat.",
+      "vurgu": [
+        "derinliği kadar tire"
+      ],
+      "beklenen": "Metni (tire sayısı, değer) çiftlerine ayırırım. Bir yığın tutarım: yığının uzunluğu tire sayısına eşit olana kadar yığından çıkarırım, böylece tepe yeni düğümün ebeveyni olur. Ebeveynin sol çocuğu boşsa yeni düğümü sol, değilse sağ çocuk yaparım ve düğümü yığına iterim.",
+      "steps": [
+        "Metni tire sayısı ve değer çiftlerine ayır",
+        "Yığını tire sayısına eşit uzunluğa kadar kırp",
+        "Yığının tepesi ebeveyn: sol boşsa sol, değilse sağ çocuk olarak bağla",
+        "Yeni düğümü yığına ekle"
+      ],
+      "complexity": "O(n) zaman, O(h) alan",
+      "hint": "Tire sayısı yeni düğümün derinliğidir; yığında yalnızca o derinliğin atalarını bırak.",
+      "code": [
+        {
+          "kod": "class TreeNode:\n    def __init__(self, val=0, left=None, right=None):\n        self.val = val\n        self.left = left\n        self.right = right\n",
+          "md": "**Düğüm sınıfı:** her düğüm bir değer ile sol ve sağ çocuk göstericisi taşır; çocuk yoksa `None` durur."
+        },
+        {
+          "kod": "import re\n\n\ndef kur(s):\n    yigin = []\n    for tire, sayi in re.findall(r'(-*)(\\d+)', s):\n        d = TreeNode(int(sayi))",
+          "md": "**Ayrıştırma:** her eşleşme tire dizisini ve değeri verir; tire sayısı düğümün derinliğidir."
+        },
+        {
+          "kod": "        while len(yigin) > len(tire):\n            yigin.pop()",
+          "md": "**Ata zinciri:** yığında kökten bir önceki düğüme giden yol durur; derinliğe uymayan alt dallar atılır ve tepe ebeveyn olur."
+        },
+        {
+          "kod": "        if yigin:\n            if yigin[-1].left is None:\n                yigin[-1].left = d\n            else:\n                yigin[-1].right = d\n        yigin.append(d)\n    return yigin[0]",
+          "md": "**Bağlama:** ön sırada sol çocuk önce geldiği için sol boşsa düğüm sol, değilse sağ çocuk olur; yığının dibi köktür."
+        }
+      ]
+    },
+    {
+      "key": "e6-etiket-yolu",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Ali Kemal'in sonsuz bir mükemmel ikili ağacı var: kök 1. kat, her katta düğümler soldan sağa sıralı ve etiketler 1'den başlayarak ardışık. Ama tek numaralı katlar soldan sağa, çift numaralı katlar sağdan sola etiketlenmiş (kat 2'de soldan sağa 3, 2; kat 3'te 4, 5, 6, 7 gibi). Bir etiket verildiğinde kökten o etikete giden yolun etiketlerini yazmak istiyor. Ana hattı anlat.",
+      "vurgu": [
+        "tek numaralı katlar soldan sağa, çift numaralı katlar sağdan sola"
+      ],
+      "beklenen": "Etiketin katı bit uzunluğundan bulunur; kat k'nın etiketleri [2^(k-1), 2^k - 1] aralığındadır. Zikzak etiketle ebeveyni bulmak için etiket aynalanır: ayna = alt + üst - etiket, ebeveyn = ayna // 2. Bu işlem her katta tekrarlanır ve kök etiketi 1'e varınca durulur; yol sondan başa toplandığı için ters çevrilir.",
+      "steps": [
+        "Etiketin katını ve kat aralığını (alt, üst) belirle",
+        "Etiketi yola ekle",
+        "Aynalayıp ikiye böl: (alt + üst - etiket) // 2",
+        "Bir üst kata geç ve etiket 0 olana kadar tekrarla, yolu ters çevir"
+      ],
+      "complexity": "O(log n) zaman, O(log n) alan",
+      "hint": "Düz ağaçta ebeveyn etiket // 2'dir; zikzakta aynı konum için etiketi önce aynala.",
+      "code": [
+        {
+          "kod": "def yol(etiket):\n    sonuc = []\n    alt = 1 << (etiket.bit_length() - 1)",
+          "md": "**Kat başlangıcı:** etiketin bit uzunluğu katı verir; o katın en küçük etiketi 2'nin uygun kuvvetidir."
+        },
+        {
+          "kod": "    while etiket:\n        sonuc.append(etiket)\n        ust = 2 * alt - 1",
+          "md": "**Yolu yazma:** her adımda mevcut etiket yola eklenir ve o katın en büyük etiketi hesaplanır."
+        },
+        {
+          "kod": "        etiket = (alt + ust - etiket) // 2\n        alt //= 2\n    return sonuc[::-1]",
+          "md": "**Ebeveyn:** alt + üst - etiket, katın ters yönlü konumunu verir; ikiye bölmek bir üst kattaki ebeveyne götürür. Kökte sonuç 0 olur ve döngü biter."
+        }
+      ]
+    },
+    {
+      "key": "e6-bolunmus-carpim",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa'nın ikili ağacında düğüm değerleri pozitif. Mustafa ağaçtaki tek bir kenarı keserek ağacı iki parçaya ayıracak ve iki parçanın değer toplamlarının çarpımını en büyük yapmak istiyor. Ağaç büyük, doğrusal sürede çözülmeli. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "tek bir kenarı keserek"
+      ],
+      "choices": [
+        "Toplamı bulurum; her alt ağaç toplamı s için s * (toplam - s) değerinin en büyüğünü seçerim",
+        "Kökün sol ve sağ alt ağaç toplamlarını çarpar, yalnızca bu iki kesimi deneyip sonucu döndürürüm",
+        "Her kenar için iki parçayı ayrı ayrı gezip toplamlarını yeniden hesaplar, çarpımları karşılaştırırım",
+        "Toplamı en büyük olan alt ağacı koparırım, çünkü en büyük parça çarpımı da en büyük yapar"
+      ],
+      "why": [
+        "Yalnızca kökün altındaki iki kenar denenir; diğer kesimler hiç değerlendirilmez.",
+        "Doğru sonucu verir ama her kesim için ağaç yeniden gezildiğinden zaman karesel olur.",
+        "Çarpım iki parçanın dengesine bağlıdır; en büyük parça diğerini çok küçük bırakıyorsa çarpım küçük kalır."
+      ],
+      "steps": [
+        "Tek geçişte tüm alt ağaç toplamlarını bir listede topla",
+        "Toplamı kökün alt ağaç toplamı olarak al",
+        "Her s için s * (toplam - s) değerini hesapla",
+        "En büyüğünü döndür"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "Bir kenarı kesmek bir alt ağacı koparmaktır; parça toplamı s, kalan toplam - s olur.",
+      "code": [
+        {
+          "kod": "class TreeNode:\n    def __init__(self, val=0, left=None, right=None):\n        self.val = val\n        self.left = left\n        self.right = right\n",
+          "md": "**Düğüm sınıfı:** her düğüm bir değer ile sol ve sağ çocuk göstericisi taşır; çocuk yoksa `None` durur."
+        },
+        {
+          "kod": "def carpim(kok):\n    toplamlar = []\n\n    def top(d):\n        if not d:\n            return 0\n        s = d.val + top(d.left) + top(d.right)",
+          "md": "**Alt ağaç toplamı:** her düğümün alt ağaç toplamı hesaplanır; bir kenarı kesmek tam olarak bir alt ağacı koparmaktır."
+        },
+        {
+          "kod": "        toplamlar.append(s)\n        return s\n\n    t = top(kok)",
+          "md": "**Kayıt:** her toplam adaylar listesine girer; kökün toplamı tüm ağacın toplamıdır."
+        },
+        {
+          "kod": "    return max(s * (t - s) for s in toplamlar)",
+          "md": "**Seçim:** kopan parçanın toplamı s ise kalan t - s olur; çarpımların en büyüğü cevaptır."
+        }
+      ]
+    },
+    {
+      "key": "e6-ekleyici",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan'ın tam bir ikili ağacına tek tek yeni düğümler eklenecek. Her ekleme sonrası ağaç yine tam kalmalı (son kat dışında dolu, son kat soldan dolu) ve eklenen düğümün ebeveyninin değeri döndürülmeli. Çok sayıda ekleme olacak. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "Çok sayıda ekleme"
+      ],
+      "choices": [
+        "İki çocuğu dolmamış düğümleri kat sırasıyla kuyrukta tutar, ön düğümün boş yanına eklerim",
+        "Her ekleme için kökten kat sırasıyla gezip ilk boş yeri bulur ve yeni düğümü oraya takarım",
+        "Yeni düğümü her zaman en derindeki düğümün sol çocuğu yaparım, böylece ağaç aşağı doğru uzar",
+        "Sol alt ağacı daha az düğümlü olan tarafa özyinelemeyle inerek yeni düğümü yaprak yaparım"
+      ],
+      "why": [
+        "Her ekleme ağaç boyutunda iş yapar; çok sayıda ekleme için çok yavaştır.",
+        "Ağaç zincire dönüşür ve tam ağaç özelliği bozulur.",
+        "Alt ağaç sayıları ayrıca tutulmadan karar verilemez; ayrıca soldan doldurma düzeni bu kuralla garanti edilmez."
+      ],
+      "steps": [
+        "Kurulumda kat sırasıyla gezip çocukları eksik düğümleri kuyruğa al",
+        "Eklemede kuyruğun önündeki düğümün boş tarafına yeni düğümü bağla",
+        "Sağ taraf dolunca düğümü kuyruktan çıkar",
+        "Yeni düğümü kuyruğun sonuna ekle ve ebeveynin değerini döndür"
+      ],
+      "complexity": "Kurulum O(n), ekleme O(1)",
+      "hint": "Ebeveyn adayları kat sırasındaki sırayla doldurulur; kuyruk bu sırayı korur.",
+      "code": [
+        {
+          "kod": "class TreeNode:\n    def __init__(self, val=0, left=None, right=None):\n        self.val = val\n        self.left = left\n        self.right = right\n",
+          "md": "**Düğüm sınıfı:** her düğüm bir değer ile sol ve sağ çocuk göstericisi taşır; çocuk yoksa `None` durur."
+        },
+        {
+          "kod": "from collections import deque\n\n\nclass Ekleyici:\n    def __init__(self, kok):\n        self.kok = kok\n        self.aday = deque()\n        kuyruk = deque([kok])",
+          "md": "**Kurulum:** `aday`, iki çocuğu da dolmamış düğümleri kat sırasıyla tutar."
+        },
+        {
+          "kod": "        while kuyruk:\n            d = kuyruk.popleft()\n            if d.left:\n                kuyruk.append(d.left)\n            if d.right:\n                kuyruk.append(d.right)\n            if not d.left or not d.right:\n                self.aday.append(d)",
+          "md": "**Adayları bulma:** tam ağaçta çocuğu eksik düğümler kat sırasında en sonda toplanır; ilk aday yeni düğümün ebeveynidir."
+        },
+        {
+          "kod": "\n    def ekle(self, v):\n        d = TreeNode(v)\n        e = self.aday[0]\n        if not e.left:\n            e.left = d\n        else:\n            e.right = d\n            self.aday.popleft()\n        self.aday.append(d)\n        return e.val",
+          "md": "**Ekleme:** sol boşsa sol, değilse sağ doldurulur; sağ dolunca ebeveyn aday olmaktan çıkar. Yeni yaprak her zaman kuyruğun sonuna girer."
+        }
+      ]
+    },
+    {
+      "key": "e6-haber-suresi",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan'ın şirketinde n çalışan var; her çalışanın bir yöneticisi (genel müdürün yöneticisi -1) ve her çalışanın astlarına haber iletmek için harcadığı süre (dakika) verilmiş. Genel müdür bir haber verince her yönetici, sürenin sonunda tüm astlarına aynı anda iletiyor. Haberin herkese ulaşması kaç dakika sürer? Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "tüm astlarına aynı anda"
+      ],
+      "choices": [
+        "Ast listeleri kurup genel müdürden DFS yaparım; yol boyunca iletme sürelerini toplar, en büyüğünü alırım",
+        "Tüm çalışanların iletme sürelerini toplarım, çünkü haber her yöneticiden sırayla geçer ve süreler birikir",
+        "Her çalışanın genel müdüre kaç basamak uzakta olduğunu sayar, en büyük basamak sayısını dakika alırım",
+        "Yalnızca genel müdürün doğrudan astlarının iletme sürelerinin en büyüğünü alırım, alt kademelere bakmam"
+      ],
+      "why": [
+        "Aynı yöneticinin astları haberi aynı anda alır; kollar paralel çalışır, süreler tek tek toplanmaz.",
+        "Süreler basamak sayısıyla değil, yöneticilerin kendi iletme süreleriyle belirlenir.",
+        "Yalnızca ilk kat sayılır; alt kademedeki yöneticilerin süreleri atlanır."
+      ],
+      "steps": [
+        "Yönetici dizisinden her yöneticinin ast listesini kur",
+        "Genel müdürden başla, geçen süre sıfır",
+        "Her astta geçen süreye yöneticinin iletme süresini ekle",
+        "Görülen en büyük süre cevaptır"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "Haber kollar boyunca paralel yayılır; cevap en uzun (en yavaş) yoldur.",
+      "code": [
+        {
+          "kod": "def sure(n, kok, yonetici, iletme):\n    astlar = [[] for _ in range(n)]\n    for i, y in enumerate(yonetici):\n        if y >= 0:\n            astlar[y].append(i)",
+          "md": "**Ast listeleri:** yönetici dizisi çocuktan ebeveyne bakar; haberi iletmek için ebeveynden çocuğa liste gerekir."
+        },
+        {
+          "kod": "    yigin = [(kok, 0)]\n    en = 0",
+          "md": "**Başlangıç:** genel müdür haberi zaman 0'da alır; `en` bir çalışanın haberi aldığı en geç an olacak."
+        },
+        {
+          "kod": "    while yigin:\n        d, t = yigin.pop()\n        en = max(en, t)\n        for a in astlar[d]:\n            yigin.append((a, t + iletme[d]))\n    return en",
+          "md": "**Yayılım:** bir yöneticinin tüm astları haberi aynı anda, yöneticinin süresi kadar sonra alır; en geç alan çalışanın zamanı cevaptır."
+        }
+      ]
+    },
+    {
+      "key": "e6-seviye-takas",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit'in ikili ağacında tüm değerler farklı. Sabit her katın değerlerini kendi içinde artan sıraya getirmek istiyor; tek hamlesi, aynı kattaki iki düğümün değerlerini birbiriyle değiştirmek. Tüm katlar için gereken toplam en az hamle sayısını nasıl bulursun? Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "en az hamle sayısını"
+      ],
+      "choices": [
+        "Her kat için sıralı konumlardan permütasyon çıkarır, L uzunluklu döngüye L - 1 hamle sayarım",
+        "Her kattaki ters çevrilmiş çift (inversion) sayısını hesaplar ve bunu o katın hamle sayısı olarak alırım",
+        "Her katı kabarcık sıralamasıyla sıralar, yapılan komşu takaslarını sayarım ve katlar arasında toplarım",
+        "Her kattaki yerinde olmayan eleman sayısını sayar ve bu sayıyı o katın hamle sayısı kabul ederim"
+      ],
+      "why": [
+        "Bir takas birden çok ters çifti düzeltebilir; ters çift sayısı en az hamle sayısını aşar.",
+        "Kabarcık sıralaması yalnızca komşuları değiştirir; gereğinden çok takas yapar.",
+        "Bir takas iki elemanı birden yerine koyabilir ve üç elemanlı bir döngü yalnızca iki hamle ister; bu sayı hamleyi fazla sayar."
+      ],
+      "steps": [
+        "Katları kat sırasıyla topla",
+        "Her kat için sıralı konumları bulup permütasyon çıkar",
+        "Her döngü için uzunluk - 1 hamle ekle",
+        "Katlar boyunca toplamı döndür"
+      ],
+      "complexity": "O(n log n) zaman, O(n) alan",
+      "hint": "Sıralama hedefi bir permütasyondur; döngü uzunluğu - 1 kadar takas yeter ve daha azı mümkün değildir.",
+      "code": [
+        {
+          "kod": "class TreeNode:\n    def __init__(self, val=0, left=None, right=None):\n        self.val = val\n        self.left = left\n        self.right = right\n",
+          "md": "**Düğüm sınıfı:** her düğüm bir değer ile sol ve sağ çocuk göstericisi taşır; çocuk yoksa `None` durur."
+        },
+        {
+          "kod": "def takas(kok):\n    kat = [kok]\n    toplam = 0\n    while kat:\n        deg = [d.val for d in kat]\n        hedef = sorted(range(len(deg)), key=lambda i: deg[i])",
+          "md": "**Kat ve hedef konumlar:** `hedef[j]`, sıralı düzende j. konuma gelecek değerin şimdiki konumudur; bu bir permütasyondur."
+        },
+        {
+          "kod": "        gorulen = [False] * len(deg)\n        for i in range(len(deg)):\n            if gorulen[i] or hedef[i] == i:\n                continue\n            uz = 0\n            j = i\n            while not gorulen[j]:\n                gorulen[j] = True\n                j = hedef[j]\n                uz += 1\n            toplam += uz - 1",
+          "md": "**Döngüler:** her döngüyü gezip uzunluğunu bulur; L uzunluklu döngü L - 1 takasla çözülür, yerinde duranlar atlanır."
+        },
+        {
+          "kod": "        kat = [c for d in kat for c in (d.left, d.right) if c]\n    return toplam",
+          "md": "**Sonraki kat:** var olan çocuklar bir sonraki katı oluşturur; katlar bağımsız olduğundan hamleler toplanır."
+        }
+      ]
+    },
+    {
+      "key": "e6-bst-bol",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes'in ikili arama ağacını bir hedef değere göre ikiye bölmek istiyor: biri hedefe eşit ya da küçük değerleri, diğeri hedeften büyük değerleri taşıyan iki geçerli ikili arama ağacı. Düğümleri yeniden oluşturmak değil, mevcut düğümleri yeniden bağlamak istiyor. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "mevcut düğümleri yeniden bağlamak"
+      ],
+      "choices": [
+        "Kök küçük ya da eşitse sağ alt ağacı bölüp küçük parçayı sağına bağlar, büyükse solda yaparım",
+        "Tüm değerleri iç sırada alıp iki ayrı listeye ayırır, her listeden yeni bir ikili arama ağacı kurarım",
+        "Hedefe en yakın düğümü bulur, onun alt ağacını koparıp ikinci ağaç olarak döndürürüm",
+        "Hedeften büyük düğümleri tek tek silip ikinci bir ikili arama ağacına eklerim"
+      ],
+      "why": [
+        "Düğümler yeniden kullanılmıyor; tüm ağaç yeniden kuruluyor ve bu işlem yükseklik kadar adımla yetinemez.",
+        "Koparılan alt ağaç yalnızca bir dalı taşır; yukarıdaki küçük atalar ya da soldaki büyük değerler yanlış tarafta kalır.",
+        "Her silme ve ekleme ayrı ayrı iş yapar ve düğümleri yeniden bağlamak yerine sürekli taşır; yöntem gereksiz pahalıdır."
+      ],
+      "steps": [
+        "Boş düğümde iki boş parça döndür",
+        "Kök hedeften küçük ya da eşitse sağ alt ağacı böl, küçük parçayı kökün sağına bağla",
+        "Kök büyükse sol alt ağacı böl, büyük parçayı kökün soluna bağla",
+        "Küçükler ve büyükler olarak iki kök döndür"
+      ],
+      "complexity": "O(h) zaman, O(h) alan",
+      "hint": "Kök hangi tarafa aitse onun diğer tarafındaki alt ağaç olduğu gibi kalır; yalnızca öteki alt ağaç bölünür.",
+      "code": [
+        {
+          "kod": "class TreeNode:\n    def __init__(self, val=0, left=None, right=None):\n        self.val = val\n        self.left = left\n        self.right = right\n",
+          "md": "**Düğüm sınıfı:** her düğüm bir değer ile sol ve sağ çocuk göstericisi taşır; çocuk yoksa `None` durur."
+        },
+        {
+          "kod": "def bol(kok, hedef):\n    if not kok:\n        return None, None",
+          "md": "**Taban durum:** boş ağaç iki boş parçaya bölünür."
+        },
+        {
+          "kod": "    if kok.val <= hedef:\n        kucuk, buyuk = bol(kok.right, hedef)\n        kok.right = kucuk\n        return kok, buyuk",
+          "md": "**Kök küçük:** kök ve sol alt ağacı küçük parçaya aittir; yalnızca sağ alt ağaç bölünür ve küçük parçası kökün sağına bağlanır."
+        },
+        {
+          "kod": "    kucuk, buyuk = bol(kok.left, hedef)\n    kok.left = buyuk\n    return kucuk, kok",
+          "md": "**Kök büyük:** kök ve sağ alt ağacı büyük parçaya aittir; sol alt ağaç bölünür ve büyük parçası kökün soluna bağlanır."
+        }
+      ]
+    },
+    {
+      "key": "e6-cap-agac",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal'in n düğümlü, bağlı ve döngüsüz bir ağacı kenar listesiyle veriliyor; kök yok. Ali Kemal ağaçtaki en uzun yolun kenar sayısını (çapı) bulmak istiyor. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "kök yok"
+      ],
+      "choices": [
+        "Herhangi bir düğümden BFS ile en uzak düğümü bulur, ondan ikinci bir BFS yaparım; en büyük uzaklık çaptır",
+        "Her düğümden BFS yapıp o düğümün en uzak mesafesini hesaplar, bu mesafelerin en küçüğünü çap olarak alırım",
+        "Rastgele seçtiğim bir düğümden tek bir BFS yapar, bulduğum en büyük uzaklığı doğrudan çap olarak veririm",
+        "Derecesi en büyük düğümden BFS yapar, ulaştığım en büyük uzaklığı çap olarak döndürürüm"
+      ],
+      "why": [
+        "Her düğümün en uzak mesafesinin en küçüğü ağacın yarıçapıdır, çap değil.",
+        "Başlangıç düğümü en uzun yolun ucu olmayabilir; bulunan uzaklık çaptan küçük çıkabilir.",
+        "Derecesi en büyük düğüm en uzun yolun ortasında olabilir; oradan bulunan en uzak mesafe çapın yarısına yakın kalır."
+      ],
+      "steps": [
+        "Komşu listesini kur",
+        "0 numaralı düğümden BFS yap ve en uzak düğümü bul",
+        "Bu uca ikinci bir BFS yap",
+        "İkinci BFS'in en büyük uzaklığı çaptır"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "En uzak düğüm her zaman en uzun yolun bir ucudur; ikinci BFS yolun diğer ucuna ulaşır.",
+      "code": [
+        {
+          "kod": "from collections import deque\n\n\ndef bfs(komsu, s):\n    uz = {s: 0}\n    k = deque([s])\n    son = s",
+          "md": "**BFS kurulumu:** `uz` başlangıçtan uzaklıkları tutar; BFS katları yakından uzağa gezer."
+        },
+        {
+          "kod": "    while k:\n        d = k.popleft()\n        son = d\n        for c in komsu[d]:\n            if c not in uz:\n                uz[c] = uz[d] + 1\n                k.append(c)\n    return son, uz[son]",
+          "md": "**En uzak düğüm:** son çıkan düğüm başlangıca en uzak olandır; düğüm ve uzaklığı döndürülür."
+        },
+        {
+          "kod": "def cap(n, kenarlar):\n    komsu = [[] for _ in range(n)]\n    for a, b in kenarlar:\n        komsu[a].append(b)\n        komsu[b].append(a)\n    uc, _ = bfs(komsu, 0)\n    return bfs(komsu, uc)[1]",
+          "md": "**İki BFS:** ilk BFS en uzun yolun bir ucunu bulur; o uçtan yapılan ikinci BFS öbür uca olan uzaklığı, yani çapı verir."
+        }
+      ],
+      "devam": "e6-min-yukseklik"
+    },
+    {
+      "key": "e6-min-yukseklik",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Az önce Ali Kemal kenar listesiyle verilen bir ağacın çapını buldu. Şimdi Mustafa aynı türden ağaçta (kenar listesiyle verilen, kökü olmayan, n düğümlü) herhangi bir düğümü kök seçecek ve ortaya çıkan köklü ağacın yüksekliğini en küçük yapan tüm kök adaylarını bulmak istiyor. Ana hattı anlat.",
+      "vurgu": [
+        "yüksekliğini en küçük yapan"
+      ],
+      "beklenen": "Yaprak soyma: derecesi 1 olan yaprakları bulurum. Kalan düğüm sayısı 2'den büyük olduğu sürece tüm yaprakları aynı turda silerim, komşularının derecesini düşürürüm ve derecesi 1'e inenleri yeni yaprak yaparım. Son kalan 1 ya da 2 düğüm yüksekliği en küçük yapan köklerdir (en çok iki aday vardır; bunlar çapın orta noktalarıdır).",
+      "steps": [
+        "Komşu kümelerini kur ve derecesi 1 olan yaprakları bul",
+        "Kalan düğüm sayısı 2'den büyükken tüm yaprakları sil ve sayıyı düşür",
+        "Silinen her yaprağın komşusunun derecesini azalt; 1'e inen komşu yeni yaprak olur",
+        "Sonunda kalan 1 ya da 2 düğüm cevaptır"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "Yaprakları katman katman soymak ağacın ortasına yaklaşmaktır.",
+      "code": [
+        {
+          "kod": "def min_yukseklik(n, kenarlar):\n    if n <= 2:\n        return list(range(n))\n    komsu = [set() for _ in range(n)]\n    for a, b in kenarlar:\n        komsu[a].add(b)\n        komsu[b].add(a)",
+          "md": "**Küçük durum ve komşular:** en çok iki düğümde hepsi aday olur; komşular kümelerde tutulur ki silme kolay olsun."
+        },
+        {
+          "kod": "    yaprak = [i for i in range(n) if len(komsu[i]) == 1]\n    kalan = n",
+          "md": "**İlk yapraklar:** derecesi 1 olan düğümler ağacın dış katmanıdır."
+        },
+        {
+          "kod": "    while kalan > 2:\n        kalan -= len(yaprak)\n        yeni = []\n        for y in yaprak:\n            c = komsu[y].pop()\n            komsu[c].remove(y)\n            if len(komsu[c]) == 1:\n                yeni.append(c)\n        yaprak = yeni\n    return yaprak",
+          "md": "**Soyma:** her tur dış katmanı siler; komşunun derecesi 1'e inince o düğüm bir sonraki turun yaprağı olur. 2 ya da daha az düğüm kalınca durulur ve kalanlar ağacın merkezidir."
+        }
+      ]
+    },
+    {
+      "key": "e6-k-ata",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Serkan'ın n düğümlü ağacında her düğümün ebeveyni bir dizide veriliyor (kökün ebeveyni -1). Serkan çok sayıda sorgu yanıtlayacak: 'şu düğümün k. atası kim?' (yoksa -1). k büyük olabilir ve her sorguda k kez yukarı çıkmak istemiyor. Ana hattı anlat.",
+      "vurgu": [
+        "çok sayıda sorgu"
+      ],
+      "beklenen": "İkili sıçrama tablosu: yukarı[j][v], v'nin 2^j. atasıdır. yukarı[0] ebeveyn dizisidir ve yukarı[j][v] = yukarı[j-1][yukarı[j-1][v]] ile kurulur. Sorguda k'nın ikili gösterimindeki her açık bit için o kadar sıçrarım; -1'e düşersem cevap -1'dir. Kurulum O(n log n), sorgu O(log k).",
+      "steps": [
+        "Ebeveyn dizisini birinci satır yap",
+        "Her satırı bir önceki satırdan kur: iki kez aynı sıçrama",
+        "Sorguda k'nın bitlerini küçükten büyüğe işle",
+        "Açık bit j ise düğümü yukarı[j] ile ilerlet; -1'e düşerse -1 döndür"
+      ],
+      "complexity": "Kurulum O(n log n), sorgu O(log k)",
+      "hint": "k'yı 2'nin kuvvetlerinin toplamı olarak yaz ve her kuvvet için tek sıçrama yap.",
+      "code": [
+        {
+          "kod": "class AtaBulucu:\n    def __init__(self, n, ebeveyn):\n        self.tablo = [ebeveyn[:]]\n        j = 1\n        while (1 << j) <= n:",
+          "md": "**Kurulum:** ilk satır doğrudan ebeveyn dizisidir; sıçrama boyu 2^j, düğüm sayısını aşana kadar satır eklenir."
+        },
+        {
+          "kod": "            onceki = self.tablo[-1]\n            self.tablo.append([-1 if onceki[v] == -1 else onceki[onceki[v]] for v in range(n)])\n            j += 1",
+          "md": "**Satır kurma:** 2^j. ata, 2^(j-1). atanın 2^(j-1). atasıdır; yoksa -1 kalır."
+        },
+        {
+          "kod": "\n    def k_ata(self, v, k):\n        j = 0\n        while k and v != -1:\n            if k & 1:\n                if j >= len(self.tablo):\n                    return -1\n                v = self.tablo[j][v]\n            k >>= 1\n            j += 1\n        return v",
+          "md": "**Sorgu:** k'nın açık bitleri toplam adım sayısını oluşturur; her açık bit için tek sıçrama yapılır ve tabloyu aşan bit, atanın olmadığını gösterir."
+        }
+      ]
+    },
+    {
+      "key": "e6-iyi-yaprak-cift",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan'ın büyük ikili ağacında iki yaprak arasındaki en kısa yolun kenar sayısı en çok d (d en fazla 10) ise bu çifte 'iyi' diyor. Furkan iyi yaprak çiftlerinin sayısını bulmak istiyor. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "iyi yaprak çiftlerinin sayısını"
+      ],
+      "choices": [
+        "Her düğüme yapraklarının uzaklık dağılımını (d uzunluklu sayaç) döndürür, i + j + 2 <= d çiftlerini sayarım",
+        "Tüm yaprakları listeler, her çift için en düşük ortak atayı bulup uzaklığı hesaplar ve d'yi aşmayanları sayarım",
+        "Yalnızca aynı ebeveynin iki yaprak çocuğunu çift sayarım, çünkü yakın yapraklar kardeş olmak zorundadır",
+        "Kökten her yaprağa derinlik hesaplar, derinlik toplamı d'yi aşmayan yaprak çiftlerini sayarım"
+      ],
+      "why": [
+        "Çift sayısı yaprak sayısının karesi kadardır ve her çift için ata bulmak gerekir; büyük ağaçta çok yavaştır.",
+        "Uzaklığı d'ye kadar olan yapraklar kardeş olmak zorunda değildir; uzak akrabalar da sayılmalıdır.",
+        "Kökten derinlik toplamı iki yaprak arasındaki yolu vermez; yol ortak ataya kadar çıkıp iner."
+      ],
+      "steps": [
+        "Son sırada özyinele; yaprak için uzaklık 0'da bir yaprak diye sayaç kur",
+        "İki çocuğun sayaçlarını i + j + 2 <= d koşuluyla çiftle ve toplamı sonuca ekle",
+        "Sayaçları bir kaydırıp topla ve yukarı taşı",
+        "Sayaç uzunluğunu d + 1 ile sınırla"
+      ],
+      "complexity": "O(n · d²) zaman, O(d) alan",
+      "hint": "d küçük olduğundan her düğümde d × d çift denemesi yeterince hızlıdır.",
+      "code": [
+        {
+          "kod": "class TreeNode:\n    def __init__(self, val=0, left=None, right=None):\n        self.val = val\n        self.left = left\n        self.right = right\n",
+          "md": "**Düğüm sınıfı:** her düğüm bir değer ile sol ve sağ çocuk göstericisi taşır; çocuk yoksa `None` durur."
+        },
+        {
+          "kod": "def iyi_cift(kok, d):\n    sayi = 0\n\n    def git(dugum):\n        nonlocal sayi\n        if not dugum:\n            return [0] * (d + 1)\n        if not dugum.left and not dugum.right:\n            s = [0] * (d + 1)\n            s[0] = 1\n            return s",
+          "md": "**Uzaklık sayacı:** `s[i]`, düğümden i kenar uzaktaki yaprak sayısıdır. Yaprağın kendisi 0 uzaklıkta bir yapraktır."
+        },
+        {
+          "kod": "        sol = git(dugum.left)\n        sag = git(dugum.right)\n        for i in range(d + 1):\n            for j in range(d + 1):\n                if i + j + 2 <= d:\n                    sayi += sol[i] * sag[j]",
+          "md": "**Çiftleme:** sol dalın i uzaklıktaki yaprağı ile sağ dalın j uzaklıktaki yaprağı arasındaki yol i + j + 2 kenardır; yeterli çiftler sayılır."
+        },
+        {
+          "kod": "        return [0] + [sol[i] + sag[i] for i in range(d)]\n\n    git(kok)\n    return sayi",
+          "md": "**Yukarı taşıma:** üst düğümden bakınca her yaprak bir kenar daha uzaktadır; d'yi aşan uzaklıklar zaten çiftlenemeyeceği için atılır."
+        }
+      ]
+    },
+    {
+      "key": "e6-yon-tarifi",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Sabit'in ikili ağacında değerler farklı. Başlangıç değeri s olan düğümden hedef değeri t olan düğüme giden en kısa yolu harflerle tarif etmek istiyor: 'U' ebeveyne çıkmak, 'L' sol çocuğa, 'R' sağ çocuğa inmek. Düğümlerde ebeveyn göstericisi yok. Ana hattı anlat.",
+      "vurgu": [
+        "en kısa yolu harflerle"
+      ],
+      "beklenen": "Kökten s'ye ve kökten t'ye giden yolları L/R harfleriyle çıkarırım. İki yolun ortak ön eki, kökten ortak ataya kadar olan kısımdır. s yolunun ortak önekten sonraki kısmının uzunluğu kadar 'U' yazarım (s'den ortak ataya çıkış), ardından t yolunun ortak önekten sonraki kısmını olduğu gibi eklerim.",
+      "steps": [
+        "Kökten s'ye ve t'ye iki yolu L/R harfleriyle bul",
+        "İki yolun ortak ön ekinin uzunluğunu hesapla",
+        "s yolunun kalan harfleri kadar 'U' yaz",
+        "t yolunun kalan harflerini ekle"
+      ],
+      "complexity": "O(n) zaman, O(h) alan",
+      "hint": "Ortak ata, iki yolun ayrıldığı yerdir; oraya kadar çıkmak gerekir, daha yukarısına değil.",
+      "code": [
+        {
+          "kod": "class TreeNode:\n    def __init__(self, val=0, left=None, right=None):\n        self.val = val\n        self.left = left\n        self.right = right\n",
+          "md": "**Düğüm sınıfı:** her düğüm bir değer ile sol ve sağ çocuk göstericisi taşır; çocuk yoksa `None` durur."
+        },
+        {
+          "kod": "def yon(kok, s, t):\n    def yol(d, hedef, p):\n        if not d:\n            return False\n        if d.val == hedef:\n            return True\n        p.append('L')\n        if yol(d.left, hedef, p):\n            return True\n        p.pop()\n        p.append('R')\n        if yol(d.right, hedef, p):\n            return True\n        p.pop()\n        return False",
+          "md": "**Kökten yol:** özyineleme hedefi arar; sol dalı denerken 'L', sağ dalı denerken 'R' harfini yola ekler, hedef bulunamazsa harfi geri alır."
+        },
+        {
+          "kod": "    a, b = [], []\n    yol(kok, s, a)\n    yol(kok, t, b)",
+          "md": "**İki yol:** kökten başlangıca ve kökten hedefe giden harf listeleri elde edilir."
+        },
+        {
+          "kod": "    i = 0\n    while i < len(a) and i < len(b) and a[i] == b[i]:\n        i += 1\n    return 'U' * (len(a) - i) + ''.join(b[i:])",
+          "md": "**Ortak önek:** ortak harfler ortak ataya kadar olan ortak yoldur. Başlangıçtan ortak ataya çıkış için kalan harf sayısı kadar 'U', sonra hedefe iniş için hedefin kalan harfleri yazılır."
+        }
+      ]
+    },
+    {
+      "key": "e6-ayni-etiket",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Mustafa Enes'in 0'dan n-1'e numaralı n düğümlü, kökü 0 olan bir ağacı var; kenarlar liste olarak, her düğümün küçük harf etiketi bir dizgi olarak veriliyor. Mustafa Enes her düğüm için, kendi alt ağacında (kendisi dahil) kendisiyle aynı etiketi taşıyan düğümlerin sayısını bulmak istiyor. Ana hattı anlat.",
+      "vurgu": [
+        "aynı etiketi taşıyan düğümlerin sayısını"
+      ],
+      "beklenen": "Kökten DFS yaparım. Her düğüm 26 uzunluklu bir harf sayaç dizisi döndürür: önce kendi harfini bir artırır, sonra her çocuğun döndürdüğü sayaç dizisini toplar. Düğümün cevabı, tamamlanan sayaç dizisinde kendi harfinin değeridir. Alt ağaç sayıları alt ağaçlar tamamlandığı için son sırada birleşir.",
+      "steps": [
+        "Komşu listesini kur, kökten DFS başlat",
+        "Her düğümde 26 uzunluklu sayaç kur ve kendi harfini artır",
+        "Her çocuğun sayacını toplayıp birleştir",
+        "Düğümün cevabını kendi harfinin sayacı olarak kaydet ve sayacı yukarı döndür"
+      ],
+      "complexity": "O(26 · n) zaman, O(26 · h) alan",
+      "hint": "Ebeveyne geri gitmemek için DFS'te ata düğümü parametre olarak taşı.",
+      "code": [
+        {
+          "kod": "def etiket_say(n, kenarlar, harfler):\n    komsu = [[] for _ in range(n)]\n    for a, b in kenarlar:\n        komsu[a].append(b)\n        komsu[b].append(a)\n    cevap = [0] * n",
+          "md": "**Kurulum:** kenar listesi çift yönlü komşuluğa çevrilir; cevaplar düğüm numarasına göre yazılır."
+        },
+        {
+          "kod": "    def git(d, ata):\n        sayac = [0] * 26\n        h = ord(harfler[d]) - 97\n        sayac[h] += 1",
+          "md": "**Düğümün sayacı:** harf başına bir sayaç tutulur ve düğümün kendi harfi hemen eklenir."
+        },
+        {
+          "kod": "        for c in komsu[d]:\n            if c != ata:\n                alt = git(c, d)\n                for i in range(26):\n                    sayac[i] += alt[i]\n        cevap[d] = sayac[h]\n        return sayac\n\n    git(0, -1)\n    return cevap",
+          "md": "**Birleştirme:** her çocuğun alt ağaç sayacı toplanır; sayaç tamamlanınca düğümün kendi harfinin değeri o düğümün cevabıdır."
+        }
+      ]
+    },
+    {
+      "key": "e6-boyama-oyunu",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal ikili ağaç üzerinde iki kişilik bir oyun tasarladı: n düğüm var (n tek), değerler 1..n. Birinci oyuncu x değerli düğümü kırmızıya boyar. İkinci oyuncu başka bir düğümü maviye boyar. Sonra sırayla, kendi renginde bir düğümün boyanmamış komşusunu (ebeveyn, sol ya da sağ çocuk) boyarlar; hamle yapamayan geçer. Sonunda daha çok düğümü boyayan kazanır. x biliniyorken ikinci oyuncu kazanabilecek bir düğüm seçebilir mi? Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "x biliniyorken"
+      ],
+      "choices": [
+        "x düğümünün sol, sağ alt ağacı ve geri kalanı bölgelerinden biri n / 2'den büyükse kazanır",
+        "İkinci oyuncuyu her zaman x'in ebeveynine koyar, üst bölge n / 2'den büyükse kazandığını söylerim",
+        "x düğümünün derinliği ağaç yüksekliğinin yarısından küçükse ikinci oyuncunun kazandığını söylerim",
+        "x düğümünün çocuk sayısına bakarım; iki çocuğu da varsa ikinci oyuncu her zaman kazanır"
+      ],
+      "why": [
+        "Yalnızca üst bölgeyi dener; çocuklardan birinin alt ağacı da n / 2'yi aşan ağır bölge olabilir.",
+        "Sonuç derinliğe değil, üç bölgenin düğüm sayılarına bağlıdır.",
+        "Çocuk sayısı bölgelerin büyüklüğünü vermez; iki küçük alt ağaç ve büyük bir üst bölge birlikte olabilir."
+      ],
+      "steps": [
+        "x düğümünü bul; sol ve sağ alt ağaçlarının düğüm sayılarını hesapla",
+        "Üçüncü bölgeyi n - 1 - sol - sağ olarak bul",
+        "En büyük bölge n / 2'den büyükse ikinci oyuncu o bölgeden başlayarak kazanır"
+      ],
+      "complexity": "O(n) zaman, O(h) alan",
+      "hint": "İkinci oyuncu bir bölgeye girince birinci oyuncu o bölgeye ulaşamaz; çoğunluk bölgesi kazanmak için yeter.",
+      "code": [
+        {
+          "kod": "class TreeNode:\n    def __init__(self, val=0, left=None, right=None):\n        self.val = val\n        self.left = left\n        self.right = right\n",
+          "md": "**Düğüm sınıfı:** her düğüm bir değer ile sol ve sağ çocuk göstericisi taşır; çocuk yoksa `None` durur."
+        },
+        {
+          "kod": "def kazanir(kok, n, x):\n    bolge = []\n\n    def say(d):\n        if not d:\n            return 0\n        s = say(d.left)\n        r = say(d.right)",
+          "md": "**Alt ağaç boyutları:** her düğümün alt ağaç boyutu hesaplanır; x'in iki alt ağacının boyutları ayrı bölgeler olarak kaydedilir."
+        },
+        {
+          "kod": "        if d.val == x:\n            bolge.extend([s, r])\n        return s + r + 1\n\n    say(kok)",
+          "md": "**x düğümü:** x bulununca iki çocuğunun alt ağaç boyutu bölge listesine girer."
+        },
+        {
+          "kod": "    bolge.append(n - 1 - sum(bolge))\n    return max(bolge) > n // 2",
+          "md": "**Karar:** x'in üstünde kalan düğümler üçüncü bölgedir; n tek olduğundan 'n / 2'den büyük' ifadesi `n // 2` ile karşılaştırılarak bulunur."
+        }
+      ]
+    },
+    {
+      "key": "e6-dinamik-k",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Mustafa'nın ikili arama ağacına sürekli yeni değerler ekleniyor (zaman zaman silmeler de oluyor) ve arada 'k. en küçük değer nedir' sorguları geliyor. Her sorguda ağacı baştan iç sırada gezmek çok yavaş kalıyor. Ana hattı anlat.",
+      "vurgu": [
+        "Her sorguda ağacı baştan"
+      ],
+      "beklenen": "Ağacı alt ağaç boyutuyla zenginleştiririm: her düğüm kendi alt ağacındaki düğüm sayısını tutar. Sorguda sol alt ağacın boyutu s ise: k <= s ise sola inerim, k = s + 1 ise bu düğüm cevaptır, aksi hâlde k - s - 1 ile sağa inerim. Ekleme ve silmede yoldaki düğümlerin boyutlarını günceller. Ağaç dengeliyse her işlem O(h) sürer.",
+      "steps": [
+        "Her düğüme alt ağaç boyutu alanı ekle",
+        "Ekleme ve silmede yoldaki düğümlerin boyutunu güncelle",
+        "Sorguda sol alt ağacın boyutuna göre sola git, düğümü seç ya da sağa git",
+        "Sağa giderken k'yı sol boyut + 1 kadar azalt"
+      ],
+      "complexity": "Ekleme ve sorgu O(h) zaman, O(n) alan",
+      "hint": "Boyut bilgisi her düğümde tutulursa iç sıra gezintisinin yaptığı sayma işi atlanır.",
+      "code": [
+        {
+          "kod": "class Dugum:\n    def __init__(self, val):\n        self.val = val\n        self.left = None\n        self.right = None\n        self.boy = 1\n",
+          "md": "**Zenginleştirilmiş düğüm:** `boy` alanı düğümün kendisi dahil alt ağaçtaki düğüm sayısını tutar."
+        },
+        {
+          "kod": "def ekle(d, v):\n    if not d:\n        return Dugum(v)\n    d.boy += 1\n    if v < d.val:\n        d.left = ekle(d.left, v)\n    else:\n        d.right = ekle(d.right, v)\n    return d",
+          "md": "**Ekleme:** yeni değer yolundaki her düğümün alt ağacına girdiği için o düğümlerin boyutu bir artar; silmede aynı yol bir azaltılır."
+        },
+        {
+          "kod": "def k_inci(d, k):\n    sol = d.left.boy if d.left else 0\n    if k <= sol:\n        return k_inci(d.left, k)\n    if k == sol + 1:\n        return d.val\n    return k_inci(d.right, k - sol - 1)",
+          "md": "**Sorgu:** sol alt ağaçta sol tane değer var; k bunun içindeyse sola gidilir, hemen ardındaki sıra düğümün kendisidir, daha ötesi için sol alt ağaç ve düğüm atlanarak sağa inilir."
+        }
+      ]
+    }
+  ]
+}

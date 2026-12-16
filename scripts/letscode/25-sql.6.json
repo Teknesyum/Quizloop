@@ -1,0 +1,973 @@
+{
+  "questions": [
+    {
+      "key": "e6-duzgun-ad",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan'ın musteri(id, ad) tablosunda adlar karışık büyük ve küçük harflerle girilmiş. Her adın yalnızca ilk harfi büyük, kalanı küçük olacak biçimde, kimlik sırasıyla listelemek istiyor. Hangi ifade doğrudur?",
+      "vurgu": [
+        "ilk harfi büyük",
+        "kalanı küçük"
+      ],
+      "choices": [
+        "UPPER(SUBSTR(ad, 1, 1)) || LOWER(SUBSTR(ad, 2)) ifadesini kullan",
+        "UPPER(SUBSTR(ad, 1, 1)) || SUBSTR(ad, 2) ifadesini kullan ve kalan harflere dokunma",
+        "SUBSTR(ad, 1, 1) || LOWER(ad) ifadesini kullan, böylece ilk harf başa eklenir",
+        "Her motorda hazır bulunan INITCAP(ad) işlevini çağır ve sonucu kimliğe göre sırala"
+      ],
+      "why": [
+        "Kalan harfler olduğu gibi kaldığı için 'sERKAN' gibi adlar düzelmez",
+        "İlk harf iki kez yazılır ve büyük harf dönüşümü yapılmaz",
+        "Bu işlev her motorda tanımlı değil, SQLite ve MySQL'de bulunmaz"
+      ],
+      "steps": [
+        "İlk harfi ayır ve büyüt",
+        "Kalan kısmı küçült",
+        "İki parçayı birleştir"
+      ],
+      "complexity": "O(n)",
+      "hint": "SUBSTR(ad, 2) ikinci karakterden sonuna kadar alır.",
+      "code": [
+        {
+          "kod": "SELECT id,",
+          "md": "**Kimlik:** satırı tanımak için kimlik de gösterilir."
+        },
+        {
+          "kod": "       UPPER(SUBSTR(ad, 1, 1)) || LOWER(SUBSTR(ad, 2)) AS ad",
+          "md": "**Birleştirme:** ilk karakter büyütülür, ikinci karakterden sonrası küçültülür, || ikisini yapıştırır."
+        },
+        {
+          "kod": "FROM musteri\nORDER BY id",
+          "md": "**Sıra:** çıktıyı belirli yapar."
+        }
+      ]
+    },
+    {
+      "key": "e6-sekerli-hasta",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal'in hasta(id, ad, durum) tablosunda durum sütunu boşlukla ayrılmış kodlar içeriyor. 'DIAB1' ile başlayan bir kod taşıyan hastaları listelemek istiyor; kodun ortasında ya da sonunda DIAB1 geçen kelimeler sayılmayacak. Hangi koşul doğrudur?",
+      "vurgu": [
+        "'DIAB1' ile başlayan",
+        "ortasında ya da sonunda"
+      ],
+      "choices": [
+        "durum LIKE 'DIAB1%' OR durum LIKE '% DIAB1%'; kod başta ya da boşluktan sonra",
+        "durum LIKE '%DIAB1%' koşuluyla DIAB1 geçen her satırı tek ifadeyle yakala",
+        "durum LIKE 'DIAB1%' koşulu yeterli, kodlar zaten ilk sırada gelir",
+        "durum = 'DIAB1' eşitliğiyle yalnızca tam eşleşen satırları al ve boşlukları yok say"
+      ],
+      "why": [
+        "Kelimenin ortasında DIAB1 geçen 'ADIAB1' gibi kodlar da yanlışlıkla gelir",
+        "Kod listede ikinci ya da sonraki sıradaysa hasta kaçırılır",
+        "Birden çok kodu olan durum metni eşit olmaz, hasta kaybolur"
+      ],
+      "steps": [
+        "Kodun metnin başında olma durumunu yakala",
+        "Boşluktan sonra başlama durumunu ayrıca yakala",
+        "İkisini OR ile bağla"
+      ],
+      "complexity": "O(n)",
+      "code": [
+        {
+          "kod": "SELECT id, ad\nFROM hasta",
+          "md": "**Kaynak:** durum metni satır içinde taranır."
+        },
+        {
+          "kod": "WHERE durum LIKE 'DIAB1%'\n   OR durum LIKE '% DIAB1%'",
+          "md": "**Kelime başı:** kod ya metnin başında ya da bir boşluğun hemen ardında olmalı; baştaki % olmayan desen yalnızca ilk kelimeyi yakalar."
+        },
+        {
+          "kod": "ORDER BY id",
+          "md": "**Sıra:** çıktıyı belirli yapar."
+        }
+      ]
+    },
+    {
+      "key": "e6-ozel-bonus",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit'in calisan(id, ad, maas) tablosunda bonus kuralı şöyle: kimliği tek sayı olan ve adı 'M' harfiyle başlamayan çalışanın bonusu maaşına eşit, diğerlerinin bonusu 0. Her çalışan için bonusu kimlik sırasıyla listelemek istiyor. Hangi ifade doğrudur?",
+      "vurgu": [
+        "kimliği tek sayı olan",
+        "'M' harfiyle başlamayan"
+      ],
+      "choices": [
+        "CASE WHEN id % 2 = 1 AND ad NOT LIKE 'M%' THEN maas ELSE 0 END",
+        "CASE WHEN id % 2 = 1 OR ad NOT LIKE 'M%' THEN maas ELSE 0 END ifadesini kullan",
+        "CASE WHEN id % 2 = 0 AND ad NOT LIKE 'M%' THEN maas ELSE 0 END ifadesini kullan",
+        "CASE WHEN id % 2 = 1 AND ad LIKE 'M%' THEN maas ELSE 0 END ifadesini kullan"
+      ],
+      "why": [
+        "İki koşuldan biri yeten satır da bonus alır, kural gevşer",
+        "Çift kimlikleri ödüllendirir, tek kimlikleri değil",
+        "Adı M ile başlayanları ödüllendirir, kural tersine döner"
+      ],
+      "steps": [
+        "Tek kimlik için kalan işlemi kullan",
+        "Ada göre olumsuz örüntü yaz",
+        "İki koşulu AND ile bağla"
+      ],
+      "complexity": "O(n)",
+      "code": [
+        {
+          "kod": "SELECT id, ad,",
+          "md": "**Alanlar:** çalışan ve hesaplanan bonus birlikte görünür."
+        },
+        {
+          "kod": "       CASE WHEN id % 2 = 1 AND ad NOT LIKE 'M%' THEN maas ELSE 0 END AS bonus",
+          "md": "**Kural:** iki koşulun ikisi de gerekli olduğundan AND kullanılır; aksi halde bonus sıfırdır."
+        },
+        {
+          "kod": "FROM calisan\nORDER BY id",
+          "md": "**Sıra:** çıktıyı belirli yapar."
+        }
+      ]
+    },
+    {
+      "key": "e6-takim-buyuklugu",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal'in calisan(id, takim_id) tablosunda her çalışanın satırının yanına, kendi takımının toplam çalışan sayısını yazmak istiyor; tüm çalışan satırları sonuçta korunmalı. Hangi yapı doğrudur?",
+      "vurgu": [
+        "kendi takımının",
+        "çalışan satırları sonuçta korunmalı"
+      ],
+      "choices": [
+        "COUNT(*) OVER (PARTITION BY takim_id) pencere ifadesini satırın yanına ekle",
+        "takim_id'ye göre grupla ve COUNT(*) değerini takım başına tek satırda göster",
+        "COUNT(*) OVER () ifadesini ekle, böylece her satıra aynı sayı yazılır",
+        "COUNT(*) OVER (PARTITION BY takim_id ORDER BY id) ifadesini ekle, böylece sayı satır satır artar"
+      ],
+      "why": [
+        "Çalışan satırları takım başına tek satıra sıkışır",
+        "Bölümleme olmadan tüm şirketin sayısı gelir, takım ayrımı kaybolur",
+        "Sıralı pencere ilerleyen sayı verir, takımın toplamını değil"
+      ],
+      "steps": [
+        "Satırları korumak için pencere işlevi kullan",
+        "Takıma göre bölümle",
+        "Sıralama ekleme"
+      ],
+      "complexity": "O(n log n)",
+      "hint": "Pencere fonksiyonu satır sayısını azaltmaz.",
+      "code": [
+        {
+          "kod": "SELECT id, takim_id,",
+          "md": "**Satırlar:** her çalışan olduğu gibi kalır."
+        },
+        {
+          "kod": "       COUNT(*) OVER (PARTITION BY takim_id) AS takim_buyuklugu",
+          "md": "**Pencere:** takım bölümündeki tüm satırlar sayılır; ORDER BY olmadığı için her satır aynı toplamı görür."
+        },
+        {
+          "kod": "FROM calisan\nORDER BY id",
+          "md": "**Sıra:** çıktıyı belirli yapar."
+        }
+      ]
+    },
+    {
+      "key": "e6-islemsiz-ziyaret",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan'ın ziyaret(id, musteri_id) ve islem(id, ziyaret_id) tabloları var; bir ziyarette hiç işlem yapılmamış olabilir. Hiç işlem yapmadan ziyaret eden müşterilerin kaç kez böyle ziyaret ettiğini, müşteri kimliğiyle istiyor. Hangi yapı doğrudur?",
+      "vurgu": [
+        "işlem yapmadan",
+        "kaç kez"
+      ],
+      "choices": [
+        "ziyaret'i islem ile LEFT JOIN yap, islem.id IS NULL olan satırları musteri_id'ye göre say",
+        "ziyaret'i islem ile INNER JOIN yap, islem.id IS NULL olan satırları musteri_id'ye göre say ve sırala",
+        "ziyaret.id NOT IN (SELECT id FROM islem) koşuluyla süz ve musteri_id'ye göre say",
+        "islem tablosunu ziyaret_id'ye göre grupla ve ziyaret sayısı birden fazla olan müşterileri yaz"
+      ],
+      "why": [
+        "Eşleşmeyen satır oluşmaz, işlemsiz ziyaret hiç görünmez",
+        "İşlem kimlikleri ziyaret kimlikleriyle karşılaştırılıyor, farklı varlıklar eşlenir",
+        "İşlemi olan ziyaretleri gruplar, işlemsizleri hiç görmez"
+      ],
+      "steps": [
+        "Ziyaretlere LEFT JOIN ile işlem ekle",
+        "Eşleşmeyenleri IS NULL ile süz",
+        "Müşteriye göre say"
+      ],
+      "complexity": "O(n + m)",
+      "code": [
+        {
+          "kod": "SELECT z.musteri_id, COUNT(*) AS sayi\nFROM ziyaret z",
+          "md": "**Kaynak:** sayılan şey ziyaretlerdir."
+        },
+        {
+          "kod": "LEFT JOIN islem i ON i.ziyaret_id = z.id\nWHERE i.id IS NULL",
+          "md": "**İşlemsizler:** eşleşmeyen ziyaretlerde i sütunları NULL kalır; IS NULL onları ayırır."
+        },
+        {
+          "kod": "GROUP BY z.musteri_id\nORDER BY z.musteri_id",
+          "md": "**Sayım:** müşteri başına işlemsiz ziyaret sayısı çıkar."
+        }
+      ]
+    },
+    {
+      "key": "e6-kesisim-listesi",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit'in aktif_musteri(eposta) ve kampanya_musteri(eposta) tabloları var. Hem aktif müşteri olan hem de kampanya listesinde bulunan e-postaları, her biri bir kez olacak biçimde istiyor. Hangi yapı doğrudur?",
+      "vurgu": [
+        "aktif müşteri olan",
+        "kampanya listesinde"
+      ],
+      "choices": [
+        "İki SELECT eposta sorgusunu INTERSECT ile birleştir",
+        "İki SELECT eposta sorgusunu UNION ile birleştir ve sonucu e-postaya göre sırala",
+        "İlk SELECT eposta sorgusundan ikincisini EXCEPT ile çıkar ve kalan kümeyi al",
+        "İki sorguyu UNION ALL ile alt alta ekle ve DISTINCT ile tekrarları ele"
+      ],
+      "why": [
+        "Birleşim iki listedeki tüm adresleri verir, yalnızca ortak olanları değil",
+        "Fark yalnızca birinde bulunanları bırakır, ortak adresleri çıkarır",
+        "Alt alta eklemek ve tekrarları atmak yine her iki listedeki tüm adresleri bırakır"
+      ],
+      "steps": [
+        "Ortak elemanlar küme kesişimidir",
+        "Tekrarlar kesişimde zaten tek kalır",
+        "İki tabloyu eposta sütunuyla sorgula"
+      ],
+      "complexity": "O(n log n)",
+      "code": [
+        {
+          "kod": "SELECT eposta FROM aktif_musteri",
+          "md": "**Birinci küme:** aktif müşterilerin e-postaları."
+        },
+        {
+          "kod": "INTERSECT\nSELECT eposta FROM kampanya_musteri",
+          "md": "**Kesişim:** yalnızca iki kümede de bulunan e-postalar kalır, tekrarlar tek sayılır."
+        },
+        {
+          "kod": "ORDER BY eposta",
+          "md": "**Sıra:** çıktıyı belirli yapar."
+        }
+      ]
+    },
+    {
+      "key": "e6-magaza-fiyat-satirlara",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa'nın urun_fiyat(urun_id, magaza1, magaza2, magaza3) tablosunda her mağazanın fiyatı ayrı sütunda; ürün o mağazada satılmıyorsa NULL. Veriyi (urun_id, magaza, fiyat) biçiminde satırlara çevirmek ve satılmayanları dışarıda bırakmak istiyor. Hangi yapı doğrudur?",
+      "vurgu": [
+        "satırlara çevirmek",
+        "satılmayanları dışarıda"
+      ],
+      "choices": [
+        "Her mağaza sütunu için ayrı SELECT yaz, her birinde fiyat IS NOT NULL ara ve sonuçları UNION ALL ile birleştir",
+        "Üç mağaza sütununu ayraçla birleştirip tek metin sütunu yap ve mağaza adını sonradan ayıkla, fiyatları metin olarak sakla",
+        "urun_id'ye göre grupla ve her mağaza sütununun SUM'ını alarak sütun yapısını koru",
+        "WHERE'e üç sütunun da NULL olmadığı koşulunu koy ve tek SELECT ile mağaza adı sütunu üret"
+      ],
+      "why": [
+        "Fiyatlar tek metne gömülür, sayısal satırlar oluşmaz",
+        "Sütunlar geniş kalır, satırlara çevrilmez",
+        "Yalnızca üç mağazada da satılan ürünler kalır, tek mağazada satılanlar kaybolur"
+      ],
+      "steps": [
+        "Her mağaza sütununu ayrı SELECT yap",
+        "NULL olanları ele",
+        "UNION ALL ile alt alta ekle"
+      ],
+      "complexity": "O(3n)",
+      "code": [
+        {
+          "kod": "SELECT urun_id, 'magaza1' AS magaza, magaza1 AS fiyat FROM urun_fiyat WHERE magaza1 IS NOT NULL",
+          "md": "**Birinci mağaza:** sütun adı sabit bir etikete, değeri fiyat sütununa dönüşür."
+        },
+        {
+          "kod": "UNION ALL\nSELECT urun_id, 'magaza2', magaza2 FROM urun_fiyat WHERE magaza2 IS NOT NULL",
+          "md": "**İkinci mağaza:** aynı kalıp; UNION ALL satırları tekilleştirmeden ekler."
+        },
+        {
+          "kod": "UNION ALL\nSELECT urun_id, 'magaza3', magaza3 FROM urun_fiyat WHERE magaza3 IS NOT NULL\nORDER BY urun_id, magaza",
+          "md": "**Üçüncü mağaza:** satılmayan mağazalar IS NOT NULL ile elenir."
+        }
+      ]
+    },
+    {
+      "key": "e6-takipci-sayisi",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan'ın takip(izleyen, izlenen) tablosunda aynı izleme kaydı birden çok kez yazılmış olabilir. Her kullanıcının kaç farklı kişi tarafından izlendiğini istiyor; kimliği izlenen sütununda geçen kullanıcılar listelenecek, kimlik artan sırada. Hangi sorgu doğrudur?",
+      "vurgu": [
+        "kaç farklı kişi",
+        "izlenen sütununda"
+      ],
+      "choices": [
+        "izlenen'e göre grupla ve COUNT(DISTINCT izleyen) değerini al",
+        "izlenen'e göre grupla ve COUNT(*) değerini al, kayıt sayısını takipçi say",
+        "izleyen'e göre grupla ve COUNT(DISTINCT izlenen) değerini al",
+        "izleyen ve izlenen çiftine göre grupla ve her çiftin COUNT(*) değerini yaz"
+      ],
+      "why": [
+        "Aynı kişinin tekrarlayan kayıtları birden çok takipçi gibi sayılır",
+        "Kullanıcının kaç kişiyi izlediğini verir, kaç kişi tarafından izlendiğini değil",
+        "Çift başına satır üretir, kullanıcı başına tek sayı oluşmaz"
+      ],
+      "steps": [
+        "Takipçi sayısı izlenen başınadır",
+        "Aynı kişiyi tekrar sayma",
+        "İzlenene göre grupla"
+      ],
+      "complexity": "O(n)",
+      "code": [
+        {
+          "kod": "SELECT izlenen AS kullanici,\n       COUNT(DISTINCT izleyen) AS takipci",
+          "md": "**Tekil sayım:** aynı izleyenin tekrarlayan kaydı bir kez sayılır."
+        },
+        {
+          "kod": "FROM takip\nGROUP BY izlenen",
+          "md": "**Gruplama:** izlenen her kullanıcı için tek satır oluşur."
+        },
+        {
+          "kod": "ORDER BY izlenen",
+          "md": "**Sıra:** kimlik artan sırada verilir."
+        }
+      ],
+      "devam": "e6-karsilikli-takipci"
+    },
+    {
+      "key": "e6-karsilikli-takipci",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Önceki soruda izlenen başına farklı takipçi sayısını bulduk. Mustafa Enes şimdi aynı takip(izleyen, izlenen) tablosunda hem en az bir takipçisi olan hem de başkalarını izleyen kullanıcıları ve takipçi sayılarını istiyor. Hangi yapı doğrudur?",
+      "vurgu": [
+        "hem en az bir takipçisi olan",
+        "başkalarını izleyen"
+      ],
+      "choices": [
+        "izlenen'e göre grupla, COUNT(DISTINCT izleyen) al ve izlenen'in izleyen sütununda da geçtiğini IN ile denetle",
+        "izleyen'e göre grupla ve her izleyen için kaç kişiyi izlediğini yaz, takipçi sayısını hesaba katma ve kimliğe göre sırala",
+        "WHERE izlenen = izleyen ile kendini izleyen kullanıcıları seç ve sayısını yaz",
+        "takip'i kendisiyle izleyen = izlenen üzerinden birleştir ve COUNT(*) değerini takipçi say"
+      ],
+      "why": [
+        "Takipçi sayısını değil izlenen kişi sayısını verir",
+        "Kendini izleyenleri seçer, başkalarını izleyenlerle ilgisizdir",
+        "Birleşim satırları çoğaltır, tekrarlayan kayıtlar yüzünden sayı şişer"
+      ],
+      "steps": [
+        "Önce takipçi sayısını izlenen başına hesapla",
+        "Kullanıcının izleyen listesinde de geçmesini iste",
+        "Tekil izleyenleri say"
+      ],
+      "complexity": "O(n)",
+      "code": [
+        {
+          "kod": "SELECT izlenen AS kullanici,\n       COUNT(DISTINCT izleyen) AS takipci\nFROM takip",
+          "md": "**Takipçi:** izlenen başına farklı izleyen sayısı."
+        },
+        {
+          "kod": "WHERE izlenen IN (SELECT izleyen FROM takip)",
+          "md": "**İzleyen de:** kullanıcının kimliği izleyen sütununda geçiyorsa o da birini izliyordur."
+        },
+        {
+          "kod": "GROUP BY izlenen\nORDER BY izlenen",
+          "md": "**Gruplama:** kullanıcı başına tek satır kalır."
+        }
+      ]
+    },
+    {
+      "key": "e6-katilim-yuzdesi",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal'in kullanici(id) ve kayit(yarisma_id, kullanici_id) tabloları var; bir kullanıcı aynı yarışmaya birden çok kez kayıt gönderebiliyor. Her yarışma için, tüm kullanıcıların yüzde kaçının katıldığını iki ondalıkla, yüzdesi azalan, eşitlikte yarışma kimliği artan sırada istiyor. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "tüm kullanıcıların yüzde kaçının",
+        "birden çok kez"
+      ],
+      "choices": [
+        "Yarışma başına COUNT(DISTINCT kullanici_id) değerini kullanici satır sayısına 100.0 ile çarparak böl ve ROUND ile yuvarla",
+        "Yarışma başına COUNT(*) değerini kayit tablosunun toplam satır sayısına 100.0 ile çarparak böl ve sonucu iki ondalığa yuvarla",
+        "Yarışma başına katılımcı sayısını kullanici satır sayısına tamsayı olarak böl ve 100 ile çarp",
+        "kayit ile kullanici'yi INNER JOIN yap ve yarışma başına AVG(kullanici.id) hesapla"
+      ],
+      "why": [
+        "Payda tüm kayıtlar olur, kullanıcı sayısı değil; tekrarlayan kayıtlar da fazladan sayılır",
+        "Tamsayı bölme küçük oranları 0'a indirir, yüzde hep 0 çıkar",
+        "Kimliklerin ortalaması katılım yüzdesiyle ilgisizdir"
+      ],
+      "steps": [
+        "Katılan farklı kullanıcıları say",
+        "Toplam kullanıcı sayısına ondalıklı böl",
+        "Yüzdeyi azalan sırala"
+      ],
+      "complexity": "O(n)",
+      "code": [
+        {
+          "kod": "SELECT yarisma_id,\n       ROUND(100.0 * COUNT(DISTINCT kullanici_id) / (SELECT COUNT(*) FROM kullanici), 2) AS yuzde",
+          "md": "**Yüzde:** farklı katılımcı sayısı toplam kullanıcıya bölünür; 100.0 ondalıklı bölmeyi sağlar."
+        },
+        {
+          "kod": "FROM kayit\nGROUP BY yarisma_id",
+          "md": "**Gruplama:** yarışma başına tek satır oluşur."
+        },
+        {
+          "kod": "ORDER BY yuzde DESC, yarisma_id",
+          "md": "**Sıra:** yüksek katılım önde, eşitlikte kimlik karar verir."
+        }
+      ]
+    },
+    {
+      "key": "e6-en-yuksek-puanli-ders",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan'ın kayit(ogrenci, ders, puan) tablosunda her öğrencinin en yüksek puan aldığı dersi istiyor; öğrencinin en yüksek puanı birden çok dersten geliyorsa kod numarası en küçük olan ders seçilecek. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "en yüksek puan aldığı dersi",
+        "kod numarası en küçük"
+      ],
+      "choices": [
+        "ROW_NUMBER() OVER (PARTITION BY ogrenci ORDER BY puan DESC, ders ASC) ile sırala ve sırası 1 olanı al",
+        "ogrenci'ye göre grupla, MAX(puan) ve MIN(ders) değerlerini yan yana seç",
+        "RANK() OVER (PARTITION BY ogrenci ORDER BY puan DESC) ile sırala ve sırası 1 olan tüm satırları al, eşitlikleri bozma",
+        "puan'a göre azalan, ders'e göre artan sırala ve LIMIT 1 ile ilk satırı al, tüm öğrenciler için"
+      ],
+      "why": [
+        "En küçük ders kodu en yüksek puanlı ders olmayabilir, iki değer ayrı satırlardan gelir",
+        "Eşit puanlı derslerin hepsi sıra 1 alır, birden çok ders döner",
+        "Tüm tablodan tek satır döner, öğrenci başına satır oluşmaz"
+      ],
+      "steps": [
+        "Öğrenci başına puanı azalan, dersi artan sırala",
+        "Satırlara sıra numarası ver",
+        "Sıra numarası 1 olanları al"
+      ],
+      "complexity": "O(n log n)",
+      "hint": "ROW_NUMBER eşitlikleri bozar, RANK korur.",
+      "code": [
+        {
+          "kod": "WITH s AS (\n    SELECT ogrenci, ders, puan,\n           ROW_NUMBER() OVER (PARTITION BY ogrenci ORDER BY puan DESC, ders ASC) AS sira\n    FROM kayit\n)",
+          "md": "**Sıralama:** eşit puanda küçük ders kodu önce gelir; ROW_NUMBER eşitlikleri de birbirinden ayırır."
+        },
+        {
+          "kod": "SELECT ogrenci, ders, puan\nFROM s\nWHERE sira = 1",
+          "md": "**Seçim:** öğrenci başına tek satır kalır."
+        },
+        {
+          "kod": "ORDER BY ogrenci",
+          "md": "**Sıra:** çıktıyı belirli yapar."
+        }
+      ]
+    },
+    {
+      "key": "e6-onay-orani",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan'ın kayit(kullanici) ve onay(kullanici, sonuc) tabloları var; sonuc 'onay' ya da 'red' olabiliyor, hiç talebi olmayan kullanıcı onay tablosunda yer almıyor. Her kayıtlı kullanıcının onay oranını iki ondalıkla, talebi olmayana 0 vererek istiyor. Hangi yapı doğrudur?",
+      "vurgu": [
+        "onay oranını",
+        "talebi olmayana 0"
+      ],
+      "choices": [
+        "kayit'ı onay ile LEFT JOIN yap, kullanıcıya göre grupla ve ROUND(AVG(CASE WHEN sonuc = 'onay' THEN 1.0 ELSE 0 END), 2) al",
+        "kayit'ı onay ile INNER JOIN yap, kullanıcıya göre grupla ve onay oranını ortalamayla hesapla, talebi olmayanları sonuçtan çıkar",
+        "kayit'ı onay ile LEFT JOIN yap, COUNT(sonuc = 'onay') / COUNT(*) değerini kullanıcı başına yaz",
+        "kayit'ı onay ile LEFT JOIN yap, WHERE sonuc = 'onay' ile süz ve kullanıcı başına say"
+      ],
+      "why": [
+        "Talebi olmayan kullanıcılar birleşimden düşer, 0 olarak görünmez",
+        "COUNT mantıksal sonucu da dolu değer sayar ve bölme tamsayı kalır, oran bozulur",
+        "Süzgeç reddedilenleri ve talebi olmayanları atar, oran hesaplanamaz"
+      ],
+      "steps": [
+        "Tüm kayıtlı kullanıcıları LEFT JOIN ile koru",
+        "Onayı 1.0, diğerini 0 yap",
+        "Ortalamayı ROUND ile yuvarla"
+      ],
+      "complexity": "O(n + m)",
+      "code": [
+        {
+          "kod": "SELECT k.kullanici,\n       ROUND(AVG(CASE WHEN o.sonuc = 'onay' THEN 1.0 ELSE 0 END), 2) AS oran",
+          "md": "**Oran:** onaylıya 1, diğerine 0 vermek ortalamayı doğrudan oran yapar; talebi olmayanın tek satırı 0 verir."
+        },
+        {
+          "kod": "FROM kayit k\nLEFT JOIN onay o ON o.kullanici = k.kullanici",
+          "md": "**Korumalı birleşim:** talebi olmayan kullanıcı NULL sonuçla kalır."
+        },
+        {
+          "kod": "GROUP BY k.kullanici\nORDER BY k.kullanici",
+          "md": "**Gruplama:** kullanıcı başına tek oran çıkar."
+        }
+      ]
+    },
+    {
+      "key": "e6-karsilikli-arama",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes'in arama(arayan, aranan, sure) tablosunda her satır bir görüşme. A kişisinin B'yi aradığı ve B'nin A'yı aradığı görüşmeler aynı iki kişi arasında sayılacak. Her kişi çifti için görüşme sayısını ve toplam süreyi istiyor. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "aynı iki kişi arasında",
+        "kişi çifti için"
+      ],
+      "choices": [
+        "Her satırda iki kimliğin küçüğünü ve büyüğünü al, bu çift üzerinden grupla; COUNT(*) ve SUM(sure) hesapla",
+        "arayan ve aranan'a göre grupla, böylece (1, 2) ve (2, 1) ayrı satır olarak kalır",
+        "arayan'a göre grupla ve aranan'ı MAX ile seçip her arayan için tek çift üret, sayıyı COUNT ile ve süreyi SUM ile al",
+        "DISTINCT arayan, aranan ile çiftleri tekilleştir ve görüşmeleri çift başına say"
+      ],
+      "why": [
+        "Yön farkı korunur, aynı iki kişi arasındaki görüşmeler ikiye bölünür",
+        "Arayan başına tek çift kalır, aynı kişinin birden çok muhatabı kaybolur",
+        "Tekilleştirme görüşme sayısını ve süreyi siler, toplamlar hesaplanamaz"
+      ],
+      "steps": [
+        "Çifti yönsüz hale getir",
+        "Küçük ve büyük kimliğe göre grupla",
+        "Sayı ve süre toplamını hesapla"
+      ],
+      "complexity": "O(n)",
+      "code": [
+        {
+          "kod": "SELECT MIN(arayan, aranan) AS kisi1,\n       MAX(arayan, aranan) AS kisi2,",
+          "md": "**Yönsüz çift:** iki argümanlı MIN ve MAX çifti hep küçük-büyük sırasına koyar (başka motorlarda LEAST ve GREATEST)."
+        },
+        {
+          "kod": "       COUNT(*) AS gorusme,\n       SUM(sure) AS toplam_sure\nFROM arama",
+          "md": "**Ölçüler:** görüşme sayısı ve toplam süre."
+        },
+        {
+          "kod": "GROUP BY MIN(arayan, aranan), MAX(arayan, aranan)\nORDER BY kisi1, kisi2",
+          "md": "**Gruplama:** (1, 2) ve (2, 1) aynı gruba düşer."
+        }
+      ],
+      "devam": "e6-farkli-muhatap"
+    },
+    {
+      "key": "e6-farkli-muhatap",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Önceki soruda arama(arayan, aranan, sure) tablosunda aranan çiftleri yönsüz hale getirdik. Ali Kemal şimdi her kişinin, arayan ya da aranan olarak, kaç farklı kişiyle görüştüğünü kimlik sırasıyla istiyor. Sorguyu nasıl kurarsın?",
+      "vurgu": [
+        "her kişinin",
+        "kaç farklı kişiyle"
+      ],
+      "beklenen": "Her görüşmeyi iki yönlü açmak için (arayan, aranan) ve (aranan, arayan) sorgularını UNION ile birleştir; UNION tekrarlayan çiftleri de tekilleştirir. Sonra kişiye göre COUNT(*) ile farklı muhatap sayısını bul.",
+      "steps": [
+        "Görüşmeyi iki yönlü aç",
+        "UNION ile tekrar eden çiftleri ele",
+        "Kişiye göre grupla",
+        "COUNT(*) ile muhatapları say"
+      ],
+      "complexity": "O(n)",
+      "code": [
+        {
+          "kod": "SELECT kisi, COUNT(*) AS muhatap\nFROM (",
+          "md": "**Sayım:** dış sorgu kişi başına muhatap sayısını çıkarır."
+        },
+        {
+          "kod": "    SELECT arayan AS kisi, aranan AS diger FROM arama\n    UNION\n    SELECT aranan, arayan FROM arama\n)",
+          "md": "**İki yön:** her görüşme iki satıra açılır; UNION aynı kişi çiftini bir kez tutar."
+        },
+        {
+          "kod": "GROUP BY kisi\nORDER BY kisi",
+          "md": "**Gruplama:** kişi başına tek satır oluşur."
+        }
+      ]
+    },
+    {
+      "key": "e6-gruplu-satilanlar",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Mustafa Enes'in satis(gun, urun) tablosunda aynı gün aynı ürün birden çok satırda geçebiliyor. Her gün için satılan farklı ürün sayısını ve ürünlerin alfabetik, virgülle ayrılmış listesini gün sırasıyla nasıl çıkarırsın?",
+      "vurgu": [
+        "farklı ürün sayısını",
+        "alfabetik"
+      ],
+      "beklenen": "Önce DISTINCT gun, urun çiftlerini gün ve ürüne göre sıralı bir alt sorguda al, böylece tekrarlar atılır. Dış sorguda güne göre grupla, COUNT(*) ile sayıyı ve GROUP_CONCAT(urun, ',') ile listeyi çıkar. Bazı motorlar GROUP_CONCAT içinde ORDER BY destekler; SQLite'ta sıra alt sorgudan gelir.",
+      "steps": [
+        "Tekrarları DISTINCT ile ele",
+        "Gün ve ürüne göre sırala",
+        "Güne göre grupla",
+        "COUNT ile sayı, GROUP_CONCAT ile listeyi al"
+      ],
+      "complexity": "O(n log n)",
+      "code": [
+        {
+          "kod": "SELECT gun, COUNT(*) AS sayi, GROUP_CONCAT(urun, ',') AS urunler",
+          "md": "**Ölçüler:** farklı ürün sayısı ve birleştirilmiş liste."
+        },
+        {
+          "kod": "FROM (SELECT DISTINCT gun, urun FROM satis ORDER BY gun, urun)",
+          "md": "**Alt sorgu:** tekrarlar atılır ve ürünler sıraya girer; birleştirme bu sırayla yapılır."
+        },
+        {
+          "kod": "GROUP BY gun\nORDER BY gun",
+          "md": "**Gruplama:** gün başına tek satır oluşur."
+        }
+      ]
+    },
+    {
+      "key": "e6-subat-buyuk-satis",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan'ın urun(id, ad) ve siparis(urun_id, gun, adet) tabloları var; gun YYYY-AA-GG biçiminde metin. Şubat 2026'da toplam en az 100 adet satılan ürünlerin adını ve toplam adedini istiyor. Hangi yapı doğrudur?",
+      "vurgu": [
+        "Şubat 2026'da",
+        "toplam en az 100 adet"
+      ],
+      "choices": [
+        "Günü Şubat aralığıyla WHERE'de süz, ürüne göre grupla ve HAVING SUM(adet) >= 100 koy",
+        "WHERE içinde SUM(adet) >= 100 ve gün aralığını birlikte yaz, gruplamadan sonra süz",
+        "Tek tek siparişlerde adet >= 100 olan satırları Şubat içinde süz ve ürün adını yaz, toplamları hesaplama",
+        "gun LIKE '%02%' koşuluyla grupla ve HAVING SUM(adet) >= 100 uygula"
+      ],
+      "why": [
+        "Toplama fonksiyonu WHERE içinde kullanılamaz, sorgu hata verir",
+        "Parça parça gelen siparişlerin toplamı eşiği aşsa bile tek satırlar yetmez",
+        "Desen 2026-12-02 gibi başka ayların günlerini de yakalar"
+      ],
+      "steps": [
+        "Tarihi önce süz",
+        "Ürüne göre grupla ve topla",
+        "Toplam koşulunu HAVING'e koy"
+      ],
+      "complexity": "O(n)",
+      "code": [
+        {
+          "kod": "SELECT u.ad, SUM(s.adet) AS toplam\nFROM siparis s\nJOIN urun u ON u.id = s.urun_id",
+          "md": "**Birleşim:** siparişler ürün adıyla eşleşir."
+        },
+        {
+          "kod": "WHERE s.gun >= '2026-02-01' AND s.gun < '2026-03-01'",
+          "md": "**Şubat:** satır süzgeci gruplamadan önce çalışır, yarı açık aralık ay uzunluğundan bağımsızdır."
+        },
+        {
+          "kod": "GROUP BY u.id, u.ad\nHAVING SUM(s.adet) >= 100\nORDER BY u.ad",
+          "md": "**Eşik:** toplam, gruplamadan sonra bilindiği için HAVING'de denetlenir."
+        }
+      ]
+    },
+    {
+      "key": "e6-tiklama-orani",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Sabit'in reklam_olay(reklam_id, olay) tablosunda olay 'goruntu', 'tikla' ya da 'yoksay' olabiliyor. Her reklamın tıklama oranını yüzde olarak, tıklama / (tıklama + görüntü) * 100 formülüyle ve iki ondalıkla istiyor; yalnızca 'yoksay' olayı olan reklamda oran 0 olacak, sıra oran azalan, eşitlikte reklam kimliği artan. Sorguyu nasıl kurarsın?",
+      "vurgu": [
+        "tıklama oranını",
+        "oran 0 olacak"
+      ],
+      "beklenen": "Reklama göre grupla, SUM(CASE WHEN olay = 'tikla' ...) ile tıklamaları, SUM(CASE WHEN olay IN ('tikla','goruntu') ...) ile paydayı bul. Bölmeyi 100.0 ile çarparak ondalıklı yap, payda 0 ise NULLIF NULL üretir ve COALESCE ile oran 0'a çevrilir; sonuç ROUND ile iki ondalığa iner.",
+      "steps": [
+        "Reklama göre grupla",
+        "Tıklama ve tıklama artı görüntü toplamını şartlı topla",
+        "100.0 ile çarpıp NULLIF'li paya böl",
+        "COALESCE ve ROUND uygula, sırala"
+      ],
+      "complexity": "O(n)",
+      "code": [
+        {
+          "kod": "SELECT reklam_id,\n       COALESCE(ROUND(100.0 * SUM(CASE WHEN olay = 'tikla' THEN 1 ELSE 0 END)",
+          "md": "**Pay:** tıklamalar şartlı toplamla sayılır; 100.0 ondalıklı bölmeyi sağlar."
+        },
+        {
+          "kod": "           / NULLIF(SUM(CASE WHEN olay IN ('tikla', 'goruntu') THEN 1 ELSE 0 END), 0), 2), 0) AS oran",
+          "md": "**Payda:** yalnızca tıklama ve görüntü sayılır; sıfırsa NULLIF NULL üretir, COALESCE oranı 0 yapar."
+        },
+        {
+          "kod": "FROM reklam_olay\nGROUP BY reklam_id\nORDER BY oran DESC, reklam_id",
+          "md": "**Gruplama ve sıra:** reklam başına tek oran çıkar, yüksek oran önde."
+        }
+      ]
+    },
+    {
+      "key": "e6-makine-ortalama-sure",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa'nın etkinlik(makine_id, islem_id, aktivite, zaman) tablosunda her makinenin her işlemi için bir 'basla' ve bir 'bitir' satırı var, zaman saniye cinsinden. Her makinenin bir işlemi tamamlamak için ortalama kaç saniye harcadığını üç ondalıkla istiyor. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "her işlemi için",
+        "ortalama kaç saniye"
+      ],
+      "choices": [
+        "Aynı makine ve işlem için basla ve bitir satırlarını kendisiyle birleştir, zaman farkının makine başına ortalamasını al",
+        "makine_id'ye göre grupla ve basla ile bitir ayrımı yapmadan tüm satırların AVG(zaman) değerini yaz",
+        "Eşleştirmeyi yalnızca makine_id üzerinden yap, bitir ile basla zamanlarının farkını ortala ve işlem kimliğini yok say, çaprazı sonradan süz",
+        "Yalnızca bitir satırlarının zamanını makine başına AVG ile ortala ve basla satırlarını yok say"
+      ],
+      "why": [
+        "Başlangıç ve bitiş zamanları karışır, süre kavramı oluşmaz",
+        "Her bitiş her başlangıçla eşleşir, farklı işlemler çaprazlanır",
+        "Bitiş zamanı süre değildir, işlemin ne zaman başladığı göz ardı edilir"
+      ],
+      "steps": [
+        "Aynı işlemin başlangıç ve bitişini eşle",
+        "Farkı hesapla",
+        "Makineye göre ortalamasını al"
+      ],
+      "complexity": "O(n)",
+      "code": [
+        {
+          "kod": "SELECT a.makine_id,\n       ROUND(AVG(b.zaman - a.zaman), 3) AS ort_sure",
+          "md": "**Süre:** bitiş zamanından başlangıç zamanı çıkarılır, makine başına ortalaması alınır."
+        },
+        {
+          "kod": "FROM etkinlik a\nJOIN etkinlik b\n  ON a.makine_id = b.makine_id AND a.islem_id = b.islem_id",
+          "md": "**Eşleşme:** makine ve işlem birlikte eşleşmeli; yalnızca makineyle bağlamak işlemleri çaprazlardı."
+        },
+        {
+          "kod": "WHERE a.aktivite = 'basla' AND b.aktivite = 'bitir'\nGROUP BY a.makine_id\nORDER BY a.makine_id",
+          "md": "**Yönler:** a başlangıcı, b bitişi temsil eder."
+        }
+      ]
+    },
+    {
+      "key": "e6-kirmizisiz-satisci",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal'in satisci(id, ad), sirket(id, ad) ve siparis(id, satisci_id, sirket_id) tabloları var. Adı 'KIRMIZI' olan şirketle hiç sipariş yapmamış satışçıların adını istiyor; başka şirketlerle sipariş yapmış olmaları fark etmez. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "'KIRMIZI' olan şirketle hiç",
+        "başka şirketlerle"
+      ],
+      "choices": [
+        "KIRMIZI ile sipariş yapan satışçıları siparis ve sirket birleşiminden bul, satisci'de bunları NOT IN ile dışla",
+        "siparis ile sirket'i birleştir, sirket adı KIRMIZI olmayan satırların satışçılarını DISTINCT al",
+        "satisci ile sirket'i CROSS JOIN yap ve sirket adı KIRMIZI olmayan satırları satışçı başına tekilleştir, ardından adlarını sırala",
+        "satisci'yi siparis ile LEFT JOIN yap ve hiç siparişi olmayan satışçıları listele"
+      ],
+      "why": [
+        "KIRMIZI ile de çalışmış ama başka şirketle de sipariş yapmış satışçı yine gelir",
+        "Her satışçı her şirketle eşleşir, KIRMIZI olmayan bir satır hep bulunur ve kimse elenmez",
+        "Hiç sipariş vermeyenleri bulur, yalnızca KIRMIZI ile çalışmayanları değil"
+      ],
+      "steps": [
+        "KIRMIZI ile çalışanları bul",
+        "Bu kümeyi satışçılardan çıkar",
+        "Kalanların adını yaz"
+      ],
+      "complexity": "O(n + m)",
+      "hint": "Satışçı başına bakış gerekiyorsa küme farkı düşün.",
+      "code": [
+        {
+          "kod": "SELECT ad\nFROM satisci",
+          "md": "**Adaylar:** tüm satışçılar sonuç adayıdır."
+        },
+        {
+          "kod": "WHERE id NOT IN (\n    SELECT o.satisci_id\n    FROM siparis o\n    JOIN sirket c ON c.id = o.sirket_id\n    WHERE c.ad = 'KIRMIZI'\n)",
+          "md": "**Dışlama:** KIRMIZI ile en az bir siparişi olanlar çıkarılır; kalanlar hiç çalışmamış olanlardır."
+        },
+        {
+          "kod": "ORDER BY ad",
+          "md": "**Sıra:** çıktıyı belirli yapar."
+        }
+      ]
+    },
+    {
+      "key": "e6-a-ve-b-ama-c-degil",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan'ın siparis(musteri, urun) tablosunda aynı müşteri aynı ürünü birden çok kez alabiliyor. A ürününü ve B ürününü almış ama C ürününü hiç almamış müşterileri istiyor. Hangi yapı doğrudur?",
+      "vurgu": [
+        "A ürününü ve B ürününü",
+        "C ürününü hiç"
+      ],
+      "choices": [
+        "musteri'ye göre grupla; HAVING ile A ve B satırı sayılarının sıfırdan büyük, C satırı sayısının sıfır olmasını denetle",
+        "WHERE urun IN ('A', 'B') ile süz, musteri'ye göre grupla ve HAVING COUNT(*) = 2 koşuluyla iki satırı olanları bırak",
+        "WHERE urun <> 'C' ile süz ve müşterilerden A ile B ürününü alanları tekilleştir, C alanları ayrıca elemeden bırak ve kimliğe göre sırala",
+        "musteri'ye göre grupla ve urun için HAVING COUNT(DISTINCT urun) = 2 koşulunu yaz, C'yi ayrıca denetleme"
+      ],
+      "why": [
+        "Tekrarlı alımlar sayıyı 2'den büyük yapar ve C süzgeçte hiç denetlenmez",
+        "C alan müşterinin diğer satırları süzgeci geçer, C satırı olması dışlamayı sağlamaz",
+        "Hangi iki ürünün alındığına bakmaz, C alan müşteri de iki ürünle eşleşebilir"
+      ],
+      "steps": [
+        "Müşteriyi gruplamadan önce satırları süzme",
+        "Her ürün için şartlı toplam hesapla",
+        "Koşulları HAVING'e yaz"
+      ],
+      "complexity": "O(n)",
+      "code": [
+        {
+          "kod": "SELECT musteri\nFROM siparis\nGROUP BY musteri",
+          "md": "**Gruplama:** karar müşterinin tüm satırlarına birlikte bakılarak verilir."
+        },
+        {
+          "kod": "HAVING SUM(CASE WHEN urun = 'A' THEN 1 ELSE 0 END) > 0\n   AND SUM(CASE WHEN urun = 'B' THEN 1 ELSE 0 END) > 0",
+          "md": "**A ve B:** tekrar eden alımlar önemsiz, en az bir satır yeter."
+        },
+        {
+          "kod": "   AND SUM(CASE WHEN urun = 'C' THEN 1 ELSE 0 END) = 0\nORDER BY musteri",
+          "md": "**C yok:** C satırı sayısı sıfır olmalı; süzgeç değil toplam kullanıldığı için müşterinin bütün satırları değerlendirilir."
+        }
+      ]
+    },
+    {
+      "key": "e6-sessiz-ogrenci",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Sabit'in ogrenci(id, ad) ve sinav(sinav_id, ogrenci_id, puan) tabloları var. Hiçbir sınavda ne en yüksek ne de en düşük puanı almamış ve en az bir sınava girmiş öğrencileri nasıl listelersin? Her sınavın en yüksek ve en düşük puanı o sınavın içinde ayrı hesaplanır.",
+      "vurgu": [
+        "ne en yüksek ne de en düşük",
+        "en az bir sınava girmiş"
+      ],
+      "beklenen": "Pencere fonksiyonlarıyla her sınav bölümünde MIN(puan) ve MAX(puan) değerlerini satırın yanına yaz. Puanı o sınavın en düşüğü ya da en yükseği olan öğrencilerin kimliklerini bir küme olarak çıkar. Sonuçta sınava girmiş (sinav kayıtlarında geçen) ama bu kümede olmayan öğrencileri ogrenci tablosundan al.",
+      "steps": [
+        "Sınav başına MIN ve MAX puanı pencereyle hesapla",
+        "Uç puan alan öğrencileri bul",
+        "Sınava girenlerden uç puan alanları çıkar",
+        "Öğrenci adlarını yaz"
+      ],
+      "complexity": "O(n log n)",
+      "code": [
+        {
+          "kod": "WITH s AS (\n    SELECT ogrenci_id, puan,\n           MIN(puan) OVER (PARTITION BY sinav_id) AS en_az,\n           MAX(puan) OVER (PARTITION BY sinav_id) AS en_cok\n    FROM sinav\n)",
+          "md": "**Uçlar:** her satırın yanında kendi sınavının en düşük ve en yüksek puanı görünür."
+        },
+        {
+          "kod": "SELECT o.id, o.ad\nFROM ogrenci o\nWHERE o.id IN (SELECT ogrenci_id FROM s)",
+          "md": "**Girenler:** hiç sınava girmeyenler baştan elenir."
+        },
+        {
+          "kod": "  AND o.id NOT IN (SELECT ogrenci_id FROM s WHERE puan = en_az OR puan = en_cok)\nORDER BY o.id",
+          "md": "**Sessizler:** herhangi bir sınavda uç puan almış öğrenciler dışarıda kalır."
+        }
+      ]
+    },
+    {
+      "key": "e6-artan-yillik-alis",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Mustafa'nın siparis(musteri, yil, tutar) tablosunda bir müşteri aynı yılda birden çok sipariş verebiliyor. Yıllık toplam harcaması her yıl bir öncekinden kesin olarak artan, kesintisiz ardışık yıllarda alışveriş yapmış ve en az iki yılı olan müşterileri nasıl listelersin?",
+      "vurgu": [
+        "her yıl bir öncekinden kesin olarak artan",
+        "kesintisiz ardışık yıllarda"
+      ],
+      "beklenen": "Önce müşteri ve yıl başına toplamı al. Müşteri bölümünde yıla göre LAG ile önceki yılı ve önceki toplamı getir. Müşteriye göre grupla; en az iki yılı olsun (COUNT(*) > 1) ve hiçbir satırda önceki toplam doluyken toplam önceki toplamdan küçük ya da eşit olmasın ya da yıl önceki yılın hemen ardından gelmesin (bozuk satır sayısı 0).",
+      "steps": [
+        "Müşteri ve yıl başına toplamı al",
+        "LAG ile önceki yılı ve toplamı getir",
+        "Bozuk geçişleri şartlı say",
+        "Bozuk sayısı 0 ve yıl sayısı 1'den çok olanları tut"
+      ],
+      "complexity": "O(n log n)",
+      "code": [
+        {
+          "kod": "WITH yillik AS (\n    SELECT musteri, yil, SUM(tutar) AS toplam\n    FROM siparis\n    GROUP BY musteri, yil\n),",
+          "md": "**Yıllık toplam:** aynı yıldaki siparişler tek satıra iner."
+        },
+        {
+          "kod": "fark AS (\n    SELECT musteri, yil, toplam,\n           LAG(toplam) OVER (PARTITION BY musteri ORDER BY yil) AS onceki,\n           LAG(yil) OVER (PARTITION BY musteri ORDER BY yil) AS onceki_yil\n    FROM yillik\n)",
+          "md": "**Önceki yıl:** her satırın yanına aynı müşterinin bir önceki yılı ve toplamı gelir."
+        },
+        {
+          "kod": "SELECT musteri\nFROM fark\nGROUP BY musteri\nHAVING COUNT(*) > 1\n   AND SUM(CASE WHEN onceki IS NOT NULL AND (toplam <= onceki OR yil <> onceki_yil + 1) THEN 1 ELSE 0 END) = 0\nORDER BY musteri",
+          "md": "**Bozuk geçiş yok:** düşüş, eşitlik ya da yıl atlaması bozuk sayılır; sayı 0 ise tüm geçişler geçerlidir."
+        }
+      ]
+    },
+    {
+      "key": "e6-sondan-ikinci-hareket",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Furkan'ın hareket(kullanici, islem, bas, bit) tablosunda her kullanıcının hareketleri başlangıç zamanına (bas) göre sıralanıyor. Her kullanıcının sondan ikinci hareketini istiyor; yalnızca tek hareketi olan kullanıcı için o tek hareket gelecek. Sorguyu nasıl kurarsın?",
+      "vurgu": [
+        "sondan ikinci hareketini",
+        "tek hareketi olan"
+      ],
+      "beklenen": "Hareketleri kullanıcı bölümünde bas'a göre azalan ROW_NUMBER ile numaralandır ve aynı bölümde COUNT(*) OVER ile hareket sayısını getir. Sıra numarası 2 olanları ya da hareket sayısı 1 olanları al; sondan ikinci azalan sıralamada 2. satırdır.",
+      "steps": [
+        "Kullanıcı bölümünde bas'a göre azalan numaralandır",
+        "Bölüm içinde hareket sayısını getir",
+        "Sırası 2 ya da sayısı 1 olanları süz",
+        "Kullanıcıya göre sırala"
+      ],
+      "complexity": "O(n log n)",
+      "code": [
+        {
+          "kod": "WITH s AS (\n    SELECT kullanici, islem, bas, bit,\n           ROW_NUMBER() OVER (PARTITION BY kullanici ORDER BY bas DESC) AS sira,\n           COUNT(*) OVER (PARTITION BY kullanici) AS adet\n    FROM hareket\n)",
+          "md": "**Numaralandırma:** en yeni hareket 1, sondan ikinci hareket 2 alır; adet kullanıcının toplam hareketini tutar."
+        },
+        {
+          "kod": "SELECT kullanici, islem, bas, bit\nFROM s\nWHERE sira = 2 OR adet = 1",
+          "md": "**Seçim:** ikinci sıradaki satır ya da tek hareketli kullanıcının tek satırı kalır."
+        },
+        {
+          "kod": "ORDER BY kullanici",
+          "md": "**Sıra:** çıktıyı belirli yapar."
+        }
+      ]
+    },
+    {
+      "key": "e6-puan-tablosu",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Mustafa Enes'in takim(id, ad) ve mac(ev_id, dep_id, ev_gol, dep_gol) tabloları var. Galibiyet 3, beraberlik 1, mağlubiyet 0 puan. Hiç maç yapmamış takımlar dahil her takımın toplam puanını, puan azalan, eşitlikte ad artan sırada nasıl çıkarırsın?",
+      "vurgu": [
+        "maç yapmamış takımlar dahil",
+        "toplam puanını"
+      ],
+      "beklenen": "Her maçı iki satıra aç: UNION ALL ile ev sahibinin ve deplasman takımının puanını ayrı ayrı CASE ile hesapla (3, 1 ya da 0). Sonra takim tablosunu bu puan satırlarına LEFT JOIN yap, takım başına SUM al ve COALESCE ile maç yapmayana 0 ver; son olarak puan azalan, ad artan sırala.",
+      "steps": [
+        "Maçı iki takımın satırına aç",
+        "Her satır için 3, 1 ya da 0 puan ver",
+        "Takımları LEFT JOIN ile koru",
+        "COALESCE ile SUM'ı al ve sırala"
+      ],
+      "complexity": "O(n + m log m)",
+      "code": [
+        {
+          "kod": "WITH p AS (\n    SELECT ev_id AS takim,\n           CASE WHEN ev_gol > dep_gol THEN 3 WHEN ev_gol = dep_gol THEN 1 ELSE 0 END AS puan\n    FROM mac\n    UNION ALL",
+          "md": "**Ev sahibi:** ev golü fazlaysa 3, eşitse 1, değilse 0 puan."
+        },
+        {
+          "kod": "    SELECT dep_id,\n           CASE WHEN dep_gol > ev_gol THEN 3 WHEN dep_gol = ev_gol THEN 1 ELSE 0 END\n    FROM mac\n)",
+          "md": "**Deplasman:** aynı kural deplasman takımı için uygulanır; UNION ALL iki satırı tekilleştirmeden ekler."
+        },
+        {
+          "kod": "SELECT t.id, t.ad, COALESCE(SUM(p.puan), 0) AS puan\nFROM takim t\nLEFT JOIN p ON p.takim = t.id\nGROUP BY t.id, t.ad\nORDER BY puan DESC, t.ad",
+          "md": "**Tüm takımlar:** LEFT JOIN maçsız takımı korur, COALESCE onun toplamını 0 yapar."
+        }
+      ]
+    },
+    {
+      "key": "e6-en-yogun-an",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal'in oturum(kullanici, bas, bit) tablosunda her satır bir oturumun açılış ve kapanış zamanı (tamsayı). Bir oturum bittiği anda biten sayılır ve aynı anda başlayan oturumdan önce kapanır. Aynı anda açık olan en çok oturum sayısını istiyor. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "anda açık olan",
+        "en çok oturum sayısını"
+      ],
+      "choices": [
+        "Oturumu +1 ve -1 olaylarına aç, zamana göre sırala (eşitlikte -1 önce), birikimli toplamın en büyüğünü al",
+        "bas değerine göre grupla ve aynı anda başlayan en büyük COUNT(*) değerini al",
+        "Her oturum için bit - bas süresini hesapla, süreleri SUM ile topla ve en uzun süreyi yaz",
+        "Oturumları kendisiyle çakışma koşuluyla birleştir ve çakışan çift sayısını en çok olan satırdan al, tepe anı ayrıca ara"
+      ],
+      "why": [
+        "Aynı anda başlayanları sayar, süren oturumları hesaba katmaz",
+        "Süre toplamı eşzamanlılığı ölçmez, ardışık oturumlar da uzun görünür",
+        "Çift sayısı aynı anda açık oturum sayısıyla örtüşmez, her çift farklı bir ana işaret edebilir ve sayı şişer"
+      ],
+      "steps": [
+        "Başlangıç ve bitişleri olaylara dönüştür",
+        "Eşit zamanda bitişi başlangıçtan önce işle",
+        "Birikimli toplamın tepe noktasını bul"
+      ],
+      "complexity": "O(n log n)",
+      "hint": "Çakışma ve eşzamanlılık sorularında olay süpürme düşün.",
+      "code": [
+        {
+          "kod": "WITH olay AS (\n    SELECT bas AS t, 1 AS d FROM oturum\n    UNION ALL\n    SELECT bit, -1 FROM oturum\n),",
+          "md": "**Olaylar:** her oturum bir açılış ve bir kapanış olayına bölünür."
+        },
+        {
+          "kod": "sayac AS (\n    SELECT SUM(d) OVER (ORDER BY t, d ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS acik\n    FROM olay\n)",
+          "md": "**Birikim:** zamana göre, eşitlikte -1 önce işlenir; böylece biten oturum başlayanla çakışmış sayılmaz."
+        },
+        {
+          "kod": "SELECT MAX(acik) AS en_cok\nFROM sayac",
+          "md": "**Tepe:** birikimli toplamın en büyük değeri aynı anda açık oturum sayısıdır."
+        }
+      ]
+    }
+  ]
+}

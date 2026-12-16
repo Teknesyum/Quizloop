@@ -196,6 +196,25 @@ describe('SessionMachine', () => {
     expect(row.retired_at).not.toBeNull()
   })
 
+  it('shows the answer in HiperTekrar and gives no score for it', async () => {
+    const m = await machine()
+    const s = await m.start('ornek')
+    const id = s.sessionId
+    const r = m.solve(id)
+    expect(r.correct).toBe(true)
+    expect(() => m.solve(id)).toThrow()
+    const g = await m.grade(id, 3, 300)
+    expect(g.retired).toBe(true)
+    expect(g.scoreDelta).toBe(0)
+    m.solve(id)
+    const g2 = await m.grade(id, 1, 300)
+    expect(g2.retired).toBe(false)
+    expect(m.pending(id).relearn).toBe(1)
+    const sum = await m.end(id)
+    expect(sum.correctFirstTry).toBe(0)
+    expect(sum.score).toBe(0)
+  })
+
   it('writes one review_log row per graded answer', async () => {
     const m = await machine()
     const s = await m.start('ornek')

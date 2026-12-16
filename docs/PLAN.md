@@ -855,3 +855,32 @@ Pakete girmeyenler: Oxford 3000/5000, EVP/EGP, COCA, EFLLex, UD GUM (telif ya da
 **Risk.** Seviye etiketi tek omurgadan gelir (CEFR-J + Octanove); CEFR-J Japon müfredatından
 türemiştir, Türk öğrenciye göre sapabilir. Algoritmik çeldirici iki doğrulu soru üretir; kör
 çözüm bunun için var. Tatoeba çevirilerinin kalitesi dengesiz.
+
+## 14. Günlük Soru Saatleri — Plan (2026-12-15)
+
+**Amaç.** "Günde X soru" hedefi olan kullanıcı, bildirim saatlerini kendi seçer (en çok 4). Her
+seçili saatte hedef bitmemişse bildirim gelir; bildirime dokununca hedefi açık ilk modülün oturumu
+açılır. Kalan soru, kalan saatlere bölünür: "Bu saat için 10 soru".
+
+**Dosyalar.**
+
+- `shared/ipc.ts`: `Settings.goalTimes: string[]` ("HH:MM"); `Reminder.moduleId`; `notify.onTap`.
+- `core/settings.ts`: varsayılan `["19:00"]`, zod doğrulaması, en çok 4 saat.
+- `renderer/src/remind.ts`: sabit 19 yerine saat listesi; pay hesabı saf fonksiyon, testli.
+- `renderer/src/screens/Goals.tsx`: bildirim panelinde saat ekle, değiştir, sil.
+- `android/shell.ts`: dokunma dinleyicisi `localNotificationActionPerformed`.
+- `renderer/src/App.tsx`: dokununca oturuma git; masaüstü ve web için `Notification.onclick`.
+- `locale/tr.json`, `locale/en.json`: yeni metinler.
+
+**Sınır.** Masaüstü ve web bildirimi uygulama açıkken gelir (mevcut davranış); Android planlanmış
+bildirim kullanır ve uygulama kapalıyken de gelir.
+
+## 15. HiperTekrar — Plan (2026-12-15)
+
+Hızlı tekrar modu. Soru çözümüyle birlikte açılır, kullanıcı yalnızca iki düğmeden birine basar.
+
+- Motor: `session.solve(id)` soruyu çözülmüş sayar ve doğru cevabı döner. Bu soruya puan ve "ilk seferde" sayısı yazılmaz.
+- Düğmeler: Anladım (3, emekli) ve Anlamadım (1, oturumda yeniden gelir). Kısmen bu modda yok; normal oturum değişmez.
+- Anladım ya da Anlamadım'a basınca puan ekranı atlanır, sıradaki soru çözümüyle açılır.
+- Giriş: Kütüphane kartında, bölüm ekranının başında ve her bölüm kartında "HiperTekrar" düğmesi. Rota `hyper: true` taşır.
+- Klavye: 1 Anlamadım, 3 ya da Boşluk Anladım.

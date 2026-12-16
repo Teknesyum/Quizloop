@@ -1,0 +1,292 @@
+[
+  {
+    "type": "text",
+    "md": "Bit maskesi, küçük bir kümeyi **tek bir tamsayıyla** temsil etmektir; ileri DP (dinamik programlama) ise durumu akıllıca seçerek **üstel ya da kübik** görünen problemleri yönetilebilir boyuta indirir. Bu bölüm üç ileri durum biçimini öğretir: **alt küme**, **aralık** ve **rakam**."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 1: Ne Zaman Aklına Gelmeli\n\nKısıtlar sana yöntemi fısıldar; önce `n`'in büyüklüğüne bak.\n\n- **n ≤ 20** civarı ve \"her eleman bir kez\", \"hepsini ziyaret et\", \"kişileri görevlere eşle\": durum **hangi elemanlar kullanıldı** kümesidir → bit maskesi DP.\n- **\"Tüm şehirleri bir kez gezip dön\"**: maskeye ek olarak **son konum** da durumdur.\n- **\"k eşit gruba böl\"**, \"takımlara ayır\" ve n küçük: alt küme DP'si.\n- **\"Aralığı birleştir / patlat / böl\"**, sonuç **hangi sırayla** yaptığına bağlı: aralık DP'si, `dp[i][j]`.\n- **\"1'den N'ye kadar kaç sayının rakamları şu koşulu sağlar\"** ve N 10¹⁸'e kadar: rakam DP'si.\n- n = 40 gibi bir sınır görürsen maske tek başına yetmez; **ortadan böl** (iki yarıyı ayrı say) düşün."
+  },
+  {
+    "type": "table",
+    "header": [
+      "Kısıt / ifade",
+      "Durum",
+      "Tipik boyut"
+    ],
+    "rows": [
+      [
+        "n ≤ 15-20, her eleman bir kez",
+        "dp[mask]",
+        "2ⁿ"
+      ],
+      [
+        "Hepsini gez, nerede bittiği önemli",
+        "dp[mask][son]",
+        "2ⁿ · n"
+      ],
+      [
+        "Bir kümenin alt kümelerini dene",
+        "Alt maske döngüsü",
+        "3ⁿ toplam"
+      ],
+      [
+        "n ≤ 500, sıra/bölme önemli",
+        "dp[i][j] aralığı",
+        "n²"
+      ],
+      [
+        "N ≤ 10¹⁸, rakam koşulu",
+        "(konum, sınırda mı, ek bilgi)",
+        "basamak · durum"
+      ]
+    ],
+    "caption": "Kısıt ve durum seçimi"
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 2: Temel Fikir\n\nAli Kemal'in odasında n tane ışık anahtarı var; her anahtarın açık ya da kapalı olduğu tek bir **sayıyla** yazılabilir. Sağdan i'nci bit 1 ise i'nci anahtar açıktır.\n\n- `0b1011` → 0, 1 ve 3 numaralı elemanlar kümede. n eleman için **2ⁿ** farklı küme vardır; 0'dan `2ⁿ - 1`'e kadar her sayı bir kümedir.\n- Bir elemanı eklemek sayıyı **büyütür**; bu yüzden maskeleri artan sırayla gezmek, her kümeyi kendi alt kümelerinden **sonra** işlemek demektir. DP sırası bedavaya gelir.\n- Aralık DP'sinde durum \"i'den j'ye kadar olan parça\"dır; büyük aralık, içindeki **küçük aralıklardan** kurulur, o yüzden uzunluğa göre gezilir.\n- Rakam DP'sinde sayıyı soldan sağa **basamak basamak** kurarsın; \"şimdiye kadar N'nin önekine eşit miyim\" bilgisi bir sonraki basamağın üst sınırını belirler.\n\nTemel bit işlemleri:\n\n```python\nmask = 0b1011\ni = 2\nvar_mi = mask >> i & 1\nekli = mask | 1 << i\ncikmis = mask & ~(1 << 1)\ncevrik = mask ^ 1 << 0\nen_dusuk = mask & -mask\nadet = bin(mask).count(\"1\")\ntumu = (1 << 4) - 1\n```"
+  },
+  {
+    "type": "table",
+    "header": [
+      "İşlem",
+      "İfade",
+      "0b1011 için sonuç"
+    ],
+    "rows": [
+      [
+        "i'nci bit var mı",
+        "mask >> i & 1",
+        "i=2 → 0"
+      ],
+      [
+        "i'nci biti ekle",
+        "mask | 1 << i",
+        "i=2 → 0b1111"
+      ],
+      [
+        "i'nci biti çıkar",
+        "mask & ~(1 << i)",
+        "i=1 → 0b1001"
+      ],
+      [
+        "i'nci biti çevir",
+        "mask ^ 1 << i",
+        "i=0 → 0b1010"
+      ],
+      [
+        "En düşük 1 bit",
+        "mask & -mask",
+        "1"
+      ],
+      [
+        "Eleman sayısı",
+        "bin(mask).count(\"1\")",
+        "3"
+      ],
+      [
+        "n elemanın hepsi",
+        "(1 << n) - 1",
+        "n=4 → 15"
+      ]
+    ],
+    "caption": "Bit maskesi işlemleri"
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 3: Adım Adım İz\n\nÜç kişi (0, 1, 2) üç göreve (0, 1, 2) atanacak; `c[kişi][görev]` maliyeti `[[9,2,7],[6,4,3],[5,8,1]]`. `dp[mask]`: maskedeki görevler **ilk popcount(mask) kişiye** dağıtıldığında en küçük maliyet. Maske bitleri sağdan sola görev 0, 1, 2."
+  },
+  {
+    "type": "table",
+    "header": [
+      "Adım",
+      "Maske (kişi)",
+      "Geçiş",
+      "Karar"
+    ],
+    "rows": [
+      [
+        "1",
+        "000 (kişi 0)",
+        "→ 001: 9, → 010: 2, → 100: 7",
+        "Üç durum ilk kez dolar"
+      ],
+      [
+        "2",
+        "001 (kişi 1)",
+        "→ 011: 9+4=13, → 101: 9+3=12",
+        "İkisi de ilk değer"
+      ],
+      [
+        "3",
+        "010 (kişi 1)",
+        "→ 011: 2+6=8, → 110: 2+3=5",
+        "011 için 8 < 13, güncellendi"
+      ],
+      [
+        "4",
+        "011 (kişi 2)",
+        "→ 111: 8+1=9",
+        "111 ilk değerini aldı"
+      ],
+      [
+        "5",
+        "100 (kişi 1)",
+        "→ 101: 7+6=13, → 110: 7+4=11",
+        "12 ve 5 daha iyi; reddedildi"
+      ],
+      [
+        "6",
+        "101 (kişi 2)",
+        "→ 111: 12+8=20",
+        "9 daha iyi; reddedildi"
+      ],
+      [
+        "7",
+        "110 (kişi 2)",
+        "→ 111: 5+5=10",
+        "9 daha iyi; reddedildi"
+      ],
+      [
+        "8",
+        "111",
+        "-",
+        "Cevap dp[111] = 9 (0→1, 1→0, 2→2)"
+      ]
+    ],
+    "caption": "Atama problemi, maskeler artan sırada"
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 4: Şablon Kod\n\nAtama problemi bit maskesi DP'sinin en sade biçimidir: **sıradaki kişi, maskedeki eleman sayısından** bulunur, ayrıca saklanmaz.\n\n```python\ndef atama(c):\n    n = len(c)\n    dp = [float(\"inf\")] * (1 << n)\n    dp[0] = 0\n    for mask in range(1 << n):\n        i = bin(mask).count(\"1\")\n        if i == n:\n            continue\n        for j in range(n):\n            if not mask >> j & 1:\n                yeni = mask | 1 << j\n                dp[yeni] = min(dp[yeni], dp[mask] + c[i][j])\n    return dp[(1 << n) - 1]\n```\n\n- `dp = [inf] * (1 << n)` → her alt küme için bir hücre; `dp[0] = 0` hiç kimse atanmamış başlangıç.\n- `for mask in range(1 << n)` → artan sıra, her maskeye ulaşan bütün geçişler önceden yapılmış olur.\n- `i = bin(mask).count(\"1\")` → maskede kaç görev doluysa sıradaki kişi odur.\n- `if not mask >> j & 1` → j'inci görev henüz boşsa dene.\n- `yeni = mask | 1 << j` → j'yi kümeye ekle; `min` ile en iyi değeri koru.\n- `dp[(1 << n) - 1]` → bütün görevler dağıtılmış durum, cevap."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 5: Alt Küme Üzerinde DP\n\nMaskenin yanına ek bilgi koymak ya da maskenin alt kümelerini gezmek gereken varyantlar.\n\n**Gezgin turu: dp[mask][son]**\n\n- Sinyal: \"her şehri bir kez gez\", \"başladığın yere dön\", \"en kısa toplam yol\".\n- Fark: gelecek maliyet **nerede durduğuna** bağlı, o yüzden durum `(ziyaret edilenler, son şehir)`.\n\n```python\ndef tur(d):\n    n = len(d)\n    INF = float(\"inf\")\n    dp = [[INF] * n for _ in range(1 << n)]\n    dp[1][0] = 0\n    for mask in range(1 << n):\n        for u in range(n):\n            if dp[mask][u] == INF:\n                continue\n            for v in range(n):\n                if not mask >> v & 1:\n                    yeni = mask | 1 << v\n                    dp[yeni][v] = min(dp[yeni][v], dp[mask][u] + d[u][v])\n    tam = (1 << n) - 1\n    return min(dp[tam][u] + d[u][0] for u in range(n))\n```\n\n- `dp[1][0] = 0` → yalnızca 0 ziyaret edilmiş, 0'da duruluyor.\n- Dönüş gerekmiyorsa son satırda `+ d[u][0]` kısmını kaldır, başlangıç serbestse her `dp[1 << i][i] = 0` yap.\n\n**Alt maskeleri gezmek**\n\n- Sinyal: \"kümeyi iki gruba ayır\", \"her grup için önceden hesaplanmış değer\".\n- Fark: `alt = (alt - 1) & mask` yalnızca maskenin **içindeki** alt kümeleri büyükten küçüğe verir. Bütün maskeler üzerinde toplam maliyet **3ⁿ**'dir.\n\n```python\ndef alt_maskeler(mask):\n    sonuc = []\n    alt = mask\n    while alt:\n        sonuc.append(alt)\n        alt = (alt - 1) & mask\n    sonuc.append(0)\n    return sonuc\n```\n\n**Eşit gruplara bölme**\n\n- Sinyal: \"sayıları k gruba toplamları eşit olacak şekilde böl\", n ≤ 16.\n- Fark: `dp[mask]`, maskedeki sayılar kullanıldığında **açık olan grubun** dolu kısmıdır; grup hedefe ulaşınca mod alınarak sıfırlanır.\n\n```python\ndef k_esit(sayilar, k):\n    toplam, n = sum(sayilar), len(sayilar)\n    if toplam % k:\n        return False\n    hedef = toplam // k\n    dp = [-1] * (1 << n)\n    dp[0] = 0\n    for mask in range(1 << n):\n        if dp[mask] < 0:\n            continue\n        for i in range(n):\n            if not mask >> i & 1 and dp[mask] + sayilar[i] <= hedef:\n                dp[mask | 1 << i] = (dp[mask] + sayilar[i]) % hedef\n    return dp[-1] == 0\n```"
+  },
+  {
+    "type": "text",
+    "md": "**Maske kalıplarının üç ince noktası:**\n\n- **Eşleştirme:** n kişi ikişer ikişer eşleşecekse her adımda **boş olan en küçük numaralı kişiyi** seç ve onu boş bir `j` ile eşle. Aynı eşleşme farklı sırayla üretilmez, iş 2ⁿ·n olur.\n\n```python\ndef eslestir(c):\n    n = len(c)\n    dp = [float(\"inf\")] * (1 << n)\n    dp[0] = 0\n    for mask in range(1 << n):\n        if dp[mask] == float(\"inf\"):\n            continue\n        i = 0\n        while i < n and mask >> i & 1:\n            i += 1\n        if i == n:\n            continue\n        for j in range(i + 1, n):\n            if not mask >> j & 1:\n                yeni = mask | 1 << i | 1 << j\n                dp[yeni] = min(dp[yeni], dp[mask] + c[i][j])\n    return dp[-1]\n```\n\n- **Sayma ve tekrarlı değerler:** aynı değerli elemanların sıralamaları ayrı sayılmasın istenirse diziyi **sırala** ve bir elemanı yalnızca solundaki eşit kopyası kullanıldıysa seç. Tur sayısında başlangıcı sabitle, yön tekrarını ikiye bölerek gider.\n- **\"Var mı\" sorusu:** sayı yerine her `(maske)` için **ulaşılabilir son düğümleri** ayrı bir maskede tut: `son[maske]` bit kümesidir, `v` eklenirken `son[maske] & komsu[v] != 0` yeterli olur. Bu, Hamilton yolunda `n·2ⁿ` yerine `2ⁿ` hücre kullanır.\n- **Dönüş yok / başlangıç serbest:** tohumu her `dp[1 << i][i] = 0` yap, sonda dönüş mesafesini ekleme.\n- **Yol da isteniyorsa:** her durum için bir `onceki` tablosu tut, tam maskeden geriye bitleri çıkararak izle, sonda listeyi ters çevir."
+  },
+  {
+    "type": "text",
+    "md": "**Maske ile durum uzayında arama ve boyut tahmini:**\n\n- **Her düğümü gezen en kısa yürüyüş** (düğümler tekrar edebilir, kenarlar eşit ağırlıklı): durum `(oda, ziyaret maskesi)` olur, tüm odalar **aynı anda 0 uzaklıkla** kuyruğa konur, tam maskeye ilk ulaşan uzaklık cevaptır. Durum sayısı `n · 2ⁿ`, kenar ağırlıkları eşit olduğu için BFS (genişlik öncelikli arama) yeter. Ziyaret kaydına maskeyi katmazsan, aynı odaya farklı ziyaret geçmişiyle gelen yollar yanlışlıkla elenir.\n- **Zorunlu duraklı en kısa yol:** büyük ağda önce her zorunlu durak için en kısa yolları (BFS ya da Dijkstra) çıkar, sonra yalnızca **duraklar üzerinde** `dp[maske][son]` kur. Ara kavşaklar bu tabloya girmez.\n- **Boyut tahmini:** hücre sayısı `2ⁿ · n`, bellek `hücre · bayt`, geçiş `hücre · n`. Örneğin `n = 22` için 22·4 milyon hücre (~370 MB, 4 bayt) ve ~2·10⁹ geçiş: Python'da imkânsız. Çare `n`'i bölmek, türü küçültmek ya da yalnız önceki katmanı tutmaktır.\n- **Alt maske döngüsü hatası:** `while alt >= 0` hiç bitmez, çünkü `alt = 0` iken `(0 - 1) & maske = maske` olur. Doğrusu `while alt > 0`; boş kümeyi döngüden sonra ayrıca işle. Doğrulama: yapılan işlem sayısı `2^(bit sayısı)` olmalı."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 6: Aralık DP ve Rakam DP\n\nDurum küme değil de **bir parça** ya da **bir basamak konumu** olduğunda bu iki kalıp devreye girer.\n\n**Aralık DP: dp[i][j]**\n\n- Sinyal: dizi parçalara bölünüyor ya da birleştiriliyor; maliyet hangi sırayla yaptığına bağlı (matris çarpım sırası, balon patlatma, taş birleştirme, palindrom bölme).\n- Fark: `dp[i][j]` için **son** işlemin yapıldığı `k` noktasını dene; sol ve sağ parçalar daha kısa olduğu için önceden hesaplanmıştır. Dış döngü **uzunluk**tur.\n\n```python\ndef zincir(a):\n    n = len(a)\n    dp = [[0] * n for _ in range(n)]\n    for uzunluk in range(2, n):\n        for i in range(n - uzunluk):\n            j = i + uzunluk\n            dp[i][j] = min(dp[i][k] + dp[k][j] + a[i] * a[k] * a[j] for k in range(i + 1, j))\n    return dp[0][n - 1]\n```\n\n- `a` matris boyutlarıdır: i'nci matris `a[i] × a[i+1]`. `dp[i][j]`, `a[i]..a[j]` arasındaki matrisleri çarpmanın en küçük maliyeti.\n- Balon patlatmada aynı kalıp `max` ile çalışır; `k` o aralıkta **en son** patlayan balondur.\n\n**Rakam DP**\n\n- Sinyal: N çok büyük, koşul **rakamlar** üzerinde (rakam toplamı, ardışık eşit rakam yok, belli rakam sayısı).\n- Fark: sayıyı soldan kurarsın; `sinirda` hâlâ N'nin önekine eşit olup olmadığını, `basladi` baştaki sıfırları ayırır. Aşağıdaki şablon 1..N arasında **ardışık iki rakamı eşit olmayan** sayıları sayar.\n\n```python\nfrom functools import lru_cache\n\ndef say(N):\n    s = str(N)\n\n    @lru_cache(None)\n    def f(i, sinirda, onceki, basladi):\n        if i == len(s):\n            return 1 if basladi else 0\n        ust = int(s[i]) if sinirda else 9\n        top = 0\n        for r in range(ust + 1):\n            if basladi and r == onceki:\n                continue\n            top += f(i + 1, sinirda and r == ust, r, basladi or r != 0)\n        return top\n\n    return f(0, True, -1, False)\n```\n\n- `[L, R]` aralığı için `say(R) - say(L - 1)`.\n- Koşul değişince yalnızca `onceki` yerine taşınan ek bilgi (toplam mod k, kullanılan rakamlar maskesi...) değişir."
+  },
+  {
+    "type": "text",
+    "md": "**Maske ile ızgara (satır / kırık profil):** genişlik küçükse (≤ 12) bir **satırı** maske yap.\n\n```python\ndef ekim(uygun, m):\n    gecerli = [k for k in range(1 << m) if k & (k >> 1) == 0]\n    onceki = {k: 1 for k in gecerli}\n    for satir in uygun:\n        yeni = {}\n        for k in gecerli:\n            if k & ~satir:\n                continue\n            yeni[k] = sum(v for p, v in onceki.items() if p & k == 0)\n        onceki = yeni\n    return sum(onceki.values())\n```\n\n- `k & (k >> 1) == 0` satır içinde yan yana iki seçim olmasın; `uygun` satırın kullanılabilir hücrelerinin maskesidir, `k & ~uygun` bozuk hücreye denk gelen seçimi eler.\n- **Çaprazlar da yasaksa** (şah, kopya): önceki satır `p` ile `k & (p << 1)`, `k & (p >> 1)` ve `k & p` hepsi sıfır olmalıdır. Şah sayısı gerekiyorsa durum `(satır, maske, sayı)` olur.\n- **Kırık profil** (domino gibi karo döşeme): satır satır değil **hücre hücre** ilerle. Maske, sıradaki `m` hücrenin dolu / boş durumudur; dolu hücrede biti sıfırlayıp ilerle, boşta dikey (alttaki biti de doldur) ya da yatay (sağdaki hücre de boş olmalı) taş koy. Geçiş sayısı `n·m·2ᵐ`.\n- **Sütun renklendirme:** `3` renk, satır ≤ 5 ise bir sütunun yan yana farklı renkli desenlerini listele; `yeni[s] = Σ eski[t]` ve `s`, `t` her satırda farklıysa uyumludur.\n- **Küçük genişlik ve çok uzunluk:** sütun sayısı 10⁹ ise geçişi bir matrise çevir ve matrisin üssünü al."
+  },
+  {
+    "type": "text",
+    "md": "**Ağaç üzerinde DP** (sinyal: \"bağlı alt ağaç\", \"komşu düğümler birlikte alınamaz\", \"her kenarı kapsa\", \"her düğüm için cevap\"): özyineleme ya da ters BFS sırasıyla **çocuklardan ebeveyne** ilerle, her düğümde küçük bir durum çifti tut.\n\n```python\ndef sec(a, cocuk, v):\n    alirsa = a[v]\n    almazsa = 0\n    for c in cocuk[v]:\n        ca, cn = sec(a, cocuk, c)\n        alirsa += cn\n        almazsa += max(ca, cn)\n    return alirsa, almazsa\n```\n\n- **Seçim (komşu alınamaz):** `(aldım, almadım)`; aldımda çocukların almadım değerleri toplanır. **Düğüm örtme (her kenarın bir ucu seçili):** `(lambalı, lambasız)`; lambasız düğümde tüm çocuklar lambalı olmak zorundadır. En küçük kümelerin **kaç tane** olduğunu da sayacaksan her durumda `(boyut, adet)` tut: boyut küçük olan kazanır, eşitse adetler toplanır.\n- **Kamera (izleme):** üç durum: kameralı, kameralı değil ama izleniyor, izlenmiyor. İzlenmeyen düğümün çocukları izleniyor olmalı; boş çocuk \"izleniyor, kamerasız\" sayılır.\n- **Çap ve en büyük yol:** her düğümde iki en iyi kolu birleştirip genel enbüyüğü güncelle, üst düğüme yalnızca **tek kolu** döndür. Negatif değerlerde kolun katkısı `max(0, kol)` olur.\n- **Düğüm başına renk sayısı:** `d[v][c]`, çocuk için `c` dışındaki renklerin toplamı çarpılır; önceden boyalı düğümde diğer renkler 0 olur.\n- **Ağaç knapsack:** `dp[v][j]` = `v` köklü bağlı `j` düğümlü en iyi toplam; çocuklar tek tek birleştirilir ve boyutlar alt ağaç büyüklüğüyle sınırlanırsa toplam O(n²).\n- **Para dağıtma:** her kenardan geçen sayı, alt ağaçtaki **fazla**nın mutlak değeridir; tüm kenarların toplamı cevaptır."
+  },
+  {
+    "type": "text",
+    "md": "**Her düğüm için cevap: kökü değiştirme:** \"her düğümden diğerlerine uzaklık toplamı\" gibi sorularda her kökten ayrı arama O(n²) olur. Tek kök seçip bir geçişle alt ağaç değerlerini, ikinci geçişle yukarıdan gelen katkıyı hesapla.\n\n```python\ndef uzaklik_toplamlari(n, komsu):\n    sira = [0]\n    ata = [-1] * n\n    for v in sira:\n        for u in komsu[v]:\n            if u != ata[v]:\n                ata[u] = v\n                sira.append(u)\n    boy = [1] * n\n    alt = [0] * n\n    for v in reversed(sira):\n        if ata[v] >= 0:\n            boy[ata[v]] += boy[v]\n            alt[ata[v]] += alt[v] + boy[v]\n    cev = [0] * n\n    cev[0] = alt[0]\n    for v in sira[1:]:\n        cev[v] = cev[ata[v]] + n - 2 * boy[v]\n    return cev\n```\n\n- `boy[v]` alt ağaçtaki düğüm sayısıdır; kökü `p`'den `v`'ye kaydırınca `boy[v]` düğüm 1 yaklaşır, kalan `n - boy[v]` düğüm 1 uzaklaşır.\n- Sırayı BFS ile çıkarmak derin ağaçta özyineleme sınırına takılmayı önler.\n- Aynı iki geçiş kalıbı başka özellikler için de geçerlidir: önce çocuklardan toplanır, sonra kök değişirken ebeveyn katkısı çıkarılıp eklenir."
+  },
+  {
+    "type": "text",
+    "md": "**Alt küme toplamı (SOS) ve bit bit dönüşüm:** her maske `M` için \"kümesi `M`'nin alt kümesi olan tüm kayıtların toplamı\" isteniyorsa alt kümeleri tek tek gezmek `3ⁿ` tutar. Bitleri **sırayla** işleyen dönüşüm `n·2ⁿ`'dir.\n\n```python\ndef sos(f, n):\n    for b in range(n):\n        for mask in range(1 << n):\n            if mask >> b & 1:\n                f[mask] += f[mask ^ (1 << b)]\n    return f\n```\n\n- Önce her kaydı kendi maskesinin hücresine ekle, sonra dönüşümü uygula.\n- **Üst küme toplamı** için koşulu ters çevir (`not mask >> b & 1` iken `f[mask] += f[mask | 1 << b]`).\n- **VE'si sıfır olan çiftler / üçlüler:** önce `x & y` değerlerinin sayacını çıkar, sonra alt küme toplamı al; `z` ile VE'si sıfır olanlar, `z`'nin **tümleyeninin** alt kümeleridir: `f[((1 << n) - 1) ^ z]`.\n- **Var mı sorusu:** `var[m] = var[m] or var[m ^ bit]` ile alt küme \"var\" bilgisi yayılır.\n- **Bulmaca / kelime eşleme:** kelimelerin harf maskelerini sayaçta tut, her bulmaca için ilk harf zorunluyken kalan harflerin **alt maskelerini** gez; bulmaca başına 2⁶ iş yeter."
+  },
+  {
+    "type": "text",
+    "md": "**Olasılık ve beklenen değer DP'si** (sinyal: \"olasılığı\", \"beklenen sayı\", \"rastgele hamle\"): durum, süreci tarif eden **en küçük bilgidir**; her durumun değeri komşu durumların olasılıkla ağırlıklı ortalamasıdır.\n\n- **Olasılık dağılımı ileri doğru:** `p[0] = 1` ile başla, her adımda **yeni tablo** kur ve her geçişe `eski * olasilik` ekle (at tahtası, zar toplamı). Tahta dışına çıkan hamlenin payı doğrudan kaybolur.\n- **Beklenen değer geriye doğru:** `E[bitis] = 0`, `E[k] = 1 + Σ p * E[sonraki]`. Kendine dönen geçiş varsa denklemi `E`'ye göre çöz: `E = 1 + q E + p E'` → `E = (1 + p E') / (1 - q)`.\n- **Durumu sadeleştir:** altı yüzün hepsi görülene kadar atışta hangi yüzlerin görüldüğünü maskelemek yerine **kaç farklı yüz görüldü** sayısı yeter. `E[k] = E[k+1] + n / (n - k)` ile geriden gelinir.\n- **Pencere toplamı:** her adımda önceki `M` durumun ortalaması alınıyorsa pencere toplamını bir ekle, bir çıkar yöntemiyle O(1) tut.\n- **Büyük miktarlar:** değerler bir birimin katıysa birimi böl, büyük `n` için olasılık 1'e yaklaşır ve eşik aşılınca doğrudan `1.0` döndürülür.\n- **Yineleme bağıntısı yeter mi?** Karo döşemede küçük `n` değerlerini elle sayıp bağıntıyı kur (`f[n] = 2 f[n-1] + f[n-3]` gibi), sonra her adımda mod al."
+  },
+  {
+    "type": "text",
+    "md": "**Sıralı dizi ve pencere DP'si:**\n\n- **En uzun artan alt dizi, O(n log n):** `kuyruk[k]`, `k + 1` uzunluklu bir artan alt dizinin en küçük olası son değeridir. Yeni değer için `bisect_left` ile ilk büyük-eşit konumu bul; sondaysa ekle, değilse değiştir. **Kesin** artan için `bisect_left`, **azalmayan** için `bisect_right` kullanılır.\n\n```python\nfrom bisect import bisect_left\n\ndef lis(a):\n    kuyruk = []\n    for x in a:\n        k = bisect_left(kuyruk, x)\n        if k == len(kuyruk):\n            kuyruk.append(x)\n        else:\n            kuyruk[k] = x\n    return len(kuyruk)\n```\n\n- **Dizinin kendisini geri kurmak:** kuyruğun yanında indeksleri ve her elemanın **ata** indeksini (bir önceki uzunluktaki eleman) tut; sondan ata bağlarını izle ve ters çevir.\n- **İç içe zarflar:** genişlikte artan, eşitte yükseklikte **azalan** sırala; sonra yüksekliklere kesin artan en uzun alt diziyi uygula.\n- **Aralık sınırlı seçim** (ardışık seçimin indeks farkı ≤ k): `dp[i] = a[i] + max(0, pencere içi en iyi dp)`. Pencere maksimumunu, indeksleri **azalan dp** sırasıyla tutan bir kuyrukla bul: başı pencere dışına çıkınca at, sonundan yeni değerden küçükleri at.\n- **Toplamı en az K olan en kısa aralık** (negatif sayı varsa iki işaretçi yanlış): önek toplamları üzerinde, kuyruğun başı koşulu sağladıkça sonuçla, kuyruğa girmeden önce `on[j]`'den büyük ya da eşit sondakileri at.\n- **Bitiş işlevi ayrışıyorsa:** `y1 + y2 + (x2 - x1) = (y1 - x1) + (y2 + x2)`; pencerede yalnız `y - x`'in en büyüğü tutulur."
+  },
+  {
+    "type": "text",
+    "md": "**DP'yi hızlandıran iki optimizasyon:**\n\n- **Böl ve fethet optimizasyonu:** `dp[j][i] = min_p dp[j-1][p] + maliyet(p, i)` biçiminde ve en iyi `p` konumu `i` arttıkça **azalmıyorsa** (monotonluk), orta noktayı hesaplayıp aday aralığını iki yarıya bölerek her katman O(n log n) olur.\n\n```python\ndef katman(onceki, maliyet, n):\n    yeni = [float(\"inf\")] * n\n\n    def coz(l, r, pl, pr):\n        if l > r:\n            return\n        i = (l + r) // 2\n        en, ep = float(\"inf\"), pl\n        for p in range(pl, min(i, pr) + 1):\n            d = onceki[p] + maliyet(p + 1, i)\n            if d < en:\n                en, ep = d, p\n        yeni[i] = en\n        coz(l, i - 1, pl, ep)\n        coz(i + 1, r, ep, pr)\n\n    coz(0, n - 1, 0, n - 1)\n    return yeni\n```\n\n- Maliyet O(1) olsun diye **önek toplamlarını** önceden hazırla. Grup toplamının karesi gibi maliyetler bu özelliği sağlar.\n- **Knuth optimizasyonu:** aralık DP'sinde `opt[i][j-1] ≤ opt[i][j] ≤ opt[i+1][j]` ise `k` yalnız bu aralıkta denenir; toplam iş O(n³) yerine O(n²) olur. Taş birleştirme ve kesme sorularında koşul sağlanır.\n- **Çubuk kesme / balon:** uçlara sınır (0 ve `L`, ya da 1) ekle, `dp[i][j]` aralıkta **son** kesim `k` için iki alt aralığı ve aralık uzunluğunu topla; uzunluğa göre kısadan uzuna doldur."
+  },
+  {
+    "type": "text",
+    "md": "**Rakam DP'sinin sayma yöntemleri:**\n\n- **Tümleyeni say:** \"en az bir rakam tekrar eder\" gibi koşullarda tekrarsızları say ve `N` ya da `N + 1`'den çıkar. Kullanılan rakamlar **maske**dir; `basladi` bayrağı olmadan baştaki sıfır rakam gibi sayılır ve cevap bozulur.\n- **Bayrakla \"en az bir\":** rakam görüldüğünde bayrağı aç (`goruldu or r == 7`), sonda açık olanları say; tümleyen çoğu zaman daha basittir.\n- **Aralık:** her zaman `f(R) - f(L - 1)`; `L = 1` ise `f(0) = 0`.\n- **Durumda taşınan bilgi:** `kalan = (kalan * 10 + r) % M` bölünebilirlik; `toplam` rakam toplamı (negatife düşerse dalı kes); `onceki` ardışık yasaklar; `maske` farklı rakamlar. Birden çok bilgi tek `lru_cache` anahtarına girer.\n- **İkilik tabanda** aynı iskelet: `n`'i bit dizisine çevir, art arda iki 1 olmasın diye `onceki` biti tut; taban 2 olduğu için üst sınır 1'dir.\n- **Yalnızca izin verilen rakamlarla yazılabilen sayılar:** `d` kart, `u` basamak için `d^u` sayı vardır; `N`'nin her basamağında daha küçük kart sayısı kadar serbest dal ekle, basamak kartlarda yoksa orada dur.\n- **Basamak başına sayım (DP gerekmez):** `p` basamağında 1 rakamının kaç kez geçtiği `(N // (10p)) * p + min(max(N % (10p) - p + 1, 0), p)` olur; basamaklar toplanır."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 7: Karmaşıklık ve Karşılaştırma\n\nBit maskesi DP'si kaba kuvvetin **n!**'ini **2ⁿ**'ye indirir; n = 20 için bu, 2,4·10¹⁸ yerine yaklaşık 10⁶ durumdur."
+  },
+  {
+    "type": "table",
+    "header": [
+      "Yaklaşım",
+      "Zaman",
+      "Alan",
+      "Ne zaman"
+    ],
+    "rows": [
+      [
+        "Bütün permütasyonlar",
+        "O(n!·n)",
+        "O(n)",
+        "n ≤ 8-9"
+      ],
+      [
+        "Atama: dp[mask]",
+        "O(2ⁿ·n)",
+        "O(2ⁿ)",
+        "n ≤ 20, sıra kişiden belli"
+      ],
+      [
+        "Gezgin turu: dp[mask][son]",
+        "O(2ⁿ·n²)",
+        "O(2ⁿ·n)",
+        "n ≤ 16-18"
+      ],
+      [
+        "Alt maske gezintisi",
+        "O(3ⁿ)",
+        "O(2ⁿ)",
+        "n ≤ 15, küme bölme"
+      ],
+      [
+        "Aralık DP",
+        "O(n³)",
+        "O(n²)",
+        "n ≤ 300-500"
+      ],
+      [
+        "Rakam DP",
+        "O(basamak·durum·10)",
+        "O(basamak·durum)",
+        "N ≤ 10¹⁸"
+      ]
+    ],
+    "caption": "İleri DP biçimleri"
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 8: Sık Hatalar\n\nBu bölümde hata ya **operatör önceliği** ya da **gezinti sırası** kaynaklıdır."
+  },
+  {
+    "type": "hint",
+    "md": "**Öncelik.** `1 << n - 1`, `1 << (n - 1)` demektir; `(1 << n) - 1` istiyorsan parantez koy. C++ ve Java'da `mask & 1 << i == 0` önce `==`'yi işler; orada her zaman `(mask & (1 << i)) == 0` yaz."
+  },
+  {
+    "type": "hint",
+    "md": "**n sınırı.** 2²⁰ ≈ 10⁶ rahattır; 2²⁰·20 tabloyu Python listesiyle tutmak ağırlaşır, 2²⁵ ise sınırı aşar. Önce `2ⁿ · geçiş` çarpımını hesapla."
+  },
+  {
+    "type": "hint",
+    "md": "**Aralık DP'de yanlış döngü sırası.** `i` ve `j` ile doğrudan gezersen `dp[k][j]` henüz hesaplanmamış olabilir; dış döngü **uzunluk** olmalı ya da `i` sondan başa gezilmeli."
+  },
+  {
+    "type": "hint",
+    "md": "**Rakam DP'de baştaki sıfırlar.** `007` ile `7` aynı sayıdır; `basladi` bayrağı olmadan \"ardışık eşit rakam\" gibi koşullar baştaki sıfırları yanlış sayar. 0'ın kendisinin sayılıp sayılmadığını ayrıca kontrol et."
+  },
+  {
+    "type": "hint",
+    "md": "**Ulaşılamayan durum.** `dp[mask]` hâlâ sonsuz ya da -1 iken ondan geçiş yapmak yanlış değer yayar; geçişten önce atla."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 9: Mülakatta Nasıl Anlatırsın\n\nOtuz saniyelik kalıp: **kısıt → durum → geçiş → sıra → maliyet**.\n\n- \"n en fazla 16, bu yüzden kullanılan elemanları bir bit maskesiyle tutabilirim.\"\n- \"Durumum `dp[mask][son]`; anlamı şu: ... Geçişte maskeye olmayan bir eleman ekliyorum.\"\n- \"Maskeleri artan sırayla geziyorum; eleman eklemek sayıyı büyüttüğü için önceki durumlar hazır.\"\n- \"Toplam 2ⁿ·n durum, her biri n geçiş: O(2ⁿ·n²) zaman, O(2ⁿ·n) alan.\""
+  }
+]

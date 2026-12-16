@@ -1,0 +1,219 @@
+[
+  {
+    "type": "text",
+    "md": "Dizgi algoritmaları **aynı karşılaştırmayı tekrar tekrar yapmamayı** öğretir: her yöntem \"buraya kadar eşleşen kısım\" hakkındaki bilgiyi saklar ve bir sonraki adımda **yeniden kullanır**."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 1: Ne Zaman Aklına Gelmeli\n\nUzun bir metin, bir desen ve \"**her konumda baştan karşılaştırmak yavaş**\" ifadesi bu bölümün işaretidir.\n\n- \"Desenin **bütün geçtiği yerler**\", metin ve desen uzun → **KMP** (Knuth-Morris-Pratt dizgi eşleme) ya da **Z dizisi**.\n- \"Her konumun **önekle ortak** kısmı\" → **Z dizisi**.\n- \"Pencere **karma** değeri\", \"çok sayıda alt dizgi karşılaştır\", \"ortak alt dizgi\" → **kayan karma**.\n- \"**Palindrom** say / en uzun palindrom\", n ≤ 5000 → **merkezden genişletme**; n ≤ 10^6 → **Manacher**.\n- \"Harfleri **yer değiştirmiş** kelimeler\" → **anagram anahtarı** (sıralı hâl ya da sayım).\n- \"Biri ötekinin **döngüsel kaydırması** mı\" → kendisiyle birleştir, içinde ara.\n- \"Daha kısa parçanın **tekrarı** mı\" → **önek tablosunun son değeri**.\n- \"İki dizgide ortak **en uzun** alt dizgi\", tablo çok büyük → **uzunluğa ikili arama + karma**."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 2: Temel Fikir\n\nSabit bir kitapta bir cümle arıyor. Her harfte cümlenin başına dönerse aynı harfleri defalarca okur.\n\n- **KMP:** eşleşme bozulduğunda Sabit metinde **geri gitmez**. \"Okuduğum kısmın sonu, desenin başıyla ne kadar örtüşüyor?\" sorusunun cevabı önceden **önek tablosunda** hazırdır; desen imleci o kadar geri çekilir.\n- **Önek tablosu `pi[i]`:** `s[0..i]` parçasının hem **öneki** hem **soneki** olan en uzun (kendisi hariç) parçanın uzunluğu.\n- **Z dizisi:** her konumdan başlayan parçanın dizginin **kendi başıyla** kaç harf örtüştüğü. Desen + ayraç + metin birleştirilince desen uzunluğuna eşit Z değeri **eşleşme** demektir.\n- **Kayan karma:** pencereyi bir sayıya çevir; kayarken çıkan harfin katkısını **çıkar**, gireni **ekle**. Sayı eşitse büyük olasılıkla dizgi de eşittir; yine de **doğrula**.\n- **Palindrom:** Furkan bir aynayı harflerin ortasına koyar; iki yan eşleştikçe büyütür. Ayna **harfin üstüne** (tek uzunluk) ya da **iki harf arasına** (çift uzunluk) konabilir."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 3: Adım Adım İz\n\n`s = \"abacabab\"` için önek tablosu. `j`, o ana kadar eşleşen önek uzunluğudur."
+  },
+  {
+    "type": "table",
+    "header": [
+      "i",
+      "s[i]",
+      "Karşılaştırma",
+      "Karar",
+      "pi[i]"
+    ],
+    "rows": [
+      [
+        "0",
+        "a",
+        "—",
+        "Tanım gereği",
+        "0"
+      ],
+      [
+        "1",
+        "b",
+        "s[1]=b, s[0]=a",
+        "Uymuyor, j=0 kalır",
+        "0"
+      ],
+      [
+        "2",
+        "a",
+        "s[2]=a, s[0]=a",
+        "Uyuyor, j=1",
+        "1"
+      ],
+      [
+        "3",
+        "c",
+        "s[3]=c, s[1]=b",
+        "Uymuyor: j = pi[0] = 0; s[0]=a da uymuyor",
+        "0"
+      ],
+      [
+        "4",
+        "a",
+        "s[4]=a, s[0]=a",
+        "Uyuyor, j=1",
+        "1"
+      ],
+      [
+        "5",
+        "b",
+        "s[5]=b, s[1]=b",
+        "Uyuyor, j=2",
+        "2"
+      ],
+      [
+        "6",
+        "a",
+        "s[6]=a, s[2]=a",
+        "Uyuyor, j=3",
+        "3"
+      ],
+      [
+        "7",
+        "b",
+        "s[7]=b, s[3]=c",
+        "Uymuyor: **j = pi[2] = 1**; s[1]=b uyuyor, j=2",
+        "2"
+      ]
+    ],
+    "caption": "Son adımda j bir azaltılmadı, bir önceki önek değerine düştü: \"aba\"nın içindeki en uzun kenar \"a\"."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 4: Şablon Kod\n\nÖnek tablosu ve onunla arama aynı döngü iskeletini paylaşır.\n\n```python\ndef onek_tablosu(s):\n    pi = [0] * len(s)\n    j = 0\n    for i in range(1, len(s)):\n        while j > 0 and s[i] != s[j]:\n            j = pi[j - 1]\n        if s[i] == s[j]:\n            j += 1\n        pi[i] = j\n    return pi\n\ndef kmp_ara(metin, desen):\n    pi = onek_tablosu(desen)\n    sonuc, j = [], 0\n    for i, c in enumerate(metin):\n        while j > 0 and c != desen[j]:\n            j = pi[j - 1]\n        if c == desen[j]:\n            j += 1\n        if j == len(desen):\n            sonuc.append(i - j + 1)\n            j = pi[j - 1]\n    return sonuc\n```\n\n- `while j > 0 and s[i] != s[j]: j = pi[j - 1]` → **geri düşme**: uyuşmazlıkta j bir azaltılmaz, bir önceki kenar uzunluğuna atlar; gerekirse tekrar düşer.\n- `if s[i] == s[j]: j += 1` → harf uyduysa eşleşen önek bir uzar.\n- `pi[i] = j` → bu konum için en uzun kenar.\n- Aramada metin imleci `i` **hiç geri gitmez**; yalnızca desen imleci `j` düşer.\n- `if j == len(desen)` → tam eşleşme; başlangıç `i - j + 1`. Ardından `j = pi[j - 1]` ile **örtüşen** eşleşmeler de bulunur.\n- Toplam süre **O(n + m)**: j her adımda en fazla bir artar, düşüşler toplamda artışları geçemez."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 5: Z Dizisi ve Kayan Karma\n\n**Z dizisi** (sinyal: her konumun önekle ortak uzunluğu; desen araması için de kullanılır):\n\n```python\ndef z_dizisi(s):\n    n = len(s)\n    z = [0] * n\n    sol = sag = 0\n    for i in range(1, n):\n        if i < sag:\n            z[i] = min(sag - i, z[i - sol])\n        while i + z[i] < n and s[z[i]] == s[i + z[i]]:\n            z[i] += 1\n        if i + z[i] > sag:\n            sol, sag = i, i + z[i]\n    return z\n\ndef z_ara(metin, desen):\n    s = desen + \"\\x00\" + metin\n    z = z_dizisi(s)\n    m = len(desen)\n    return [i - m - 1 for i in range(m + 1, len(s)) if z[i] == m]\n```\n\n- `[sol, sag)` → şimdiye kadar bulunan, **en sağa uzanan** önek eşleşmesi kutusu.\n- `if i < sag` → kutunun içindeysen değeri aynadaki `z[i - sol]` ile **başlat**; sonra yalnızca kutunun ötesini karşılaştır.\n- `\"\\x00\"` → **ayraç**; desende ve metinde hiç geçmeyen bir karakter olmalı. Z değeri desen uzunluğunu aşamaz, eşleşme `z[i] == m` ile okunur."
+  },
+  {
+    "type": "text",
+    "md": "**Kayan karma** (sinyal: pencere karşılaştırma, çok sayıda alt dizgi):\n\n```python\ndef karma_ara(metin, desen, taban=911382323, mod=(1 << 61) - 1):\n    n, m = len(metin), len(desen)\n    if m > n:\n        return []\n    ust = pow(taban, m - 1, mod)\n    hd = hm = 0\n    for i in range(m):\n        hd = (hd * taban + ord(desen[i])) % mod\n        hm = (hm * taban + ord(metin[i])) % mod\n    sonuc = []\n    for i in range(n - m + 1):\n        if hm == hd and metin[i:i + m] == desen:\n            sonuc.append(i)\n        if i + m < n:\n            hm = (hm - ord(metin[i]) * ust) % mod\n            hm = (hm * taban + ord(metin[i + m])) % mod\n    return sonuc\n```\n\n- `ust = taban^(m-1)` → pencerenin en soldaki harfinin katsayısı; bir kez hesaplanır.\n- Kaydırma: önce çıkan harfi **çıkar**, sonra tabanla çarp ve yeni harfi **ekle**; her şey O(1).\n- `% mod` sonrası değer Python'da negatif olmaz; başka dillerde **modu ekleyerek** düzelt.\n- `metin[i:i + m] == desen` → karma eşitliği **çakışma** olabilir; gerçek karşılaştırmayla doğrula.\n- Büyük asal mod (ör. 2^61 - 1) ya da **iki farklı karma** çakışmayı pratikte yok eder."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 6: Palindrom, Anagram ve Önek Tablosunun Başka Yüzleri\n\n**Merkezden genişletme** (sinyal: n ≤ birkaç bin, palindrom say ya da bul):\n\n```python\ndef palindrom_say(s):\n    n, toplam = len(s), 0\n    for merkez in range(2 * n - 1):\n        sol, sag = merkez // 2, merkez // 2 + merkez % 2\n        while sol >= 0 and sag < n and s[sol] == s[sag]:\n            toplam += 1\n            sol -= 1\n            sag += 1\n    return toplam\n```\n\n- `2 * n - 1` merkez: n tanesi **harfin üstü** (tek uzunluk), n - 1 tanesi **iki harf arası** (çift uzunluk).\n- Her başarılı genişleme yeni bir palindrom demektir; süre **O(n²)**."
+  },
+  {
+    "type": "text",
+    "md": "**Manacher** (sinyal: n ≈ 10^6, en uzun palindrom, doğrusal zaman):\n\n```python\ndef manacher(s):\n    t = \"^\" + \"|\" + \"|\".join(s) + \"|\" + \"$\"\n    p = [0] * len(t)\n    merkez = sinir = 0\n    for i in range(1, len(t) - 1):\n        if i < sinir:\n            p[i] = min(sinir - i, p[2 * merkez - i])\n        while t[i + p[i] + 1] == t[i - p[i] - 1]:\n            p[i] += 1\n        if i + p[i] > sinir:\n            merkez, sinir = i, i + p[i]\n    uzun, yer = max((v, i) for i, v in enumerate(p))\n    bas = (yer - uzun) // 2\n    return s[bas:bas + uzun]\n```\n\n- Harflerin arasına `|` koymak tek ve çift uzunluğu **tek bir durumda** birleştirir; `^` ve `$` sınır kontrolünü kaldırır.\n- `p[2 * merkez - i]` → sağa en uzak palindromun içindeysen **aynadaki** yarıçapla başla.\n- Genişleme yalnızca `sinir`ın ötesinde yapılır; sınır yalnızca ilerlediği için toplam **O(n)**."
+  },
+  {
+    "type": "text",
+    "md": "**Anagram anahtarı** (sinyal: harf düzeni önemsiz, gruplama):\n\n```python\nfrom collections import defaultdict\n\ndef anagram_grupla(kelimeler):\n    gruplar = defaultdict(list)\n    for k in kelimeler:\n        sayim = [0] * 26\n        for c in k:\n            sayim[ord(c) - 97] += 1\n        gruplar[tuple(sayim)].append(k)\n    return list(gruplar.values())\n```\n\n- Anahtar `\"\".join(sorted(k))` de olabilir (O(k log k)); alfabe sabitse **sayım vektörü** O(k).\n- Sözlük anahtarı değişmez olmalı; listeyi `tuple`'a çevir."
+  },
+  {
+    "type": "text",
+    "md": "**Önek tablosunun başka kullanımları:**\n\n```python\ndef donel_mi(a, b):\n    return len(a) == len(b) and len(kmp_ara(a + a, b)) > 0\n\n\ndef en_kisa_periyot(s):\n    n = len(s)\n    aday = n - onek_tablosu(s)[-1]\n    return aday if n % aday == 0 else n\n```\n\n- **Döngüsel kaydırma:** `a + a` dizgisi a'nın **bütün kaydırmalarını** alt dizgi olarak içerir; uzunluk eşitliği şarttır.\n- **En kısa periyot:** son önek değeri `pi[-1]` ise aday `n - pi[-1]`; n adaya **tam bölünmüyorsa** dizgi tekrardan oluşmaz."
+  },
+  {
+    "type": "text",
+    "md": "**Uzunluğa ikili arama + karma** (sinyal: iki uzun dizgide ortak en uzun parça, O(n·m) tablo sığmıyor):\n\n```python\ndef ortak_var_mi(a, b, L, taban=911382323, mod=(1 << 61) - 1):\n    def pencereler(s):\n        if L > len(s):\n            return set()\n        ust, h, kume = pow(taban, L, mod), 0, set()\n        for i, c in enumerate(s):\n            h = (h * taban + ord(c)) % mod\n            if i >= L:\n                h = (h - ord(s[i - L]) * ust) % mod\n            if i >= L - 1:\n                kume.add(h)\n        return kume\n    return bool(pencereler(a) & pencereler(b))\n\ndef en_uzun_ortak(a, b):\n    sol, sag = 0, min(len(a), len(b))\n    while sol < sag:\n        orta = (sol + sag + 1) // 2\n        if ortak_var_mi(a, b, orta):\n            sol = orta\n        else:\n            sag = orta - 1\n    return sol\n```\n\n- L uzunlukta ortak parça varsa daha kısası da vardır; mümkünlük **tek yönlü**, ikili arama uygulanır.\n- Her L için iki dizginin pencere karmaları kümelere atılır; **kesişim** varsa L mümkün.\n- Süre **O((n + m) log min(n, m))**."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 7: Karmaşıklık ve Karşılaştırma\n\nn metin, m desen uzunluğudur."
+  },
+  {
+    "type": "table",
+    "header": [
+      "Yaklaşım",
+      "Zaman",
+      "Alan",
+      "Ne zaman"
+    ],
+    "rows": [
+      [
+        "Kaba kuvvet arama",
+        "O(n · m)",
+        "O(1)",
+        "Çok kısa girdiler"
+      ],
+      [
+        "KMP",
+        "O(n + m)",
+        "O(m)",
+        "Kesin desen arama, periyot, kaydırma"
+      ],
+      [
+        "Z dizisi",
+        "O(n + m)",
+        "O(n + m)",
+        "Önek örtüşmesi, desen arama"
+      ],
+      [
+        "Kayan karma",
+        "O(n + m) ortalama",
+        "O(1)",
+        "Pencere karşılaştırma, çoklu uzunluk"
+      ],
+      [
+        "Merkezden genişletme",
+        "O(n²)",
+        "O(1)",
+        "Palindrom, n ≤ ~5000"
+      ],
+      [
+        "Manacher",
+        "O(n)",
+        "O(n)",
+        "En uzun palindrom, n büyük"
+      ],
+      [
+        "Anagram (sayım)",
+        "O(toplam harf)",
+        "O(toplam harf)",
+        "Harf düzeni önemsiz gruplama"
+      ],
+      [
+        "İkili arama + karma",
+        "O((n + m) log n)",
+        "O(n + m)",
+        "En uzun ortak alt dizgi"
+      ]
+    ],
+    "caption": "Kesinlik gerekiyorsa KMP ya da Z; esneklik gerekiyorsa karma."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 8: Sık Hatalar\n\nDizgi kodlarında hata çoğu zaman bir indeks kaymasıdır."
+  },
+  {
+    "type": "hint",
+    "md": "**Uyuşmazlıkta bir azaltmak:** KMP'de `j -= 1` yanlıştır; doğru adım `j = pi[j - 1]` ve bunun bir `while` içinde tekrarlanması."
+  },
+  {
+    "type": "hint",
+    "md": "**Eşleşmeden sonra j'yi sıfırlamak:** `j = 0` örtüşen eşleşmeleri kaçırır; `j = pi[j - 1]` kullan."
+  },
+  {
+    "type": "hint",
+    "md": "**Ayraçsız Z:** desen ile metin arasına ayraç koymazsan Z değeri desen uzunluğunu aşar, eşleşmeler yanlış okunur. Ayraç iki dizgide de geçmemeli."
+  },
+  {
+    "type": "hint",
+    "md": "**Karma çakışması:** eşit karma eşit dizgi demek değildir. Doğrula ya da büyük mod / çift karma kullan; küçük modla saldırıya açık testler düşer."
+  },
+  {
+    "type": "hint",
+    "md": "**Negatif karma:** çıkarma sonrası modu tekrar al; C++ ve Java'da `(h - x % mod + mod) % mod`."
+  },
+  {
+    "type": "hint",
+    "md": "**Çift uzunluklu palindromu unutmak:** yalnızca harf merkezlerini denersen \"abba\" gibi palindromlar hiç sayılmaz."
+  },
+  {
+    "type": "hint",
+    "md": "**Boş dizgi ve desen > metin:** önek tablosunda `s[-1]` erişimi ve pencere döngüsünde negatif aralık bu durumlarda patlar; başta kontrol et."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 9: Mülakatta Nasıl Anlatırsın\n\n30 saniyelik ana hat:\n\n- \"Kaba kuvvet **O(n · m)**; her uyuşmazlıkta baştan başladığı için yavaş.\"\n- \"Desenin **önek tablosunu** çıkarırım: her konumda hem önek hem sonek olan en uzun parça.\"\n- \"Metni bir kez tararım; uyuşmazlıkta metinde **geri gitmem**, desen imlecini tablodaki değere düşürürüm.\"\n- \"Süre **O(n + m)**, alan **O(m)**.\"\n- Karma kullanırsam: \"pencereyi O(1)'de kaydırırım, **çakışmaya karşı doğrularım**.\""
+  }
+]

@@ -1,0 +1,28 @@
+- [ ] ajan: LetsCode kod dönüşümü A — 2026-10-21 13:35 — sonucu aktarılacak
+- [ ] ajan: LetsCode kod dönüşümü B — 2026-10-21 13:35 — sonucu aktarılacak
+- [ ] ajan: LetsCode şık dengesi 01-02 — 2026-10-21 13:58 — sonucu aktarılacak
+- [ ] ajan: LetsCode şık dengesi 03-04 — 2026-10-21 13:58 — sonucu aktarılacak
+- [ ] ajan: LetsCode şık dengesi 05-06 — 2026-10-21 13:58 — sonucu aktarılacak
+- [ ] ajan: LetsCode şık dengesi 07-08 — 2026-10-21 13:58 — sonucu aktarılacak
+- [ ] ajan: LetsCode şık dengesi 09-10 — 2026-10-21 13:58 — sonucu aktarılacak
+- [ ] ajan: LetsCode şık dengesi 11-12 — 2026-10-21 13:58 — sonucu aktarılacak
+- [ ] ajan: LetsCode şık dengesi 13-14 — 2026-10-21 13:58 — sonucu aktarılacak
+- [ ] ajan: LetsCode şık dengesi 15-16 — 2026-10-21 13:58 — sonucu aktarılacak
+- [ ] ajan: LetsCode şık dengesi 18-25 taban — 2026-10-21 13:58 — sonucu aktarılacak
+- [ ] ajan: Şık dengeleme 09-heap.json — 2026-10-21 13:59 — sonucu aktarılacak
+- [ ] ajan: Şık dengeleme 09-heap.2.json — 2026-10-21 13:59 — sonucu aktarılacak
+- [ ] ajan: Şık dengeleme 09-heap.3.json — 2026-10-21 13:59 — sonucu aktarılacak
+- [ ] ajan: Rebalance tree quiz choices — 2026-10-21 13:59 — sonucu aktarılacak
+- [ ] ajan: Şık dengeleme 09-heap.4.json — 2026-10-21 13:59 — sonucu aktarılacak
+- [ ] ajan: Rebalance tree quiz choices B — 2026-10-21 13:59 — sonucu aktarılacak
+- [ ] ajan: Şık dengeleme 10-geri-izleme.json — 2026-10-21 13:59 — sonucu aktarılacak
+- [ ] ajan: Şık dengeleme 10-geri-izleme.2.json — 2026-10-21 13:59 — sonucu aktarılacak
+- [ ] ajan: Rebalance graph quiz choices A — 2026-10-21 13:59 — sonucu aktarılacak
+- [ ] ajan: Şık dengeleme 10-geri-izleme.3.json — 2026-10-21 13:59 — sonucu aktarılacak
+- [ ] ajan: Rebalance graph quiz choices B — 2026-10-21 13:59 — sonucu aktarılacak
+- [ ] ajan: Şık dengeleme 10-geri-izleme.4.json — 2026-10-21 13:59 — sonucu aktarılacak
+- [ ] ajan: LetsCode şık dengesi 10 ekler — 2026-10-21 14:00 — sonucu aktarılacak
+- [ ] ajan: LetsCode şık dengesi 17 — 2026-10-21 14:00 — sonucu aktarılacak
+- [ ] ajan: LetsCode şık dengesi 24 — 2026-10-21 14:00 — sonucu aktarılacak
+- [ ] ajan: LetsCode tekrar eden soruları değiştir — 2026-10-21 20:01 — sonucu aktarılacak
+- [ ] ajan: LetsCode şık oranı düzelt — 2026-10-21 20:01 — sonucu aktarılacak

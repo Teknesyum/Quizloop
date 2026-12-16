@@ -1,0 +1,182 @@
+[
+  {
+    "type": "text",
+    "md": "İkili ağaçta her düğümün en fazla iki çocuğu vardır ve neredeyse her ağaç problemi iki gezintiden birine iner: derine inen **DFS** (derinlik öncelikli arama) ya da seviye seviye ilerleyen **BFS** (genişlik öncelikli arama)."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 1: Ne Zaman Aklına Gelmeli\nProblem metninde şu sinyalleri görürsen hangi geziyi seçeceğini düşün:\n- **\"Derinlik\", \"yükseklik\", \"kökten yaprağa yol\"** → DFS; cevap alt ağaçların cevaplarından kurulur.\n- **\"Tur tur\", \"seviye seviye\", \"her kattan\", \"soldan sağa\"** → BFS ve kuyruk.\n- **\"Sağdan / soldan bakınca görünen\"** → BFS, her seviyenin bir ucu.\n- **\"İkili arama ağacı geçerli mi\"** → DFS, aşağı doğru **izin verilen aralık** taşınır.\n- **\"Yol kökten geçmek zorunda değil\"**, \"herhangi iki düğüm arası\" → DFS + her düğümde güncellenen **genel en iyi**.\n- **\"İki düğümün ortak üstü\"** → DFS, alt ağaçlardan gelen bulgular birleşir.\n- **\"Metne yaz, geri kur\"** → ön sıra (preorder) gezi + **boş çocuk işareti**."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 2: Temel Fikir\nFurkan'ın aile ağacını düşün; her soru iki yoldan biriyle sorulur:\n- **DFS (derin gezi):** Furkan her çocuğa \"senin altında en uzun kuşak kaç?\" diye sorar, iki cevabı alır, kendisini ekleyip yukarı iletir. Her düğüm **aynı soruyu** küçük bir ağaca sorar; bu özyinelemedir.\n- **Taban durum:** boş düğüm (`None`) en küçük ağaçtır ve cevabı hazırdır. İlk yazılacak satır budur.\n- **BFS (seviye gezisi):** Sabit önce kökü, sonra onun çocuklarını, sonra torunları sırayla çağırır. Bekleyenler bir **kuyrukta** sıra tutar.\n- **Seviye sınırı:** bir turun başında kuyruktaki eleman sayısı, tam o seviyedeki düğüm sayısıdır.\n- Bilgi iki yönde akabilir: **yukarıdan aşağı** (parametre ile, ör. kalan toplam, izin verilen aralık) ya da **aşağıdan yukarı** (dönüş değeri ile, ör. yükseklik)."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 3: Adım Adım İz\nÖrnek ağaç: kök 3; solunda 9; sağında 20, onun çocukları 15 ve 7. Önce DFS ile derinlik:"
+  },
+  {
+    "type": "table",
+    "header": [
+      "Adım",
+      "Çağrı",
+      "Durum",
+      "Karar"
+    ],
+    "rows": [
+      [
+        "1",
+        "derinlik(9)",
+        "İki çocuk da None → 0 ve 0",
+        "1 + max(0, 0) = 1 döner."
+      ],
+      [
+        "2",
+        "derinlik(15)",
+        "Yaprak",
+        "1 döner."
+      ],
+      [
+        "3",
+        "derinlik(7)",
+        "Yaprak",
+        "1 döner."
+      ],
+      [
+        "4",
+        "derinlik(20)",
+        "Sol 1, sağ 1",
+        "1 + max(1, 1) = 2 döner."
+      ],
+      [
+        "5",
+        "derinlik(3)",
+        "Sol 1, sağ 2",
+        "1 + max(1, 2) = 3. Cevap 3."
+      ]
+    ],
+    "caption": "DFS: cevaplar yapraklardan köke doğru yükselir."
+  },
+  {
+    "type": "table",
+    "header": [
+      "Tur",
+      "Turun başında kuyruk",
+      "len(kuyruk)",
+      "Çıkan seviye"
+    ],
+    "rows": [
+      [
+        "1",
+        "[3]",
+        "1",
+        "[3]"
+      ],
+      [
+        "2",
+        "[9, 20]",
+        "2",
+        "[9, 20]"
+      ],
+      [
+        "3",
+        "[15, 7]",
+        "2",
+        "[15, 7]"
+      ],
+      [
+        "Bitiş",
+        "[]",
+        "0",
+        "Sonuç: [[3], [9, 20], [15, 7]]"
+      ]
+    ],
+    "caption": "BFS: her tur tam bir seviyeyi tüketir."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 4: Şablon Kod\nİki temel gezinin şablonu:\n```python\nclass Dugum:\n    def __init__(self, val, left=None, right=None):\n        self.val = val\n        self.left = left\n        self.right = right\n\ndef derinlik(k):\n    if k is None:\n        return 0\n    return 1 + max(derinlik(k.left), derinlik(k.right))\n\nfrom collections import deque\n\ndef seviyeler(k):\n    sonuc = []\n    kuyruk = deque([k] if k else [])\n    while kuyruk:\n        seviye = []\n        for _ in range(len(kuyruk)):\n            d = kuyruk.popleft()\n            seviye.append(d.val)\n            if d.left:\n                kuyruk.append(d.left)\n            if d.right:\n                kuyruk.append(d.right)\n        sonuc.append(seviye)\n    return sonuc\n```\n- `if k is None: return 0` → **taban durum** her DFS'in ilk satırıdır; boş ağaç da doğru cevap alır.\n- `1 + max(derinlik(k.left), derinlik(k.right))` → iki alt ağacın cevabı birleşir, düğüm kendini ekler.\n- `deque([k] if k else [])` → boş ağaçta kuyruk boş başlar, döngü hiç dönmez.\n- `for _ in range(len(kuyruk))` → turun başındaki uzunluk sabitlenir; içeride eklenen çocuklar **sonraki seviyeye** kalır.\n- `popleft()` → `deque` baştan O(1) çıkarır; listede `pop(0)` O(n) olurdu.\n- `if d.left:` → yalnızca var olan çocuklar kuyruğa girer."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 5: DFS Desenleri\nSinyal: **yol, yükseklik, geçerlilik, ortak üst**. Şablondan farkı: bilginin hangi yönde aktığı ve neyin döndüğü.\n- **Yukarıdan aşağı aralık:** arama ağacında her düğüm yalnızca ebeveyniyle değil, **tüm atalarının** koyduğu sınırla uyumlu olmalı. Sınırı parametreyle taşı.\n```python\ndef aralikta(k, alt=float(\"-inf\"), ust=float(\"inf\")):\n    if k is None:\n        return True\n    if not alt < k.val < ust:\n        return False\n    return aralikta(k.left, alt, k.val) and aralikta(k.right, k.val, ust)\n```\n- **Yaprakta karar:** \"kökten yaprağa\" deniyorsa kontrolü **yaprakta** yap; boş çocukta yaparsan tek çocuklu düğüm sahte yol üretir.\n```python\ndef yol_var(k, kalan):\n    if k is None:\n        return False\n    kalan -= k.val\n    if k.left is None and k.right is None:\n        return kalan == 0\n    return yol_var(k.left, kalan) or yol_var(k.right, kalan)\n```\n- **Ortak üst:** düğüm aranan ikiliden biriyse kendini döndürür; iki alt ağaç da bir şey bulduysa ayrım noktası bu düğümdür.\n```python\ndef ortak_ata(k, p, q):\n    if k is None or k is p or k is q:\n        return k\n    s = ortak_ata(k.left, p, q)\n    r = ortak_ata(k.right, p, q)\n    if s and r:\n        return k\n    return s or r\n```"
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 6: Genel En İyi, Seviye ve Serileştirme\nSinyal: **\"kökten geçmesi gerekmez\"**, **\"her seviyeden bir düğüm\"**, **\"metinden geri kur\"**.\n- **İki rol ayrımı:** fonksiyon yukarıya **tek bir kol** döndürür (ebeveyn yalnızca bir koldan devam edebilir), ama düğümde **iki kol + düğüm** ile bir aday yol hesaplanıp genel en iyiyle karşılaştırılır.\n- Negatif değerler varsa zarar getiren kol **0 ile kırpılır** (`max(0, ...)`). Uzunluk sayarken kırpmaya gerek yoktur.\n```python\ndef en_iyi_kopru(k):\n    en = float(\"-inf\")\n\n    def kol(d):\n        nonlocal en\n        if d is None:\n            return 0\n        s = max(0, kol(d.left))\n        r = max(0, kol(d.right))\n        en = max(en, d.val + s + r)\n        return d.val + max(s, r)\n\n    kol(k)\n    return en\n```\n- **Seviyenin bir ucu:** BFS şablonunda her seviye listesinin son elemanı sağdan, ilki soldan görünendir.\n- **Serileştirme:** ön sıra gezi ile değerleri yaz, boş çocuk yerine `#` koy. Geri kurarken aynı sırayla oku: değer gelirse düğüm kur, önce solu sonra sağı aynı fonksiyonla doldur.\n```python\ndef yaz(k):\n    if k is None:\n        return [\"#\"]\n    return [str(k.val)] + yaz(k.left) + yaz(k.right)\n\ndef kur(parcalar):\n    it = iter(parcalar)\n\n    def ic():\n        v = next(it)\n        if v == \"#\":\n            return None\n        return Dugum(int(v), ic(), ic())\n\n    return ic()\n```"
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 7: Karmaşıklık ve Karşılaştırma\nn düğüm sayısı, h ağacın yüksekliği, w en geniş seviyenin genişliği:"
+  },
+  {
+    "type": "table",
+    "header": [
+      "Yaklaşım",
+      "Zaman",
+      "Alan",
+      "Ne zaman"
+    ],
+    "rows": [
+      [
+        "Özyinelemeli DFS",
+        "O(n)",
+        "O(h)",
+        "Alt ağaç cevaplarını birleştirmek; yol ve yükseklik."
+      ],
+      [
+        "Yığınla DFS",
+        "O(n)",
+        "O(h)",
+        "Çok derin ağaçta özyineleme sınırına takılmamak için."
+      ],
+      [
+        "BFS (kuyruk)",
+        "O(n)",
+        "O(w)",
+        "Seviye bilgisi, en sığ yaprak, görünüm soruları."
+      ],
+      [
+        "Her düğümde yüksekliği yeniden hesaplamak",
+        "O(n²)",
+        "O(h)",
+        "Kaçın; tek geçişte yükseklik ve aday birlikte hesaplanır."
+      ],
+      [
+        "Serileştirme ve geri kurma",
+        "O(n)",
+        "O(n)",
+        "Ağacı metne yazıp aynısını kurmak."
+      ]
+    ],
+    "caption": "Dengeli ağaçta h ≈ log n; zincir gibi ağaçta h = n olur."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 8: Sık Hatalar\nAğaç kodu kısa olduğu için hatalar gözden kaçar:"
+  },
+  {
+    "type": "hint",
+    "md": "**Taban durumu unutma:** `None` kontrolü olmadan `k.left` çağrısı çöker. Her DFS'in ilk satırı boş düğüm olmalı."
+  },
+  {
+    "type": "hint",
+    "md": "**Yalnızca ebeveyne bakma:** arama ağacında torun, dedenin koyduğu sınırı da aşmamalı. Sınırları aşağıya parametreyle taşı."
+  },
+  {
+    "type": "hint",
+    "md": "**Yaprak ile boş çocuğu karıştırma:** tek çocuklu düğümün boş tarafı yaprak değildir; yol sorularında kontrol gerçek yaprakta yapılır."
+  },
+  {
+    "type": "hint",
+    "md": "**Alanı O(1) sanma:** özyineleme çağrı yığını kullanır; zincir gibi bir ağaçta ek alan O(n) olur ve Python'un özyineleme sınırı aşılabilir."
+  },
+  {
+    "type": "hint",
+    "md": "**Seviye sınırını kaybetme:** BFS'te `len(kuyruk)` döngüye girmeden alınmalı; içerde eklenen çocuklar aynı seviyeye karışmamalı."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 9: Mülakatta Nasıl Anlatırsın\n30 saniyelik ana hat kalıbı:\n- **Gezi seçimi:** \"Seviye bilgisi gerekiyor, BFS\" ya da \"cevap alt ağaçlardan kuruluyor, DFS\".\n- **Taban durum:** \"Boş düğüm şunu döndürür.\"\n- **Birleştirme:** \"Sol ve sağın cevabını alıp şöyle birleştiririm; gerekirse genel en iyiyi güncellerim.\"\n- **Maliyet:** \"Her düğüm bir kez: O(n) zaman; alan DFS'te O(h), BFS'te O(w).\""
+  }
+]

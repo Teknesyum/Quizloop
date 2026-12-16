@@ -1,0 +1,474 @@
+{
+  "chapter": "Ağaçlar: DFS ve BFS",
+  "concept": "agac",
+  "tell": "İkili ağaçta her düğümün en fazla iki çocuğu vardır. Neredeyse tüm ağaç problemleri iki gezinti türünden birine iner: derine inen **DFS** (özyineleme ya da yığın) ve seviye seviye ilerleyen **BFS** (kuyruk).\n\n- DFS'te önce boş düğüm (taban durum) yazılır, sonra sol ve sağ alt ağacın cevapları birleştirilir.\n- BFS'te kuyruğun o andaki uzunluğu bir seviyeyi verir; seviye bilgisi gereken her soruda işe yarar.\n- Her düğüm bir kez ziyaret edilir: zaman **O(n)**; ek alan DFS'te ağacın **yüksekliği** kadardır.\n- Dengeli ağaçta yükseklik log n, zincire benzeyen ağaçta n'dir.\n- Bir düğümün cevabı çoğu zaman yalnızca çocuklarına değil, yukarıdan taşıdığın bilgiye (sınır, kalan toplam) de bağlıdır.",
+  "questions": [
+    {
+      "key": "derinlik",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan'ın aile ağacında kök en yaşlı ata; her kişinin en fazla iki çocuğu var. Furkan kökten en uzak kişiye kadar kaç kuşak (kök dahil düğüm) olduğunu bulmak istiyor. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "kök dahil düğüm"
+      ],
+      "choices": [
+        "DFS: boş düğüm 0, değilse 1 + sol ve sağ derinliklerin büyüğü",
+        "Kökten yalnızca en soldaki çocuğa inerek kuşakları tek tek sayarım, dallanmaya bakmam",
+        "Düğüm sayısının 2 tabanında logaritmasını alıp yukarı yuvarlarım, şekle bakmadan",
+        "Her yaprak için kökten ayrı bir arama başlatıp bulunan en kısa yolu alırım"
+      ],
+      "why": [
+        "Sağ kol daha derin olabilir; tek yönlü iniş eksik sayar.",
+        "Bu yalnızca tam dengeli ağaçta doğrudur; zincire benzeyen ağaçta çok yanlıştır.",
+        "İstenen en derin yoldur, en kısa değil; ayrıca her yaprak için ayrı arama gereksizdir."
+      ],
+      "steps": [
+        "Boş düğüm için 0 döndür",
+        "Sol alt ağacın derinliğini bul",
+        "Sağ alt ağacın derinliğini bul",
+        "Büyüğüne 1 ekleyip döndür"
+      ],
+      "complexity": "O(n) zaman, O(h) alan (h ağacın yüksekliği)",
+      "hint": "Taban durumu 0 mı 1 mi seçtiğin, yaprağın derinliğini belirler; boş düğüm için 0 seç.",
+      "code": [
+        {
+          "kod": "def derinlik(k):",
+          "md": "**Fonksiyon:** Ağacın derinliği, kökten en uzak yaprağa kadar düğüm sayısıdır."
+        },
+        {
+          "kod": "    if k is None:\n        return 0",
+          "md": "**Taban durum:** Boş dalın derinliği 0'dır; özyineleme burada durur."
+        },
+        {
+          "kod": "    return 1 + max(derinlik(k.left), derinlik(k.right))",
+          "md": "**Özyineleme:** Bir düğümün derinliği, kendisi artı iki alt ağacın derinliğinin büyüğüdür."
+        }
+      ]
+    },
+    {
+      "key": "seviye-sirasi",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit'in turnuva ağacında her maç bir düğüm. Sabit maçları tur tur listelemek istiyor: önce final, sonra yarı finaller, sonra çeyrek finaller; her turun maçları soldan sağa. Çıktı her tur için ayrı bir liste olacak. Hangi yaklaşım uygun?",
+      "vurgu": [
+        "tur tur"
+      ],
+      "choices": [
+        "BFS: her turda kuyruğun o anki boyu kadar düğüm çıkarıp çocukları eklerim",
+        "Ön sıra DFS ile ağacı gezip ziyaret sırasındaki değerleri olduğu gibi tek tek yazarım",
+        "Yığınla gezip her çıkarmada çocukları yığına iterim, çıkış sırasını tura bölerim",
+        "Düğüm değerlerini küçükten büyüğe sıralayıp ardışık eşit boyda dilimlere bölerim"
+      ],
+      "why": [
+        "DFS bir dalın dibine iner; aynı turdaki kardeşler arasına başka turlar girer.",
+        "Yığın son girenin önce çıkması demektir; derine iner, tur sırasını vermez.",
+        "Değer sırasının tur yapısıyla ilgisi yoktur."
+      ],
+      "steps": [
+        "Kökü kuyruğa koy",
+        "Kuyruk doluyken o anki uzunluğu not al",
+        "O kadar düğümü çıkar, değerlerini turun listesine yaz",
+        "Çocukları kuyruğa ekle; kuyruk boşalınca bitir"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "Uzunluğu döngüden önce sabitle; döngü içinde kuyruk büyür.",
+      "code": [
+        {
+          "kod": "from collections import deque\n\ndef seviyeler(k):\n    sonuc = []\n    kuyruk = deque([k] if k else [])",
+          "md": "**Hazırlık:** Seviye sırası için kuyruk kullanılır; kök boşsa kuyruk da boş başlar."
+        },
+        {
+          "kod": "    while kuyruk:\n        sonuc.append([])\n        for _ in range(len(kuyruk)):",
+          "md": "**Yeni seviye:** Her turda kuyruktaki düğümler tam bir seviyedir; bu yüzden sonuca yeni boş liste açılır ve o seviyenin eleman sayısı `len(kuyruk)` ile sabitlenir."
+        },
+        {
+          "kod": "            d = kuyruk.popleft()\n            sonuc[-1].append(d.val)",
+          "md": "**Düğümü işle:** Kuyruğun başından düğüm alınır ve değeri geçerli seviyeye yazılır."
+        },
+        {
+          "kod": "            if d.left:\n                kuyruk.append(d.left)\n            if d.right:\n                kuyruk.append(d.right)",
+          "md": "**Çocukları sıraya koy:** Sol ve sağ çocuklar bir sonraki seviye için kuyruğun sonuna eklenir."
+        },
+        {
+          "kod": "    return sonuc",
+          "md": "**Sonuç:** Seviye seviye değerler döner."
+        }
+      ],
+      "devam": "sag-gorunum"
+    },
+    {
+      "key": "sag-gorunum",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Az önce Sabit tur tur gezen bir kuyruk düzeni kurdu. Şimdi Mustafa Enes ağaca sağ taraftan bakıyor ve her seviyede sağdan görünen tek düğümü, yukarıdan aşağı listelemek istiyor. Sabit'in düzeninde ne değişir?",
+      "vurgu": [
+        "sağ taraftan"
+      ],
+      "choices": [
+        "Aynı gezide her seviyenin sonuncu düğümünün değerini sonuca eklerim",
+        "Kökten başlayıp her adımda sağ çocuğa inerek değerleri sırayla listelerim",
+        "Her seviyenin ilk düğümünü alıp sonuca sırayla eklerim, kuyruğu aynen tüketirim",
+        "Her seviyedeki en büyük değeri seçip seviye sırasıyla listeye yazarım"
+      ],
+      "why": [
+        "Sağ kol kısaysa alt seviyeler sol daldan görünür; sadece sağa inmek onları atlar.",
+        "İlk düğüm soldan bakışın görüntüsüdür.",
+        "Görünürlük konuma bağlıdır, değerin büyüklüğüne değil."
+      ],
+      "steps": [
+        "Seviye seviye gezmeyi kur",
+        "Her seviyeyi işlemeye başlamadan kuyruğun son elemanına bak",
+        "Onun değerini sonuca ekle",
+        "Seviyeyi her zamanki gibi tüket"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "Kuyrukta son eleman, o seviyenin en sağdaki düğümüdür.",
+      "code": [
+        {
+          "kod": "from collections import deque\n\ndef sag_gorunum(k):\n    sonuc = []\n    kuyruk = deque([k] if k else [])",
+          "md": "**Hazırlık:** Seviye sırası için kuyruk kullanılır; kök boşsa kuyruk da boş başlar."
+        },
+        {
+          "kod": "    while kuyruk:\n        sonuc.append(kuyruk[-1].val)\n        for _ in range(len(kuyruk)):",
+          "md": "**Seviyenin sonunu al:** Her turda kuyruk bir seviyedir; en sağdaki düğüm `kuyruk[-1]` olduğundan sağdan bakınca görünen budur."
+        },
+        {
+          "kod": "            d = kuyruk.popleft()",
+          "md": "**Düğümü işle:** Kuyruğun başındaki düğüm alınır."
+        },
+        {
+          "kod": "            if d.left:\n                kuyruk.append(d.left)\n            if d.right:\n                kuyruk.append(d.right)",
+          "md": "**Çocukları sıraya koy:** Sol ve sağ çocuklar sonraki seviye için eklenir."
+        },
+        {
+          "kod": "    return sonuc",
+          "md": "**Sonuç:** Her seviyenin en sağ değeri döner."
+        }
+      ]
+    },
+    {
+      "key": "ozyineleme-alan",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa'nın 100 bin düğümlü ağacı neredeyse bir zincir gibi: her düğümün tek çocuğu var. Ağaçtaki her düğümü özyinelemeli DFS ile gezerse, çağrı yığını dahil ek bellek maliyeti nedir?",
+      "vurgu": [
+        "bir zincir gibi"
+      ],
+      "choices": [
+        "O(n); çağrı yığını yükseklik kadar derinleşir ve zincirde yükseklik n'dir",
+        "O(log n); çünkü ağaç ikilidir ve her çağrıda kalan düğümlerin yarısı elenir",
+        "O(1); çünkü yeni bir liste ya da sözlük kurmuyorum, yalnızca düğümleri geziyorum",
+        "O(n²); çünkü her düğümde yığında bekleyen tüm önceki düğümlere yeniden bakılır"
+      ],
+      "why": [
+        "Logaritma yalnızca dengeli ağaçta geçerlidir.",
+        "Çağrı yığını da bellektir; her bekleyen çağrı bir çerçeve tutar.",
+        "Her düğüm bir kez ziyaret edilir; yığın en fazla yükseklik kadar çerçeve taşır."
+      ],
+      "steps": [
+        "Özyineleme derinliği yüksekliğe eşittir",
+        "Zincir ağaçta yükseklik n'dir",
+        "Dengeli ağaçta yükseklik log n'dir",
+        "Çok derin ağaçta açık yığına geç"
+      ],
+      "complexity": "O(h) alan; zincirde O(n)",
+      "hint": "Alan analizinde ağacın şekli sonucu değiştirir; dengeli mi dengesiz mi diye sor.",
+      "code": [
+        {
+          "kod": "def yukseklik(k):\n    en = 0\n    yigin = [(k, 1)] if k else []",
+          "md": "**Açık yığın:** Özyineleme yerine kendi yığınımız kullanılır; her kayıt düğüm ve derinliğini taşır, böylece çağrı yığını taşmaz."
+        },
+        {
+          "kod": "    while yigin:\n        d, h = yigin.pop()\n        en = max(en, h)",
+          "md": "**Düğümü al:** Yığından düğüm çıkarılır ve derinliği en iyiyle kıyaslanır."
+        },
+        {
+          "kod": "        for c in (d.left, d.right):\n            if c:\n                yigin.append((c, h + 1))",
+          "md": "**Çocukları ekle:** Boş olmayan çocuklar bir derinlik fazlasıyla yığına girer."
+        },
+        {
+          "kod": "    return en",
+          "md": "**Sonuç:** Tüm düğümler gezilince en büyük derinlik, ağacın yüksekliğidir."
+        }
+      ]
+    },
+    {
+      "key": "bst-dogrula",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan bir ikili arama ağacının geçerli olup olmadığına şu kodla bakıyor (her düğümün solundakiler küçük, sağındakiler büyük olmalı):\n\n```python\ndef gecerli(k):\n    if k is None:\n        return True\n    if k.left and k.left.val >= k.val:\n        return False\n    if k.right and k.right.val <= k.val:\n        return False\n    return gecerli(k.left) and gecerli(k.right)\n```\n\nKod bazı bozuk ağaçlara 'geçerli' diyor. Neden ve çözüm nedir?",
+      "vurgu": [
+        "solundakiler küçük"
+      ],
+      "choices": [
+        "Torun yukarıdaki atanın sınırını aşabilir; her düğüme alt-üst sınır taşımalıyım",
+        "Kod yalnızca boş ağaçta yanlış çalışır; boş durumu ayrıca kontrol edip başta False dönmek yeter",
+        "Sorun eşit değerlerde; koşullardaki >= ve <= işaretlerini > ve < yapmak her durumu çözer",
+        "Değerleri BFS ile gezip listeye alırım; liste sıralı değilse ağaç geçersizdir, yapıya bakmam"
+      ],
+      "why": [
+        "Boş ağaç için kod zaten True döndürür; hata orada değil.",
+        "Eşitlik sorunu ayrı bir ayrıntıdır; torunların yukarıdaki düğümü aşması bu değişiklikle çözülmez.",
+        "BFS sırası artan değer sırası vermez; sıralı liste de ağacın yapısını denetlemez."
+      ],
+      "steps": [
+        "Her çağrıya bir alt ve üst sınır ver (başta sonsuz)",
+        "Düğüm değeri sınırların dışındaysa False dön",
+        "Sol çocuğa üst sınır olarak bu düğümün değerini ver",
+        "Sağ çocuğa alt sınır olarak bu düğümün değerini ver"
+      ],
+      "complexity": "O(n) zaman, O(h) alan",
+      "hint": "Her düğümün geçerli aralığı, atalarının tümünden gelir; yalnızca ebeveyninden değil.",
+      "code": [
+        {
+          "kod": "def gecerli(k, alt=float(\"-inf\"), ust=float(\"inf\")):",
+          "md": "**Aralık parametreleri:** Her düğüm için izin verilen alt ve üst sınır taşınır; yalnızca ebeveyn karşılaştırması yetmez."
+        },
+        {
+          "kod": "    if k is None:\n        return True",
+          "md": "**Taban durum:** Boş ağaç geçerlidir."
+        },
+        {
+          "kod": "    if not alt < k.val < ust:\n        return False",
+          "md": "**Sınır kontrolü:** Değer sınırların kesin içinde olmalıdır; eşit değer geçerli sayılmaz."
+        },
+        {
+          "kod": "    return gecerli(k.left, alt, k.val) and gecerli(k.right, k.val, ust)",
+          "md": "**Alt ağaçları sına:** Sol çocuğun üst sınırı bu değer, sağ çocuğun alt sınırı bu değer olur; böylece uzaktaki atalara göre de doğruluk korunur."
+        }
+      ]
+    },
+    {
+      "key": "yol-toplami",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal'in oyun ağacında kökten bir yaprağa inen yolun değerleri toplamı hedefe eşit olan bir yol var mı diye bakıyor. Kodu, boş çocuğa gelince kalan hedef 0 mı diye bakıp True dönüyor. Bazı ağaçlarda yanlış 'var' diyor. Hangi durumda ve düzeltme nedir?",
+      "vurgu": [
+        "boş çocuğa gelince"
+      ],
+      "choices": [
+        "Tek çocuklu düğümün boş çocuğu yolu yanlışça bitirir; kontrol yalnızca yaprakta yapılmalı",
+        "Hedef 0 iken; sıfır hedefi özel durum sayıp ayrı bir dalda hemen False döndürmek gerekir",
+        "Değerler negatifken; toplamın azalmayacağından emin olmak için değerleri pozitifle sınırlamak gerekir",
+        "Ağaç çok derinken; yığın taşmasını önlemek için özyineleme yerine kuyruklu BFS yazmak gerekir"
+      ],
+      "why": [
+        "Sorun sıfır değil, yolu erken bitmiş saymaktır.",
+        "Negatif değerler yöntemi bozmaz; hata yaprak tanımındadır.",
+        "Derinlik taşma riski yaratır ama yanlış cevabın nedeni bu değildir."
+      ],
+      "steps": [
+        "Her düğümde hedeften düğümün değerini çıkar",
+        "Düğümün iki çocuğu da yoksa kalan hedefin 0 olup olmadığına bak",
+        "Değilse sol veya sağ alt ağaçtan biri doğruysa True dön"
+      ],
+      "complexity": "O(n) zaman, O(h) alan",
+      "hint": "Yaprak 'çocuğu olmayan düğüm'dür; 'bir tarafı boş düğüm' değil.",
+      "code": [
+        {
+          "kod": "def yol_var(k, hedef):",
+          "md": "**Fonksiyon:** Kökten yaprağa giden bir yolun toplamının hedefe eşit olup olmadığı aranır."
+        },
+        {
+          "kod": "    if k is None:\n        return False",
+          "md": "**Taban durum:** Boş dalda yol yoktur."
+        },
+        {
+          "kod": "    hedef -= k.val",
+          "md": "**Değeri düş:** Düğümün değeri hedeften çıkarılır, kalan hedef alt dallara taşınır."
+        },
+        {
+          "kod": "    if k.left is None and k.right is None:\n        return hedef == 0",
+          "md": "**Yaprakta karar:** Yaprağa gelindiğinde kalan sıfırsa yol tamdır; yaprak olmayan düğümde durmak yanlış olurdu."
+        },
+        {
+          "kod": "    return yol_var(k.left, hedef) or yol_var(k.right, hedef)",
+          "md": "**Alt dallar:** Sol ya da sağ dalda bulunması yeter."
+        }
+      ]
+    },
+    {
+      "key": "ortak-ata",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Furkan ikili bir aile ağacında iki kişinin en yakın ortak atasını, yani ikisinin de altında kaldığı en alttaki düğümü bulmak istiyor. İki kişi de ağaçta var. Ana hattı anlat.",
+      "vurgu": [
+        "en yakın ortak atasını"
+      ],
+      "beklenen": "Alttan yukarı DFS: düğüm aranan kişilerden biriyse kendini döndür; sol ve sağ alt ağaçların ikisi de bir şey bulduysa bu düğüm ortak atadır, yoksa dolu olanı yukarı taşı.",
+      "steps": [
+        "Düğüm boşsa ya da aranan kişilerden biriyse kendini döndür",
+        "Sol ve sağ alt ağaçlarda ara",
+        "İkisinden de sonuç geldiyse bu düğüm ortak atadır",
+        "Değilse boş olmayan sonucu yukarı ilet"
+      ],
+      "complexity": "O(n) zaman, O(h) alan",
+      "code": [
+        {
+          "kod": "def ortak_ata(k, p, q):\n    if k is None or k is p or k is q:\n        return k",
+          "md": "**Taban durum:** Düğüm boşsa ya da `p` veya `q`'nun kendisiyse aranan bulundu ya da yoktur, düğüm döner."
+        },
+        {
+          "kod": "    sol = ortak_ata(k.left, p, q)\n    sag = ortak_ata(k.right, p, q)",
+          "md": "**Alt ağaçlarda ara:** Sol ve sağ dalda `p` ve `q` aranır."
+        },
+        {
+          "kod": "    if sol and sag:\n        return k",
+          "md": "**İkisi iki yanda:** İkisi de bulunursa bu düğüm ayrıldıkları ilk noktadır, yani en alçak ortak atadır."
+        },
+        {
+          "kod": "    return sol or sag",
+          "md": "**Tek yanda:** Yalnızca biri bulunduysa o taraf döner; ikisi aynı alt ağaçtaysa ata daha aşağıdadır."
+        }
+      ]
+    },
+    {
+      "key": "cap",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit'in yol ağı bir ikili ağaç. İki düğüm arasındaki en uzun yolu (kenar sayısı olarak) bulmak istiyor; yol kökten geçmek zorunda değil. Hangi yaklaşım doğru ve verimlidir?",
+      "vurgu": [
+        "kökten geçmek zorunda değil"
+      ],
+      "choices": [
+        "Tek DFS'te her düğümde sol+sağ yükseklik toplamıyla genel en iyiyi güncellerim; yukarı 1 + büyüğünü dönerim",
+        "Kökün sol ve sağ alt ağaç yüksekliklerini hesaplayıp toplarım; en uzun yol hep kökten geçer diye varsayarım",
+        "Her düğüm için sol ve sağ yüksekliği ayrı bir özyinelemeyle yeniden hesaplayıp toplamların en büyüğünü alırım",
+        "Tüm yaprak çiftlerini sayıp her çift için ortak atayı bularak aralarındaki yolu ölçer, en uzununu seçerim"
+      ],
+      "why": [
+        "En uzun yol kökten geçmeyebilir; yalnızca kökü saymak yetmez.",
+        "Doğru sonuç verir ama yükseklik her düğümde yeniden hesaplanır; dengesiz ağaçta O(n²) olur.",
+        "Yaprak çifti sayısı çok büyüktür ve her yol için ortak ata aramak gerekir."
+      ],
+      "steps": [
+        "Boş düğüm için 0 döndür",
+        "Sol ve sağ yükseklikleri al",
+        "İkisinin toplamıyla genel en iyiyi güncelle",
+        "Kendi yüksekliğini döndür"
+      ],
+      "complexity": "O(n) zaman, O(h) alan",
+      "hint": "Yol bir düğümde 'tepe' yapar: bir kolu aşağı, öbür kolu aşağı iner.",
+      "code": [
+        {
+          "kod": "def cap(k):\n    en = 0",
+          "md": "**En iyi çap:** `en`, görülen en uzun yolu tutar."
+        },
+        {
+          "kod": "\n    def yuk(d):\n        nonlocal en",
+          "md": "**İç fonksiyon:** Her düğüm kendi yüksekliğini döndürür; `nonlocal` dıştaki `en`'in güncellenmesini sağlar."
+        },
+        {
+          "kod": "        if d is None:\n            return 0",
+          "md": "**Taban durum:** Boş dalın yüksekliği 0'dır."
+        },
+        {
+          "kod": "        s = yuk(d.left)\n        r = yuk(d.right)",
+          "md": "**İki yüksekliği al:** Sol ve sağ alt ağaçların yükseklikleri hesaplanır."
+        },
+        {
+          "kod": "        en = max(en, s + r)\n        return 1 + max(s, r)",
+          "md": "**Çapı güncelle, yüksekliği dön:** Bu düğümden geçen en uzun yol iki yüksekliğin toplamıdır; yukarıya yalnızca daha uzun kol yüksekliği olarak iletilir."
+        },
+        {
+          "kod": "\n    yuk(k)\n    return en",
+          "md": "**Çağır:** Kökten başlanır ve toplanan en uzun yol döner."
+        }
+      ],
+      "devam": "maks-yol"
+    },
+    {
+      "key": "maks-yol",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Az önce Sabit her düğümde iki kolun yüksekliğini toplayarak en uzun yolu buldu. Şimdi Mustafa Enes'in ağacında her düğüm bir tam sayı taşıyor, negatifler de var. En büyük toplamlı yolu (en az bir düğüm, kökten geçmek şart değil) arıyor. Önceki yöntemi nasıl uyarlar?",
+      "vurgu": [
+        "negatifler de var"
+      ],
+      "choices": [
+        "Her düğümde iki kolun katkısını en az 0 alıp değerle toplar, en iyiyi güncellerim; yukarı tek kol uzatırım",
+        "Kolları negatif olsa da olduğu gibi değerle toplarım, çünkü negatif kol da yolun parçasıdır; yukarı büyük kolu uzatırım",
+        "Yalnızca pozitif değerli düğümlere inip yollarını birleştirir, negatif düğümleri hiç ziyaret etmem ve atlarım",
+        "Yukarıya iki kolu birden döndürürüm ki üstteki düğüm bunlardan en iyi birleşimi seçip yoluna katabilsin"
+      ],
+      "why": [
+        "Negatif kolu eklemek toplamı küçültür; hiç almamak serbesttir.",
+        "Negatif bir düğüm, iki büyük kolu birleştiren köprü olabilir.",
+        "Yol dallanamaz; yukarıdan bakınca en fazla bir kol uzatılabilir."
+      ],
+      "steps": [
+        "Boş düğüm için 0 döndür",
+        "Kolların katkısını negatifse 0'a çek",
+        "Düğüm değeri + iki kol ile genel en iyiyi güncelle",
+        "Yukarıya düğüm değeri + büyük kolu döndür"
+      ],
+      "complexity": "O(n) zaman, O(h) alan",
+      "hint": "Genel en iyiyi -sonsuzdan başlat; tüm değerler negatif olabilir.",
+      "code": [
+        {
+          "kod": "def maks_yol(k):\n    en = float(\"-inf\")",
+          "md": "**En iyi yol:** Değerler negatif olabileceği için başlangıç eksi sonsuzdur."
+        },
+        {
+          "kod": "\n    def kat(d):\n        nonlocal en",
+          "md": "**İç fonksiyon:** Her düğüm yukarıya tek kollu en iyi katkısını döndürür."
+        },
+        {
+          "kod": "        if d is None:\n            return 0",
+          "md": "**Taban durum:** Boş dalın katkısı 0'dır."
+        },
+        {
+          "kod": "        s = max(kat(d.left), 0)\n        r = max(kat(d.right), 0)",
+          "md": "**Negatif kolu at:** Alt dalın katkısı negatifse yolu kısaltmak daha iyidir, bu yüzden en az 0 alınır."
+        },
+        {
+          "kod": "        en = max(en, d.val + s + r)\n        return d.val + max(s, r)",
+          "md": "**Yolu güncelle, katkıyı dön:** İki koldan geçen yol bu düğümde kapanır ve sonuç güncellenir; yukarıya ise yalnızca daha iyi kol devam eder."
+        },
+        {
+          "kod": "\n    kat(k)\n    return en",
+          "md": "**Çağır:** Kökten başlanır ve en iyi yol toplamı döner."
+        }
+      ]
+    },
+    {
+      "key": "serilestirme",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Mustafa bir ikili ağacı tek satırlık metne yazıp o metinden aynı ağacı geri kurmak istiyor. Boş çocuklar da bilgi taşıdığı için işaretlenmeli. Ana hattı anlat.",
+      "vurgu": [
+        "aynı ağacı geri kurmak"
+      ],
+      "beklenen": "Ön sıra DFS: düğümün değerini, sonra sol ve sağ alt ağacı yaz; boş çocuk için özel bir işaret koy. Geri kurarken aynı sırayla oku: işaret gelirse boş döndür, değer gelirse düğüm kurup sol ve sağı özyinelemeyle doldur.",
+      "steps": [
+        "Ön sıra gez, boş çocuğa işaret yaz",
+        "Değerleri virgülle birleştir",
+        "Okurken değerleri sırayla tüketen bir özyineleme kur",
+        "İşaret görünce boş döndür"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "code": [
+        {
+          "kod": "class Dugum:\n    def __init__(self, val=0, left=None, right=None):\n        self.val = val\n        self.left = left\n        self.right = right",
+          "md": "**Düğüm tanımı:** Her düğüm değer ve iki çocuk işareti taşır."
+        },
+        {
+          "kod": "\ndef yaz(k):\n    cikti = []\n\n    def gez(d):\n        if d is None:\n            cikti.append(\"x\")\n            return\n        cikti.append(str(d.val))\n        gez(d.left)\n        gez(d.right)\n\n    gez(k)\n    return \",\".join(cikti)",
+          "md": "**Yaz (önce kök):** Kök, sonra sol, sonra sağ sırasıyla düğümler yazılır; boş dal `x` ile işaretlenir ki yapı metinden kurtarılabilsin. Sonuç virgülle birleştirilir."
+        },
+        {
+          "kod": "\ndef oku(metin):\n    it = iter(metin.split(\",\"))",
+          "md": "**Oku:** Metin tek tek değerlere ayrılır ve bir yineleyici sırayla tüketilir."
+        },
+        {
+          "kod": "\n    def kur():\n        v = next(it)\n        if v == \"x\":\n            return None\n        d = Dugum(int(v))\n        d.left = kur()\n        d.right = kur()\n        return d",
+          "md": "**Kur:** Aynı önce-kök sırasıyla değer okunur; `x` boş dal, diğerleri düğümdür. Sol ve sağ alt ağaçlar sırayla özyinelemeyle kurulur, yazma sırasına birebir uyar."
+        },
+        {
+          "kod": "\n    return kur()",
+          "md": "**Kökü dön:** İlk çağrının kurduğu kök ağacın tamamıdır."
+        }
+      ]
+    }
+  ]
+}

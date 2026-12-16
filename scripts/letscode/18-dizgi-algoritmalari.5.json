@@ -1,0 +1,1036 @@
+{
+  "questions": [
+    {
+      "key": "e5-tekrarsiz-pencere",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa bir dizgide hiçbir harfin ikinci kez geçmediği en uzun bitişik parçanın uzunluğunu bulacak; örneğin 'abcabcbb' için cevap 3. Dizgi bir milyon harfe kadar uzun. Hangi yaklaşım doğrusal sürede çalışır?",
+      "vurgu": [
+        "bir milyon harfe kadar"
+      ],
+      "choices": [
+        "Kayan pencere: her harfin son konumunu tutup tekrar görülünce pencere başını o konumun ötesine atmak",
+        "Her başlangıç konumundan harf kümesi tutarak ilk tekrara kadar ilerlemek ve bulunan uzunlukların en büyüğünü seçmek",
+        "Dizgideki farklı harf sayısını bulup onu cevap saymak, çünkü her harf en fazla bir kez kullanılabilir ve sıra önemli değildir",
+        "Dizgiyi ortadan ikiye bölüp iki yarının cevaplarından büyüğünü almak ve ortadan geçen parçayı hesaba katmamak"
+      ],
+      "why": [
+        "Her başlangıçtan ilerlemek en kötü durumda kare zaman tutar; bir milyon harfte süre yetmez.",
+        "Farklı harfler bitişik olmak zorunda değil; 'abcbef' içinde 5 farklı harf var ama en uzun tekrarsız parça 4.",
+        "En uzun parça iki yarıya yayılabilir; ortadan geçen parçayı saymamak onu kaçırır."
+      ],
+      "steps": [
+        "Pencerenin başını ve her harfin son konumunu tut",
+        "Harf pencerede görülmüşse başı o konumun bir ötesine taşı",
+        "Her adımda pencere uzunluğunu en büyükle karşılaştır"
+      ],
+      "complexity": "O(n) zaman, O(alfabe) alan",
+      "hint": "Başı geriye götürme: tekrar eden harfin eski konumu pencerenin solundaysa baş yerinde kalmalı.",
+      "code": [
+        {
+          "kod": "def uzun(s):\n    son = {}\n    bas = 0\n    en = 0",
+          "md": "**Durum:** `son` her harfin son konumunu, `bas` penceredeki ilk konumu tutar."
+        },
+        {
+          "kod": "    for i, c in enumerate(s):\n        if c in son and son[c] >= bas:\n            bas = son[c] + 1",
+          "md": "**Tekrar:** harf pencerenin içinde görülmüşse baş eski konumun ötesine atlar; pencere dışındaki eski kayıt başı geri çekmesin diye `>= bas` denetlenir."
+        },
+        {
+          "kod": "        son[c] = i\n        en = max(en, i - bas + 1)\n    return en",
+          "md": "**Kayıt:** harfin son konumu güncellenir ve geçerli pencere uzunluğu en büyükle karşılaştırılır."
+        }
+      ],
+      "devam": "e5-en-cok-k-farkli"
+    },
+    {
+      "key": "e5-en-cok-k-farkli",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan, bir dizgide en çok k farklı harf içeren en uzun bitişik parçayı arıyor; örneğin 'eceba' ve k=2 için cevap 3 ('ece'). Pencerenin geçerliliğini nasıl sürdürür?",
+      "vurgu": [
+        "en çok k farklı harf"
+      ],
+      "choices": [
+        "Harf sayaçları tutmak; farklı harf sayısı k'yı aşınca soldan harf atıp bir sayaç sıfırlanana kadar daraltmak",
+        "Farklı harf sayısı k'yı aşınca pencereyi sıfırlayıp başlangıcı mevcut konuma taşımak ve harfleri yeniden saymaya başlamak",
+        "Her harf için ayrı bir pencere açıp her pencerede yalnızca o harfi ve onun bir komşu harfini saymaya çalışmak",
+        "Harfleri sıklığa göre sıralayıp en sık k harfi seçmek ve dizgide yalnızca bu harflerden oluşan parçaları taramak"
+      ],
+      "why": [
+        "Sıfırlamak hâlâ geçerli olan sağ kısmı çöpe atar; 'abaccc' ve k=2 için 4 yerine 3 bulunur.",
+        "k değişkendir; her pencerede sabit sayıda komşuyu saymak genel k değerini kapsamaz.",
+        "En sık harfler bitişik olmayabilir; en uzun parça başka harf çiftlerinden çıkabilir."
+      ],
+      "steps": [
+        "Her harfin pencere içindeki sayısını tut",
+        "Sağ ucu bir ilerlet, sayacı artır",
+        "Farklı harf k'yı aşarsa sol ucu ilerleterek daralt",
+        "Her adımda uzunluğu en büyükle karşılaştır"
+      ],
+      "complexity": "O(n) zaman, O(k) alan",
+      "hint": "Sayaç sıfıra düşünce harfi sözlükten silmeyi unutma; yoksa farklı harf sayısı yanlış çıkar.",
+      "code": [
+        {
+          "kod": "def uzun(s, k):\n    if k == 0:\n        return 0\n    sayac = {}\n    sol = 0\n    en = 0",
+          "md": "**Durum:** `sayac` pencerenin harf sayılarını tutar; k sıfırsa hiçbir harf alınamaz."
+        },
+        {
+          "kod": "    for sag, c in enumerate(s):\n        sayac[c] = sayac.get(c, 0) + 1",
+          "md": "**Genişlet:** sağ uçtaki harf pencereye girer ve sayacı artar."
+        },
+        {
+          "kod": "        while len(sayac) > k:\n            d = s[sol]\n            sayac[d] -= 1\n            if sayac[d] == 0:\n                del sayac[d]\n            sol += 1",
+          "md": "**Daralt:** farklı harf sayısı k'yı aşarsa soldan harf atılır; sayaç sıfırlanınca harf sözlükten silinir ki sayı doğru kalsın."
+        },
+        {
+          "kod": "        en = max(en, sag - sol + 1)\n    return en",
+          "md": "**Sonuç:** pencere her adımda geçerli olduğundan uzunluk doğrudan karşılaştırılır."
+        }
+      ]
+    },
+    {
+      "key": "e5-en-kucuk-pencere",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Furkan'ın elinde bir s metni ve bir t dizgisi var; t'nin bütün harflerini (tekrarlar dahil, sıra önemsiz) içinde barındıran en kısa bitişik parçayı arıyor. 'ADOBECODEBANC' ve t='ABC' için cevap 'BANC'. Metin bir milyon harfe kadar. Nasıl çözersin?",
+      "vurgu": [
+        "en kısa bitişik parçayı"
+      ],
+      "beklenen": "Beklenen cevap: Kayan pencere ve eksik sayacı. t'nin harf ihtiyaçları sayılır; sağ uç ilerleyerek ihtiyaçları karşılar, hepsi karşılanınca sol uç daraltılır ve her geçerli pencerede en kısa kayıt tutulur. O(n) zaman.",
+      "steps": [
+        "t'nin harf ihtiyaçlarını say",
+        "Sağ ucu ilerlet, ihtiyacı karşılanan harf kadar eksik sayacını azalt",
+        "Eksik sıfırken sol ucu daralt ve en kısa pencereyi kaydet",
+        "Sol harf ihtiyaç harfiyse eksik sayacını geri artır"
+      ],
+      "complexity": "O(n + m) zaman, O(alfabe) alan",
+      "hint": "Tekrarlı harfleri unutmak: ihtiyaç 'sayı'dır, kümede bulunma değil.",
+      "code": [
+        {
+          "kod": "def pencere(s, t):\n    ihtiyac = {}\n    for c in t:\n        ihtiyac[c] = ihtiyac.get(c, 0) + 1\n    eksik = len(ihtiyac)\n    var = {}\n    sol = 0\n    en = (len(s) + 1, 0)",
+          "md": "**İhtiyaç:** her harfin kaç kez gerektiği sayılır; `eksik` hâlâ karşılanmamış farklı harf sayısıdır."
+        },
+        {
+          "kod": "    for sag, c in enumerate(s):\n        if c in ihtiyac:\n            var[c] = var.get(c, 0) + 1\n            if var[c] == ihtiyac[c]:\n                eksik -= 1",
+          "md": "**Genişlet:** bir harfin sayısı ihtiyaca tam ulaşınca eksik bir azalır; fazlası eksiği etkilemez."
+        },
+        {
+          "kod": "        while eksik == 0:\n            if sag - sol + 1 < en[0]:\n                en = (sag - sol + 1, sol)",
+          "md": "**Kaydet:** pencere geçerliyken en kısa uzunluk ve başlangıç saklanır."
+        },
+        {
+          "kod": "            d = s[sol]\n            if d in ihtiyac:\n                if var[d] == ihtiyac[d]:\n                    eksik += 1\n                var[d] -= 1\n            sol += 1",
+          "md": "**Daralt:** atılan harf tam sınırdaysa pencere geçersizleşir ve eksik artar; döngü yeniden geçerli olana kadar sürer."
+        },
+        {
+          "kod": "    if en[0] > len(s):\n        return ''\n    return s[en[1]:en[1] + en[0]]",
+          "md": "**Sonuç:** hiç geçerli pencere bulunmadıysa boş dizgi döner."
+        }
+      ]
+    },
+    {
+      "key": "e5-harf-degistir-pencere",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit, bir dizginin en fazla k harfini istediği harfe çevirebiliyor; amaç tek harften oluşan en uzun bitişik parçayı elde etmek. 'AABABBA' ve k=1 için cevap 4. Bir pencerenin geçerli olup olmadığına hangi ölçütle karar verir?",
+      "vurgu": [
+        "en fazla k harfini"
+      ],
+      "choices": [
+        "Pencere uzunluğu eksi penceredeki en sık harfin sayısı k'dan büyükse daraltmak; çevrilecek harf sayısı budur",
+        "Penceredeki farklı harf sayısı k'dan büyükse daraltmak, çünkü her farklı harf bir çevirme gerektirir ve toplamı aşmamalıdır",
+        "Pencere uzunluğu k+1'i aşınca daraltmak, çünkü çevirme hakkı pencerenin boyuyla birlikte sınırlanmış olur",
+        "Penceredeki en seyrek harfin sayısı k'dan büyükse daraltmak ve hedef harf olarak en seyrek olanı seçmek"
+      ],
+      "why": [
+        "'AAAB' penceresinde iki farklı harf var ama yalnızca bir çevirme gerekir; ölçüt çevirme sayısını yanlış sayar.",
+        "Çevirme hakkı pencere boyunu değil çevrilecek harf sayısını sınırlar; bu ölçüt hep k+1 uzunlukta pencere üretir.",
+        "Hedef harf en sık olandır; en seyrek harfe bakmak üç farklı harfte çevrilecek sayıyı yanlış hesaplar."
+      ],
+      "steps": [
+        "Pencerede harf sayaçlarını ve en sık harf sayısını tut",
+        "Uzunluk eksi en sık sayı k'yı aşarsa soldan bir harf at",
+        "Pencere hiç küçülmeden yalnızca büyüyebilir; cevap son uzunluktur"
+      ],
+      "complexity": "O(n) zaman, O(alfabe) alan",
+      "hint": "En sık sayısını daraltırken düşürmeye gerek yok: sadece daha büyük bir değer cevabı iyileştirir.",
+      "code": [
+        {
+          "kod": "def cevir(s, k):\n    sayac = {}\n    sol = 0\n    sik = 0\n    en = 0",
+          "md": "**Durum:** `sik` pencerede görülen en yüksek tek harf sayısıdır; düşürülmez, çünkü yalnızca daha büyük değer cevabı artırabilir."
+        },
+        {
+          "kod": "    for sag, c in enumerate(s):\n        sayac[c] = sayac.get(c, 0) + 1\n        sik = max(sik, sayac[c])",
+          "md": "**Genişlet:** yeni harf sayılır ve en sık sayı güncellenir."
+        },
+        {
+          "kod": "        if sag - sol + 1 - sik > k:\n            sayac[s[sol]] -= 1\n            sol += 1",
+          "md": "**Ölçüt:** çevrilecek harf sayısı hakkı aşarsa pencere bir adım kayar (küçülmez, kayar)."
+        },
+        {
+          "kod": "        en = max(en, sag - sol + 1)\n    return en",
+          "md": "**Sonuç:** pencere uzunluğu yalnızca artabildiği için son uzunluk bile cevaptır; yine de en büyük korunur."
+        }
+      ]
+    },
+    {
+      "key": "e5-duzenleme-uzakligi",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Ali Kemal iki kelime arasındaki farkı ölçmek istiyor: bir kelimeyi ötekine çevirmek için en az kaç harf ekleme, silme ya da değiştirme gerekir? 'horse' ve 'ros' için cevap 3. Kelimeler bin harfe kadar. Durumu nasıl tanımlarsın?",
+      "vurgu": [
+        "en az kaç harf ekleme, silme ya da değiştirme"
+      ],
+      "beklenen": "Beklenen cevap: İki boyutlu dinamik programlama. d[i][j], a'nın ilk i harfini b'nin ilk j harfine çevirmenin en az maliyetidir. Harfler eşitse çapraz değer, değilse üst, sol ve çapraz değerin en küçüğüne bir eklenir; kenar satırlar i ve j'dir. O(nm).",
+      "steps": [
+        "d[i][j] tanımı: ilk i harf ile ilk j harf",
+        "Kenar: boş dizgiye çevirmek i ya da j adımdır",
+        "Eşit harfte çapraz değeri taşı",
+        "Değilse ekleme, silme ve değiştirmenin en küçüğüne bir ekle"
+      ],
+      "complexity": "O(nm) zaman ve alan",
+      "hint": "Değiştirmeyi çapraz geçiş, eklemeyi ve silmeyi yatay-dikey geçiş diye düşün.",
+      "code": [
+        {
+          "kod": "def uzaklik(a, b):\n    n, m = len(a), len(b)\n    d = [[0] * (m + 1) for _ in range(n + 1)]\n    for i in range(n + 1):\n        d[i][0] = i\n    for j in range(m + 1):\n        d[0][j] = j",
+          "md": "**Kenar:** boş dizgiden ya da boş dizgiye gitmek harf sayısı kadar ekleme veya silmedir."
+        },
+        {
+          "kod": "    for i in range(1, n + 1):\n        for j in range(1, m + 1):\n            if a[i - 1] == b[j - 1]:\n                d[i][j] = d[i - 1][j - 1]",
+          "md": "**Eşleşme:** son harfler aynıysa maliyet çaprazdaki değerle aynıdır."
+        },
+        {
+          "kod": "            else:\n                d[i][j] = 1 + min(d[i - 1][j], d[i][j - 1], d[i - 1][j - 1])\n    return d[n][m]",
+          "md": "**Farklı:** silme (üst), ekleme (sol) ve değiştirme (çapraz) seçeneklerinin en ucuzuna bir adım eklenir."
+        }
+      ],
+      "devam": "e5-duzenleme-bellek"
+    },
+    {
+      "key": "e5-duzenleme-bellek",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes düzenleme uzaklığı tablosunu 5000 harflik iki dizgi için kuruyor ve 25 milyon hücrelik tablo belleğe sığmıyor. Her hücre hangi komşulara bakıyor ve bellek nasıl düşürülür?",
+      "vurgu": [
+        "25 milyon hücrelik tablo"
+      ],
+      "choices": [
+        "Hücre yalnızca üstüne, soluna ve sol-üst çaprazına bakar; iki satır tutmak (önceki ve şimdiki) yeter",
+        "Hücre önceki bütün satırlara bakar; bu yüzden tabloyu parçalara bölüp her parçayı diske yazıp gerektikçe geri okumak gerekir",
+        "Hücre yalnızca soluna bakar; tek satırı soldan sağa ezmek yeterlidir ve çaprazdaki değer kaybolsa da sonuç bozulmaz",
+        "Hücre yalnızca iki dizgideki aynı konumun harflerine bakar; tabloya gerek yoktur ve tek bir sayaç yeter"
+      ],
+      "why": [
+        "Her hücre önceki bütün satırlara bakmaz; yalnızca komşu satırlar gerekir, diske yazmak da gereksiz yavaşlık getirir.",
+        "Çaprazdaki değer eşleşme durumunda doğrudan kullanılır; ezme sırasında kaybolursa yanlış değer okunur.",
+        "Harflerin aynı konumda olması gerekmez; ekleme ve silme kaymaya yol açar, tek sayaç bunu izleyemez."
+      ],
+      "steps": [
+        "Önceki satırı bir listede tut",
+        "Her yeni satırı soldaki değer ve önceki satırla hesapla",
+        "Satır bitince önceki satırı yenisiyle değiştir"
+      ],
+      "complexity": "O(nm) zaman, O(m) alan",
+      "hint": "Çözümü yeniden kurmak (hangi işlemler yapıldı) gerekiyorsa tam tablo gerekir; yalnızca uzaklık için iki satır yeter.",
+      "code": [
+        {
+          "kod": "def uzaklik(a, b):\n    onceki = list(range(len(b) + 1))",
+          "md": "**İlk satır:** boş `a` ile `b`'nin önekleri arasındaki uzaklıklar j kadardır."
+        },
+        {
+          "kod": "    for i in range(1, len(a) + 1):\n        simdiki = [i] + [0] * len(b)",
+          "md": "**Yeni satır:** her satır, `a`'nın i harfini boş `b`'ye çevirmenin maliyeti olan i ile başlar."
+        },
+        {
+          "kod": "        for j in range(1, len(b) + 1):\n            if a[i - 1] == b[j - 1]:\n                simdiki[j] = onceki[j - 1]\n            else:\n                simdiki[j] = 1 + min(onceki[j], simdiki[j - 1], onceki[j - 1])",
+          "md": "**Hücre:** üst, sol ve çapraz komşu yalnızca iki satırda bulunur; başka hiçbir hücre gerekmez."
+        },
+        {
+          "kod": "        onceki = simdiki\n    return onceki[-1]",
+          "md": "**Kaydır:** biten satır bir sonrakinin önceki satırı olur; eski satır bellekten düşer."
+        }
+      ]
+    },
+    {
+      "key": "e5-ortak-alt-dizi",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit iki dizginin ortak alt dizisinin (harfler silinerek, sıra bozulmadan elde edilen) en uzununun uzunluğunu bulacak; 'abcde' ve 'ace' için cevap 3. Dinamik programlamada d[i][j] neyi temsil etmelidir?",
+      "vurgu": [
+        "ortak alt dizisinin"
+      ],
+      "choices": [
+        "a'nın ilk i, b'nin ilk j harfinden elde edilen en uzun ortak alt dizinin uzunluğu; eşleşmede çapraz artı bir, aksi hâlde üst ile solun büyüğü",
+        "a[i] ile b[j] harflerinin eşit olup olmadığı; en uzun ortak alt dizi, bu doğru değerlerinin tablodaki toplamı olarak bulunur ve ayrıca sıralama gerekmez",
+        "a'nın i. harfiyle biten ortak alt dizilerin sayısı; cevap tablodaki en küçük sayı olarak okunur ve toplama işlemi yapılmaz hiçbir zaman",
+        "a ve b'nin i ile j konumlarında biten en uzun ortak bitişik parça; eşleşme bozulunca değer sıfırlanır ve cevap en büyük hücredir"
+      ],
+      "why": [
+        "Eşitlik tablosunun toplamı harf çiftlerinin sayısıdır; sıra şartı ve tekrar eden harfler nedeniyle uzunluğu vermez.",
+        "Sayı saymak uzunluk bulmak değildir; ayrıca en küçük hücre çoğunlukla sıfırdır.",
+        "Bu bitişik ortak parçanın tanımıdır; 'abcde' ile 'ace' için bitişik parça 1 uzunluğunda kalır, alt dizi ise 3."
+      ],
+      "steps": [
+        "d[i][j]: iki öneğin en uzun ortak alt dizisi",
+        "Harfler eşitse çaprazdan bir fazlasını al",
+        "Değilse üst ve solun büyüğünü al",
+        "Cevap sağ alt hücredir"
+      ],
+      "complexity": "O(nm) zaman ve alan",
+      "hint": "Bitişik parça sorusunda hücre sıfırlanır; alt dizi sorusunda sıfırlanmaz, büyük komşu taşınır.",
+      "code": [
+        {
+          "kod": "def ortak(a, b):\n    n, m = len(a), len(b)\n    d = [[0] * (m + 1) for _ in range(n + 1)]",
+          "md": "**Tablo:** boş önekle ortak alt dizi sıfırdır; kenar satır ve sütun sıfır kalır."
+        },
+        {
+          "kod": "    for i in range(1, n + 1):\n        for j in range(1, m + 1):\n            if a[i - 1] == b[j - 1]:\n                d[i][j] = d[i - 1][j - 1] + 1",
+          "md": "**Eşleşme:** son harfler aynıysa ikisi de ortak alt dizinin sonuna konur."
+        },
+        {
+          "kod": "            else:\n                d[i][j] = max(d[i - 1][j], d[i][j - 1])\n    return d[n][m]",
+          "md": "**Farklı:** bir dizginin son harfini bırakmak iki seçenektir ve uzun olanı alınır."
+        }
+      ]
+    },
+    {
+      "key": "e5-sifre-coz",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan, rakamlardan oluşan bir dizginin harf kodlarına (1=A, 2=B, ..., 26=Z) kaç farklı biçimde çözülebileceğini sayıyor; '226' için 3 yol var (BZ, VF, BBF). Sıfır rakamı için hangi kural doğrudur?",
+      "vurgu": [
+        "kaç farklı biçimde"
+      ],
+      "choices": [
+        "Tek başına 0 çözülmez; yalnızca önündeki rakamla 10 ya da 20 olarak ikili çözülür, diğer 0'lar yol sayısını sıfırlar",
+        "Sıfır önündeki harfe eklenmiş sayılır ve yok sayılır; yol sayısı bir önceki değerle aynen sürer, çünkü sıfır bir değer taşımaz",
+        "Sıfır tek başına geçerli bir kod olduğundan her sıfır yol sayısını ikiye katlar, tıpkı diğer rakamlarda olduğu gibi",
+        "Sıfırla başlayan ikili parçalar (05 gibi) geçerlidir ve tek rakamlı kodla aynı sayılır; yalnızca 00 geçersizdir"
+      ],
+      "why": [
+        "Sıfırı yok saymak '06' gibi çözümü olmayan dizgilere de yol sayar; yol sayısı değişmek zorundadır.",
+        "Sıfır için karşılık gelen harf yoktur; yol sayısını artırmaz.",
+        "Kodlar başında sıfır olmadan yazılır; '05' çözülemez."
+      ],
+      "steps": [
+        "d[i]: ilk i rakamın yol sayısı",
+        "Tek rakam 1-9 ise d[i-1]'i ekle",
+        "İkili parça 10-26 ise d[i-2]'yi ekle",
+        "Cevap d[n]"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "hint": "Baştaki sıfır tüm sayıyı geçersiz yapar; kontrolünü unutma.",
+      "code": [
+        {
+          "kod": "def coz(s):\n    onceki2 = 1\n    onceki1 = 1 if s[0] != '0' else 0",
+          "md": "**Başlangıç:** boş önek için bir yol vardır; ilk rakam sıfırsa daha ilk adımda yol kalmaz."
+        },
+        {
+          "kod": "    for i in range(2, len(s) + 1):\n        yeni = 0\n        if s[i - 1] != '0':\n            yeni += onceki1",
+          "md": "**Tek rakam:** son rakam 1-9 ise bir önceki öneğin yolları aynen devam eder."
+        },
+        {
+          "kod": "        if 10 <= int(s[i - 2:i]) <= 26:\n            yeni += onceki2\n        onceki2, onceki1 = onceki1, yeni\n    return onceki1",
+          "md": "**İkili:** son iki rakam 10 ile 26 arasındaysa iki önceki öneğin yolları da eklenir; böylece '06' ve '30' geçersiz kalır."
+        }
+      ]
+    },
+    {
+      "key": "e5-kelime-bol",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Ali Kemal'in elinde bir s metni ve bir sözlük var; s'nin sözlükteki kelimelerin art arda yazılmasıyla (kelimeler tekrar kullanılabilir) elde edilip edilemeyeceğini bilmek istiyor. 'catsandog' ve {cats, dog, sand, and, cat} için cevap hayır. Metin bin harfe kadar. Nasıl çözersin?",
+      "vurgu": [
+        "art arda yazılmasıyla"
+      ],
+      "beklenen": "Beklenen cevap: Önek üzerinde dinamik programlama. d[i], ilk i harfin sözlük kelimelerine bölünüp bölünemediğidir; d[i], d[j] doğru ve s[j:i] sözlükte olacak bir j varsa doğrudur. Sözlük küme olarak tutulur, j en uzun kelime uzunluğuyla sınırlanır. O(n·L).",
+      "steps": [
+        "d[0] = doğru, d[i]: ilk i harf bölünebilir mi",
+        "Her i için j'yi geriye doğru dene",
+        "d[j] doğru ve s[j:i] sözlükteyse d[i] doğru",
+        "Cevap d[n]"
+      ],
+      "complexity": "O(n · L) alt dizgi denetimi, O(n) alan",
+      "hint": "Açgözlü en uzun kelimeyi almak yanılır: 'catsandog' örneğinde 'cats' alınca kalan bölünmez.",
+      "code": [
+        {
+          "kod": "def bolunur(s, sozluk):\n    kume = set(sozluk)\n    en = max((len(k) for k in kume), default=0)",
+          "md": "**Sözlük:** küme denetimi sabit zamanlıdır; en uzun kelime uzunluğu j aralığını sınırlar."
+        },
+        {
+          "kod": "    d = [False] * (len(s) + 1)\n    d[0] = True",
+          "md": "**Başlangıç:** boş önek her zaman bölünür."
+        },
+        {
+          "kod": "    for i in range(1, len(s) + 1):\n        for j in range(max(0, i - en), i):\n            if d[j] and s[j:i] in kume:\n                d[i] = True\n                break\n    return d[-1]",
+          "md": "**Geçiş:** son kelime s[j:i] ise ondan önceki önek de bölünebilir olmalıdır; ilk bulunan yeter."
+        }
+      ]
+    },
+    {
+      "key": "e5-gecerli-parantez",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa üç tür parantez içeren bir dizginin geçerli olup olmadığına bakacak: ( ), [ ] ve { }; her açılış doğru türde ve doğru sırada kapanmalı. '([)]' geçersizdir. Hangi veri yapısı ve kural doğrudur?",
+      "vurgu": [
+        "doğru sırada kapanmalı"
+      ],
+      "choices": [
+        "Yığın: açılışta itmek, kapanışta tepedeki açılışla türü eşleşiyorsa çıkarmak; sonda yığının boş olması şart",
+        "Her tür için ayrı sayaç tutmak: açılışta artırmak, kapanışta azaltmak ve sonunda üç sayacın da sıfır olduğunu denetlemek",
+        "Kuyruk: açılışları sıraya koymak ve her kapanışta sıranın başındaki en eski açılışla eşleştirip çıkarmak yöntemiyle ilerlemek",
+        "Dizgiyi ortadan ikiye bölüp ilk yarının tersini ikinci yarıyla karşılaştırmak ve eşitse geçerli saymak yöntemiyle karar vermek"
+      ],
+      "why": [
+        "Sayaçlar türler arası sırayı bilmez; '([)]' dengeli sayaç verir ama geçersizdir.",
+        "Kapanış en yakın açılışla eşleşmelidir; '[()]' içinde ')' en eski açılış olan '[' ile eşleşemez.",
+        "'()[]' gibi yan yana geçerli çiftler ters çevrilmiş yarıyla eşleşmez."
+      ],
+      "steps": [
+        "Eşleşme tablosu: kapanış -> açılış",
+        "Açılışı yığına it",
+        "Kapanışta tepe uyuşmuyorsa ya da yığın boşsa reddet",
+        "Sonda yığın boş mu diye bak"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "Yalnızca sonda boşluğa bakmak '((' gibi kapanmamış açılışları kaçırır.",
+      "code": [
+        {
+          "kod": "def gecerli(s):\n    es = {')': '(', ']': '[', '}': '{'}\n    yigin = []",
+          "md": "**Tablo:** her kapanışın beklenen açılışı bellidir; yığın açık kalanları tutar."
+        },
+        {
+          "kod": "    for c in s:\n        if c in es:\n            if not yigin or yigin[-1] != es[c]:\n                return False\n            yigin.pop()",
+          "md": "**Kapanış:** tepedeki açılış tam bu türden değilse dizgi geçersizdir; değilse eşleşen çift çıkarılır."
+        },
+        {
+          "kod": "        else:\n            yigin.append(c)\n    return not yigin",
+          "md": "**Açılış:** itilir; sonda yığın boşsa hiçbir açılış kapanmadan kalmamıştır."
+        }
+      ],
+      "devam": "e5-en-uzun-gecerli-parantez"
+    },
+    {
+      "key": "e5-en-uzun-gecerli-parantez",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan, yalnızca '(' ve ')' içeren bir dizginin içindeki geçerli (dengeli) en uzun bitişik parçanın uzunluğunu arıyor; ')()())' için 4. Yığın yaklaşımında yığına ne konur ve ')' gelince ne olur?",
+      "vurgu": [
+        "en uzun bitişik parçanın"
+      ],
+      "choices": [
+        "Konum numaraları: tabana -1 konur; ')' gelince tepe çıkarılır, yığın boşsa bu konum yeni taban olur, değilse uzunluk konum eksi tepe",
+        "Harfler: ')' gelince tepe çıkarılır ve her eşleşme için sayaç iki artırılır; hiçbir sıfırlama gerekmez ve cevap sayaçtır",
+        "Yalnızca açılış konumları itilir ve yığın tabansızdır; boşken ')' görülürse işlem durdurulur ve o ana kadar bulunan en büyük uzunluk sonuç olarak döner",
+        "Her ')' için kendisinden önceki en yakın '(' bulunur ve çiftin içindeki uzunluk hesaplanır; yan yana çiftler birleştirilmez"
+      ],
+      "why": [
+        "Eşleşmeyen ')' bölünmüş parçaları da toplar; ')()())()' içinde 6 bulunur ama en uzun bitişik parça 4.",
+        "Başta ')' varsa durmak cevabı yanlışlıkla sıfırlar; '))()' dizgisinde sonuç 2 olmalı.",
+        "Yan yana '()()' birleşince uzun parça olur; çiftleri ayrı tutmak 4 yerine 2 verir."
+      ],
+      "steps": [
+        "Yığına -1 koy",
+        "'(' gelince konumu it",
+        "')' gelince tepeyi çıkar",
+        "Yığın boşsa konumu taban yap, değilse uzunluğu güncelle"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "Taban -1 olmazsa dizginin başından başlayan parçanın uzunluğu bir eksik çıkar.",
+      "code": [
+        {
+          "kod": "def uzun(s):\n    yigin = [-1]\n    en = 0",
+          "md": "**Taban:** -1, ilk parçanın uzunluğunu konum farkıyla hesaplayabilmek için sanal bir engeldir."
+        },
+        {
+          "kod": "    for i, c in enumerate(s):\n        if c == '(':\n            yigin.append(i)",
+          "md": "**Açılış:** konumu yığına girer; kapanışta bu konum eşlenir."
+        },
+        {
+          "kod": "        else:\n            yigin.pop()\n            if not yigin:\n                yigin.append(i)",
+          "md": "**Eşleşmeyen:** yığın boşaldıysa bu ')' hiçbir açılışa karşılık gelmedi; yeni taban odur."
+        },
+        {
+          "kod": "            else:\n                en = max(en, i - yigin[-1])\n    return en",
+          "md": "**Uzunluk:** kalan tepe, geçerli parçadan hemen önceki konumdur; fark parçanın uzunluğudur."
+        }
+      ]
+    },
+    {
+      "key": "e5-eksik-parantez",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit, '(' ve ')' içeren bir dizgiyi geçerli yapmak için en az kaç parantez eklemesi gerektiğini bulacak; '())' için 1, '(((' için 3. Tek geçişte nasıl hesaplar?",
+      "vurgu": [
+        "en az kaç parantez"
+      ],
+      "choices": [
+        "Açık sayacı tutmak; ')' gelince açık varsa azaltmak, yoksa eksik sayacını artırmak; cevap eksik ile açığın toplamı",
+        "Açılış ve kapanış sayılarının farkının mutlak değerini almak, çünkü her fazla parantez tam bir eşlenik ister ve sıra önemsizdir",
+        "Ardışık '()' çiftlerini tekrar tekrar silmek ve en sonda kalan uzunluğun yarısını cevap olarak vermek",
+        "Yalnızca ilk ve son harfe bakmak: ilk harf ')' ise ve son harf '(' ise her biri için birer ekleme saymak"
+      ],
+      "why": [
+        "')(' için fark sıfırdır ama iki ekleme gerekir; sıra bilgisi kaybolur.",
+        "Kalan her harf kendi başına bir ekleme ister; ')(' kalırsa yarısı 1 olur ama 2 gerekir.",
+        "Ortadaki dengesizlikler görülmez; '()))' içinde iki fazla kapanış vardır ama baş ve son harf bunu göstermez."
+      ],
+      "steps": [
+        "Açık sayaç ve eksik sayaç",
+        "'(' açığı artırır",
+        "')' açık varsa azaltır, yoksa eksik artar",
+        "Cevap eksik + açık"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "hint": "Yalnızca toplam sayıya bakmak sırayı yok sayar; kapanış açılıştan önce gelirse eşleşemez.",
+      "code": [
+        {
+          "kod": "def ekle(s):\n    acik = 0\n    eksik = 0",
+          "md": "**Sayaçlar:** `acik` eşlenmeyi bekleyen '(' sayısı, `eksik` eşi bulunamayan ')' sayısıdır."
+        },
+        {
+          "kod": "    for c in s:\n        if c == '(':\n            acik += 1\n        elif acik > 0:\n            acik -= 1\n        else:\n            eksik += 1",
+          "md": "**Tarama:** kapanış varsa bekleyen bir açılışla eşlenir; yoksa başına bir '(' eklenmesi gerekir."
+        },
+        {
+          "kod": "    return acik + eksik",
+          "md": "**Toplam:** kalan açılışlara kapanış, eşsiz kapanışlara açılış eklenir."
+        }
+      ],
+      "devam": "e5-parantez-uret"
+    },
+    {
+      "key": "e5-parantez-uret",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Furkan, n çift parantezle yazılabilecek bütün geçerli dizileri listelemek istiyor; n=3 için '((()))', '(()())', '(())()', '()(())' ve '()()()' çıkmalı. n 12'ye kadar. Hangi yöntem ve hangi kural gereksiz dalları keser?",
+      "vurgu": [
+        "bütün geçerli dizileri"
+      ],
+      "beklenen": "Beklenen cevap: Geri izleme. Her adımda yeni bir harf eklenir; açılış sayısı n'den azsa '(' eklenebilir, kapanış sayısı açılıştan azsa ')' eklenebilir. Bu iki kural geçersiz önekleri baştan keser; çıktı sayısı Catalan sayısıdır.",
+      "steps": [
+        "Açılış ve kapanış sayısını taşıyan özyineleme",
+        "Açılış n'den azsa '(' ekle",
+        "Kapanış açılıştan azsa ')' ekle",
+        "Uzunluk 2n olunca sonucu kaydet"
+      ],
+      "complexity": "Çıktı büyüklüğü kadar: n'inci Catalan sayısı × 2n",
+      "hint": "Önce her dizgiyi üretip sonra elemek 2^(2n) çalışır; kesme kuralı süreyi çıktıya yaklaştırır.",
+      "code": [
+        {
+          "kod": "def uret(n):\n    sonuc = []",
+          "md": "**Sonuç listesi:** tamamlanan geçerli diziler burada toplanır."
+        },
+        {
+          "kod": "    def git(s, ac, kapa):\n        if len(s) == 2 * n:\n            sonuc.append(s)\n            return",
+          "md": "**Bitiş:** uzunluk 2n olduğunda dizi, kurallar sayesinde zaten geçerlidir."
+        },
+        {
+          "kod": "        if ac < n:\n            git(s + '(', ac + 1, kapa)\n        if kapa < ac:\n            git(s + ')', ac, kapa + 1)",
+          "md": "**Kurallar:** açılış hakkı bitmediyse '(' eklenir; kapanış yalnızca bekleyen açılış varsa eklenir, bu da önekleri geçerli tutar."
+        },
+        {
+          "kod": "    git('', 0, 0)\n    return sonuc",
+          "md": "**Başlat:** boş dizgiden başlanır."
+        }
+      ]
+    },
+    {
+      "key": "e5-roma-sayi",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes Roma rakamlarını sayıya çevirecek: I=1, V=5, X=10, L=50, C=100, D=500, M=1000; 'IV' 4, 'XL' 40 eder. Dizgi tek geçişte nasıl okunur?",
+      "vurgu": [
+        "Roma rakamlarını sayıya"
+      ],
+      "choices": [
+        "Soldan sağa gezmek; bir rakam sağındaki rakamdan küçükse değerini çıkarmak, değilse eklemek",
+        "Sağdan sola gezip bütün değerleri toplamak; çıkarma yalnızca 'IV' ve 'IX' ikilileri için ayrıca yapılır ve diğerleri toplanır",
+        "Her rakamın yalnızca solundaki komşuya bakıp komşu büyükse eklemek, küçükse çıkarmak ve ilk rakamı daima eklemek",
+        "Rakamların kod değerlerini toplayıp sabit bir çarpanla ölçeklemek; tablo gerekmez, çünkü değerler orantılıdır"
+      ],
+      "why": [
+        "'XL', 'XC', 'CD' ve 'CM' ikilileri de çıkarma ister; yalnızca iki ikiliyi bilen kural 40'ı 60 okur.",
+        "Yön ters kurulmuş: 'VI' için bu kural 4 verir, doğrusu 6.",
+        "Kod değerleri Roma değerleriyle orantılı değildir; tablo kaçınılmaz."
+      ],
+      "steps": [
+        "Değer tablosu",
+        "Her rakama sağındakiyle karşılaştır",
+        "Küçükse çıkar, değilse ekle",
+        "Son rakam her zaman eklenir"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "hint": "Son rakamın sağında komşu yoktur; sınır denetimini unutma.",
+      "code": [
+        {
+          "kod": "def roma(s):\n    d = {'I': 1, 'V': 5, 'X': 10, 'L': 50, 'C': 100, 'D': 500, 'M': 1000}\n    toplam = 0",
+          "md": "**Tablo:** her rakamın değeri bellidir; toplam sonucu biriktirir."
+        },
+        {
+          "kod": "    for i, c in enumerate(s):\n        if i + 1 < len(s) and d[c] < d[s[i + 1]]:\n            toplam -= d[c]",
+          "md": "**Çıkarma:** sağındaki rakam daha büyükse bu rakam çıkarma çiftinin ilk yarısıdır ('IV' içindeki I)."
+        },
+        {
+          "kod": "        else:\n            toplam += d[c]\n    return toplam",
+          "md": "**Ekleme:** diğer bütün durumlarda değer toplanır."
+        }
+      ]
+    },
+    {
+      "key": "e5-sutun-adi",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal bir tablo sütun numarasını harfe çevirecek: 1→A, 26→Z, 27→AA, 28→AB, 52→AZ, 53→BA. Sıradan 26'lık tabana çevirmeden farkı nedir ve nasıl giderilir?",
+      "vurgu": [
+        "sütun numarasını harfe"
+      ],
+      "choices": [
+        "Rakamlar 0 değil 1'den başladığı için her adımda önce numaradan bir çıkarılır, sonra 26'ya kalan ve bölüm alınır",
+        "Numara 26'ya bölünür ve kalan sıfırsa 'A' yazılır, bölüm olduğu gibi bırakılır; başka düzeltme gerekmez ve döngü sürer",
+        "Numara doğrudan 26 tabanına çevrilir ve 0 ile 25 arasındaki rakamlar sırayla A ile Z harflerine eşlenir, bu yeterlidir",
+        "Harfleri 26'nın kuvvetleriyle çarpıp toplamak gerekir; bu işlem numaradan harfe giden yolu doğrudan kurar ve eksiksiz çalışır"
+      ],
+      "why": [
+        "26 için kalan sıfır 'A' üretir, doğrusu 'Z'; bölüm de bir fazla kalır.",
+        "Bu yöntem 27 için 'BB' üretir, istenen 'AA'.",
+        "Yön ters: harften sayıya giden işlemdir, sayıdan harfe değil."
+      ],
+      "steps": [
+        "Numaradan bir çıkar",
+        "Kalanı harfe çevir ve başa ekle",
+        "Numarayı 26'ya böl",
+        "Numara sıfır olana kadar sürdür"
+      ],
+      "complexity": "O(log n) zaman",
+      "hint": "52 ve 26 gibi sınır değerlerle dene: Z ve AZ doğru çıkmalı.",
+      "code": [
+        {
+          "kod": "def sutun(n):\n    s = ''",
+          "md": "**Sonuç:** harfler sağdan sola üretildiği için sonuç başa ekleyerek kurulur."
+        },
+        {
+          "kod": "    while n > 0:\n        n -= 1\n        s = chr(65 + n % 26) + s",
+          "md": "**Kaydırma:** önce numara bir azaltılır ki 1-26 aralığı 0-25 olsun; kalan harfi belirler."
+        },
+        {
+          "kod": "        n //= 26\n    return s",
+          "md": "**Bölüm:** kalan basamak atılır ve bir sonraki harf için döngü sürer."
+        }
+      ]
+    },
+    {
+      "key": "e5-ilk-tekil",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit, bir dizginin içinde yalnızca bir kez geçen ilk harfin konumunu bulacak; 'kitap' için 0, 'kakaokitap' için 4. Dizgi yüz bin harfe kadar. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "yalnızca bir kez geçen"
+      ],
+      "choices": [
+        "İki geçiş: önce harf sayılarını çıkarmak, sonra dizgiyi baştan gezip sayısı bir olan ilk harfte durmak",
+        "Tek geçişte her harfi daha önce görülmüş mü diye kümeye bakmak ve görülmeyen ilk harfin konumunu cevap saymak",
+        "Dizgiyi sıralayıp komşusuyla eşit olmayan ilk harfi bulmak ve konumunu sıralı dizideki yerinden okumak",
+        "Her harf için dizgiyi baştan sona tarayıp ikinci geçişi aramak; bulunamazsa o harfin konumunu döndürmek"
+      ],
+      "why": [
+        "Harf sonradan tekrar edebilir; 'aabc' içinde 'a' ilk görülmeyen harftir ama tekil değildir.",
+        "Sıralama özgün konumları bozar; sıralı dizideki yer cevap değildir.",
+        "Her harf için tam tarama kare zaman tutar; yüz bin harfte yetişmez."
+      ],
+      "steps": [
+        "Harf sayacı çıkar",
+        "Dizgiyi baştan tekrar gez",
+        "Sayısı bir olan ilk harfin konumunu döndür",
+        "Yoksa -1"
+      ],
+      "complexity": "O(n) zaman, O(alfabe) alan",
+      "hint": "İlk geçişte tekilliği karara bağlayamazsın; sonraki harfler durumu değiştirir.",
+      "code": [
+        {
+          "kod": "def ilk_tekil(s):\n    sayac = {}",
+          "md": "**Sözlük:** her harfin dizgideki toplam sayısı burada tutulur."
+        },
+        {
+          "kod": "    for c in s:\n        sayac[c] = sayac.get(c, 0) + 1",
+          "md": "**Sayım:** ilk geçiş toplam sayıyı verir; tekillik ancak bütün dizgi görülünce bilinir."
+        },
+        {
+          "kod": "    for i, c in enumerate(s):\n        if sayac[c] == 1:\n            return i\n    return -1",
+          "md": "**Arama:** ikinci geçiş sırayı korur, böylece ilk tekil harf bulunur."
+        }
+      ]
+    },
+    {
+      "key": "e5-yan-yana-ayri",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Mustafa bir dizginin harflerini, hiçbir iki bitişik harf aynı olmayacak biçimde yeniden dizmek istiyor; 'aab' için 'aba' olur, 'aaab' için imkânsız. Olup olmadığını nasıl anlar ve nasıl kurar?",
+      "vurgu": [
+        "iki bitişik harf aynı olmayacak"
+      ],
+      "beklenen": "Beklenen cevap: Açgözlü ve öncelik kuyruğu. En sık harfin sayısı (n+1)//2'yi aşıyorsa imkânsızdır. Aksi hâlde her adımda en sık kalan harf seçilir, bir önceki adımda kullanılan harf bir adım bekletilerek aynı harfin yan yana gelmesi önlenir. O(n log alfabe).",
+      "steps": [
+        "Harf sayılarını çıkar",
+        "En sık sayı (n+1)//2'yi aşıyorsa boş döndür",
+        "Kuyruktan en sık harfi çek, yaz, bir önceki harfi geri kuyruğa koy",
+        "Bu harfi kalan sayısıyla bir adım beklet"
+      ],
+      "complexity": "O(n log k) zaman, O(k) alan (k farklı harf)",
+      "hint": "Önce olanaksızlık denetimini yap; kuyruk bitince bekleyen harf kalıyorsa denetim yanlış yazılmıştır.",
+      "code": [
+        {
+          "kod": "import heapq\n\ndef duzenle(s):\n    sayac = {}\n    for c in s:\n        sayac[c] = sayac.get(c, 0) + 1\n    if max(sayac.values()) > (len(s) + 1) // 2:\n        return ''",
+          "md": "**Olanak:** bir harf en çok (n+1)//2 kez yerleşebilir; fazlası yan yana gelmek zorundadır."
+        },
+        {
+          "kod": "    kuyruk = [(-v, c) for c, v in sayac.items()]\n    heapq.heapify(kuyruk)\n    sonuc = []\n    bekleyen = None",
+          "md": "**Kuyruk:** python en küçüğü çıkarır, bu yüzden sayılar eksi işaretle konur; `bekleyen` bir adım bekletilen harftir."
+        },
+        {
+          "kod": "    while kuyruk:\n        v, c = heapq.heappop(kuyruk)\n        sonuc.append(c)\n        if bekleyen:\n            heapq.heappush(kuyruk, bekleyen)\n            bekleyen = None",
+          "md": "**Seç:** en sık harf yazılır; önceki adımın bekleyeni artık kullanılabilir olduğundan kuyruğa döner."
+        },
+        {
+          "kod": "        if v + 1 < 0:\n            bekleyen = (v + 1, c)\n    return ''.join(sonuc)",
+          "md": "**Beklet:** harfin kalan hakkı varsa bir sonraki adımda yan yana gelmesin diye kuyruğa girmez."
+        }
+      ]
+    },
+    {
+      "key": "e5-k-silme-kucuk",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan, rakamlardan oluşan bir dizgeden tam k rakam silip kalan sayıyı en küçük yapmak istiyor; '1432219' ve k=3 için '1219'. Hangi açgözlü kural doğrudur?",
+      "vurgu": [
+        "tam k rakam silip"
+      ],
+      "choices": [
+        "Soldan sağa gezip tepedeki rakam yeni rakamdan büyükse hak kaldıkça yığından çıkarmak; sonda hak artarsa sondan silmek",
+        "En büyük k rakamı bulup bulundukları konumlardan silmek ve kalanları aynı sırada bırakmak, çünkü büyük rakam sayıyı büyütür",
+        "Her adımda soldan ilk rakamı silmek; k adım sonra kalan sayı, kalan rakamlar arasında en kısa olanı sağlar",
+        "Rakamları sıralayıp en küçük n-k rakamı seçmek ve bunları özgün dizgedeki sırasına göre dizmek yöntemiyle sayı kurmak"
+      ],
+      "why": [
+        "'1432219' için en büyük üç rakam 9, 4, 3 silinince '1221' kalır, '1219' daha küçüktür.",
+        "Baştaki küçük rakamı silmek sayıyı büyütür; '1432219' başı '1' silinince 4 başa gelir.",
+        "Küçük rakamları seçmek konum etkisini yok sayar; soldaki rakamlar sayıya daha ağır katkı sağlar."
+      ],
+      "steps": [
+        "Rakamları soldan sağa işle",
+        "Tepe yeni rakamdan büyükse ve hak varsa çıkar",
+        "Yeni rakamı it",
+        "Sonda kalan hakkı sondan sil, baştaki sıfırları temizle"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "Sonuç boşsa '0' döndürmeyi ve baştaki sıfırları atmayı unutma.",
+      "code": [
+        {
+          "kod": "def sil(s, k):\n    yigin = []",
+          "md": "**Yığın:** şu ana kadar tutulan rakamların artan eğilimli listesi."
+        },
+        {
+          "kod": "    for c in s:\n        while k and yigin and yigin[-1] > c:\n            yigin.pop()\n            k -= 1\n        yigin.append(c)",
+          "md": "**Açgözlü:** soldaki büyük rakam sağdaki küçüğün önünde sayıyı büyüttüğünden hak varsa atılır."
+        },
+        {
+          "kod": "    if k:\n        yigin = yigin[:-k]",
+          "md": "**Artan hak:** dizi zaten artan sıradaysa kalan hak sondan silinir; en büyük rakamlar sondadır."
+        },
+        {
+          "kod": "    sonuc = ''.join(yigin).lstrip('0')\n    return sonuc or '0'",
+          "md": "**Temizlik:** baştaki sıfırlar atılır, boş kalırsa '0' döner."
+        }
+      ]
+    },
+    {
+      "key": "e5-tekrarsiz-kucuk",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit, bir dizgideki her harften tam bir kopyayı koruyup (harflerin göreli sırası özgün dizgidekini izlemeli) sözlük sırasına göre en küçük sonucu istiyor; 'cbacdcbc' için 'acdb'. Yığın hangi koşulda tepeyi atar?",
+      "vurgu": [
+        "sözlük sırasına göre en küçük"
+      ],
+      "choices": [
+        "Tepe yeni harften büyükse ve tepe harfi ileride yeniden geçecekse atılır; yeni harf yığındaysa işlem yok",
+        "Tepe yeni harften büyükse koşulsuz atılır; atılan harf bir daha gelmeyecek olsa bile sonradan yeniden eklenebilir",
+        "Tepe yeni harften küçükse atılır, çünkü artan sıra korunmalıdır ve büyük harfi yığında bırakmak sonucu küçültür",
+        "Yeni harf yığında varsa tepe atılır ve harf yeniden itilir; böylece her harf dizgideki son konumunda yer alır"
+      ],
+      "why": [
+        "Bir daha gelmeyecek harfi atmak onu sonuçtan düşürür; her harf bir kez bulunmalı.",
+        "Büyük harf önde kalırsa sonuç büyür; atılması gereken büyük olandır.",
+        "Son konum seçimi sonucu büyütür; ilk uygun konum daha küçük sonuç verir."
+      ],
+      "steps": [
+        "Her harfin son konumunu çıkar",
+        "Yığında olmayan harf için: tepe büyük ve ileride gelecekse çıkar",
+        "Yeni harfi it",
+        "Yığındakini birleştir"
+      ],
+      "complexity": "O(n) zaman, O(alfabe) alan",
+      "hint": "Atma koşulunda 'ileride gelecek mi' denetimi son konum tablosuyla yapılır.",
+      "code": [
+        {
+          "kod": "def azalt(s):\n    son = {c: i for i, c in enumerate(s)}\n    yigin = []\n    var = set()",
+          "md": "**Son konum:** bir harfin dizginin geri kalanında bulunup bulunmadığı `son[c] > i` ile anlaşılır."
+        },
+        {
+          "kod": "    for i, c in enumerate(s):\n        if c in var:\n            continue",
+          "md": "**Yinelenen:** yığında olan harf için işlem yapılmaz; erken konum her zaman daha iyidir."
+        },
+        {
+          "kod": "        while yigin and yigin[-1] > c and son[yigin[-1]] > i:\n            var.discard(yigin.pop())",
+          "md": "**Atma:** tepe büyükse ve daha sonra yeniden gelecekse atmak güvenlidir; sonra daha iyi yere konur."
+        },
+        {
+          "kod": "        yigin.append(c)\n        var.add(c)\n    return ''.join(yigin)",
+          "md": "**Ekle:** yeni harf yığına girer ve görüldü diye işaretlenir."
+        }
+      ]
+    },
+    {
+      "key": "e5-ardisik-k-sil",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes, bir dizgede ardışık k aynı harf görünce onları silip kalan parçaları birleştirecek; silme zincirleme sürüyor ('deeedbbcccbdaa' ve k=3 için 'aa'). Verimli yöntem hangisidir?",
+      "vurgu": [
+        "ardışık k aynı harf"
+      ],
+      "choices": [
+        "Yığında (harf, ardışık sayı) çiftleri tutmak; sayı k olunca çifti çıkarmak ve sonucu yığından kurmak",
+        "Dizgide k tane aynı harfi arayıp silmek ve bunu hiç silinecek kalmayana kadar baştan taramayı yinelemek",
+        "Her harfin toplam sayısını tutup k'ya bölümünden kalanı kadar harf bırakmak ve harfleri ilk görüldükleri sırada dizmek",
+        "Yalnızca son k harfe bakıp aynıysa silmek; geriye dönmeden tek geçiş yeter ve ek veri yapısı gerekmez"
+      ],
+      "why": [
+        "Çalışır ama zincir uzadıkça her turda tüm dizgi taranır; en kötü durumda kare zaman.",
+        "Silme bitişikliğe bağlıdır; 'aabaa' ve k=2 için toplam a sayısı 4'tür ama silince 'b' kalır.",
+        "Silme sonrası yeni komşular bitişir; ardışık sayıyı taşımadan sonraki grubun uzunluğu bilinemez."
+      ],
+      "steps": [
+        "Yığın: [harf, sayı]",
+        "Aynı harf gelirse sayıyı artır",
+        "Sayı k olursa çifti çıkar",
+        "Yığını açarak dizgiyi kur"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "Silme sonrası alttaki çiftin sayısı korunur; yeni harf onu doğal olarak sürdürür.",
+      "code": [
+        {
+          "kod": "def sil(s, k):\n    yigin = []",
+          "md": "**Yığın:** her eleman bir harf grubunu ve o gruptaki ardışık sayısını taşır."
+        },
+        {
+          "kod": "    for c in s:\n        if yigin and yigin[-1][0] == c:\n            yigin[-1][1] += 1\n            if yigin[-1][1] == k:\n                yigin.pop()",
+          "md": "**Aynı harf:** tepedeki grup büyür; k'ya ulaşınca grup silinir ve alttaki grup tepeye çıkar."
+        },
+        {
+          "kod": "        else:\n            yigin.append([c, 1])\n    return ''.join(c * n for c, n in yigin)",
+          "md": "**Yeni grup:** farklı harf yeni bir grup açar; sonuç kalan grupların açılımıdır."
+        }
+      ]
+    },
+    {
+      "key": "e5-cift-sesli",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Ali Kemal, yalnızca küçük harflerden oluşan bir dizginin içinde a, e, i, o, u sesli harflerinin her birinin çift sayıda (sıfır dahil) geçtiği en uzun bitişik parçanın uzunluğunu arıyor; 'eleetminicoworoep' için 13. Dizgi bir milyon harfe kadar. Nasıl çözersin?",
+      "vurgu": [
+        "her birinin çift sayıda"
+      ],
+      "beklenen": "Beklenen cevap: Ön ek eşliği ve bit maskesi. Her sesli harf için bir bit tutulur; harf geldikçe ilgili bit çevrilir. Aynı maskenin iki konumda görülmesi aradaki parçada her sesli harfin çift olduğunu gösterir; her maskenin ilk konumu saklanır, cevap en büyük konum farkıdır. O(n).",
+      "steps": [
+        "5 bitlik maske: bit çevirme",
+        "Maskenin ilk görüldüğü konumu sakla; boş maske için -1",
+        "Aynı maske tekrar görülünce konum farkını al",
+        "En büyüğünü döndür"
+      ],
+      "complexity": "O(n) zaman, O(32) alan",
+      "hint": "Ön ek eşliği: iki konumdaki maskeler eşitse aradaki parçada her sesli harfin sayısı çifttir.",
+      "code": [
+        {
+          "kod": "def uzun(s):\n    bit = {'a': 1, 'e': 2, 'i': 4, 'o': 8, 'u': 16}\n    ilk = {0: -1}\n    maske = 0\n    en = 0",
+          "md": "**Maske:** her sesli harf bir bit; `ilk` her maskenin ilk görüldüğü konumdur, boş maske başlangıçtan önce (-1) vardır."
+        },
+        {
+          "kod": "    for i, c in enumerate(s):\n        maske ^= bit.get(c, 0)",
+          "md": "**Çevir:** sesli harf geldikçe biti çevrilir; ünsüzler maskeyi değiştirmez."
+        },
+        {
+          "kod": "        if maske in ilk:\n            en = max(en, i - ilk[maske])\n        else:\n            ilk[maske] = i\n    return en",
+          "md": "**Eşleşme:** aynı maske iki kez görülmüşse aradaki parçada tüm sesli harfler çifttir; ilk konum en geniş parçayı verir."
+        }
+      ]
+    },
+    {
+      "key": "e5-uc-harf-iceren",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan, yalnızca a, b ve c harflerinden oluşan bir dizginin her üç harften de en az birini içeren kaç alt dizgisi olduğunu sayıyor (farklı konumlar ayrı sayılır); 'abcabc' için 10. Sağ uç sabitken sayma kuralı nedir?",
+      "vurgu": [
+        "en az birini içeren"
+      ],
+      "choices": [
+        "Her sağ uçta üç harfin son görüldüğü konumların en küçüğünü almak; o konuma kadar olan başlangıçların hepsi geçerlidir",
+        "Pencereyi üç harf bulunduğunda sıfırlamak ve her seferinde yalnızca bir alt dizgi saymak, ardından yeniden başlamak",
+        "Üç harfin son konumlarının en büyüğünü almak; o konuma kadar olan başlangıçların hepsi geçerli sayılır ve toplanır",
+        "Üç harfin toplam sayılarının çarpımını almak, çünkü her harften bir tane seçmek bağımsız ve her seçim ayrı bir alt dizgidir"
+      ],
+      "why": [
+        "Aynı sağ ucu paylaşan birçok farklı başlangıç vardır, hepsi sayılmalı.",
+        "En büyük konum, en yakın harfi gösterir; ondan sola başlayanlar diğer harfleri içermeyebilir.",
+        "Seçilen konumların bitişik parçaya dizilmesi şartı yok sayılır; 'abcabc' için 8 çıkar, doğrusu 10."
+      ],
+      "steps": [
+        "Her harfin son konumunu tut",
+        "Her sağ uçta en küçük son konumu bul",
+        "O konum + 1 başlangıç geçerlidir",
+        "Toplamı biriktir"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "hint": "Henüz görülmemiş harf için -1 kullanırsan en küçük değer -1 olur ve sıfır sayılır; bu doğrudur.",
+      "code": [
+        {
+          "kod": "def say(s):\n    son = {'a': -1, 'b': -1, 'c': -1}\n    toplam = 0",
+          "md": "**Son konumlar:** görülmeyen harf -1 sayılır; en küçük değer -1 ise o sağ uçta hiç geçerli başlangıç yoktur."
+        },
+        {
+          "kod": "    for i, c in enumerate(s):\n        son[c] = i",
+          "md": "**Güncelle:** sağ uçtaki harfin son konumu şimdiki konumdur."
+        },
+        {
+          "kod": "        toplam += min(son.values()) + 1\n    return toplam",
+          "md": "**Say:** en eski harfin konumu kadar sola başlayan her parça üç harfi de içerir; sayı konum + 1'dir."
+        }
+      ]
+    },
+    {
+      "key": "e5-ikili-alt-say",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes, bir ikili dizgide içinde aynı sayıda 0 ve 1 bulunan, ve bütün 0'ların bütün 1'lerden önce (ya da tersi) geldiği bitişik alt dizgileri sayacak; '00110011' için 6. Dizgi bir milyon karaktere kadar. Doğrusal çözüm nedir?",
+      "vurgu": [
+        "bütün 0'ların bütün 1'lerden önce"
+      ],
+      "choices": [
+        "Ardışık aynı karakter gruplarının uzunluklarını çıkarmak; her komşu grup çifti için ikisinin küçüğünü toplamak",
+        "Sıfır ve bir sayısı eşit olan her pencereyi saymak için bakiye (0 için -1, 1 için +1) ön ek toplamı tutmak ve eşit bakiyeleri eşlemek",
+        "Toplam sıfır sayısı ile toplam bir sayısının küçüğünü almak, çünkü her sıfır ancak bir bir ile eşlenebilir",
+        "Her konumdan başlayıp sıfır ve bir sayıları eşitlenince durmak ve alt dizgi sıra şartına uyuyorsa saymak"
+      ],
+      "why": [
+        "Bakiye yöntemi '0101' gibi sırası karışık pencereleri de sayar; sıra şartını bozar.",
+        "Gruplar arası konum şartı yok sayılır; '00110011' için 4 çıkar, doğrusu 6.",
+        "Her başlangıçtan tarama kare zaman tutar ve eşitlenmede sıra şartını denetlemez."
+      ],
+      "steps": [
+        "Grup uzunluklarını bul",
+        "Komşu grup çiftinde min(önceki, şimdiki) ekle",
+        "Son çifti de ekle"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "hint": "Her komşu çift yalnızca kendi sınırında geçerli alt dizgiler üretir; çiftleri ayrı ayrı say.",
+      "code": [
+        {
+          "kod": "def say(s):\n    onceki = 0\n    simdiki = 1\n    toplam = 0",
+          "md": "**Gruplar:** `onceki` bir önceki grubun, `simdiki` şimdiki grubun uzunluğu."
+        },
+        {
+          "kod": "    for i in range(1, len(s)):\n        if s[i] == s[i - 1]:\n            simdiki += 1",
+          "md": "**Aynı karakter:** şimdiki grup uzar."
+        },
+        {
+          "kod": "        else:\n            toplam += min(onceki, simdiki)\n            onceki = simdiki\n            simdiki = 1\n    return toplam + min(onceki, simdiki)",
+          "md": "**Sınır:** iki grubun kesiştiği noktada küçük olanın uzunluğu kadar geçerli parça kurulur; son çift döngü dışında eklenir."
+        }
+      ]
+    },
+    {
+      "key": "e5-bilinmeyen-sira",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Furkan, tanımadığı bir alfabede sözlük sırasına göre dizilmiş bir kelime listesi buldu; kelimelerden harflerin alfabedeki sırasını çıkarmak istiyor. ['wrt','wrf','er','ett','rftt'] için 'wertf'. Sıra çıkarılamıyorsa boş döndürecek. Nasıl çözersin?",
+      "vurgu": [
+        "harflerin alfabedeki sırasını"
+      ],
+      "beklenen": "Beklenen cevap: Yönlü çizge ve topolojik sıralama. Her komşu kelime çiftinde ilk farklı harf çifti bir kenar verir (soldaki önce). Bir kelime ötekinin öneki iken uzun olan önce geliyorsa liste geçersizdir. Girdi derecesi sıfır olan harflerle Kahn algoritması işletilir; tüm harfler çıkmazsa çevrim vardır, boş döner.",
+      "steps": [
+        "Komşu kelimeleri karşılaştır: ilk farklı harften kenar",
+        "Önek durumunda uzun kelime öndeyse reddet",
+        "Girdi derecesi sıfır olanlardan topolojik sırala",
+        "Çıkan harf sayısı eksikse çevrim: boş"
+      ],
+      "complexity": "O(toplam harf sayısı + harf sayısı) zaman",
+      "hint": "Yalnızca komşu çiftler yeter; uzak kelime çiftleri yeni bilgi vermez.",
+      "code": [
+        {
+          "kod": "def sira(kelimeler):\n    harf = set(''.join(kelimeler))\n    komsu = {c: set() for c in harf}\n    giren = {c: 0 for c in harf}",
+          "md": "**Çizge:** her harf bir düğüm; `giren` kendinden önce gelmesi gereken harf sayısıdır."
+        },
+        {
+          "kod": "    for a, b in zip(kelimeler, kelimeler[1:]):\n        for x, y in zip(a, b):\n            if x != y:\n                if y not in komsu[x]:\n                    komsu[x].add(y)\n                    giren[y] += 1\n                break\n        else:\n            if len(a) > len(b):\n                return ''",
+          "md": "**Kenar:** ilk farklı harf sıra bilgisi verir ve sonrasına bakılmaz; önek durumunda uzun kelime öndeyse sıra tutarsızdır."
+        },
+        {
+          "kod": "    kuyruk = sorted(c for c in harf if giren[c] == 0)\n    sonuc = []",
+          "md": "**Başlangıç:** kimseye bağımlı olmayan harflerle başlanır; sıralama sonucun belirgin olmasını sağlar."
+        },
+        {
+          "kod": "    while kuyruk:\n        c = kuyruk.pop(0)\n        sonuc.append(c)\n        for d in sorted(komsu[c]):\n            giren[d] -= 1\n            if giren[d] == 0:\n                kuyruk.append(d)",
+          "md": "**Kahn:** çıkarılan harfin bağımlıları serbest kalır; derecesi sıfırlananlar kuyruğa girer."
+        },
+        {
+          "kod": "    return ''.join(sonuc) if len(sonuc) == len(harf) else ''",
+          "md": "**Çevrim:** her harf çıkmadıysa kenarlar çevrim oluşturmuştur ve geçerli sıra yoktur."
+        }
+      ]
+    },
+    {
+      "key": "e5-hesap-makinesi",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa, yalnızca rakam, '+', '-', '(', ')' ve boşluk içeren bir ifadeyi değerlendirecek; '1-(2+3-(4-5))' için -5. Parantezin önündeki eksi işareti içteki bütün terimlere nasıl uygulanır?",
+      "vurgu": [
+        "önündeki eksi işareti"
+      ],
+      "choices": [
+        "Açılışta toplamı ve parantezin işaretini yığına itip toplamı sıfırlamak; kapanışta toplamı işaretle çarpıp eskisine eklemek",
+        "Parantezleri yok sayıp ifadeyi düz soldan sağa değerlendirmek; işaretler tek tek terimlere uygulandığından ayrıca bir işlem gerekmez",
+        "Her ')' görülünce yığından yalnızca bir sayı çıkarıp toplama eklemek; işaret bilgisi saklanmaz ve parantez yalnızca gruplamadır",
+        "Rakamları sayıya çevirmeden karakter olarak yığına itmek ve sonda bütün karakterleri sırayla birleştirip tek seferde işlemek"
+      ],
+      "why": [
+        "'1-(2+3)' düz değerlendirilince 2 çıkar, doğrusu -4.",
+        "Parantezin önündeki eksi, içteki bütün terimlerin işaretini çevirir; işaret saklanmazsa kaybolur.",
+        "Çok basamaklı sayılar parçalanır; '12' iki ayrı karakter olarak yanlış toplanır."
+      ],
+      "steps": [
+        "Sayı, toplam, işaret değişkenleri",
+        "'(' gelince toplam ve işareti yığına it, sıfırla",
+        "')' gelince içi hesapla, işaretle çarp, eskisine ekle",
+        "Sonda kalan sayıyı ekle"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "Rakamı bitirmeden işareti uygulama; sayı çok basamaklı olabilir.",
+      "code": [
+        {
+          "kod": "def hesapla(s):\n    yigin = []\n    toplam = 0\n    sayi = 0\n    isaret = 1",
+          "md": "**Durum:** `toplam` parantez içindeki birikimi, `isaret` bir sonraki sayının işaretini taşır."
+        },
+        {
+          "kod": "    for c in s:\n        if c.isdigit():\n            sayi = sayi * 10 + int(c)\n        elif c in '+-':\n            toplam += isaret * sayi\n            sayi = 0\n            isaret = 1 if c == '+' else -1",
+          "md": "**Sayı ve işlem:** rakamlar birikir; işlem gelince önceki sayı işaretiyle toplanır."
+        },
+        {
+          "kod": "        elif c == '(':\n            yigin.append((toplam, isaret))\n            toplam = 0\n            isaret = 1",
+          "md": "**Açılış:** dıştaki toplam ve parantezin işareti saklanır; iç ifade sıfırdan başlar."
+        },
+        {
+          "kod": "        elif c == ')':\n            toplam += isaret * sayi\n            sayi = 0\n            onceki, i = yigin.pop()\n            toplam = onceki + i * toplam\n            isaret = 1\n    return toplam + isaret * sayi",
+          "md": "**Kapanış:** içerideki toplam parantezin işaretiyle çarpılıp dışa eklenir; böylece eksi içteki bütün terimleri çevirir."
+        }
+      ]
+    }
+  ]
+}

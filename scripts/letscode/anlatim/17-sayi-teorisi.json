@@ -1,0 +1,206 @@
+[
+  {
+    "type": "text",
+    "md": "Sayı teorisi soruları çoğunlukla **büyük sayıyı doğrudan işleme** tuzağına kurulur; çözüm, sayıyı küçük parçalara ayıran bir özelliği (**bölünebilirlik, kalan aritmetiği, asal yapısı**) kullanmaktır."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 1: Ne Zaman Aklına Gelmeli\n\nSayılar **10^12, 10^18** gibi büyükse ya da cevap \"**mod 10^9+7**\" isteniyorsa bu bölümdesin.\n\n- \"En büyük ortak parça\", \"eşit kare karolar\", \"kesri sadeleştir\" → **EBOB** (Öklid).\n- \"Hep birlikte ne zaman çakışır\" → **EKOK**.\n- \"1'den N'e kadar **bütün asallar**\", N ≤ 10^7 → **Eratosthenes eleği**.\n- \"Çok sayıda sorguda **çarpanlara ayır**\" → **en küçük asal bölen** (spf) eleği.\n- \"Tek bir büyük sayının çarpanları\", ön bellek yok → **karekök sınırına kadar deneme**.\n- \"[L, R] aralığındaki asallar\", L çok büyük, aralık kısa → **aralıklı elek**.\n- \"a üzeri b mod m\", b çok büyük → **hızlı üs**.\n- \"Modda **bölme**\", \"ters\" → **modüler ters** (asal modda Fermat, genelde genişletilmiş Öklid).\n- \"**C(n, r) mod p**\", çok sorgu → **faktöriyel + ters faktöriyel** tabloları."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 2: Temel Fikir\n\nHer yöntem, büyük işi **küçük ve tekrar eden** bir adıma indirir.\n\n- **Öklid:** Serkan'ın 48 ve 18 metrelik iki ipi var; ikisini de artıksız kesecek en uzun parçayı arıyor. Uzundan kısayı olabildiğince çıkar, **kalan** yeni kısa olur. Ortak bölen kalana da bölünür; sayılar hızla küçülür.\n- **Elek:** Sabit, sayıların listesinde her asalın **katlarının üstünü çizer**; çizilmeden kalanlar asaldır. Her sayıya ayrı test yapmaz.\n- **Hızlı üs:** üssü **ikili basamaklara** böl. 3^13 = 3^8 · 3^4 · 3^1; tabanın karesini alarak 3, 3², 3⁴, 3⁸ sırayla elde edilir.\n- **Kalan aritmetiği:** toplama, çıkarma, çarpma her adımda **mod** alınarak yapılabilir; sayı hiç büyümez. **Bölme** böyle yapılamaz; yerine **tersle çarpılır**.\n- **Karekök sınırı:** n bileşikse karekökünden küçük bir böleni vardır; karekökün ötesinde **en fazla bir** asal çarpan kalabilir."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 3: Adım Adım İz\n\n3^13 mod 1000 hızlı üsle. 13'ün ikili yazımı `1101`."
+  },
+  {
+    "type": "table",
+    "header": [
+      "Adım",
+      "us (ikili)",
+      "Son bit",
+      "sonuc",
+      "taban (sonra)",
+      "Karar"
+    ],
+    "rows": [
+      [
+        "1",
+        "1101",
+        "1",
+        "1 · 3 = 3",
+        "9",
+        "Bit 1: sonuca çarp, tabanın karesini al"
+      ],
+      [
+        "2",
+        "110",
+        "0",
+        "3",
+        "81",
+        "Bit 0: yalnızca kare al"
+      ],
+      [
+        "3",
+        "11",
+        "1",
+        "3 · 81 = 243",
+        "6561 mod 1000 = 561",
+        "Bit 1: çarp, kare al, mod"
+      ],
+      [
+        "4",
+        "1",
+        "1",
+        "243 · 561 mod 1000 = 323",
+        "—",
+        "Bit 1: çarp; us 0 oldu, dur"
+      ]
+    ],
+    "caption": "4 adımda biter; 13 çarpma yerine log₂(13) kadar tur. 3^13 = 1594323, son üç basamak 323."
+  },
+  {
+    "type": "text",
+    "md": "Aynı mantıkla EBOB(48, 18): `(48, 18) → (18, 12) → (12, 6) → (6, 0)`, cevap **6**. İkinci sayı sıfır olunca birinci sayı EBOB'dur."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 4: Şablon Kod\n\nBölümün iki temel taşı: Öklid ve hızlı üs.\n\n```python\ndef ebob(a, b):\n    while b:\n        a, b = b, a % b\n    return a\n\ndef us_mod(taban, us, m):\n    sonuc = 1\n    taban %= m\n    while us > 0:\n        if us & 1:\n            sonuc = sonuc * taban % m\n        taban = taban * taban % m\n        us >>= 1\n    return sonuc\n```\n\n- `a, b = b, a % b` → **kalanla küçült**; b sıfır olunca a EBOB'dur. Kalan her iki adımda en az yarıya iner, süre **O(log)**.\n- `taban %= m` → taban modu aşıyorsa baştan küçült.\n- `if us & 1` → üssün **son biti** 1 ise o anki taban sonuca çarpılır.\n- `taban = taban * taban % m` → bir sonraki bit için **kare** al; **mod burada da** alınmalı.\n- `us >>= 1` → son biti at; üs sıfır olana kadar.\n- Python'da hazır `pow(taban, us, m)` aynı işi yapar; mantığı bilmek mülakatta ve başka dillerde gerekir."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 5: Asallar ve Çarpanlar\n\n**Eratosthenes eleği** (sinyal: N'e kadar bütün asallar):\n\n```python\ndef elek(n):\n    asal = [True] * (n + 1)\n    asal[0] = asal[1] = False\n    p = 2\n    while p * p <= n:\n        if asal[p]:\n            for k in range(p * p, n + 1, p):\n                asal[k] = False\n        p += 1\n    return [i for i in range(n + 1) if asal[i]]\n```\n\n- `while p * p <= n` → karekökün ötesindeki p'lerin katları zaten elenmiştir.\n- `range(p * p, ...)` → daha küçük katlar (2p, 3p, ...) daha küçük asallar tarafından **zaten çizilmiştir**.\n- 0 ve 1 **asal değildir**; başta elle kapat."
+  },
+  {
+    "type": "text",
+    "md": "**Tek sayıyı deneme bölmeyle ayırmak** (sinyal: tek büyük sayı, ön bellek yok):\n\n```python\ndef carpanlar(n):\n    sonuc = []\n    d = 2\n    while d * d <= n:\n        while n % d == 0:\n            sonuc.append(d)\n            n //= d\n        d += 1\n    if n > 1:\n        sonuc.append(n)\n    return sonuc\n```\n\n- İç `while` → aynı çarpanı **bölünebildiği kadar** böl; sayı küçülür, sınır da küçülür.\n- `if n > 1` → döngüden sonra kalan sayı **tek bir büyük asaldır**; unutulursa çarpan kaybolur."
+  },
+  {
+    "type": "text",
+    "md": "**En küçük asal bölen dizisi** (sinyal: çok sayıda sorgu, sayılar ≤ 10^7):\n\n```python\ndef en_kucuk_bolen(n):\n    spf = list(range(n + 1))\n    p = 2\n    while p * p <= n:\n        if spf[p] == p:\n            for k in range(p * p, n + 1, p):\n                if spf[k] == k:\n                    spf[k] = p\n        p += 1\n    return spf\n\ndef carpanlar_spf(x, spf):\n    sonuc = []\n    while x > 1:\n        sonuc.append(spf[x])\n        x //= spf[x]\n    return sonuc\n```\n\n- `spf[k]` → k'yı bölen **en küçük asal**; bir kez hazırlanır.\n- Sorguda sayı kendi `spf` değerine tekrar tekrar bölünür; sorgu başı **O(log x)**."
+  },
+  {
+    "type": "text",
+    "md": "**Aralıklı elek** (sinyal: [L, R] çok büyük sayılarda, aralık kısa):\n\n```python\ndef aralikli_elek(L, R):\n    kucukler = elek(int(R ** 0.5) + 1)\n    asal = [True] * (R - L + 1)\n    for p in kucukler:\n        bas = max(p * p, (L + p - 1) // p * p)\n        for k in range(bas, R + 1, p):\n            asal[k - L] = False\n    return [L + i for i in range(R - L + 1) if asal[i] and L + i >= 2]\n```\n\n- Önce √R'ye kadar **küçük asallar** bulunur; [L, R]'deki her bileşik sayının bunlardan bir böleni vardır.\n- `(L + p - 1) // p * p` → L'den büyük ya da eşit **ilk p katı**; `max(p * p, ...)` p'nin kendisini yanlışlıkla silmemek için.\n- Dizi **R - L + 1** boyutunda, indis `k - L`; 1 asal sayılmaz."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 6: Modda Bölme ve Kombinasyon\n\n**Fermat ile ters** (sinyal: modül **asal**, b modüle bölünmüyor): b^(p-1) ≡ 1 olduğundan b^(p-2) b'nin tersidir.\n\n```python\ndef ters_fermat(b, p):\n    return us_mod(b, p - 2, p)\n```\n\n- a / b mod p = `a * ters_fermat(b, p) % p`."
+  },
+  {
+    "type": "text",
+    "md": "**Genişletilmiş Öklid** (sinyal: modül **asal değil**): a·x + m·y = EBOB(a, m) eşitliğinin katsayılarını bulur.\n\n```python\ndef genis_oklid(a, b):\n    if b == 0:\n        return a, 1, 0\n    g, x, y = genis_oklid(b, a % b)\n    return g, y, x - (a // b) * y\n\ndef ters_genel(a, m):\n    g, x, _ = genis_oklid(a, m)\n    if g != 1:\n        return None\n    return x % m\n```\n\n- Ters yalnızca **EBOB(a, m) = 1** iken vardır; değilse `None`.\n- Dönüş formülü: alt problemin `(x, y)` çifti `(y, x - (a // b) * y)` olarak yukarı taşınır.\n- `x % m` → x negatif çıkabilir; modla **pozitife** çek."
+  },
+  {
+    "type": "text",
+    "md": "**C(n, r) mod p tabloları** (sinyal: çok sorgu, n ≤ 10^6):\n\n```python\nMOD = 10**9 + 7\nN = 10**6\n\nfakt = [1] * (N + 1)\nfor i in range(1, N + 1):\n    fakt[i] = fakt[i - 1] * i % MOD\nters_fakt = [1] * (N + 1)\nters_fakt[N] = pow(fakt[N], MOD - 2, MOD)\nfor i in range(N, 0, -1):\n    ters_fakt[i - 1] = ters_fakt[i] * i % MOD\n\ndef komb(n, r):\n    if r < 0 or r > n:\n        return 0\n    return fakt[n] * ters_fakt[r] % MOD * ters_fakt[n - r] % MOD\n```\n\n- `fakt` soldan sağa, `ters_fakt` **sağdan sola**: yalnızca bir kez üs alınır, gerisi `ters_fakt[i-1] = ters_fakt[i] · i`.\n- Her sorgu **üç çarpma**; `r > n` ise cevap **0**.\n- EKOK gerektiğinde taşmayı azaltmak için önce böl: `a // ebob(a, b) * b`."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 7: Karmaşıklık ve Karşılaştırma\n\nn sayının kendisi, N tablo boyutudur."
+  },
+  {
+    "type": "table",
+    "header": [
+      "Yaklaşım",
+      "Zaman",
+      "Alan",
+      "Ne zaman"
+    ],
+    "rows": [
+      [
+        "Öklid (EBOB)",
+        "O(log min(a, b))",
+        "O(1)",
+        "İki sayının ortak böleni"
+      ],
+      [
+        "Hızlı üs",
+        "O(log us)",
+        "O(1)",
+        "Büyük üs, mod altında"
+      ],
+      [
+        "Eratosthenes eleği",
+        "O(N log log N)",
+        "O(N)",
+        "N'e kadar bütün asallar"
+      ],
+      [
+        "Deneme bölme",
+        "O(√n)",
+        "O(1)",
+        "Tek sayı, n ≤ ~10^12"
+      ],
+      [
+        "spf eleği + sorgu",
+        "O(N log log N) + O(log x)",
+        "O(N)",
+        "Çok sorgu, sayılar ≤ N"
+      ],
+      [
+        "Aralıklı elek",
+        "O(√R + (R-L) log log R)",
+        "O(√R + R-L)",
+        "Büyük L, kısa aralık"
+      ],
+      [
+        "Fermat tersi",
+        "O(log p)",
+        "O(1)",
+        "Modül asal"
+      ],
+      [
+        "Genişletilmiş Öklid",
+        "O(log m)",
+        "O(log m)",
+        "Modül genel, EBOB 1"
+      ],
+      [
+        "Faktöriyel tabloları",
+        "O(N) hazırlık, O(1) sorgu",
+        "O(N)",
+        "Çok C(n, r) sorgusu"
+      ]
+    ],
+    "caption": "Her sayıya ayrı asallık testi: O(N √N); elekle karşılaştır."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 8: Sık Hatalar\n\nSayı teorisi hataları çoğu zaman testte değil büyük girdide ortaya çıkar."
+  },
+  {
+    "type": "hint",
+    "md": "**Tabanı mod almamak:** hızlı üste yalnızca sonucu mod alıp tabanın karesini serbest bırakırsan sayı her adımda katlanır; Python'da yavaşlar, başka dilde taşar."
+  },
+  {
+    "type": "hint",
+    "md": "**Döngü sonunda kalan asal:** deneme bölmeden sonra `n > 1` kaldıysa o da bir çarpandır. 2 · 999999937 gibi sayılarda bu satır olmadan cevap eksik çıkar."
+  },
+  {
+    "type": "hint",
+    "md": "**0 ve 1:** ikisi de asal değildir; elekte ve aralıklı elekte L = 1 olduğunda ayrıca dışla."
+  },
+  {
+    "type": "hint",
+    "md": "**Ters yokken ters almak:** Fermat yalnızca modül asal ve b ona bölünmüyorken geçerlidir. Genel modülde EBOB(a, m) ≠ 1 ise ters yoktur."
+  },
+  {
+    "type": "hint",
+    "md": "**Çıkarmada negatif:** `(a - b) % m` Python'da pozitif döner ama birçok dilde negatif olabilir; `(a - b + m) % m` alışkanlığı edin."
+  },
+  {
+    "type": "hint",
+    "md": "**r > n ya da r < 0:** kombinasyon sıfırdır; tablo indeksine taşmadan önce kontrol et."
+  },
+  {
+    "type": "hint",
+    "md": "**Kayan noktayla karekök:** `int(n ** 0.5)` çok büyük n'de bir eksik çıkabilir; döngü koşulunu `d * d <= n` biçiminde tamsayıyla yaz."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 9: Mülakatta Nasıl Anlatırsın\n\n30 saniyelik ana hat:\n\n- \"Sayılar **10^18**'e kadar çıkıyor; doğrudan işlemek yerine **kalan aritmetiği** kullanırım.\"\n- \"Üs için **ikili basamaklara** bölerim, her adımda hem sonucu hem tabanı mod alırım; süre **O(log e)**.\"\n- \"Bölme gerekirse modül asal olduğu için **b^(p-2)** ile tersle çarparım; asal değilse **genişletilmiş Öklid**.\"\n- \"Çok sorgu varsa **bir kez hazırlık** yaparım: elek, spf ya da faktöriyel tabloları; her sorgu hızlı biter.\"\n- Kenar durumlar: \"**0, 1**, r > n ve döngü sonunda kalan büyük asal.\""
+  }
+]

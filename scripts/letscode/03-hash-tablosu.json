@@ -1,0 +1,434 @@
+{
+  "chapter": "Hash Tablosu ve Sayma",
+  "concept": "hash-tablosu",
+  "tell": "Hash tablosu (sözlük ya da küme) bir anahtarı ortalama sabit sürede bulur; böylece iç içe aramalar tek geçişe iner.\n\n- **Sayma**: her değerin kaç kez geçtiğini tabloya yaz, sonra karşılaştır.\n- **Tamamlayıcı arama**: elindeki değere uyan eşi daha önce görüldü mü diye tabloya sor.\n- **Önek toplamı + tablo**: ardışık parçaların toplamını iki önek farkına çevirir.\n- **Anahtar seçimi**: gruplamada anahtar, aynı gruptaki her elemanda eşit, farklı gruplarda farklı olmalı.\n- Ortalama sabit süre kazanılır, karşılığında ek bellek ödenir.",
+  "questions": [
+    {
+      "key": "sirasiz-fiyat-cifti",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan'ın kasa fişlerindeki tutarlar sırasız duruyor. Toplamı verilen hedefe eşit olan iki farklı fişin konumlarını istiyor. En verimli ana hat hangisi?",
+      "vurgu": [
+        "sırasız"
+      ],
+      "choices": [
+        "Tek geçişte her tutarın tamamlayıcısını sözlükte ara, sonra tutarı kaydet",
+        "Tüm fiş çiftlerini iç içe iki döngüyle dene, toplamı hedefe eşit olan ilk çifti döndür",
+        "İki uçtan içeri doğru iki işaretçi ilerlet; toplam büyükse sağı, küçükse solu oynat",
+        "Tutarları sırala, sonra sıralı listede ilk eşleşen çifti bulup konumlarını döndür"
+      ],
+      "why": [
+        "Çift sayısı kadar iş yapar; liste uzadıkça yavaşlar.",
+        "İki uçtan ilerlemek sıralılık ister; liste sırasız ve konumlar da istendiği için bozulamaz.",
+        "Sıralama konumları değiştirir; istenen asıl konumlar kaybolur."
+      ],
+      "steps": [
+        "Boş sözlükle başla",
+        "Her x için hedef - x sözlükte mi bak",
+        "Varsa konum çiftini döndür",
+        "Yoksa x'in konumunu sözlüğe yaz"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "Önce sor, sonra ekle: böylece eleman kendisiyle eşleşmez.",
+      "code": [
+        {
+          "kod": "def ikili_bul(a, hedef):\n    gorulen = {}",
+          "md": "**Görülenler:** Sıralı olmadığı için iki işaretçi çalışmaz; daha önce gördüğümüz fiyatları sözlükte tutarız."
+        },
+        {
+          "kod": "    for i, x in enumerate(a):\n        if hedef - x in gorulen:\n            return (gorulen[hedef - x], i)",
+          "md": "**Tamamlayıcıyı ara:** Her fiyat için `hedef - x` daha önce görüldüyse çift bulunmuştur; sözlük araması O(1) olduğundan her elemana bir kez bakılır."
+        },
+        {
+          "kod": "        gorulen[x] = i",
+          "md": "**Kendini sonra kaydet:** Fiyat ancak kontrolden sonra eklenir; böylece bir ürün kendisiyle eşleşmez."
+        },
+        {
+          "kod": "    return None",
+          "md": "**Bulunamadı:** Tüm liste bitti, çift yoktur."
+        }
+      ]
+    },
+    {
+      "key": "uyelik-maliyeti",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit'in elinde n isimlik iki liste var ve ikincideki her ismin birincide olup olmadığını soruyor. Birinci listeyi küme yapıp sorgularsa toplam zaman ve alan nasıl olur?",
+      "vurgu": [
+        "n isimlik"
+      ],
+      "choices": [
+        "Ortalama O(n) zaman, kümeyi tutmak için O(n) alan",
+        "O(n²) zaman, O(1) alan; her sorgu listeyi baştan tarar",
+        "O(n log n) zaman, O(1) alan; sorgular sıralı küme üzerinde yürür",
+        "O(1) zaman, O(1) alan; küme sorgusu sabit olduğu için toplam da sabit kalır"
+      ],
+      "why": [
+        "Listede doğrusal arama kullanılırsa böyle olurdu; küme kullanımı bunu ortadan kaldırır.",
+        "Küme sıralı değildir; sıralama maliyeti ve ek alan sıfır değildir.",
+        "n sorgu ve n kayıt zaten doğrusal iş demektir; sabit olamaz."
+      ],
+      "steps": [
+        "Birinci listeyi kümeye yaz (n kayıt)",
+        "İkinci listedeki her ismi kümede ara (ortalama sabit)",
+        "Toplam doğrusal"
+      ],
+      "complexity": "Ortalama O(n) zaman, O(n) alan",
+      "hint": "Tek bir üyelik sorusu ortalama sabittir; n tane sorulur.",
+      "code": [
+        {
+          "kod": "def ortak_say(a, b):",
+          "md": "**Fonksiyon:** `a` ve `b` listelerinin ortak elemanlarını sayacağız."
+        },
+        {
+          "kod": "    kume = set(a)",
+          "md": "**Kümeye çevir:** `set` bir kez O(n) ile kurulur ve üyelik sorgusu ortalama O(1) olur; liste üstünde `in` ise her sorguda O(n) tarar."
+        },
+        {
+          "kod": "    return sum(1 for x in b if x in kume)",
+          "md": "**Say:** `b`'nin her elemanı kümede aranır ve bulunanlar toplanır; toplam maliyet O(n + m) olur."
+        }
+      ]
+    },
+    {
+      "key": "kelime-ikizi",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal iki kelimenin aynı harflerden (aynı sayıda) oluşup oluşmadığını bilmek istiyor. Hangi yaklaşım hem doğru hem verimli?",
+      "vurgu": [
+        "aynı sayıda"
+      ],
+      "choices": [
+        "Her kelimenin harf sayaçlarını çıkarıp iki sayacı karşılaştır",
+        "Yalnızca iki kelimenin uzunluklarının eşit olup olmadığına bak",
+        "İki kelimeyi birleştirip sonucun baştan ve sondan aynı okunup okunmadığına bak",
+        "Her harfin kelimede ilk göründüğü konumları sırayla karşılaştır"
+      ],
+      "why": [
+        "Aynı uzunlukta farklı harf kümeleri çok yaygındır; tek başına yetmez.",
+        "Birleştirilmiş kelimenin ayna olması harf sayılarıyla ilgisiz bir özelliktir.",
+        "İlk görülme yeri harf sayısı hakkında bilgi vermez."
+      ],
+      "steps": [
+        "Birinci kelimeden sayaç kur",
+        "İkinci kelimenin harflerini sayaçtan düş",
+        "Sayaç eksiye düşerse ya da artakalırsa hayır"
+      ],
+      "complexity": "O(n) zaman, O(alfabe) alan",
+      "hint": "Sıra önemli değil, sayı önemli.",
+      "code": [
+        {
+          "kod": "def ikiz_mi(a, b):\n    if len(a) != len(b):\n        return False",
+          "md": "**Uzunluk kontrolü:** Uzunlukları farklı iki kelime aynı harflerden oluşamaz, sayım yapmadan elenir."
+        },
+        {
+          "kod": "    sayac = {}\n    for c in a:\n        sayac[c] = sayac.get(c, 0) + 1",
+          "md": "**Birinci kelimeyi say:** Her harfin kaç kez geçtiği sözlükte tutulur."
+        },
+        {
+          "kod": "    for c in b:\n        if sayac.get(c, 0) == 0:\n            return False",
+          "md": "**İkinciyle düş:** İkinci kelimede olup sayımda bulunmayan ya da tükenmiş harf varsa kelimeler ikiz değildir."
+        },
+        {
+          "kod": "        sayac[c] -= 1\n    return True",
+          "md": "**Sonuç:** Her harf kullanıldı ve uzunluklar eşitti; harfler tam olarak aynıdır."
+        }
+      ]
+    },
+    {
+      "key": "kelime-gruplari",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa bir kelime listesini harf düzeni aynı olanlar (birbirinin harf yer değiştirmesi olanlar) bir grupta olacak şekilde ayırmak istiyor. Sözlükte grup anahtarı olarak neyi kullanmalı?",
+      "vurgu": [
+        "harf yer değiştirmesi"
+      ],
+      "choices": [
+        "Harflerinin sıralanmış hâli, örneğin 'tarla' için 'aalrt'",
+        "Kelimenin uzunluğu, böylece aynı boydaki kelimeler birlikte toplanır",
+        "Kelimenin ilk harfi, böylece aynı harfle başlayanlar birlikte toplanır",
+        "Kelimenin kendisi, böylece her kelime tabloda kendi kaydını tutar"
+      ],
+      "why": [
+        "Aynı uzunlukta pek çok farklı kelime vardır; farklı gruplar karışır.",
+        "Aynı ilk harfli kelimeler farklı harf kümelerine sahip olabilir.",
+        "Her kelime kendi grubunda tek kalır; anahtar eşleşmeleri toplamaz."
+      ],
+      "steps": [
+        "Her kelime için anahtarı üret",
+        "Anahtar sözlükte yoksa boş liste aç",
+        "Kelimeyi anahtarın listesine ekle",
+        "Sözlüğün değerlerini döndür"
+      ],
+      "complexity": "O(n·L log L) zaman, O(n·L) alan",
+      "hint": "Anahtar, grup içinde eşit; gruplar arasında farklı olmalı.",
+      "devam": "kelime-gruplari-hizli",
+      "code": [
+        {
+          "kod": "def grupla(kelimeler):\n    g = {}",
+          "md": "**Grup tablosu:** Sözlük anahtarı kelimenin harflerinin sıralı hali olacak; anagramların anahtarı aynıdır."
+        },
+        {
+          "kod": "    for k in kelimeler:\n        g.setdefault(''.join(sorted(k)), []).append(k)",
+          "md": "**Gruba ekle:** `setdefault` ilk görüşte boş liste açar, sonra kelime o gruba eklenir."
+        },
+        {
+          "kod": "    return list(g.values())",
+          "md": "**Sonuç:** Değerler gruplar halinde döner."
+        }
+      ]
+    },
+    {
+      "key": "kelime-gruplari-hizli",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Önceki soruda sıralanmış harfleri anahtar yaptın. Serkan'ın kelimeleri çok uzun ve harfler yalnızca 26 küçük harfle sınırlı; sıralama maliyeti yükü artırıyor. Anahtarı nasıl daha ucuz üretirsin?",
+      "vurgu": [
+        "26 küçük harfle sınırlı"
+      ],
+      "choices": [
+        "26 elemanlı harf sayım dizisini demete çevirip anahtar yap",
+        "Kelimenin ilk ve son harfini birleştirip kısa bir anahtar üret",
+        "Harflerin kod değerlerini toplayıp tek bir sayıyı anahtar yap",
+        "Kelimedeki farklı harfleri kümeye topla ve kümeyi anahtar yap"
+      ],
+      "why": [
+        "Farklı harf kümeleri aynı uçlara sahip olabilir; gruplar karışır.",
+        "Farklı kelimelerin kod toplamı eşit çıkabilir; çakışma yaratır.",
+        "Küme tekrarları yok eder; 'aab' ve 'abb' aynı anahtarı alır."
+      ],
+      "steps": [
+        "26 sıfırlık dizi hazırla",
+        "Her harf için ilgili sayacı artır",
+        "Diziyi demete çevir",
+        "Demeti sözlük anahtarı yap"
+      ],
+      "complexity": "O(n·L) zaman, O(n·L) alan",
+      "hint": "Anahtar harf sayılarını eksiksiz taşımalı.",
+      "code": [
+        {
+          "kod": "def grupla_sayim(kelimeler):\n    g = {}\n    for k in kelimeler:",
+          "md": "**Grup tablosu:** Sıralama yerine her kelime için 26 harflik sayım vektörü anahtar yapılacak; böylece sıralama maliyeti O(k log k)'den O(k)'ya iner."
+        },
+        {
+          "kod": "        s = [0] * 26\n        for c in k:\n            s[ord(c) - 97] += 1",
+          "md": "**Harf say:** Her harf kendi hücresine eklenir; `ord(c) - 97` harfi 0-25 arasına eşler."
+        },
+        {
+          "kod": "        g.setdefault(tuple(s), []).append(k)",
+          "md": "**Gruba ekle:** Sayım listesi demete çevrilip anahtar olur, çünkü liste sözlük anahtarı olamaz."
+        },
+        {
+          "kod": "    return list(g.values())",
+          "md": "**Sonuç:** Gruplar döner."
+        }
+      ]
+    },
+    {
+      "key": "ardisik-sayi-zinciri",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan'ın kutusunda sırasız tam sayılar var. Sıralama yapmadan, art arda gelen değerlerden (örneğin 4, 5, 6, 7) oluşan en uzun zincirin uzunluğunu O(n)'de bulmak istiyor. Kritik adım hangisi?",
+      "vurgu": [
+        "Sıralama yapmadan"
+      ],
+      "choices": [
+        "Sayıları kümeye at; bir eksiği kümede olmayan sayıdan başlayıp say",
+        "Her sayıdan başlayıp bir fazlasını kümede aramaya zincir bitene kadar devam et",
+        "Sayıları sıralayıp komşu farklarına bakarak en uzun art arda dizili bölümü bul",
+        "Her sayıdan başlayıp bir fazlasını ikili aramayla arayarak zinciri uzat"
+      ],
+      "why": [
+        "Zincirin ortasından başlamak aynı zinciri tekrar tekrar saydırır ve karesel iş çıkarır.",
+        "Sıralama istenmiyor; O(n log n) hedefin dışında kalır.",
+        "Liste sıralı olmadığı için ikili arama uygulanamaz."
+      ],
+      "steps": [
+        "Küme kur",
+        "x - 1 kümedeyse bu sayı zincir başı değildir, atla",
+        "Başsa x + 1, x + 2... kümede olduğu sürece say",
+        "En uzunu sakla"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "Her zincir yalnızca kendi başından sayılmalı.",
+      "code": [
+        {
+          "kod": "def en_uzun_ardisik(a):\n    k = set(a)\n    en = 0",
+          "md": "**Küme:** Sayılar kümeye alınır ki üyelik sorgusu O(1) olsun; yinelenenler de tek kalır."
+        },
+        {
+          "kod": "    for x in k:\n        if x - 1 not in k:",
+          "md": "**Sadece zincir başından başla:** `x - 1` kümede varsa `x` bir zincirin ortasındadır, atlanır; böylece her zincir yalnızca bir kez yürünür."
+        },
+        {
+          "kod": "            y = x\n            while y + 1 in k:\n                y += 1",
+          "md": "**Zinciri yürü:** Sonraki sayı kümede olduğu sürece ilerlenir."
+        },
+        {
+          "kod": "            en = max(en, y - x + 1)",
+          "md": "**Uzunluğu kaydet:** Zincir uzunluğu en iyiyle kıyaslanır."
+        },
+        {
+          "kod": "    return en",
+          "md": "**Sonuç:** En uzun ardışık dizinin uzunluğu döner; toplam süre O(n)."
+        }
+      ]
+    },
+    {
+      "key": "kendi-esi",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit toplamı hedefe eşit iki farklı konumu bulmak için önce tüm dizi sözlüğe yazılıyor, sonra her eleman için tamamlayıcısı aranıyor. Girdi [3, 2, 4], hedef 6 iken kod (0, 0) döndürüyor. Hata nedir?",
+      "vurgu": [
+        "iki farklı konumu"
+      ],
+      "choices": [
+        "Eleman kendi eşi olabiliyor; bulunan konum şimdiki konumdan farklı olmalı",
+        "Sözlük yerine liste kullanılmalı; tamamlayıcı liste içinde baştan sona aranmalı",
+        "Dizi önce sıralanmalı, sonra tamamlayıcı komşu konumlarda aranmalı",
+        "Hedef ikiye bölünüp her eleman yarım hedefle karşılaştırılmalı"
+      ],
+      "why": [
+        "Listede arama doğrusaldır ve sorunu çözmez; konum çakışması aynen kalır.",
+        "Sıralama konumları bozar; sorun sıralı olmamaktan değil.",
+        "Hedefi bölmek genel durumda anlamsızdır."
+      ],
+      "steps": [
+        "Tüm değerleri konumlarıyla sözlüğe yaz",
+        "Her x için tamamlayıcıyı bul",
+        "Bulunan konum i'den farklı mı kontrol et",
+        "Farklıysa çifti döndür"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "6 = 3 + 3 durumunda aynı eleman iki kez kullanılmış olur.",
+      "code": [
+        {
+          "kod": "def hedef_cift(a, hedef):\n    yer = {x: i for i, x in enumerate(a)}",
+          "md": "**Konum tablosu:** Her değer için indis sözlüğe yazılır; tekrar eden değerde son indis kalır."
+        },
+        {
+          "kod": "    for i, x in enumerate(a):\n        j = yer.get(hedef - x)",
+          "md": "**Tamamlayıcıyı bul:** Her eleman için `hedef - x` sözlükte aranır."
+        },
+        {
+          "kod": "        if j is not None and j != i:\n            return (i, j)",
+          "md": "**Kendisi olmasın:** Bulunan indis elemanın kendi indisi olamaz, yoksa tek bir ürün kendisiyle eşleşirdi."
+        },
+        {
+          "kod": "    return None",
+          "md": "**Bulunamadı:** Hiç çift yoksa `None` döner."
+        }
+      ]
+    },
+    {
+      "key": "sifir-toplam-parca",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes'in negatif ve pozitif sayılardan oluşan dizisinde toplamı sıfır olan en uzun ardışık parça aranıyor. Hangi ana hat doğrudur?",
+      "vurgu": [
+        "toplamı sıfır olan en uzun"
+      ],
+      "choices": [
+        "Önek toplamını yürüt, her toplamın ilk konumunu sakla; tekrarında uzaklığı ölç",
+        "Önek toplamını yürüt ama her toplamın son görüldüğü konumu sakla",
+        "Kayan pencere kur; toplam sıfırdan büyükse soldan daralt, küçükse sağdan genişlet",
+        "Diziyi sırala ve komşu elemanların toplamının sıfır olup olmadığına bak"
+      ],
+      "why": [
+        "Son konum saklamak uzaklığı kısaltır; en uzun parça kaçırılır.",
+        "Negatifler yüzünden toplam monoton değildir; daraltma kararı güvenilmez.",
+        "Sıralama ardışıklığı bozar."
+      ],
+      "steps": [
+        "Tabloya 0 toplamını -1. konumda yaz",
+        "Yürürken önek toplamını güncelle",
+        "Toplam tabloda varsa uzaklığı hesapla",
+        "Yoksa ilk görülme olarak kaydet"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "İki eşit önek toplamı arasındaki parçanın toplamı sıfırdır.",
+      "code": [
+        {
+          "kod": "def en_uzun_sifir(a):\n    ilk = {0: -1}\n    top = en = 0",
+          "md": "**İlk görülme:** `ilk` her önek toplamının ilk görüldüğü indisi tutar; `-1` boş önek için konulmuştur."
+        },
+        {
+          "kod": "    for i, x in enumerate(a):\n        top += x",
+          "md": "**Önek toplamı:** Her elemanla toplam güncellenir."
+        },
+        {
+          "kod": "        if top in ilk:\n            en = max(en, i - ilk[top])\n        else:\n            ilk[top] = i",
+          "md": "**Aynı toplam tekrar görüldüyse:** İki indis arasındaki parçanın toplamı sıfırdır; en uzununu istediğimiz için ilk görülme korunur, tekrar görülen toplam kaydı ezmez."
+        },
+        {
+          "kod": "    return en",
+          "md": "**Sonuç:** En uzun sıfır toplamlı parçanın uzunluğu döner."
+        }
+      ]
+    },
+    {
+      "key": "dort-liste-toplami",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Mustafa'nın dört listesi var, her birinde n sayı. Her listeden birer sayı seçip dördünün toplamını sıfır yapan seçimlerin sayısını bulmak istiyor. Dört iç içe döngü yerine nasıl çözersin?",
+      "beklenen": "Önce ilk iki listenin tüm ikili toplamlarını sözlükte say. Sonra son iki listenin tüm ikili toplamlarını gez ve her biri için eksi işaretlisini sözlükte ara; bulunan sayıları topla. n² iş ve n² alan.",
+      "steps": [
+        "İlk iki listenin n² toplamını sayaç tablosuna yaz",
+        "Son iki listenin toplamlarını gez",
+        "Her toplamın negatifini tabloda ara",
+        "Bulunan sayıları topla"
+      ],
+      "complexity": "O(n²) zaman, O(n²) alan",
+      "code": [
+        {
+          "kod": "def dortlu_say(a, b, c, d):\n    t = {}",
+          "md": "**Toplam tablosu:** İlk iki listenin çift toplamlarının sıklığı tutulacak; dört iç içe döngü yerine iki yarıya bölünür."
+        },
+        {
+          "kod": "    for x in a:\n        for y in b:\n            t[x + y] = t.get(x + y, 0) + 1",
+          "md": "**İlk yarıyı say:** `a` ve `b`'den her çift toplamı sayılır, O(n²) iş."
+        },
+        {
+          "kod": "    say = 0\n    for x in c:\n        for y in d:\n            say += t.get(-(x + y), 0)",
+          "md": "**İkinci yarıyı ara:** `c` ve `d`'nin her çift toplamının tersi tabloda aranır ve sıklığı sayıya eklenir; toplam O(n²) olur, O(n⁴) değil."
+        },
+        {
+          "kod": "    return say",
+          "md": "**Sonuç:** Toplamı sıfır olan dörtlülerin sayısı döner."
+        }
+      ]
+    },
+    {
+      "key": "esleme-harfleri",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Serkan iki kelimenin aynı yapıda olup olmadığını denetliyor: birinci kelimedeki her harf ikincide hep aynı harfe karşılık geliyor ve iki farklı harf aynı harfe gitmiyorsa kelimeler yapıdaştır (ör. 'elle' ile 'abba'). Nasıl kontrol edersin?",
+      "beklenen": "İki sözlük tut: birinci harften ikinciye ve ikinciden birinciye. Her konumda çiftin önceki eşleşmeyle çeliştiğini görürsen yanlış; aksi hâlde doğru. Uzunluklar eşit olmalı.",
+      "steps": [
+        "Uzunluklar eşit değilse hayır",
+        "Her konumda a[i] → b[i] eşlemesini kontrol et",
+        "Ters yönde b[i] → a[i] eşlemesini de kontrol et",
+        "Çelişki yoksa evet"
+      ],
+      "complexity": "O(n) zaman, O(alfabe) alan",
+      "code": [
+        {
+          "kod": "def yapidas(a, b):\n    if len(a) != len(b):\n        return False",
+          "md": "**Uzunluk kontrolü:** Uzunluklar farklıysa eşleme kurulamaz."
+        },
+        {
+          "kod": "    ab, ba = {}, {}\n    for x, y in zip(a, b):",
+          "md": "**İki yönlü tablo:** `ab` ve `ba` harflerin karşılıklı eşlemesini tutar; tek yönlü tablo iki harfin aynı harfe eşlenmesini yakalayamaz."
+        },
+        {
+          "kod": "        if ab.setdefault(x, y) != y or ba.setdefault(y, x) != x:\n            return False",
+          "md": "**Çelişki var mı:** `setdefault` ilk eşlemeyi kaydeder, sonrakiler onunla uyuşmalıdır; uyuşmayan çift eşlemeyi bozar."
+        },
+        {
+          "kod": "    return True",
+          "md": "**Sonuç:** Çelişki çıkmadıysa kelimeler aynı yapıdadır."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,174 @@
+[
+  {
+    "type": "text",
+    "md": "İki işaretçi, dizinin üzerinde **iki konumu birlikte** yürütür. Her adımda en az biri kesin ilerlediği için iç içe döngünün işi **tek geçişte** biter."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 1: Ne Zaman Aklına Gelmeli\n\nProblem metninde şu sinyallerden birini gördüğünde iki işaretçiyi düşün:\n\n- Girdi **sıralı** (ya da sıralamak serbest) ve senden **iki ya da üç eleman** arasında toplam, fark, karşılaştırma isteniyor → **zıt uçlar**.\n- \"Tersten okununca da aynı mı\", \"iki uçtan karşılaştır\" → **zıt uçlar**.\n- \"**Ek dizi açmadan**\", \"**yerinde** düzenle, sıkıştır, sil\" → **yazma ve okuma** işaretçisi.\n- Bağlı bir zincir, \"**döngü var mı**\", \"ortadaki eleman\", ek bellek yasak → **yavaş ve hızlı** işaretçi.\n- Elemanları **üç gruba** ayır (küçük, orta, büyük) ve tek geçiş istensin → **üç işaretçi**.\n- Kaba kuvvet çözümün iç içe iki döngü, yani **O(n²)**, ve n büyük → tek geçişli bir yol ara."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 2: Temel Fikir\n\nMustafa'nın tezgâhında ürünler ucuzdan pahalıya dizili; iki ürünle bütçeyi tam tutturmak istiyor.\n\n- Bir elini **en ucuza**, öbür elini **en pahalıya** koyar ve ikisini toplar.\n- Toplam **azsa**, ucuz eli bir sağa kaydırır: pahalı taraf zaten en büyük, ucuz ürün kimseyle bütçeye ulaşamaz.\n- Toplam **fazlaysa**, pahalı eli bir sola kaydırır: o ürün en ucuzla bile bütçeyi aşıyor, kimseyle olmaz.\n- Kilit nokta: her adımda bir aday **kesin olarak elenir** ve bir daha bakılmaz. Bu yüzden toplam adım en fazla **n**.\n\nAynı mantık \"hangisini oynatırsam bir şey kaybetmem?\" sorusuyla bütün zıt uç varyantlarına taşınır."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 3: Adım Adım İz\n\nSıralı dizi `[1, 3, 4, 6, 8, 11]`, hedef toplam **10**. `sol` baştan, `sag` sondan başlar:\n\n- Her satırda iki uçtaki değerler toplanır ve hedefle karşılaştırılır.\n- Karar sütunu hangi işaretçinin neden oynadığını söyler."
+  },
+  {
+    "type": "table",
+    "header": [
+      "Adım",
+      "sol (değer)",
+      "sag (değer)",
+      "Toplam",
+      "Karar"
+    ],
+    "rows": [
+      [
+        "1",
+        "0 (1)",
+        "5 (11)",
+        "12",
+        "Fazla → 11 kimseyle olmaz, sag sola"
+      ],
+      [
+        "2",
+        "0 (1)",
+        "4 (8)",
+        "9",
+        "Az → 1 kimseyle yetmez, sol sağa"
+      ],
+      [
+        "3",
+        "1 (3)",
+        "4 (8)",
+        "11",
+        "Fazla → sag sola"
+      ],
+      [
+        "4",
+        "1 (3)",
+        "3 (6)",
+        "9",
+        "Az → sol sağa"
+      ],
+      [
+        "5",
+        "2 (4)",
+        "3 (6)",
+        "10",
+        "Eşit → bulundu: (2, 3)"
+      ]
+    ],
+    "caption": "Altı elemanlık dizide beş adımda sonuç; kaba kuvvet on beş çifti denerdi."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 4: Şablon Kod\n\nZıt uçlu iki işaretçinin iskeleti:\n\n```python\ndef iki_toplam(dizi, hedef):\n    sol, sag = 0, len(dizi) - 1\n    while sol < sag:\n        toplam = dizi[sol] + dizi[sag]\n        if toplam == hedef:\n            return sol, sag\n        if toplam < hedef:\n            sol += 1\n        else:\n            sag -= 1\n    return None\n```\n\n- `sol, sag = 0, len(dizi) - 1` → işaretçiler dizinin **iki ucunda** başlar.\n- `while sol < sag` → **katı küçük**: aynı eleman kendisiyle eşleşmesin; buluşunca aday kalmaz.\n- `toplam == hedef` → aranan çift bulundu, konumlarla dön.\n- `toplam < hedef` → toplamı büyütmenin tek yolu küçük tarafı **sağa** almak.\n- `else: sag -= 1` → toplamı küçültmenin tek yolu büyük tarafı **sola** almak.\n- `return None` → işaretçiler buluştu, uygun çift **yok**."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 5: Zıt Uçların Varyantları\n\nİskelet aynı kalır; değişen, **karar kuralı** ve her adımda **ne biriktirdiğin**.\n\n**Çift sayma (toplam ≤ sınır).** Sinyal: \"kaç çift\". `sol` ile `sag` uygunsa, `sol` ile aradaki **her** eleman da uygundur; hepsini tek seferde say.\n\n```python\ndef cift_say(dizi, sinir):\n    sol, sag, sayac = 0, len(dizi) - 1, 0\n    while sol < sag:\n        if dizi[sol] + dizi[sag] <= sinir:\n            sayac += sag - sol\n            sol += 1\n        else:\n            sag -= 1\n    return sayac\n```\n\n**Ayna kontrolü.** Sinyal: \"tersi de aynı mı\". İki uç eşit değilse hemen bitir; eşitse **ikisi birden** içeri girer. Yaklaşık n/2 karşılaştırma.\n\n```python\ndef ayna_mi(s):\n    sol, sag = 0, len(s) - 1\n    while sol < sag:\n        if s[sol] != s[sag]:\n            return False\n        sol, sag = sol + 1, sag - 1\n    return True\n```\n\n**En geniş kap.** Sinyal: \"iki çizgi seç, alan = mesafe × kısa olan\". Mesafe her adımda azalır; alanı artırma şansı yalnızca **kısa olanı** değiştirmekte.\n\n```python\ndef en_genis(h):\n    sol, sag, en_iyi = 0, len(h) - 1, 0\n    while sol < sag:\n        en_iyi = max(en_iyi, (sag - sol) * min(h[sol], h[sag]))\n        if h[sol] < h[sag]:\n            sol += 1\n        else:\n            sag -= 1\n    return en_iyi\n```\n\n**Su birikintisi.** Sinyal: \"aradaki boşluklarda kalan su\". Bir noktadaki su, sol ve sağdaki en yüksek duvarın **küçüğüyle** belirlenir. Hangi uç daha alçaksa o tarafın sınırı kesindir; o tarafı işle.\n\n```python\ndef birikinti(h):\n    sol, sag = 0, len(h) - 1\n    sol_max = sag_max = toplam = 0\n    while sol < sag:\n        if h[sol] < h[sag]:\n            sol_max = max(sol_max, h[sol])\n            toplam += sol_max - h[sol]\n            sol += 1\n        else:\n            sag_max = max(sag_max, h[sag])\n            toplam += sag_max - h[sag]\n            sag -= 1\n    return toplam\n```\n\n**Üçlü toplam.** Sinyal: \"üç eleman, toplamı hedef\". Sırala, bir elemanı **sabitle**, kalan sağ parçada iki uç yürüt: O(n²). Tekrarlı değerlerde aynı üçlüyü iki kez yazmamak için:\n\n- Sabit eleman bir öncekiyle **aynıysa atla**.\n- Bir üçlü bulunca `sol`'u **aynı değerleri geçene kadar** ilerlet.\n\n```python\ndef uclu_sifir(dizi):\n    dizi.sort()\n    sonuc = []\n    for i in range(len(dizi) - 2):\n        if i > 0 and dizi[i] == dizi[i - 1]:\n            continue\n        sol, sag = i + 1, len(dizi) - 1\n        while sol < sag:\n            t = dizi[i] + dizi[sol] + dizi[sag]\n            if t < 0:\n                sol += 1\n            elif t > 0:\n                sag -= 1\n            else:\n                sonuc.append([dizi[i], dizi[sol], dizi[sag]])\n                sol += 1\n                while sol < sag and dizi[sol] == dizi[sol - 1]:\n                    sol += 1\n    return sonuc\n```"
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 6: Aynı Yönde Yürüyen İşaretçiler\n\nBu ailede iki işaretçi de **soldan sağa** gider ama farklı hızla ya da farklı görevle.\n\n**Yazma ve okuma.** Sinyal: \"ek dizi yok, yerinde sıkıştır\". `oku` her elemana bakar; `yaz` yalnızca **tutulacak** eleman geldiğinde yazar ve ilerler. Sonuçta `yaz`, korunan elemanların **sayısıdır**.\n\n```python\ndef tekille(dizi):\n    if not dizi:\n        return 0\n    yaz = 1\n    for oku in range(1, len(dizi)):\n        if dizi[oku] != dizi[yaz - 1]:\n            dizi[yaz] = dizi[oku]\n            yaz += 1\n    return yaz\n```\n\n**Yavaş ve hızlı.** Sinyal: \"zincirde döngü var mı\", ek bellek yok. Yavaş bir, hızlı iki adım atar; döngü varsa hızlı, yavaşı **içeride yakalar**, yoksa hızlı **sona** düşer. Ortadaki elemanı bulmakta da aynı ikili kullanılır: hızlı sona varınca yavaş ortadadır.\n\n```python\ndef dongu_var(bas):\n    yavas = hizli = bas\n    while hizli and hizli.sonraki:\n        yavas = yavas.sonraki\n        hizli = hizli.sonraki.sonraki\n        if yavas is hizli:\n            return True\n    return False\n```\n\n**Üç işaretçi (üç gruba ayırma).** Sinyal: \"0, 1, 2 gibi üç etiket, tek geçiş, yerinde\". `dusuk` öncesi küçükler, `yuksek` sonrası büyükler, `i` taranan bölge:\n\n- **0** gelirse `dusuk` ile takas, ikisi de ilerler.\n- **2** gelirse `yuksek` ile takas, yalnızca `yuksek` geriler; `i` **ilerlemez**, çünkü gelen eleman henüz incelenmedi.\n- **1** ise yerinde kalır, `i` ilerler.\n\n```python\ndef uc_renk(a):\n    dusuk, i, yuksek = 0, 0, len(a) - 1\n    while i <= yuksek:\n        if a[i] == 0:\n            a[dusuk], a[i] = a[i], a[dusuk]\n            dusuk += 1\n            i += 1\n        elif a[i] == 2:\n            a[i], a[yuksek] = a[yuksek], a[i]\n            yuksek -= 1\n        else:\n            i += 1\n```"
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 7: Karmaşıklık ve Karşılaştırma\n\nAynı problemi çözen yollar, maliyet ve uygun oldukları durumla yan yana:"
+  },
+  {
+    "type": "table",
+    "header": [
+      "Yaklaşım",
+      "Zaman",
+      "Ek alan",
+      "Ne zaman"
+    ],
+    "rows": [
+      [
+        "Kaba kuvvet çift",
+        "O(n²)",
+        "O(1)",
+        "n çok küçükse ya da yalnızca doğrulama için"
+      ],
+      [
+        "Sıralı dizide zıt uçlar",
+        "O(n)",
+        "O(1)",
+        "Dizi zaten sıralı"
+      ],
+      [
+        "Sırala + zıt uçlar",
+        "O(n log n)",
+        "O(1) – O(n)",
+        "Değer isteniyor, orijinal konum önemli değil"
+      ],
+      [
+        "Hash tablosu ile çift",
+        "O(n)",
+        "O(n)",
+        "Dizi sırasız ve orijinal konum gerekiyor"
+      ],
+      [
+        "Üçlü toplam (sabitle + iki uç)",
+        "O(n²)",
+        "O(1) ek",
+        "Üç eleman; kaba kuvvet O(n³) olurdu"
+      ],
+      [
+        "Yazma ve okuma",
+        "O(n)",
+        "O(1)",
+        "Yerinde silme, sıkıştırma, tekilleştirme"
+      ],
+      [
+        "Yavaş ve hızlı",
+        "O(n)",
+        "O(1)",
+        "Zincirde döngü ya da orta; küme ile O(n) alan gerekirdi"
+      ],
+      [
+        "Üç işaretçi",
+        "O(n)",
+        "O(1)",
+        "Üç gruba yerinde ayırma, tek geçiş"
+      ]
+    ],
+    "caption": "Zıt uçlar tek geçişte biter çünkü her adımda bir aday kalıcı olarak elenir."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 8: Sık Hatalar\n\nKodun doğru görünüp yanlış çalıştığı tipik yerler:"
+  },
+  {
+    "type": "hint",
+    "md": "**Döngü koşulu:** çift ararken `while sol < sag` kullan; `<=` aynı elemanı kendisiyle eşler. Üç işaretçide ise `while i <= yuksek`, çünkü `yuksek`'teki eleman da incelenmeli."
+  },
+  {
+    "type": "hint",
+    "md": "**Sıralama konumları bozar:** soru orijinal **indeks** istiyorsa ya `(değer, indeks)` çiftlerini sırala ya da hash tablosuna geç."
+  },
+  {
+    "type": "hint",
+    "md": "**Tekrar atlama:** üçlü toplamda hem sabit elemanı hem bulunan `sol` değerini atlamazsan aynı üçlü birden çok kez çıkar. Atlama döngüsünde `sol < sag` sınırını unutma."
+  },
+  {
+    "type": "hint",
+    "md": "**Yanlış tarafı oynatmak:** kap probleminde uzun duvarı içeri almak alanı **hiç artıramaz**; her zaman kısa olanı oynat."
+  },
+  {
+    "type": "hint",
+    "md": "**Boş referans:** yavaş ve hızlıda `while hizli and hizli.sonraki` kontrolü olmadan zincirin sonunda hata alırsın. Yavaşı başlatmadan karşılaştırma yaparsan ilk adımda yanlış \"döngü var\" dersin."
+  },
+  {
+    "type": "hint",
+    "md": "**Boş ve tek elemanlı girdi:** `len(dizi) - 1` boş dizide **-1** olur; döngü hiç çalışmamalı ve anlamlı bir değer dönmeli. Yazma ve okumada boş diziyi ayrıca ele al."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 9: Mülakatta Nasıl Anlatırsın\n\n30 saniyelik ana hat kalıbı:\n\n- **Gözlem:** \"Kaba kuvvet O(n²). Girdi sıralı olduğu için iki uçtan başlayabilirim.\"\n- **Kural:** \"Toplam azsa küçük tarafı, fazlaysa büyük tarafı oynatırım; oynattığım eleman hiçbir çiftte işe yaramıyor.\"\n- **Doğruluk:** \"Her adımda bir aday kalıcı olarak eleniyor, doğru cevabı atlamam.\"\n- **Maliyet:** \"Her işaretçi en fazla n adım: **O(n) zaman, O(1) alan**.\"\n- **Kenar durumları:** \"Boş dizi, tek eleman, tekrar eden değerler.\""
+  }
+]

@@ -1,0 +1,947 @@
+{
+  "questions": [
+    {
+      "key": "e5-kareler",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa bir n sayısını mümkün olan en az sayıda tam karenin toplamı olarak yazmak istiyor; kareler tekrar kullanılabilir (1, 4, 9, 16 ...). n en çok 10000. Bu soruyu bir en kısa yol problemine nasıl çevirirsin?",
+      "vurgu": [
+        "en az sayıda"
+      ],
+      "choices": [
+        "Sayıları düğüm, tam kare çıkarmayı kenar say; n'den 0'a BFS ile en az kenarı bul",
+        "Her adımda kalan sayıdan çıkarılabilecek en büyük tam kareyi çıkaran açgözlü bir döngü yaz ve kaç adımda sıfıra inildiğini say",
+        "Kareleri kenar ağırlığı say ve Bellman-Ford ile 0 düğümünden n düğümüne giden en uzun yolun kenar sayısını hesapla",
+        "n'nin bölenlerini bulup her böleni kareye tamamlamak için gereken en küçük ek sayıları toplayarak sonuca ulaş"
+      ],
+      "why": [
+        "Açgözlü seçim bazı sayılarda yanlıştır: 12 için 9+1+1+1 dört terim verir, oysa 4+4+4 üç terimdir.",
+        "En uzun yol aramak sorunun tersidir ve negatif döngüsüz grafta bile kolay bir problem değildir; burada en az kenar isteniyor.",
+        "Bölenlerin karelerle bir ilgisi yoktur; bir sayının kare toplamı olarak yazımı bölenlerinden çıkarılamaz."
+      ],
+      "steps": [
+        "n düğümü kaynak olur; s sayısından k*k çıkarmak s-k*k düğümüne kenardır",
+        "BFS katmanları kullanılan kare sayısını verir",
+        "0 düğümüne ilk varılan katman en az terim sayısıdır"
+      ],
+      "complexity": "O(n·√n) zaman, O(n) alan",
+      "hint": "Açgözlü yöntem 12 için yanlış çıkar; küçük bir karşı örnek hep akılda dursun.",
+      "code": [
+        {
+          "kod": "from collections import deque\ndef en_az_kare(n):\n    kareler = [i * i for i in range(1, int(n ** 0.5) + 1)]\n    mesafe = [-1] * (n + 1)\n    mesafe[n] = 0\n    kuyruk = deque([n])",
+          "md": "**Hazırlık:** olası kareler bir kez çıkarılır; mesafe dizisi her sayının kaç terimde ulaşıldığını tutar, -1 henüz görülmedi demektir."
+        },
+        {
+          "kod": "    while kuyruk:\n        s = kuyruk.popleft()\n        if s == 0:\n            return mesafe[0]",
+          "md": "**BFS döngüsü:** sıfıra ilk ulaşıldığında katman sayısı en az terim sayısıdır, çünkü BFS kenar sayısı olarak en kısa yolu önce bulur."
+        },
+        {
+          "kod": "        for k in kareler:\n            if k > s:\n                break\n            if mesafe[s - k] < 0:\n                mesafe[s - k] = mesafe[s] + 1\n                kuyruk.append(s - k)",
+          "md": "**Komşular:** s'den çıkarılabilen her kare yeni bir düğüm verir; daha önce görülmüş düğüme dönülmez, böylece her sayı bir kez işlenir."
+        }
+      ]
+    },
+    {
+      "key": "e5-ikili-matris",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan n x n bir tabloda sol üst hücreden sağ alt hücreye gitmek istiyor. 0 geçilebilir, 1 duvar; her adımda sekiz komşudan (köşegenler dahil) birine geçilebilir ve sonuç yolun içerdiği hücre sayısı olarak istenir. Tablo en çok 1000 x 1000. Hangi yaklaşımı seçersin?",
+      "vurgu": [
+        "sekiz komşudan"
+      ],
+      "choices": [
+        "Sekiz yönlü BFS yap; hedefe ilk ulaşılan katman numarası, başlangıç dahil, hücre sayısıdır",
+        "Dört yönlü BFS ile mesafeyi bul, sonra yolun köşegenle kısalabilecek köşelerini sayıp bu sayıyı mesafeden düş",
+        "Köşegen adımlara kök iki ağırlığı vererek Dijkstra çalıştır ve çıkan toplamı hücre sayısı olarak yukarı yuvarla",
+        "Derinlik öncelikli aramayla bütün yolları gez ve ulaşılan her yolun hücre sayısını karşılaştırıp en küçüğünü tut"
+      ],
+      "why": [
+        "Hangi köşelerin kısalabileceği, duvarların yerine bağlıdır ve bu sayım yanlış sonuç verir.",
+        "Köşegen adım da tek hücre ilerlemektir; kök iki ağırlığı hücre sayısını bozar ve yuvarlama hata üretir.",
+        "Tüm yolları gezmek üstel zaman ister; milyon hücrede bitmez."
+      ],
+      "steps": [
+        "Başlangıç ya da hedef duvarsa -1 dön",
+        "Başlangıç hücresine mesafe 1 ver ve sekiz komşuyu gez",
+        "Ziyaret edilmemiş açık komşulara mesafe+1 yaz",
+        "Hedef hücreye ulaşınca mesafesini dön, kuyruk biterse -1"
+      ],
+      "complexity": "O(n²) zaman, O(n²) alan",
+      "code": [
+        {
+          "kod": "from collections import deque\ndef yol(g):\n    n = len(g)\n    if g[0][0] or g[n - 1][n - 1]:\n        return -1\n    d = [[0] * n for _ in range(n)]\n    d[0][0] = 1\n    kuyruk = deque([(0, 0)])",
+          "md": "**Başlangıç:** uç hücrelerden biri duvarsa yol yoktur; başlangıca 1 yazılır çünkü sonuç hücre sayısıdır, 0 ise henüz görülmedi anlamına gelir."
+        },
+        {
+          "kod": "    while kuyruk:\n        r, c = kuyruk.popleft()\n        if (r, c) == (n - 1, n - 1):\n            return d[r][c]",
+          "md": "**Hedef denetimi:** BFS'te hedefe ilk çıkışta mesafe en kısadır; sonrasını taramaya gerek kalmaz."
+        },
+        {
+          "kod": "        for dr in (-1, 0, 1):\n            for dc in (-1, 0, 1):\n                nr, nc = r + dr, c + dc\n                if 0 <= nr < n and 0 <= nc < n and not g[nr][nc] and not d[nr][nc]:\n                    d[nr][nc] = d[r][c] + 1\n                    kuyruk.append((nr, nc))\n    return -1",
+          "md": "**Sekiz komşu:** iki içiçe döngü köşegenleri de dener; mesafe dizisi aynı zamanda ziyaret işareti olduğundan hücre bir kez kuyruğa girer."
+        }
+      ]
+    },
+    {
+      "key": "e5-tum-dugum",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Furkan'ın bağlı, yönsüz ve ağırlıksız bir ağında en çok 12 düğüm var. İstediği, ağdaki bütün düğümleri en az bir kez ziyaret eden en az kenarlı gezinti; başlangıç düğümü serbest ve düğümlere tekrar uğranabilir. Hangi yöntemle çözersin ve neden düğüm sayısının küçük olması önemli?",
+      "beklenen": "Beklenen cevap: Durumu (şu anki düğüm, ziyaret edilmiş düğümlerin bit maskesi) yap; bütün düğümler maske 1<<i ile aynı anda kuyruğa girer (çok kaynaklı BFS). Maskesi tam dolu ilk duruma ulaşan katman cevaptır. Durum sayısı n·2^n olduğundan n küçük olmalıdır.",
+      "steps": [
+        "Her durumu (düğüm, maske) çifti yap",
+        "Bütün düğümleri tek bitli maskeyle kuyruğa koy",
+        "BFS ile maske tam dolana kadar ilerle",
+        "Her durum bir kez işlendiği için n·2^n·n zaman"
+      ],
+      "complexity": "O(2^n · n²) zaman, O(n · 2^n) alan",
+      "hint": "Düğümlere tekrar uğranabildiği için yalnızca düğüm değil, kümenin hangi kısmının görüldüğü de duruma girer.",
+      "code": [
+        {
+          "kod": "from collections import deque\ndef tum(g):\n    n = len(g)\n    tam = (1 << n) - 1\n    kuyruk = deque((i, 1 << i, 0) for i in range(n))\n    gor = {(i, 1 << i) for i in range(n)}",
+          "md": "**Çok kaynaklı başlangıç:** başlangıç serbest olduğundan her düğüm kendi maskesiyle ve mesafe 0 ile kuyruğa girer; (düğüm, maske) çifti ziyaret edilmiş durumlar kümesinde tutulur."
+        },
+        {
+          "kod": "    while kuyruk:\n        u, m, d = kuyruk.popleft()\n        if m == tam:\n            return d",
+          "md": "**Bitiş koşulu:** maske tüm bitleri içerince bütün düğümler gezilmiştir; BFS sırası nedeniyle ilk bulunan en az kenarlıdır."
+        },
+        {
+          "kod": "        for v in g[u]:\n            s = (v, m | 1 << v)\n            if s not in gor:\n                gor.add(s)\n                kuyruk.append((v, m | 1 << v, d + 1))\n    return 0",
+          "md": "**Geçiş:** komşuya geçince maskeye komşunun biti eklenir; aynı (düğüm, maske) çifti ikinci kez kuyruğa girmez, aksi halde tekrar edilen düğümler döngüye sokardı."
+        }
+      ]
+    },
+    {
+      "key": "e5-engel-kaldir",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes m x n bir ızgarada sol üstten sağ alta, dört yönlü adımlarla en kısa yolu arıyor. Hücreler 0 (boş) ya da 1 (duvar); yolda en çok k duvar yıkabilir. m ve n en çok 40, k ise hücre sayısına kadar çıkabilir. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "en çok k duvar"
+      ],
+      "choices": [
+        "Durumu (satır, sütun, kalan hak) üçlüsü yapıp BFS'i bu üç boyutlu durum uzayında yürüt",
+        "Her duvar altkümesini ayrı ayrı yıkıp BFS'i baştan çalıştır, bulunan yolların en kısasını seç ve yanıt olarak ver",
+        "Önce duvarları yok sayarak en kısa yolu bul, yolun üzerindeki duvar sayısı k'yı aşıyorsa -1 dön, aşmıyorsa uzunluğu dön",
+        "BFS'te her hücreyi yalnızca bir kez gez ve hücreye ilk gelen yolu, kalan hakkı ne olursa olsun, o hücrenin tek kaydı say"
+      ],
+      "why": [
+        "Duvar altkümelerinin sayısı hücre sayısıyla üstel büyür; 1600 hücrede denemek imkânsızdır.",
+        "Duvarsız en kısa yol en az duvar içeren yol olmak zorunda değildir; daha uzun ama temiz bir yol k'ya sığabilir.",
+        "Aynı hücreye farklı haklarla gelen yollar birbirinden değerlidir; ilk gelen daha az hak bırakmış olabilir ve sonrasını kaçırır."
+      ],
+      "steps": [
+        "Hak k büyükse doğrudan Manhattan uzaklığını dön",
+        "Kuyruğa (r, c, kalan hak, adım) koy",
+        "Komşu duvarsa hakkı bir azalt, negatif kalıyorsa atla",
+        "(r, c, hak) durumunu bir kez ziyaret et ve hedefe varınca adımı dön"
+      ],
+      "complexity": "O(m·n·k) zaman ve alan",
+      "code": [
+        {
+          "kod": "from collections import deque\ndef yol(g, k):\n    m, n = len(g), len(g[0])\n    if k >= m + n - 2:\n        return m + n - 2\n    gor = {(0, 0, k)}\n    kuyruk = deque([(0, 0, k, 0)])",
+          "md": "**Kestirme:** hak yeterince büyükse en kısa yol duvarlara bakmadan Manhattan uzaklığıdır; durumlar (hücre, kalan hak) olarak tutulur."
+        },
+        {
+          "kod": "    while kuyruk:\n        r, c, h, d = kuyruk.popleft()\n        if (r, c) == (m - 1, n - 1):\n            return d",
+          "md": "**Hedef:** durum uzayında katmanlar adım sayısıdır; hedef hücreye hangi hakla gelinirse gelinsin ilk varış en kısadır."
+        },
+        {
+          "kod": "        for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):\n            nr, nc = r + dr, c + dc\n            if 0 <= nr < m and 0 <= nc < n:\n                nh = h - g[nr][nc]\n                if nh >= 0 and (nr, nc, nh) not in gor:\n                    gor.add((nr, nc, nh))\n                    kuyruk.append((nr, nc, nh, d + 1))\n    return -1",
+          "md": "**Geçiş:** duvara girmek hakkı bir azaltır, boş hücre azaltmaz; hak eksiye düşüyorsa geçiş yasaktır. Ziyaret işareti hücreye değil (hücre, hak) çiftine konur."
+        }
+      ]
+    },
+    {
+      "key": "e5-donus",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit bir ızgara depoda ('.' boş, '#' duvar) forklift S hücresinden T hücresine gidecek. İleri gitmek ücretsiz, yön değiştirmek ise her seferinde bir birim bakım maliyeti yazıyor; hedef, toplam yön değiştirme sayısını en aza indirmek. Hangi yaklaşım uygun?",
+      "vurgu": [
+        "yön değiştirmek"
+      ],
+      "choices": [
+        "Durumu (satır, sütun, yön) yap; ilerlemeyi 0, yön değiştirmeyi 1 maliyetli say ve 0-1 BFS çalıştır",
+        "Hücre başına yalnızca mesafe tutan düz BFS çalıştır ve S'den T'ye giden en az adımlı yolun dönüş sayısını say",
+        "Her adımı birim maliyetli say, Dijkstra ile en az adımlı yolu bul, sonra o yoldaki yön değişimlerini tek tek topla",
+        "Floyd-Warshall ile bütün hücre çiftleri arasındaki mesafeyi çıkarıp S ile T arasındaki doğrusal bağlantıları say"
+      ],
+      "why": [
+        "En az adımlı yol, en az dönüşlü yol olmak zorunda değildir; merdiven biçimli kısa bir yol çok döner.",
+        "Adım sayısına göre en kısa yol yine dönüşü en aza indirmeyi garanti etmez; yanlış amaç fonksiyonu optimize edilir.",
+        "Hücre çifti sayısı karedir ve hâlâ yalnızca adım sayısı ölçülür; dönüş maliyeti hesaba hiç girmez."
+      ],
+      "steps": [
+        "Her hücre için dört yön durumu oluştur",
+        "Başlangıç hücresinde dört yön de 0 maliyetle başlar",
+        "İleri geçiş 0 maliyetli: kuyruğun başına ekle",
+        "Yön değiştirme 1 maliyetli: kuyruğun sonuna ekle",
+        "Hedef hücredeki dört yönün en küçük maliyetini oku"
+      ],
+      "complexity": "O(m·n) zaman ve alan",
+      "code": [
+        {
+          "kod": "from collections import deque\ndef donus(g, bas, hedef):\n    m, n = len(g), len(g[0])\n    yon = ((1, 0), (-1, 0), (0, 1), (0, -1))\n    sonsuz = float('inf')\n    d = {}\n    kuyruk = deque()\n    for i in range(4):\n        d[(bas[0], bas[1], i)] = 0\n        kuyruk.append((bas[0], bas[1], i))",
+          "md": "**Durum uzayı:** hücre tek başına yetmez, bakılan yön de durumun parçasıdır; ilk yön serbest olduğundan dört yön de sıfır maliyetle başlar."
+        },
+        {
+          "kod": "    while kuyruk:\n        r, c, i = kuyruk.popleft()\n        x = d[(r, c, i)]\n        for j in range(4):\n            if j != i and d.get((r, c, j), sonsuz) > x + 1:\n                d[(r, c, j)] = x + 1\n                kuyruk.append((r, c, j))",
+          "md": "**Dönüş:** aynı hücrede başka yöne geçmek 1 maliyetlidir, bu yüzden kuyruğun sonuna eklenir."
+        },
+        {
+          "kod": "        nr, nc = r + yon[i][0], c + yon[i][1]\n        if 0 <= nr < m and 0 <= nc < n and g[nr][nc] != '#' and d.get((nr, nc, i), sonsuz) > x:\n            d[(nr, nc, i)] = x\n            kuyruk.appendleft((nr, nc, i))\n    return min(d.get((hedef[0], hedef[1], i), sonsuz) for i in range(4))",
+          "md": "**İleri gitmek:** maliyet 0 olduğu için durum kuyruğun başına eklenir; 0-1 BFS böylece Dijkstra'nın yığınına ihtiyaç duymadan sıralamayı korur."
+        }
+      ]
+    },
+    {
+      "key": "e5-isik",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan'ın şehrinde her kavşakta bir trafik ışığı var: kavşak c dakika yeşil, c dakika kırmızı yanıyor ve döngü 0. dakikada yeşille başlıyor. Bir araç kavşaktan ancak ışık yeşilken çıkabilir, kırmızıdaysa yeşili bekler; yolların süreleri pozitif ve sabit. 0. dakikada çıkıp hedefe en erken varış zamanı isteniyor. Hangi yaklaşımı seçersin?",
+      "vurgu": [
+        "yeşili bekler"
+      ],
+      "choices": [
+        "Dijkstra'yı koru; kenarı gevşetirken çıkış zamanını ışığa göre ileri al, çünkü geç çıkan hiçbir zaman erken varmaz",
+        "Her kavşağın olası bekleme süresinin ortalamasını hesapla, kenar ağırlığına ekle ve ışıkları yok sayarak sade Dijkstra çalıştır",
+        "Işıkları yok sayıp en kısa yolu Dijkstra ile bul, sonra o yolun üzerindeki bekleme sürelerini toplayıp sonuca ekle",
+        "Bekleme negatif döngü gibi davranacağından Bellman-Ford'u tercih et ve her turda ışık durumunu yeniden hesapla"
+      ],
+      "why": [
+        "Gerçek bekleme varış anına bağlıdır, ortalama değil; ortalama kenar ağırlığı belirli senaryolarda hem eksik hem fazla sayar.",
+        "Beklemeler yolun sıralamasını değiştirebilir: ışıksız en kısa yol, ışıklı en erken varışı veren yol olmayabilir.",
+        "Bekleme süresi eksi değildir ve varış zamanını yalnızca geciktirir; negatif döngü ve Bellman-Ford maliyeti gereksizdir."
+      ],
+      "steps": [
+        "Mesafe yerine kavşağa en erken varış zamanını tut",
+        "Kavşaktan çıkış zamanı t için t mod 2c değeri c'den küçük değilse bir sonraki yeşile kadar bekle",
+        "Çıkış zamanına yol süresini ekleyip komşunun zamanını güncelle",
+        "En erken varış zamanını öncelik kuyruğuyla sırala"
+      ],
+      "complexity": "O((V + E) log V) zaman",
+      "code": [
+        {
+          "kod": "import heapq\ndef en_erken(n, kenar, c, hedef):\n    kom = [[] for _ in range(n)]\n    for a, b, w in kenar:\n        kom[a].append((b, w))\n        kom[b].append((a, w))\n    uzak = [float('inf')] * n\n    uzak[0] = 0\n    yigin = [(0, 0)]",
+          "md": "**Hazırlık:** mesafe dizisi artık varış zamanını taşır; yığın en erken varılan kavşağı verir."
+        },
+        {
+          "kod": "    while yigin:\n        t, u = heapq.heappop(yigin)\n        if t > uzak[u]:\n            continue\n        if u == hedef:\n            return t",
+          "md": "**Çekme:** eski kayıtlar atlanır; hedef çekilince zaman kesindir, çünkü bekleme varışı geciktirir ama öne çekmez."
+        },
+        {
+          "kod": "        k = t % (2 * c[u])\n        if k >= c[u]:\n            t += 2 * c[u] - k\n        for v, w in kom[u]:\n            if t + w < uzak[v]:\n                uzak[v] = t + w\n                heapq.heappush(yigin, (t + w, v))\n    return -1",
+          "md": "**Işığa göre gevşetme:** kırmızıysa çıkış zamanı döngünün sonuna ertelenir, sonra yol süresi eklenir; kenar maliyeti zamana bağlı hale gelir ama geç çıkan geç varır, Dijkstra'nın dayanağı korunur."
+        }
+      ]
+    },
+    {
+      "key": "e5-alt-ag",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Ali Kemal'in yönlü ve pozitif ağırlıklı bir yol ağı var. İki farklı kaynak şehirden (s1 ve s2) aynı hedef şehre (d) ulaşabilmek istiyor ve yol hakkı için ödenen toplam kenar ağırlığı en küçük olsun; iki kaynağın yolları ortak kenar kullanırsa o kenar bir kez ödenir. Seçilen kenarların toplamı nasıl en aza iner?",
+      "beklenen": "Beklenen cevap: İki yol bir x düğümünde birleşip oradan hedefe birlikte gider. s1 ve s2'den normal Dijkstra, hedeften ise yönü ters çevrilmiş graf üzerinde Dijkstra çalıştır; her x için d1[x] + d2[x] + dd[x] değerinin en küçüğü cevaptır. Üç Dijkstra yeter.",
+      "steps": [
+        "Birleşme düğümünü x kabul et",
+        "s1, s2 ve ters graftan hedef için üç Dijkstra",
+        "Her x için üç mesafeyi topla",
+        "En küçüğü cevap, ulaşılamıyorsa -1"
+      ],
+      "complexity": "O((V + E) log V) zaman",
+      "hint": "Üç yol bir noktada birleşir: iki giriş ve bir çıkış, ortak parça yalnızca bir kez ödenir.",
+      "code": [
+        {
+          "kod": "import heapq\ndef dij(n, kom, k):\n    uzak = [float('inf')] * n\n    uzak[k] = 0\n    yigin = [(0, k)]\n    while yigin:\n        d, u = heapq.heappop(yigin)\n        if d > uzak[u]:\n            continue\n        for v, w in kom[u]:\n            if d + w < uzak[v]:\n                uzak[v] = d + w\n                heapq.heappush(yigin, (d + w, v))\n    return uzak",
+          "md": "**Yardımcı Dijkstra:** verilen komşuluk listesi üzerinde bir kaynaktan tüm mesafeleri hesaplar; üç kez kullanılacak."
+        },
+        {
+          "kod": "def alt_ag(n, kenar, s1, s2, hedef):\n    ileri = [[] for _ in range(n)]\n    geri = [[] for _ in range(n)]\n    for a, b, w in kenar:\n        ileri[a].append((b, w))\n        geri[b].append((a, w))",
+          "md": "**İki graf:** hedeften geriye ölçmek için kenar yönü ters çevrilmiş ikinci bir komşuluk listesi kurulur; böylece hedef, tek kaynaklı bir problem olur."
+        },
+        {
+          "kod": "    d1 = dij(n, ileri, s1)\n    d2 = dij(n, ileri, s2)\n    dh = dij(n, geri, hedef)",
+          "md": "**Üç mesafe:** s1'den, s2'den ve (ters grafta) hedefe her düğümün uzaklığı."
+        },
+        {
+          "kod": "    en = min(d1[x] + d2[x] + dh[x] for x in range(n))\n    return -1 if en == float('inf') else en",
+          "md": "**Birleşme noktası:** iki yol x'te birleşip hedefe birlikte gider; ortak kısım bir kez sayıldığı için toplam d1+d2+dh olur, en küçüğü seçilir."
+        }
+      ]
+    },
+    {
+      "key": "e5-kisitli",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa'nın çift yönlü ve pozitif ağırlıklı şehir ağında 1 numaralı şehirden n numaralıya gidiliyor. Bir yol, her adımda n'ye en kısa mesafesi kesin olarak azalıyorsa 'kısıtlı yol' sayılıyor. Kısıtlı yolların sayısı (mod 10^9+7) soruluyor; n en çok 20000. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "kesin olarak azalıyorsa"
+      ],
+      "choices": [
+        "n'den Dijkstra ile uzaklıkları bul, düğümleri uzaklığa göre sırala ve yol sayısını yakın komşulardan toplayan DP yap",
+        "1'den n'e bütün basit yolları DFS ile gez ve her yolda uzaklıkların azaldığını denetleyerek sayacı artır",
+        "1'den Dijkstra çalıştırırken en kısa yolların sayısını tut; aynı uzunlukta bulunan her yol kısıtlı sayılsın",
+        "Floyd-Warshall ile bütün uzaklıkları çıkar, uzaklığı azalan düğüm çiftleri arasından bir geçiş matrisi kurup n. kuvvetini al"
+      ],
+      "why": [
+        "Basit yolların sayısı üstel büyür; yirmi bin düğümde tüm yolları gezmek mümkün değildir.",
+        "En kısa yol sayısı başka bir sorudur; kısıtlı yol uzun da olabilir, yalnızca uzaklığın azalma koşuluna uyar.",
+        "Küp mertebesinde işlem ve matris kuvveti bu boyutta bellek ve zamanı aşar; sıralı bir DP aynı sonucu doğrudan verir."
+      ],
+      "steps": [
+        "n'den tüm düğümlere uzaklığı hesapla",
+        "Düğümleri uzaklığa göre sırala; n için yol sayısı 1",
+        "Her düğümde, uzaklığı kendinden küçük komşuların yol sayısını topla",
+        "1 numaralı düğümün değerini mod ile dön"
+      ],
+      "complexity": "O((V + E) log V) zaman",
+      "code": [
+        {
+          "kod": "import heapq\ndef kisitli(n, kenar):\n    MOD = 10 ** 9 + 7\n    kom = [[] for _ in range(n + 1)]\n    for a, b, w in kenar:\n        kom[a].append((b, w))\n        kom[b].append((a, w))",
+          "md": "**Graf:** yollar çift yönlü olduğundan her kenar iki listeye eklenir; mod sabiti sonuçların taşmasını önler."
+        },
+        {
+          "kod": "    uzak = [float('inf')] * (n + 1)\n    uzak[n] = 0\n    yigin = [(0, n)]\n    while yigin:\n        d, u = heapq.heappop(yigin)\n        if d > uzak[u]:\n            continue\n        for v, w in kom[u]:\n            if d + w < uzak[v]:\n                uzak[v] = d + w\n                heapq.heappush(yigin, (d + w, v))",
+          "md": "**Hedeften Dijkstra:** kısıtlı yolun tanımı n'e olan uzaklığa bağlı olduğundan kaynak olarak n alınır; yollar çift yönlü olduğu için bu mesafe doğrudur."
+        },
+        {
+          "kod": "    sira = sorted(range(1, n + 1), key=lambda x: uzak[x])\n    yol = [0] * (n + 1)\n    yol[n] = 1\n    for u in sira:\n        for v, w in kom[u]:\n            if uzak[v] < uzak[u]:\n                yol[u] = (yol[u] + yol[v]) % MOD\n    return yol[1]",
+          "md": "**Sıralı DP:** u'dan n'e kısıtlı yol sayısı, uzaklığı kendinden küçük komşuların toplamıdır; uzaklığa göre artan sırada gidildiği için gereken değerler hazırdır."
+        }
+      ]
+    },
+    {
+      "key": "e5-sinirli-sure",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan'ın şehirler arası yolculuğunda her yolun bir süresi var ve her şehirde, uğrandığı her seferde (başlangıç ve varış dahil) bir geçiş ücreti ödeniyor. Toplam süre en fazla T dakika olmak koşuluyla 0 numaralı şehirden n-1 numaralıya en az toplam ücretle varmak istiyor; aynı şehre tekrar uğramak serbest. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "en fazla T dakika"
+      ],
+      "choices": [
+        "Durumu (şehir, geçen süre) yap ve her süre için o şehre en az ücretle varışı tutan bir DP çalıştır",
+        "Yalnızca süreye göre Dijkstra ile en hızlı yolu bul ve o yolun üzerindeki şehir ücretlerini toplayıp yanıt ver",
+        "Yalnızca ücrete göre şehir başına Dijkstra yap, süre sınırını en son bulunan yol üzerinde bir kez denetle",
+        "Her şehir için süre-ücret çiftlerinden yalnızca ücreti en küçük olanı sakla ve süresi daha uzun olan diğer kayıtları at"
+      ],
+      "why": [
+        "En hızlı yol en ucuz yol olmak zorunda değildir; süre sınırı içinde daha yavaş ama ucuz bir yol kalabilir.",
+        "En ucuz yol süre sınırını aşıyorsa sınırın içindeki alternatifler hiç aranmamış olur ve cevap yanlış çıkar.",
+        "Ücreti küçük olan çift daha uzun sürmüş olabilir; atılan kayıt sınıra uyan tek çözüme götürebilirdi."
+      ],
+      "steps": [
+        "dp[t][v] = t dakikada v şehrine varmanın en az ücreti",
+        "Her kenar için t - w sürede komşuda olunan ücrete şehir ücretini ekle",
+        "Süreyi 1'den T'ye artırarak tabloyu doldur",
+        "n-1 şehrinin tüm sürelerdeki en küçüğünü dön"
+      ],
+      "complexity": "O(T · E) zaman, O(T · V) alan",
+      "code": [
+        {
+          "kod": "def ucret(maxT, kenar, ucretler):\n    n = len(ucretler)\n    sonsuz = float('inf')\n    dp = [[sonsuz] * n for _ in range(maxT + 1)]\n    dp[0][0] = ucretler[0]",
+          "md": "**Tablo:** dp[t][v], tam t dakikada v şehrinde olmanın en ucuz yolu; başlangıçta 0. dakikada 0 şehrinin ücreti ödenmiş durumdadır."
+        },
+        {
+          "kod": "    for t in range(1, maxT + 1):\n        for a, b, w in kenar:\n            if w <= t:\n                if dp[t - w][b] + ucretler[a] < dp[t][a]:\n                    dp[t][a] = dp[t - w][b] + ucretler[a]\n                if dp[t - w][a] + ucretler[b] < dp[t][b]:\n                    dp[t][b] = dp[t - w][a] + ucretler[b]",
+          "md": "**Geçiş:** yol çift yönlü olduğundan iki yön de denenir; varılan şehrin ücreti eklenir. Süre artarak gidildiği için bir önceki satırlar hazırdır."
+        },
+        {
+          "kod": "    en = min(dp[t][n - 1] for t in range(maxT + 1))\n    return -1 if en == sonsuz else en",
+          "md": "**Sonuç:** süre sınırı içinde hedefe varılan tüm zamanlardan en ucuzu alınır; hiçbirinde varılamıyorsa -1."
+        }
+      ]
+    },
+    {
+      "key": "e5-top",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes'in labirentinde 0 boş, 1 duvar; bir top başlangıç hücresinden dört yönden birine duvara çarpana kadar durmadan yuvarlanıyor ve ancak duvarın hemen önünde duruyor. Hedef hücrede de topun durması gerekiyor; mesafe, toptan kat edilen hücre sayısı olarak ölçülüyor. En kısa mesafe nasıl bulunur?",
+      "vurgu": [
+        "duvara çarpana kadar"
+      ],
+      "choices": [
+        "Durma hücrelerini düğüm, duvara kadar yuvarlanmayı kenar yap; ağırlık hücre sayısı olsun, Dijkstra çalıştır",
+        "Her hücrenin dört komşusuna birim maliyetli kenar çekip düz BFS yürüt ve hedefe ilk ulaşan yolun uzunluğunu dön",
+        "Durak sayısını BFS ile en aza indir ve hedefe en az duraklı yolun durak sayısını mesafe olarak bildir",
+        "Derinlik öncelikli aramayla ilk bulunan hedefe giden yolu al; her yönün yuvarlanma uzunluğunu toplayıp yanıt ver"
+      ],
+      "why": [
+        "Top ara hücrelerde duramaz; hücre hücre BFS durabileceği yerleri yanlış kabul eder ve uzaklığı bozar.",
+        "En az duraklı yol en az hücre kat eden yol olmak zorunda değildir; kenar uzunlukları farklıdır.",
+        "İlk bulunan yol en kısa olmayabilir; DFS sıralaması mesafeyle ilgisizdir."
+      ],
+      "steps": [
+        "Her durma hücresi bir düğüm, her yön bir olası kenardır",
+        "Kenar ağırlığı topun kat ettiği hücre sayısıdır",
+        "Dijkstra öncelik kuyruğuyla en küçük mesafeli durma noktasını işler",
+        "Hedefe ulaşılırsa mesafeyi dön; ulaşılamazsa -1"
+      ],
+      "complexity": "O(m·n·(m + n)·log) zaman",
+      "code": [
+        {
+          "kod": "import heapq\ndef top(g, bas, hedef):\n    m, n = len(g), len(g[0])\n    d = {tuple(bas): 0}\n    yigin = [(0, bas[0], bas[1])]",
+          "md": "**Başlangıç:** yalnızca topun durduğu hücreler düğümdür; mesafe sözlüğü bunları anahtar olarak tutar."
+        },
+        {
+          "kod": "    while yigin:\n        x, r, c = heapq.heappop(yigin)\n        if [r, c] == list(hedef):\n            return x\n        if x > d[(r, c)]:\n            continue",
+          "md": "**Çekme:** hedefte durulmuşsa mesafe kesindir; eski kayıtlar atlanır."
+        },
+        {
+          "kod": "        for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):\n            nr, nc, s = r, c, 0\n            while 0 <= nr + dr < m and 0 <= nc + dc < n and g[nr + dr][nc + dc] == 0:\n                nr, nc, s = nr + dr, nc + dc, s + 1\n            if s and x + s < d.get((nr, nc), float('inf')):\n                d[(nr, nc)] = x + s\n                heapq.heappush(yigin, (x + s, nr, nc))\n    return -1",
+          "md": "**Yuvarlanma:** bir yönde duvara kadar gidilir ve durulan hücreye kat edilen uzunluk kadar mesafe yazılır; ağırlıklar farklı olduğundan düz BFS yerine Dijkstra gerekir."
+        }
+      ]
+    },
+    {
+      "key": "e5-ters",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit'in ülkesinde yönlü yollar var ve her yolun süresi pozitif. Acil durumda her şehirden merkez hastaneye (H şehri) en kısa süreyi öğrenmek istiyor. Şehir sayısı yüz bin. Hangi yaklaşımı seçersin?",
+      "vurgu": [
+        "her şehirden"
+      ],
+      "choices": [
+        "Bütün yolların yönünü ters çevir ve hastane şehrinden tek bir Dijkstra çalıştır",
+        "Her şehirden ayrı ayrı Dijkstra çalıştır ve her çalıştırmada hastane şehrine varılan mesafeyi oku",
+        "Yolları olduğu gibi bırakıp hastane şehrinden bir Dijkstra çalıştır ve çıkan mesafeleri aynen kullan",
+        "Floyd-Warshall ile bütün şehir çiftlerinin mesafesini hesapla ve hastaneye ait sütunu oku"
+      ],
+      "why": [
+        "Yüz bin Dijkstra çalıştırmak zaman sınırını aşar; tek çalıştırma yeterliyken işi şehir sayısıyla çarpmak israftır.",
+        "Yol yönleri değişmeden hastaneden gidilen mesafe, hastaneye gelinen mesafe değildir; yönlü grafta bu iki değer farklıdır.",
+        "Küp mertebesinde işlem yüz bin şehirde asla bitmez, ayrıca yalnızca tek bir sütun gerekiyor."
+      ],
+      "steps": [
+        "Her (a, b, w) kenarını (b, a, w) olarak ters liste kur",
+        "Hastane şehrini kaynak yapıp Dijkstra çalıştır",
+        "Çıkan mesafeler her şehrin hastaneye olan en kısa süresidir"
+      ],
+      "complexity": "O((V + E) log V) zaman",
+      "code": [
+        {
+          "kod": "import heapq\ndef hastaneye(n, kenar, h):\n    ters = [[] for _ in range(n)]\n    for a, b, w in kenar:\n        ters[b].append((a, w))",
+          "md": "**Ters graf:** a'dan b'ye giden yol, tersinde b'den a'ya gider; böylece hedefe varış sorusu kaynaktan gidiş sorusuna dönüşür."
+        },
+        {
+          "kod": "    uzak = [float('inf')] * n\n    uzak[h] = 0\n    yigin = [(0, h)]",
+          "md": "**Kaynak hastane:** mesafeler sonsuzla doldurulur, hastane 0 alır; yığın en yakın şehri sıradaki kesin değer yapar."
+        },
+        {
+          "kod": "    while yigin:\n        d, u = heapq.heappop(yigin)\n        if d > uzak[u]:\n            continue\n        for v, w in ters[u]:\n            if d + w < uzak[v]:\n                uzak[v] = d + w\n                heapq.heappush(yigin, (d + w, v))\n    return uzak",
+          "md": "**Gevşetme:** standart Dijkstra, yalnızca ters listede dolaşır; sonuç her şehrin hastaneye gidiş süresidir."
+        }
+      ]
+    },
+    {
+      "key": "e5-dugum-agirlikli",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan'ın otoyol ağında yollar ücretsiz ama her şehre girişte o şehrin belediyesine bir geçiş ücreti ödeniyor (başlangıç ve varış şehri dahil). Yollar çift yönlü ve şehir ücretleri negatif değil. 0 numaralı şehirden n-1 numaralıya toplam ücreti en az olan yol isteniyor. Hangi yaklaşımı seçersin?",
+      "vurgu": [
+        "her şehre girişte"
+      ],
+      "choices": [
+        "Girişin bedelini varılan şehrin ücreti say: a'dan b'ye kenar ağırlığı ücret[b] olsun ve Dijkstra çalıştır",
+        "Ücretler düğümlerde durduğundan kenar ağırlığına dönüştürülemez, bu yüzden 0'dan n-1'e bütün yolları DFS ile dene",
+        "Şehir ücretlerini yok sayıp BFS ile en az şehirden geçen yolu bul, ücreti sonra toplayarak ver",
+        "Her kenara iki ucun ücretlerini topla ve Dijkstra çalıştır, sonucu iki ile bölerek yuvarla"
+      ],
+      "why": [
+        "Dönüşüm mümkündür: bir kenarı geçmek her zaman varılan şehrin ücretini ödetir, bu yüzden üstel arama gereksizdir.",
+        "En az şehirden geçen yol, en az ücretli yol olmak zorunda değildir; ucuz ama uzun bir rota daha ucuz olabilir.",
+        "Ortadaki şehirler iki kez sayıldığından bölme ucu düzeltmez; yuvarlama da sonucu bozar."
+      ],
+      "steps": [
+        "Mesafe[0] = ücret[0]",
+        "a'dan b'ye geçerken mesafe[a] + ücret[b] hesapla",
+        "Dijkstra ile mesafeleri güncelle",
+        "mesafe[n-1] cevap"
+      ],
+      "complexity": "O((V + E) log V) zaman",
+      "code": [
+        {
+          "kod": "import heapq\ndef ucret(n, kenar, ucretler):\n    kom = [[] for _ in range(n)]\n    for a, b in kenar:\n        kom[a].append(b)\n        kom[b].append(a)",
+          "md": "**Komşuluk:** yollar ücretsiz olduğundan listede ağırlık yoktur; maliyet şehirlerden gelir."
+        },
+        {
+          "kod": "    uzak = [float('inf')] * n\n    uzak[0] = ucretler[0]\n    yigin = [(ucretler[0], 0)]",
+          "md": "**Başlangıç:** başlangıç mesafesi 0 şehrinin ücretidir çünkü orada da ödeme yapılır."
+        },
+        {
+          "kod": "    while yigin:\n        d, u = heapq.heappop(yigin)\n        if d > uzak[u]:\n            continue\n        for v in kom[u]:\n            if d + ucretler[v] < uzak[v]:\n                uzak[v] = d + ucretler[v]\n                heapq.heappush(yigin, (uzak[v], v))\n    return uzak[n - 1]",
+          "md": "**Düğüm ağırlığı:** kenarı geçmenin bedeli varılan şehrin ücretidir; bu dönüşümle sıradan Dijkstra yeterli olur."
+        }
+      ]
+    },
+    {
+      "key": "e5-cift-tek",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Ali Kemal'in yönsüz ve ağırlıksız bir ağında s şehrinden t şehrine, kenar sayısı çift olan en kısa gezintiyi arıyor; aynı kenar ya da şehre tekrar uğramak serbest. Düz BFS neden yetmez ve nasıl düzeltirsin?",
+      "beklenen": "Beklenen cevap: Düz BFS bir düğüme yalnızca bir mesafe verir, oysa aynı düğüme çift ve tek sayıda kenarla farklı sürelerde varılabilir. Durumu (düğüm, kenar sayısının eşliği) yap, BFS'i s'in çift eşlikli durumundan başlat ve t'nin çift eşlikli durumuna ulaşan mesafeyi oku; 2n durum, ulaşılamazsa -1.",
+      "steps": [
+        "Her düğüm için çift ve tek olmak üzere iki durum",
+        "BFS'i (s, çift) durumundan başlat",
+        "Her kenarda eşliği çevir",
+        "(t, çift) durumunun mesafesi cevap"
+      ],
+      "complexity": "O(V + E) zaman, O(V) alan",
+      "code": [
+        {
+          "kod": "from collections import deque\ndef cift(n, kenar, s, t):\n    kom = [[] for _ in range(n)]\n    for a, b in kenar:\n        kom[a].append(b)\n        kom[b].append(a)\n    d = [[-1, -1] for _ in range(n)]\n    d[s][0] = 0\n    kuyruk = deque([(s, 0)])",
+          "md": "**İki durumlu düğüm:** d[v][e], v'ye kenar sayısının eşliği e iken en kısa varıştır; başlangıçta s'ye 0 kenarla (çift) varılmıştır."
+        },
+        {
+          "kod": "    while kuyruk:\n        u, e = kuyruk.popleft()\n        for v in kom[u]:\n            if d[v][1 - e] < 0:\n                d[v][1 - e] = d[u][e] + 1\n                kuyruk.append((v, 1 - e))",
+          "md": "**Geçiş:** her kenar eşliği tersine çevirir; aynı düğüm iki eşlikle de ayrı ayrı gezilebildiği için döngüye girilmez."
+        },
+        {
+          "kod": "    return d[t][0]",
+          "md": "**Sonuç:** t'ye çift sayıda kenarla en kısa varış; hiç varılamıyorsa -1 kalır."
+        }
+      ]
+    },
+    {
+      "key": "e5-kova",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Mustafa'nın ağında bir milyon düğüm ve beş milyon kenar var; her kenar ağırlığı 1 ile 10 arasında bir tam sayı. Tek kaynaklı en kısa yol için yığınlı Dijkstra'yı hızlandırmak istiyor. Ağırlıkların küçük olması hangi veri yapısına izin verir ve nasıl çalışır?",
+      "beklenen": "Beklenen cevap: Dial yöntemi (kova kuyruğu). Mesafeleri 0, 1, 2, ... sırasıyla işle; en fazla W+1 kovadan oluşan döngüsel bir dizi tut, d mesafeli düğümleri d mod (W+1) kovasına koy. Yığın yerine sıralı kovaları tara, böylece O(E + V·W) ya da O(E + en büyük mesafe) zaman olur.",
+      "steps": [
+        "Mesafeye göre W+1 kovalı döngüsel dizi",
+        "d mesafeli düğümler d mod (W+1) kovasında",
+        "Kovaları mesafe sırasıyla boşalt",
+        "Yığındaki log çarpanı kalkar"
+      ],
+      "complexity": "O(E + V·W) zaman, O(V + W) alan",
+      "code": [
+        {
+          "kod": "def kova(n, kenar, kaynak, W):\n    kom = [[] for _ in range(n)]\n    for a, b, w in kenar:\n        kom[a].append((b, w))\n        kom[b].append((a, w))\n    uzak = [float('inf')] * n\n    uzak[kaynak] = 0\n    kovalar = [[] for _ in range(W + 1)]\n    kovalar[0].append(kaynak)",
+          "md": "**Kovalar:** en fazla W+1 farklı mesafe aynı anda bekleyebildiğinden döngüsel W+1 kova yeter; kaynak 0. kovaya girer."
+        },
+        {
+          "kod": "    bekleyen = 1\n    d = 0\n    while bekleyen:\n        kova_d = kovalar[d % (W + 1)]\n        while kova_d:\n            u = kova_d.pop()\n            bekleyen -= 1\n            if uzak[u] != d:\n                continue",
+          "md": "**Mesafe sırası:** d büyütülerek kovalar sırayla boşaltılır; bekleyen sayacı tüm kovalar boşalınca döngüyü bitirir. Başka bir mesafeyle güncellenmiş düğüm atlanır."
+        },
+        {
+          "kod": "            for v, w in kom[u]:\n                if d + w < uzak[v]:\n                    uzak[v] = d + w\n                    kovalar[(d + w) % (W + 1)].append(v)\n                    bekleyen += 1\n        d += 1\n    return uzak",
+          "md": "**Gevşetme:** yeni mesafe d+w, d'den en fazla W büyük olduğu için çalışılan kovayla çakışmaz; yığın yerine kovaya eklemek O(1) sürer."
+        }
+      ]
+    },
+    {
+      "key": "e5-k-yol",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Serkan'ın yönlü ve pozitif ağırlıklı ağında s şehrinden t şehrine giden k. en kısa gezinti isteniyor (gezintide şehirler ve kenarlar tekrarlanabilir; aynı uzunluktaki farklı yollar ayrı sayılır). Dijkstra'yı bu amaçla nasıl uyarlarsın?",
+      "beklenen": "Beklenen cevap: Dijkstra'yı her düğümü kesinleştirmek yerine en çok k kez çekecek şekilde uyarla. Öncelik kuyruğunda her çekişte düğümün sayacını artır, sayaç k'yı aşınca o kaydı at, aşmayanlar için komşuları kuyruğa ekle; t düğümü k. kez çekildiğinde o anki mesafe cevaptır. Çekiş sayısı en çok k·V, kuyruk işlemi k·E.",
+      "steps": [
+        "Her düğümün çekilme sayacını tut",
+        "Sayaç k'yı aşan kayıtları at",
+        "t, k. kez çekilince mesafe cevap",
+        "Zaman O(k · E · log(k · E))"
+      ],
+      "complexity": "O(k · E · log(k · E)) zaman",
+      "code": [
+        {
+          "kod": "import heapq\ndef kinci(n, kenar, s, t, k):\n    kom = [[] for _ in range(n)]\n    for a, b, w in kenar:\n        kom[a].append((b, w))\n    say = [0] * n\n    yigin = [(0, s)]",
+          "md": "**Sayaçlı hazırlık:** her düğümün kaç kez kesinleştirildiği sayılır; yığın yalnızca (mesafe, düğüm) çiftleri tutar."
+        },
+        {
+          "kod": "    while yigin:\n        d, u = heapq.heappop(yigin)\n        say[u] += 1\n        if say[u] > k:\n            continue\n        if u == t and say[u] == k:\n            return d",
+          "md": "**k. çekiliş:** düğümün i. kez çekilişi ona giden i. en kısa gezintidir; t'nin k. çekilişi cevap olur, k'yı aşan kayıtlar gereksiz olduğundan atlanır."
+        },
+        {
+          "kod": "        for v, w in kom[u]:\n            heapq.heappush(yigin, (d + w, v))\n    return -1",
+          "md": "**Komşular:** eski mesafeyi karşılaştırma yapılmaz; her gezinti ayrı yol sayıldığı için tüm uzantılar kuyruğa girer."
+        }
+      ]
+    },
+    {
+      "key": "e5-cap",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal'in köyünde n ev ve n-1 patika var; her evden her eve tek bir patika zinciriyle gidilebiliyor (yani ağ bir ağaç). En uzak iki ev arasındaki kenar sayısı isteniyor; n iki yüz bine kadar çıkabiliyor. Hangi yaklaşımı seçersin?",
+      "vurgu": [
+        "iki ev arasındaki kenar sayısı"
+      ],
+      "choices": [
+        "Herhangi bir evden BFS ile en uzak evi bul, o evden ikinci bir BFS çalıştırıp en büyük mesafeyi oku",
+        "Her evden ayrı bir BFS çalıştırıp bulunan tüm mesafelerin en büyüğünü al ve bu işlemi düğüm sayısı kadar tekrarla",
+        "Bir evi kök seç ve kökten en uzak iki evin mesafelerini toplayıp çap olarak bildir",
+        "Floyd-Warshall ile her ev çiftinin mesafesini hesapla ve tablodaki en büyük değeri yanıt yap"
+      ],
+      "why": [
+        "Doğru sonuç verir ama n kez BFS iki yüz binin karesi kadar işlem demektir, zaman sınırına sığmaz.",
+        "Kök ortada ise en uzak iki ev aynı alt ağaçta olabilir; toplam çapı bulmaz ya da gerçek yoldan uzun bir değer üretir.",
+        "Üç döngülü yöntem bu boyutta hem zaman hem bellek bakımından imkânsızdır."
+      ],
+      "steps": [
+        "Herhangi bir düğümden BFS yap",
+        "En uzak düğümü u olarak seç",
+        "u'dan ikinci BFS yap",
+        "Bulunan en büyük mesafe ağacın çapıdır"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "code": [
+        {
+          "kod": "from collections import deque\ndef uzak_bul(kom, bas):\n    mesafe = {bas: 0}\n    kuyruk = deque([bas])\n    son = bas\n    while kuyruk:\n        u = kuyruk.popleft()\n        son = u\n        for v in kom[u]:\n            if v not in mesafe:\n                mesafe[v] = mesafe[u] + 1\n                kuyruk.append(v)\n    return son, mesafe[son]",
+          "md": "**Yardımcı BFS:** verilen düğümden en son çıkan düğüm en uzaktır; BFS katmanlı gezdiği için son çıkan düğüm en büyük mesafeli olandır."
+        },
+        {
+          "kod": "def cap(n, kenar):\n    kom = [[] for _ in range(n)]\n    for a, b in kenar:\n        kom[a].append(b)\n        kom[b].append(a)",
+          "md": "**Ağaç:** komşuluk listesi iki yönlü kurulur."
+        },
+        {
+          "kod": "    u, _ = uzak_bul(kom, 0)\n    _, d = uzak_bul(kom, u)\n    return d",
+          "md": "**İki geçiş:** ağaçta herhangi bir düğümden en uzak düğüm bir çap ucudur; ikinci BFS onun karşı ucunu bulur ve mesafe çaptır."
+        }
+      ],
+      "devam": "e5-enfeksiyon"
+    },
+    {
+      "key": "e5-enfeksiyon",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes'in çiftliğinde bir bitki hastalığı, bir ağaç yapısındaki bahçe düzeninde yayılıyor: bir dalda hastalık başlayınca her dakika o dalın bağlı olduğu bütün komşu dallara (üst dal ve alt dallar) geçiyor. Hastalığın başladığı dal s olduğuna göre bütün dalların hastalanması kaç dakika sürer? Düğüm sayısı iki yüz bin.",
+      "vurgu": [
+        "her dakika"
+      ],
+      "choices": [
+        "Ağacı ebeveyn bağlarıyla iki yönlü komşuluk listesine çevir ve s'den BFS yap; son katman dakikadır",
+        "s dalının altındaki alt ağacın yüksekliğini hesapla ve hastalığın o alt ağaçta kaç dakikada bittiğini cevap olarak bildir",
+        "Kökten derinlikleri hesaplayıp en derin dalın derinliği ile s'in derinliği arasındaki farkı dakika olarak dön",
+        "s'in kökten derinliği ile bütün ağacın yüksekliğini topla ve çıkan değeri hastalığın yayılma süresi olarak bildir"
+      ],
+      "why": [
+        "Hastalık yukarı ve yan dallara da geçer; yalnızca aşağı bakan yükseklik bu yolları kaçırır.",
+        "Fark, yukarı çıkıp başka dala inen yolları sayamaz; s kökten uzaksa bile cevap hatalı çıkar.",
+        "Toplam, gerçek en uzak dala giden yolu fazla sayar; bu yol çoğu zaman yukarı ve aşağı çifte geçişi içerir."
+      ],
+      "steps": [
+        "Ebeveyn-çocuk bağlarını iki yönlü komşuluk yap",
+        "s'den katman katman BFS yürüt",
+        "Katman sayısı kadar dakika geçer; son katmanın numarası cevaptır"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "code": [
+        {
+          "kod": "from collections import deque\ndef dakika(n, kenar, s):\n    kom = [[] for _ in range(n)]\n    for a, b in kenar:\n        kom[a].append(b)\n        kom[b].append(a)",
+          "md": "**İki yönlü liste:** ağaçta çocuk bağlantısı ebeveyne de dönüş yolu olduğundan her kenar iki yöne eklenir; hastalık yukarı da yayılabilir."
+        },
+        {
+          "kod": "    mesafe = [-1] * n\n    mesafe[s] = 0\n    kuyruk = deque([s])",
+          "md": "**Başlangıç:** s dakika 0'da hasta; diğer dallar henüz hasta değil."
+        },
+        {
+          "kod": "    while kuyruk:\n        u = kuyruk.popleft()\n        for v in kom[u]:\n            if mesafe[v] < 0:\n                mesafe[v] = mesafe[u] + 1\n                kuyruk.append(v)\n    return max(mesafe)",
+          "md": "**Yayılma:** her dakika bir BFS katmanıdır; en son hastalanan dalın dakikası mesafelerin en büyüğüdür."
+        }
+      ],
+      "devam": "e5-mesafe-toplami"
+    },
+    {
+      "key": "e5-mesafe-toplami",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan'ın ağaç biçimli ağında n düğüm var (n yüz bine kadar). Her düğüm için, o düğümden bütün diğer düğümlere olan kenar sayısı mesafelerinin toplamı isteniyor. Hangi yaklaşım zaman sınırına sığar?",
+      "vurgu": [
+        "o düğümden bütün diğer düğümlere"
+      ],
+      "choices": [
+        "Bir kökten alt ağaç boyutlarını ve kök toplamını bul; çocuğa geçerken toplam = ebeveyn − boy + (n − boy) ile güncelle",
+        "Her düğümden ayrı bir BFS çalıştırıp bütün mesafeleri topla ve bu işlemi n düğümün hepsi için baştan sona tekrarla, sonuçları listele",
+        "Çapın iki ucundan birer BFS yap ve her düğüm için bu iki mesafenin büyüğünü cevap olarak yaz",
+        "Her düğümün kökten uzaklığını hesapla ve sıralayıp aynı sıradaki düğümlere aynı toplamı ata"
+      ],
+      "why": [
+        "Doğru sonucu verir ama yüz bin BFS, on milyar mertebesinde işlem demektir.",
+        "İki mesafenin büyüğü düğümün en uzak düğüme uzaklığıdır; bütün düğümlere uzaklıkların toplamı ile ilgisizdir.",
+        "Aynı derinlikteki düğümlerin alt ağaç şekilleri farklıdır ve toplamları genelde farklı çıkar."
+      ],
+      "steps": [
+        "Kökü 0 al; alt ağaç boyutlarını ve alt ağaç içi mesafe toplamlarını hesapla",
+        "Kökün cevabı alt ağaç toplamıdır",
+        "Çocuğa geçince boy kadar düğüm bir yaklaşır, geri kalan düğümler bir uzaklaşır",
+        "Düğümleri kökten uzağa doğru gezip cevabı doldur"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "code": [
+        {
+          "kod": "def toplamlar(n, kenar):\n    kom = [[] for _ in range(n)]\n    for a, b in kenar:\n        kom[a].append(b)\n        kom[b].append(a)\n    sira = [0]\n    ata = [-1] * n\n    for u in sira:\n        for v in kom[u]:\n            if v != ata[u]:\n                ata[v] = u\n                sira.append(v)",
+          "md": "**Sıralama:** kök 0'dan yinelemeli bir gezintiyle düğümler ebeveyn sırasında listelenir; özyineleme olmadığı için derin ağaçlarda yığın taşmaz."
+        },
+        {
+          "kod": "    boy = [1] * n\n    alt = [0] * n\n    for u in reversed(sira):\n        if ata[u] >= 0:\n            boy[ata[u]] += boy[u]\n            alt[ata[u]] += alt[u] + boy[u]",
+          "md": "**Aşağıdan yukarı:** alt[u], u'nun alt ağacındaki düğümlerin ona uzaklıkları toplamıdır; çocuktan ebeveyne her düğüm bir kenar daha uzaklaştığı için boy kadar eklenir."
+        },
+        {
+          "kod": "    cevap = [0] * n\n    cevap[0] = alt[0]\n    for u in sira[1:]:\n        cevap[u] = cevap[ata[u]] - boy[u] + (n - boy[u])\n    return cevap",
+          "md": "**Yeniden köklendirme:** kökü çocuğa kaydırınca çocuğun alt ağacındaki boy[u] düğüm bir yaklaşır, geri kalan n-boy[u] düğüm bir uzaklaşır."
+        }
+      ]
+    },
+    {
+      "key": "e5-golf",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit bir ormanı ızgara olarak tutuyor: 0 geçilemez, 1 boş yol, 1'den büyük sayılar ağaç yüksekliği (ağaç hücresi de geçilebilir). Ağaçları kısa olandan uzuna doğru sırayla kesecek, kesme anında ağacın hücresinde durması yeterli; (0, 0)'dan başlıyor. Toplam adım sayısı en az kaç, ya da imkânsız mı? Ağaç yükseklikleri farklı.",
+      "vurgu": [
+        "kısa olandan uzuna"
+      ],
+      "choices": [
+        "Ağaçları yüksekliğe göre sırala, ardışık her çift için ayrı BFS ile adımları topla; biri ulaşılamazsa -1 dön",
+        "Her adımda ulaşılabilecek en yakın ağaca giden açgözlü BFS yürüt ve kestiğin ağacı listeden çıkarıp en yakın sonrakine geç",
+        "Tek bir BFS ile bütün ağaçları aynı geçişte ziyaret et ve ziyaret sırasına göre adımı topla",
+        "Ağaç sıralarının tüm permütasyonlarını dene ve toplam adımı en az olan sırayı seç"
+      ],
+      "why": [
+        "Kesme sırası yüksekliğe göre sabittir; en yakını seçmek sırayı bozar ve kural dışı sonuç üretir.",
+        "Tek BFS tek kaynaktan mesafe verir; ağaçlar arasındaki gidişler farklı kaynaklar gerektirir.",
+        "Sıra zaten yükseklikle belirlendiği için permütasyon denemek gereksiz ve üstel maliyetlidir."
+      ],
+      "steps": [
+        "Ağaç hücrelerini yüksekliğe göre sırala",
+        "Başlangıçtan ilk ağaca, sonra her ağaçtan bir sonrakine BFS ile en kısa adımı bul",
+        "Herhangi bir BFS ulaşamıyorsa -1 dön",
+        "Adımları topla"
+      ],
+      "complexity": "O(T · m · n) zaman (T ağaç sayısı)",
+      "code": [
+        {
+          "kod": "from collections import deque\ndef bfs(o, bas, hedef):\n    m, n = len(o), len(o[0])\n    gor = {bas}\n    kuyruk = deque([(bas[0], bas[1], 0)])\n    while kuyruk:\n        r, c, d = kuyruk.popleft()\n        if (r, c) == hedef:\n            return d\n        for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):\n            nr, nc = r + dr, c + dc\n            if 0 <= nr < m and 0 <= nc < n and o[nr][nc] and (nr, nc) not in gor:\n                gor.add((nr, nc))\n                kuyruk.append((nr, nc, d + 1))\n    return -1",
+          "md": "**Tek çift BFS:** iki hücre arasındaki en az adımı verir; sıfır olan hücreler geçilemez."
+        },
+        {
+          "kod": "def kes(o):\n    agaclar = sorted((o[r][c], r, c) for r in range(len(o)) for c in range(len(o[0])) if o[r][c] > 1)",
+          "md": "**Kesme sırası:** ağaçlar yüksekliğe göre dizilir; yükseklikler farklı olduğundan sıra tektir."
+        },
+        {
+          "kod": "    konum = (0, 0)\n    toplam = 0\n    for _, r, c in agaclar:\n        d = bfs(o, konum, (r, c))\n        if d < 0:\n            return -1\n        toplam += d\n        konum = (r, c)\n    return toplam",
+          "md": "**Zincir:** her ağaç bir önceki ağacın konumundan hedeflenir; bir ayak ulaşılamıyorsa bütün plan imkânsızdır."
+        }
+      ]
+    },
+    {
+      "key": "e5-bolge",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal'in ülkesinde n şehir ve uzunluklu çift yönlü yollar var; 1 ve n şehirlerinin aynı bölgede olduğu garanti. Bir gezintinin puanı, kullanılan yolların en kısasının uzunluğu; gezintide yollar ve şehirler tekrar kullanılabilir. 1'den n'e giden gezintilerin en küçük puanı isteniyor. Hangi yaklaşım yeterlidir?",
+      "vurgu": [
+        "tekrar kullanılabilir"
+      ],
+      "choices": [
+        "1 numaralı şehrin bağlı bölgesini BFS ile gez ve bölgedeki en kısa yolun uzunluğunu dön",
+        "Dijkstra ile 1'den n'e en kısa yolu bul ve o yolun üzerindeki en kısa yolun uzunluğunu dön",
+        "Tüm yolların en küçüğünü al ve bölgelere bakmadan bunu cevap yap",
+        "Kruskal ile en küçük yayılan ağacı kur ve 1 ile n arasındaki ağaç yolunun en küçük kenarını dön"
+      ],
+      "why": [
+        "En kısa yol, uzaklaşıp kısa bir kenara uğrayıp dönme olasılığını kaçırır; tekrar serbest olduğundan bölgedeki her kenara uğranabilir.",
+        "Başka bir bölgede kalan daha küçük yol 1 ile n'in gezintisine hiçbir zaman girmez; bölgeyi ayırt etmek gerekir.",
+        "Ağaç yolundan başka kenarlar da gezintiye katılabilir ve daha küçük puan verebilir; ağaç gereksiz bir kısıttır."
+      ],
+      "steps": [
+        "1'den ulaşılabilen bütün şehirleri BFS ile gez",
+        "Gezilen şehirlere değen yollar arasında en küçük uzunluğu izle",
+        "Tekrar serbest olduğu için o bölgedeki en küçük yol cevaptır"
+      ],
+      "complexity": "O(V + E) zaman",
+      "hint": "Gezintide tekrar serbestse yol seçmeye gerek kalmaz, yalnızca bağlı bölge önem taşır.",
+      "code": [
+        {
+          "kod": "from collections import deque\ndef puan(n, yollar):\n    kom = [[] for _ in range(n + 1)]\n    for a, b, w in yollar:\n        kom[a].append((b, w))\n        kom[b].append((a, w))",
+          "md": "**Graf:** yollar çift yönlü, şehirler 1'den numaralanıyor."
+        },
+        {
+          "kod": "    gor = {1}\n    kuyruk = deque([1])\n    en = float('inf')",
+          "md": "**Bölge gezintisi:** BFS 1'in bağlı bölgesini dolaşır; en küçük yol uzunluğu sonsuzla başlar."
+        },
+        {
+          "kod": "    while kuyruk:\n        u = kuyruk.popleft()\n        for v, w in kom[u]:\n            en = min(en, w)\n            if v not in gor:\n                gor.add(v)\n                kuyruk.append(v)\n    return en",
+          "md": "**Tüm yollar:** bölgede dolaşılan her yol gezintiye girebilir; ziyaret edilen her kenarın uzunluğu karşılaştırılır."
+        }
+      ]
+    },
+    {
+      "key": "e5-gecerli-agac",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes'in n kişilik komşuluk haritasında kişiler 0'dan n-1'e numaralı ve bazı çiftler arasında karşılıklı tanışıklık kenarı var. Haritanın bir ağaç yani bağlı ve döngüsüz olup olmadığı isteniyor. Hangi denetim yeterli ve doğrudur?",
+      "vurgu": [
+        "bağlı ve döngüsüz"
+      ],
+      "choices": [
+        "Kenar sayısının n-1 olduğunu denetle, sonra n düğümün hepsine ulaşıldığını ya da döngü çıkmadığını doğrula",
+        "Yalnızca haritanın bağlı olup olmadığına bak, çünkü bağlı olan her harita zaten bir ağaçtır ve ayrıca denetim gerekmez",
+        "Yalnızca döngü olmadığına bak, çünkü döngüsüz her harita zaten bir ağaçtır ve bağlılığı ayrıca denetlemek gerekmez",
+        "Her kişinin tam iki tanıdığı olduğunu denetle ve bu koşul sağlanıyorsa haritayı ağaç olarak kabul et"
+      ],
+      "why": [
+        "Bağlı bir harita fazladan kenar taşıyıp döngü içerebilir; bağlılık tek başına yetmez.",
+        "Döngüsüz bir orman birden çok bileşenden oluşabilir; ağaç için bağlılık da gerekir.",
+        "Herkesin derecesi iki olan harita döngülerin birleşimidir; ağaçta yapraklar bir dereceli olur."
+      ],
+      "steps": [
+        "Kenar sayısı n-1 değilse hemen false",
+        "Kenarları birleştir, uçlar zaten aynı kümedeyse döngü vardır",
+        "n-1 kenar ve döngüsüzlük birlikte bağlılığı garanti eder"
+      ],
+      "complexity": "O(n · α(n)) zaman, O(n) alan",
+      "code": [
+        {
+          "kod": "def agac_mi(n, kenar):\n    if len(kenar) != n - 1:\n        return False\n    ata = list(range(n))",
+          "md": "**Kenar sayısı:** ağaç tam n-1 kenar içerir; başka sayı varsa ya döngü ya da kopukluk vardır, hemen elenir."
+        },
+        {
+          "kod": "    def bul(x):\n        while ata[x] != x:\n            ata[x] = ata[ata[x]]\n            x = ata[x]\n        return x",
+          "md": "**Küme temsilcisi:** yol sıkıştırma ile temsilci hızlı bulunur."
+        },
+        {
+          "kod": "    for a, b in kenar:\n        ra, rb = bul(a), bul(b)\n        if ra == rb:\n            return False\n        ata[ra] = rb\n    return True",
+          "md": "**Döngü denetimi:** uçları zaten aynı kümedeyse kenar bir döngü kapatır; hiç kapatmıyorsa n-1 döngüsüz kenar bağlı bir ağaç oluşturur."
+        }
+      ],
+      "devam": "e5-gereksiz"
+    },
+    {
+      "key": "e5-gereksiz",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan'ın köyünde başlangıçta n evi tek yoldan birbirine bağlayan bir ağaç vardı; sonra yanlışlıkla bir fazladan yol daha çizildi. Yollar yazılış sırasıyla veriliyor. Silindiğinde geriye bir ağaç bırakan yollardan, listede en son geleni isteniyor. Hangi yaklaşımı seçersin?",
+      "vurgu": [
+        "en son geleni"
+      ],
+      "choices": [
+        "Yolları sırayla birleşik kümelere ekle; uçları zaten aynı kümede olan ilk yol silinecek fazla yoldur",
+        "Derecesi en yüksek eve bağlı olan en son yolu sil, çünkü fazla yol çoğunlukla en çok bağlantılı eve eklenir",
+        "Tüm yolları ekle, DFS ile döngüyü bul ve döngü yollarından listede ilk gelenini sil",
+        "Her yolu tek tek çıkarıp haritanın bağlı kalıp kalmadığına bak ve ilk bağlı kalanı yanıt ver"
+      ],
+      "why": [
+        "Fazla yolun en çok bağlantılı eve bağlanacağı varsayımı doğru değildir; döngü herhangi bir yerde kapanabilir.",
+        "Döngüdeki yollardan hangisi silinirse silinsin ağaç kalır; istenen listede en son gelen olduğundan ilkini silmek yanlış sonuç verir.",
+        "Her yolu çıkarıp bağlılığı denemek kuadratik maliyetlidir ve ilk bulunan, en sondaki yol olmayabilir."
+      ],
+      "steps": [
+        "Kenarları sırayla DSU'ya ekle",
+        "Uçları zaten bağlıysa bu kenar döngüyü kapatandır",
+        "Döngüyü ilk kapatan kenar listede döngü kenarları içinde en sonuncudur"
+      ],
+      "complexity": "O(n · α(n)) zaman, O(n) alan",
+      "code": [
+        {
+          "kod": "def fazla(kenar):\n    n = len(kenar)\n    ata = list(range(n + 1))",
+          "md": "**Hazırlık:** ağaç n düğümlü ve kenar sayısı n; düğümler 1'den numaralı olduğundan dizi n+1 uzunlukta."
+        },
+        {
+          "kod": "    def bul(x):\n        while ata[x] != x:\n            ata[x] = ata[ata[x]]\n            x = ata[x]\n        return x",
+          "md": "**Temsilci:** yol sıkıştırmalı DSU bul işlemi."
+        },
+        {
+          "kod": "    for a, b in kenar:\n        ra, rb = bul(a), bul(b)\n        if ra == rb:\n            return [a, b]\n        ata[ra] = rb",
+          "md": "**İlk kapanış:** sırayla eklerken döngüyü kapatan kenar, o döngünün listedeki son kenarıdır; döngü bu noktada ilk kez oluşur."
+        }
+      ],
+      "devam": "e5-ag-baglantisi"
+    },
+    {
+      "key": "e5-ag-baglantisi",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Furkan'ın ofisinde n bilgisayar ve bunları bağlayan kablolar var; bazı kablolar gereksiz yere aynı bilgisayarlar arasında birden çok. Bir işlemde bir kabloyu sökmek ve başka bir bilgisayar çiftine takmak serbest. Bütün bilgisayarları birbirine (dolaylı olarak) bağlamak için en az kaç işlem gerekir, imkânsız mı?",
+      "beklenen": "Beklenen cevap: Bütün bilgisayarları bağlamak için en az n-1 kablo gerekir; kablo sayısı bundan azsa -1. Yeterliyse bileşen sayısı kadar kümeyi köprülemek için bileşen sayısı eksi bir işlem gerekir; DSU ya da DFS ile bileşen sayılır, fazlalık kablolar yeterlidir.",
+      "steps": [
+        "Kablo sayısı n-1'den azsa -1",
+        "DSU ile bileşen sayısını bul",
+        "Cevap bileşen sayısı eksi bir",
+        "Gereksiz kablolar köprü için yeter"
+      ],
+      "complexity": "O(n + m) zaman",
+      "code": [
+        {
+          "kod": "def islem(n, kablo):\n    if len(kablo) < n - 1:\n        return -1\n    ata = list(range(n))",
+          "md": "**Yeterlilik:** n bilgisayarı bağlayan ağaç en az n-1 kablo ister; azsa hiçbir sökme-takma işe yaramaz."
+        },
+        {
+          "kod": "    def bul(x):\n        while ata[x] != x:\n            ata[x] = ata[ata[x]]\n            x = ata[x]\n        return x",
+          "md": "**Temsilci:** yol sıkıştırmalı bul."
+        },
+        {
+          "kod": "    bilesen = n\n    for a, b in kablo:\n        ra, rb = bul(a), bul(b)\n        if ra != rb:\n            ata[ra] = rb\n            bilesen -= 1\n    return bilesen - 1",
+          "md": "**Bileşen sayımı:** her başarılı birleşme bileşen sayısını bir düşürür; kalan bileşenlerin her birini bağlamak için bir kablo taşımak yeter, çünkü fazla kablo bulunduğu garanti edilmiş durumdadır."
+        }
+      ],
+      "devam": "e5-hazir"
+    },
+    {
+      "key": "e5-hazir",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal'in ilçesinde n köyü bağlamak için bazı yollar zaten yapılmış (bunlar sökülmeyecek ve bedeli ödenmiş), yeni yapılabilecek yolların ise maliyetleri verilmiş. Bütün köyleri birbirine bağlayacak en ucuz ek yol seti isteniyor. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "zaten yapılmış"
+      ],
+      "choices": [
+        "Hazır yolların uçlarını DSU'da baştan birleştir, adayları maliyete göre sırala ve Kruskal uygula",
+        "Hazır yolları yok say, adaylar için en küçük yayılan ağacı kur ve hazır yol sayısı kadar en pahalı kenarı çıkar",
+        "Hazır yolları sıfır maliyetli say ve 0 numaralı köyden Dijkstra çalıştırıp en kısa yol ağacındaki adayları yap",
+        "Aday yolları maliyetin tersine göre sırala ve en pahalıdan başlayarak Kruskal çalıştırıp hazırlarla birleştir"
+      ],
+      "why": [
+        "Hazır yolların hangi köyleri bağladığı bilinmeden rastgele kenar çıkarmak, gereken bağlantıları bozabilir ya da fazladan yol ekletir.",
+        "Dijkstra en kısa yol ağacı kurar; bütün köyleri bağlayan en ucuz ağırlık toplamı için yanlış amaçtır.",
+        "Tersine sıralama en pahalı ağacı kurar; en ucuzu hedeflenirken en büyüğünü seçmek tam tersi sonuç verir."
+      ],
+      "steps": [
+        "Hazır yolların uçlarını DSU'da birleştir",
+        "Aday yolları maliyete göre artan sırala",
+        "Uçları farklı kümede olan adayı al, kümeleri birleştir",
+        "Toplamı dön"
+      ],
+      "complexity": "O(m log m) zaman",
+      "code": [
+        {
+          "kod": "def ek_maliyet(n, hazir, adaylar):\n    ata = list(range(n))\n    def bul(x):\n        while ata[x] != x:\n            ata[x] = ata[ata[x]]\n            x = ata[x]\n        return x",
+          "md": "**DSU:** köyleri kümeler olarak izler; temsilci arama yol sıkıştırmalıdır."
+        },
+        {
+          "kod": "    for a, b in hazir:\n        ata[bul(a)] = bul(b)",
+          "md": "**Hazır yollar:** bedeli ödenmiş yollar baştan birleştirilir; böylece Kruskal onları bir daha satın almayı düşünmez."
+        },
+        {
+          "kod": "    toplam = 0\n    for a, b, w in sorted(adaylar, key=lambda e: e[2]):\n        ra, rb = bul(a), bul(b)\n        if ra != rb:\n            ata[ra] = rb\n            toplam += w\n    return toplam",
+          "md": "**Kruskal:** en ucuz adaydan başlayıp yalnızca iki ayrı kümeyi bağlayanları almak toplamı en aza indirir."
+        }
+      ]
+    },
+    {
+      "key": "e5-sorgu",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Mustafa'nın şehir ağı çift yönlü yollardan oluşuyor (aynı iki şehir arasında birden çok yol ve her yol için bir uzunluk olabilir). Yüz bin sorguda 'p'den q'ya, her yolu kesin olarak L'den kısa olan bir gezinti var mı?' sorusu soruluyor; her sorguda L farklı. Sorgular önceden biliniyor. Her sorguda grafı baştan taramadan nasıl çözersin?",
+      "beklenen": "Beklenen cevap: Çevrimdışı çözüm. Yolları uzunluğa, sorguları L değerine göre artan sırala; sorguları sırayla işlerken L'den kısa bütün yolları DSU'ya birleştir ve p ile q'nun aynı kümede olup olmadığına bak. Cevapları özgün sıraya geri koy. Sıralama O((E + Q) log) ve DSU neredeyse sabit.",
+      "steps": [
+        "Yolları ve sorguları artan sırala",
+        "Sınırdan kısa yolları DSU'ya ekle",
+        "p ve q aynı kümedeyse true",
+        "Cevapları özgün sıraya yaz"
+      ],
+      "complexity": "O((E + Q) log(E + Q)) zaman",
+      "hint": "Sorgular önceden biliniyorsa sırayı değiştirmek serbesttir; yeter ki cevapları yerine geri koy.",
+      "code": [
+        {
+          "kod": "def sorgu(n, kenar, sorgular):\n    ata = list(range(n))\n    def bul(x):\n        while ata[x] != x:\n            ata[x] = ata[ata[x]]\n            x = ata[x]\n        return x",
+          "md": "**DSU:** bağlantıyı küme üyeliği olarak tutar."
+        },
+        {
+          "kod": "    kenar = sorted(kenar, key=lambda e: e[2])\n    sira = sorted(range(len(sorgular)), key=lambda i: sorgular[i][2])\n    cevap = [False] * len(sorgular)\n    i = 0",
+          "md": "**Sıralama:** sınırı artan gidildiğinde eklenen yollar birikimli kalır; böylece her yol DSU'ya yalnızca bir kez girer. Sorgu sırası bozulduğu için indeksler saklanır."
+        },
+        {
+          "kod": "    for qi in sira:\n        p, q, lim = sorgular[qi]\n        while i < len(kenar) and kenar[i][2] < lim:\n            ata[bul(kenar[i][0])] = bul(kenar[i][1])\n            i += 1\n        cevap[qi] = bul(p) == bul(q)\n    return cevap",
+          "md": "**Sorgu işleme:** sınırdan kesin olarak kısa yollar eklenir ve iki şehrin aynı kümede olup olmadığına bakılır; cevap özgün indeksine yazılır."
+        }
+      ]
+    }
+  ]
+}

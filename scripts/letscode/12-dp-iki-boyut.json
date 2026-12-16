@@ -1,0 +1,430 @@
+{
+  "chapter": "Dinamik Programlama: İki Boyut",
+  "concept": "dp-iki-boyut",
+  "tell": "İki boyutlu dinamik programlamada durum iki indeksle tanımlanır; çoğu zaman iki dizinin önekleri, bir ızgara hücresi ya da (eşya, kapasite) çifti. Tablo satır satır doldurulur ve her hücre yakın komşularından hesaplanır.\n\n- **Durum**: iki indeksin neyi temsil ettiğini açıkça yaz (örneğin ilk i harf ve ilk j harf).\n- **Geçiş**: hücre hangi komşulara bakıyor (üst, sol, köşegen) ve hangi seçimi temsil ediyor?\n- **Taban** satır ve sütunu doğru başlat; engel ve boş durumlar buradan gelir.\n- Her hücre yalnızca bir önceki satıra bakıyorsa tabloyu **tek satıra** düşürebilirsin; güncelleme yönü önemlidir.\n- Aynı yapı farklı problemlerde yeniden kullanılabilir: bir probleme indirgemek yeni tablo kurmaktan ucuzdur.",
+  "questions": [
+    {
+      "key": "izgara-yol-sayisi",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa'nın robotu r satırlı, c sütunlu bir ızgaranın sol üst köşesinde duruyor ve yalnızca sağa ya da aşağı hareket edebiliyor. Sağ alt köşeye kaç farklı yolla gidebilir? Hangi yaklaşımı kullanırsın?",
+      "vurgu": [
+        "yalnızca sağa ya da aşağı"
+      ],
+      "choices": [
+        "dp[i][j] = dp[i-1][j] + dp[i][j-1]; ilk satır ve ilk sütun 1",
+        "Her hücrede rastgele yön seç, birçok kez dene ve ulaşma sayısını yol say",
+        "En kısa yolu ikili arama ile bul, sonra o uzunlukta kaç yol olduğunu yaz",
+        "Tüm yolları özyinelemeyle üret ve say, ara sonuçları bellekte tutma"
+      ],
+      "why": [
+        "Rastgele deneme kesin bir sayım vermez",
+        "Tüm yollar aynı uzunlukta; ikili aramanın uygulanacağı bir yapı yok",
+        "Yol sayısı üstel büyür, aynı hücrelere tekrar tekrar gelinir"
+      ],
+      "steps": [
+        "Durumu iki boyutlu tanımla",
+        "Bir hücreye ya yukarıdan ya soldan gelinir",
+        "İlk satır ve sütunu 1 ile başlat, satır satır doldur"
+      ],
+      "complexity": "O(r*c) zaman, O(r*c) alan",
+      "hint": "İlk satır ve sütunda tek yön vardır; hepsi 1'dir.",
+      "code": [
+        {
+          "kod": "def yollar(r, c):\n    dp = [[1] * c for _ in range(r)]",
+          "md": "**Kenarlar 1:** ilk satır ve ilk sütundaki her hücreye yalnızca tek yoldan ulaşılır, bu yüzden tablo tamamen 1 ile doldurulur."
+        },
+        {
+          "kod": "    for i in range(1, r):\n        for j in range(1, c):\n            dp[i][j] = dp[i - 1][j] + dp[i][j - 1]",
+          "md": "**Geçiş:** bir hücreye ya üstten ya soldan girilir (robot yalnızca sağa ve aşağı gider), yol sayıları toplanır. Döngü 1'den başladığı için kenarlar ezilmez."
+        },
+        {
+          "kod": "    return dp[-1][-1]",
+          "md": "**Cevap:** sağ alt köşe hedeftir."
+        }
+      ],
+      "devam": "engelli-izgara"
+    },
+    {
+      "key": "engelli-izgara",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Önceki soruda dp[i][j] = dp[i-1][j] + dp[i][j-1] kuralını bulmuştuk. Şimdi Serkan'ın ızgarasında bazı hücreler kapalı (1 ile işaretli) ve robot oralara giremiyor. Kapalı hücreleri doğru ele alan kural hangisi?",
+      "vurgu": [
+        "kapalı"
+      ],
+      "choices": [
+        "Kapalı hücrede dp = 0 olur; diğerlerinde toplama kuralı sürer, başlangıç 1",
+        "Kapalı hücreyi atla ve değerini sol komşusundan kopyalayıp aynı kuralla ilerle",
+        "Kapalı hücre görünce hesabı bırakıp sonucu hemen 0 olarak döndür",
+        "Kapalı hücreden sonraki bütün hücreleri 1 yap, yol sayısını sabitle"
+      ],
+      "why": [
+        "Kopyalama, ulaşılamayan bir hücreden geçen yollar yaratır",
+        "Etrafından dolaşan yollar olabilir, sonuç 0 olmayabilir",
+        "Sonraki hücrelerin yol sayısı komşularına bağlıdır, sabit değildir"
+      ],
+      "steps": [
+        "Kapalı hücreye giden yol sayısını düşün",
+        "Toplama kuralını bozma",
+        "Başlangıç hücresi kapalıysa ayrıca düşün"
+      ],
+      "complexity": "O(r*c) zaman, O(r*c) alan",
+      "hint": "Kapalı hücreye sıfır yazmak onu zincirden doğal olarak çıkarır.",
+      "code": [
+        {
+          "kod": "def engelli(g):\n    r, c = len(g), len(g[0])\n    dp = [[0] * c for _ in range(r)]",
+          "md": "**Tablo:** her hücre başlangıçtan oraya ulaşan yol sayısıdır, hepsi 0 ile başlar; engelli ya da erişilemeyen hücre 0 kalır."
+        },
+        {
+          "kod": "    for i in range(r):\n        for j in range(c):\n            if g[i][j] == 1:\n                continue",
+          "md": "**Engeli atla:** engel hücrede yol sayısı 0 kalmalıdır; `continue` bu hücreyi hiç hesaplamadan geçer, böylece engelin ötesine yol sızmaz."
+        },
+        {
+          "kod": "            if i == 0 and j == 0:\n                dp[i][j] = 1",
+          "md": "**Başlangıç hücresi:** sol üst hücre 1 yol olarak ayarlanır; bu, sonraki geçişlerin başlayacağı tohumdur."
+        },
+        {
+          "kod": "            else:\n                ust = dp[i - 1][j] if i else 0\n                sol = dp[i][j - 1] if j else 0\n                dp[i][j] = ust + sol",
+          "md": "**Üst ve sol komşu:** `if i` ve `if j` koşulları ızgara dışına, yani negatif indekse taşmayı önler. Komşu engelse değeri zaten 0'dır."
+        },
+        {
+          "kod": "    return dp[-1][-1]",
+          "md": "**Cevap:** sağ alt köşe; hedef ya da başlangıç engelliyse sonuç doğal olarak 0 çıkar."
+        }
+      ]
+    },
+    {
+      "key": "satir-alan",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan r satır ve c sütunlu bir ızgarada yol sayısını dp tablosuyla buluyor; her hücre yalnızca üstündeki ve solundaki hücreye bakıyor. r ve c çok büyük, bellek dar. Alanı nasıl düşürürsün?",
+      "vurgu": [
+        "yalnızca üstündeki ve solundaki"
+      ],
+      "choices": [
+        "Tek bir satır tut; soldan sağa gidip yerinde güncelle, alan O(c) olur",
+        "Tabloyu diske yaz ve her hücrede gerekeni yeniden oku, bellek boşalır",
+        "Yalnızca köşegen üzerindeki hücreleri sakla, gerisini baştan hesapla",
+        "Sütunları ikiye böl, her yarı için ayrı küçük tablo kur ve sonra birleştir"
+      ],
+      "why": [
+        "Zaman büyür, alan sorunu mantıksal olarak çözülmez",
+        "Köşegen dışındaki hücreler de sonraki adımlarda gerekli",
+        "Bölme, hücreler arası bağımlılığı koparır"
+      ],
+      "steps": [
+        "Her hücrenin hangi satırlara baktığını say",
+        "Gerekmeyen satırları saklama",
+        "Aynı diziyi satır boyunca güncelle"
+      ],
+      "complexity": "O(r*c) zaman, O(c) alan",
+      "hint": "Güncelleme sırası, eski değerin ne zaman ezileceğini belirler.",
+      "code": [
+        {
+          "kod": "def yollar(r, c):\n    satir = [1] * c",
+          "md": "**Tek satır:** önceki satırın değerleri yeterlidir, bu yüzden r x c tablosu yerine c uzunluğunda tek satır tutulur; bellek O(c) olur."
+        },
+        {
+          "kod": "    for _ in range(1, r):\n        for j in range(1, c):\n            satir[j] += satir[j - 1]",
+          "md": "**Yerinde güncelleme:** `satir[j]` henüz güncellenmemişken önceki satırın (üstteki) değeridir, `satir[j-1]` ise yeni satırın solundaki değerdir; toplamları tam istenen geçişi verir."
+        },
+        {
+          "kod": "    return satir[-1]",
+          "md": "**Cevap:** son sütundaki değer sağ alt köşedir."
+        }
+      ]
+    },
+    {
+      "key": "sabit-sirt-cantasi",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit'in sırt çantası W kilo taşıyabiliyor. Elinde her biri tek adet olan eşyalar var; her eşyanın bir ağırlığı ve bir değeri var. Çantaya sığacak şekilde toplam değeri en yüksek yapmak istiyor. Durum tanımı ve yaklaşım hangisi?",
+      "vurgu": [
+        "tek adet"
+      ],
+      "choices": [
+        "dp[w] = w kapasitede en yüksek değer; dp[w] = max(dp[w], dp[w-a] + d)",
+        "Eşyaları değer/ağırlık oranına göre sırala, sığdığı kadarını sırayla çantaya al",
+        "Her eşyayı al ya da alma diye kapasiteyi ikiye bölerek özyinele",
+        "dp[w] = ağırlığı tam w olan ilk eşyanın değeri; eşya başına bir satır tutulur"
+      ],
+      "why": [
+        "Eşyalar bölünemediğinden bu sıralama en iyi sonucu kaçırabilir",
+        "Bölme alt problemleri bağımsız yapmaz; kapasite paylaşımı bozulur",
+        "Birden fazla eşyanın birleşimi dikkate alınmaz"
+      ],
+      "steps": [
+        "Kapasiteye göre durum tanımla",
+        "Her eşya için alma-almama kararını geçişe yaz",
+        "Cevap dp[W]"
+      ],
+      "complexity": "O(n*W) zaman, O(W) alan",
+      "hint": "Açgözlü oran sıralaması bölünebilir eşyalarda geçerlidir, burada değil.",
+      "code": [
+        {
+          "kod": "def canta(agirlik, deger, W):\n    dp = [0] * (W + 1)",
+          "md": "**Tek boyutlu tablo:** `dp[w]` kapasite w iken ulaşılabilen en büyük değerdir; iki boyutlu tablonun yalnızca son satırı saklanır."
+        },
+        {
+          "kod": "    for a, d in zip(agirlik, deger):\n        for w in range(W, a - 1, -1):\n            dp[w] = max(dp[w], dp[w - a] + d)",
+          "md": "**Ters döngü:** kapasite sondan başa taranır ki `dp[w-a]` hâlâ bu eşyayı içermeyen eski değeri göstersin; ileri taramada aynı eşya birden çok kez alınmış olurdu."
+        },
+        {
+          "kod": "    return dp[W]",
+          "md": "**Cevap:** en fazla W kapasiteyle erişilen en yüksek değer."
+        }
+      ]
+    },
+    {
+      "key": "ortak-sarki",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa iki şarkı sözünü karşılaştırıyor ve ikisinde de aynı sırayla (aralarında başka harfler olabilir) görünen en uzun harf dizisinin uzunluğunu arıyor. Hangi durum ve geçişi kurarsın?",
+      "vurgu": [
+        "aynı sırayla"
+      ],
+      "choices": [
+        "dp[i][j]: eşit harfte dp[i-1][j-1] + 1, aksi halde max(dp[i-1][j], dp[i][j-1])",
+        "Her harfin iki sözde kaç kez geçtiğini say ve ortak harf sayılarının en küçüklerini topla",
+        "Eşleşme bozulunca dp[i][j] = 0 yap ve tablodaki en büyük değeri izleyip döndür",
+        "İki sözü harflerine göre sırala ve baştan sona karşılaştırıp eşleşenleri say"
+      ],
+      "why": [
+        "Harf sayısı sırayı tamamen yok sayar",
+        "Bu kural yalnızca bitişik ortak parçalar için doğrudur; aradaki harfler atlanabilmeli",
+        "Sıralamak harflerin özgün sırasını bozar"
+      ],
+      "steps": [
+        "Önek çiftleri üzerinden iki boyutlu tablo kur",
+        "Harfler eşleşirse köşegenden ilerle",
+        "Eşleşmezse iki komşudan iyisini al"
+      ],
+      "complexity": "O(n*m) zaman, O(n*m) alan",
+      "hint": "Bitişik olma şartı olmadığında eşleşmeme sıfırlama değil, komşudan devralmadır.",
+      "code": [
+        {
+          "kod": "def lcs(a, b):\n    n, m = len(a), len(b)\n    dp = [[0] * (m + 1) for _ in range(n + 1)]",
+          "md": "**Tablo:** `dp[i][j]` a'nın ilk i ve b'nin ilk j harfinin en uzun ortak alt dizisidir; ekstra satır ve sütun boş öneki temsil eder."
+        },
+        {
+          "kod": "    for i in range(1, n + 1):\n        for j in range(1, m + 1):",
+          "md": "**Her çift için:** iki sözün her önek çifti sırayla işlenir ki gereken komşular önceden hazır olsun."
+        },
+        {
+          "kod": "            if a[i - 1] == b[j - 1]:\n                dp[i][j] = dp[i - 1][j - 1] + 1",
+          "md": "**Harfler eşitse:** eşleşen harf alt dizinin sonuna eklenir, uzunluk çapraz komşudan bir artar."
+        },
+        {
+          "kod": "            else:\n                dp[i][j] = max(dp[i - 1][j], dp[i][j - 1])",
+          "md": "**Eşit değilse:** harflerden biri atılır; üstteki ya da soldaki değerin en iyisi kalır."
+        },
+        {
+          "kod": "    return dp[n][m]",
+          "md": "**Cevap:** iki sözün tamamı için tablo değeri."
+        }
+      ],
+      "devam": "palindrom-alt-dizi"
+    },
+    {
+      "key": "canta-ileri-dongu",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan, her eşyanın tek adet olduğu sırt çantası problemini şu kodla çözmeye çalıştı ama sonuçlar beklenenden büyük çıkıyor:\n\ndef canta(agirlik, deger, W):\n    dp = [0] * (W + 1)\n    for a, d in zip(agirlik, deger):\n        for w in range(a, W + 1):\n            dp[w] = max(dp[w], dp[w - a] + d)\n    return dp[W]\n\nHata nedir?",
+      "vurgu": [
+        "range(a, W + 1)"
+      ],
+      "choices": [
+        "Döngü ileri gittiği için aynı eşya tekrar sayılır; w büyükten küçüğe gezilmeli",
+        "dp başlangıçta sıfır değil, hiçbir eşya seçilmemiş durum için eksi sonsuz olmalı",
+        "zip eşyaların sırasını bozduğu için ağırlık ve değerler yanlış eşleşir",
+        "dp dizisi W + 1 değil W uzunluğunda olmalı, kapasite sıfır ayrı tutulur"
+      ],
+      "why": [
+        "Sıfır başlangıç burada doğru; kapasite tüm değerleri karşılar",
+        "zip eşleştirmeyi sıra bozmadan yapar",
+        "Uzunluk doğru; dp[W] indeksine erişmek için W + 1 gerekir"
+      ],
+      "steps": [
+        "Güncellenen hücrenin okunan hücreden önce mi sonra mı yazıldığına bak",
+        "Tek satırlık tabloda eski satır değerleri ezilebilir",
+        "Okunan hücrenin eski mi yeni mi olması gerektiğini düşün"
+      ],
+      "complexity": "O(n*W) zaman, O(W) alan",
+      "hint": "Aynı döngü yönü sınırsız adetli çantada doğrudur; tek adetli çantada değil.",
+      "code": [
+        {
+          "kod": "def canta(agirlik, deger, W):\n    dp = [0] * (W + 1)",
+          "md": "**Tek boyutlu tablo:** `dp[w]` kapasite w iken en büyük değerdir; bellek W+1 uzunluğunda tek dizidir."
+        },
+        {
+          "kod": "    for a, d in zip(agirlik, deger):\n        for w in range(W, a - 1, -1):\n            dp[w] = max(dp[w], dp[w - a] + d)",
+          "md": "**Neden `range(W, a - 1, -1)`:** kapasite büyükten küçüğe taranır, böylece `dp[w - a]` bu eşya için henüz güncellenmemiştir ve her eşya en fazla bir kez kullanılır. İleri döngü `dp[w-a]`ı bu turda değiştirmiş olurdu ve eşya sınırsız sayıda alınırdı."
+        },
+        {
+          "kod": "    return dp[W]",
+          "md": "**Cevap:** `dp[W]` en fazla W kapasiteyle ulaşılan en iyi değerdir."
+        }
+      ]
+    },
+    {
+      "key": "esit-iki-takim",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan bir grup oyuncunun puanlarını iki takıma, her iki takımın puan toplamı eşit olacak şekilde ayırmak istiyor. Bu mümkün mü, nasıl karar verirsin?",
+      "vurgu": [
+        "toplamı eşit"
+      ],
+      "choices": [
+        "Toplam çift olmalı; hedef toplam/2 için alt küme toplamı tablosu dp[s] doldurulur",
+        "Puanları sıralayıp sırayla bir takıma, bir diğerine dağıt ve toplamları karşılaştır",
+        "En büyük puanı bir takıma ver, kalanları öbür takıma yığıp toplamları karşılaştır",
+        "Toplam tekse yukarı yuvarla ve hedefi yine alt küme toplamıyla ara"
+      ],
+      "why": [
+        "Dağıtım toplamların eşit çıkacağını garanti etmez",
+        "Bu bölüşüm dengeyi tutturmaz, karşı örnek bulunur",
+        "Tam sayı puanlarda tek toplam asla eşit iki yarıya bölünemez"
+      ],
+      "steps": [
+        "Toplamın paritesini kontrol et",
+        "Hedefi yarıya indir",
+        "Hangi toplamlara ulaşılabildiğini tabloda tut"
+      ],
+      "complexity": "O(n*hedef) zaman, O(hedef) alan",
+      "hint": "Yarım toplam hedefe indirgemek problemi çantaya çevirir.",
+      "code": [
+        {
+          "kod": "def bolunur(a):\n    t = sum(a)\n    if t % 2:\n        return False\n    h = t // 2",
+          "md": "**Ön eleme:** toplam tek ise iki eşit parça mümkün değildir; hedef toplamın yarısı `h`dır."
+        },
+        {
+          "kod": "    dp = [True] + [False] * h\n    for x in a:",
+          "md": "**Ulaşılabilirlik:** `dp[s]` bazı oyuncularla tam s puan yapılabilir mi demektir; sıfır puan her zaman yapılabilir, bu yüzden `dp[0] = True`."
+        },
+        {
+          "kod": "        for s in range(h, x - 1, -1):\n            if dp[s - x]:\n                dp[s] = True",
+          "md": "**Ters tarama:** her oyuncu bir takıma en fazla bir kez girer; toplamlar büyükten küçüğe taranarak aynı oyuncunun iki kez sayılması önlenir."
+        },
+        {
+          "kod": "    return dp[h]",
+          "md": "**Cevap:** yarı toplama ulaşılabiliyorsa kalan oyuncular diğer takımı oluşturur."
+        }
+      ]
+    },
+    {
+      "key": "kelime-donusum",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Sabit bir kelimeyi başka bir kelimeye çevirmek istiyor. Her adımda bir harf ekleyebilir, silebilir ya da başka bir harfle değiştirebilir. İki kelime verildiğinde gereken en az adım sayısını nasıl bulursun? Durum, geçiş ve taban değerleri anlat.",
+      "vurgu": [
+        "bir harf ekleyebilir"
+      ],
+      "beklenen": "dp[i][j] = a'nın ilk i harfini b'nin ilk j harfine çevirmenin en az adımı. Taban: dp[i][0] = i, dp[0][j] = j. Harfler eşitse dp[i-1][j-1]; değilse 1 + min(silme dp[i-1][j], ekleme dp[i][j-1], değiştirme dp[i-1][j-1]).",
+      "steps": [
+        "İki boyutlu önek tablosu kur",
+        "Tabanı uzunluklarla doldur",
+        "Eşleşirse köşegenden devral",
+        "Eşleşmezse üç işlemin en ucuzunu seç"
+      ],
+      "complexity": "O(n*m) zaman, O(n*m) alan",
+      "hint": "Boş kelimeye dönüşüm maliyeti uzunluğa eşittir.",
+      "code": [
+        {
+          "kod": "def uzaklik(a, b):\n    n, m = len(a), len(b)\n    dp = [[0] * (m + 1) for _ in range(n + 1)]",
+          "md": "**Tablo:** `dp[i][j]` a'nın ilk i ve b'nin ilk j harfi arasındaki en az işlem sayısıdır."
+        },
+        {
+          "kod": "    for i in range(n + 1):\n        dp[i][0] = i\n    for j in range(m + 1):\n        dp[0][j] = j",
+          "md": "**Taban değerler:** boş dizgiyi hedefe çevirmek yalnızca eklemeyle olur; her uzunluk için işlem sayısı o uzunluğa eşittir. İlk satır ve ilk sütun bu yüzden doldurulur."
+        },
+        {
+          "kod": "    for i in range(1, n + 1):\n        for j in range(1, m + 1):",
+          "md": "**Her çift için:** tabloyu iki harf aralığında satır satır doldururuz, böylece gereken üç komşu hazır olur."
+        },
+        {
+          "kod": "            if a[i - 1] == b[j - 1]:\n                dp[i][j] = dp[i - 1][j - 1]",
+          "md": "**Harfler aynıysa:** işlem gerekmez, çapraz komşunun değeri aynen alınır."
+        },
+        {
+          "kod": "            else:\n                dp[i][j] = 1 + min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1])",
+          "md": "**Farklıysa:** silme, ekleme ve değiştirmeden en ucuzu seçilir ve işlem sayısı 1 artar; üç komşu bu üç işleme karşılık gelir."
+        },
+        {
+          "kod": "    return dp[n][m]",
+          "md": "**Cevap:** iki kelimenin tamamı için tablo değeri."
+        }
+      ]
+    },
+    {
+      "key": "palindrom-alt-dizi",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Önceki soruda iki dizinin en uzun ortak alt dizisini iki boyutlu tabloyla bulmuştuk. Şimdi Furkan tek bir metinde, soldan ve sağdan okuyunca aynı çıkan (harfler bitişik olmak zorunda değil) en uzun alt dizinin uzunluğunu arıyor. Önceki çözümü nasıl kullanırsın?",
+      "vurgu": [
+        "soldan ve sağdan okuyunca"
+      ],
+      "beklenen": "Metnin kendisi ile tersinin en uzun ortak alt dizisi aranır; çünkü ters okunduğunda aynı olan bir alt dizi hem metinde hem tersinde bulunur. Önceki iki boyutlu tablo aynen kullanılır.",
+      "steps": [
+        "Metnin tersini çıkar",
+        "Metin ile tersi için ortak alt dizi tablosunu doldur",
+        "Sağ alt köşedeki değer cevaptır"
+      ],
+      "complexity": "O(n²) zaman, O(n²) alan",
+      "hint": "Alt diziden alt dizeye (bitişik) geçersen kural değişir.",
+      "code": [
+        {
+          "kod": "def lcs(a, b):\n    n, m = len(a), len(b)\n    dp = [[0] * (m + 1) for _ in range(n + 1)]",
+          "md": "**Ortak alt dizi tablosu:** önceki sorudaki yöntem aynen kullanılır; `dp[i][j]` a ve b'nin önekleri için en uzun ortak alt dizidir."
+        },
+        {
+          "kod": "    for i in range(1, n + 1):\n        for j in range(1, m + 1):\n            if a[i - 1] == b[j - 1]:\n                dp[i][j] = dp[i - 1][j - 1] + 1\n            else:\n                dp[i][j] = max(dp[i - 1][j], dp[i][j - 1])",
+          "md": "**Doldurma:** harfler eşitse çaprazdan bir artar, değilse üst ya da soldan büyük olan alınır."
+        },
+        {
+          "kod": "    return dp[n][m]\n\ndef palindrom(s):",
+          "md": "**Dönüş ve yeni fonksiyon:** tablo sonucu döndürülür; ardından palindrom sorusu ikinci bir fonksiyona taşınır."
+        },
+        {
+          "kod": "    return lcs(s, s[::-1])",
+          "md": "**Tersiyle karşılaştır:** bir dizgiyi tersiyle en uzun ortak alt dizisi, o dizginin en uzun palindromik alt dizisi uzunluğudur; ters okuyunca da aynı kalan harfler palindromu oluşturur."
+        }
+      ]
+    },
+    {
+      "key": "buyuk-kare",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Ali Kemal'in elinde yalnızca 0 ve 1 içeren bir ızgara var. Yalnızca 1'lerden oluşan en büyük karenin alanını nasıl bulursun? Durum tanımı ve geçişi anlat.",
+      "vurgu": [
+        "1'lerden oluşan"
+      ],
+      "beklenen": "dp[i][j] = (i, j) hücresinde biten, yalnızca 1'lerden oluşan en büyük karenin kenar uzunluğu. Hücre 1 ise dp[i][j] = 1 + min(üst, sol, sol-üst köşegen); 0 ise 0. En büyük dp değerinin karesi cevaptır.",
+      "steps": [
+        "Hücre bir karenin sağ alt köşesi olsun",
+        "1 ise üç komşunun en küçüğüne bir ekle",
+        "En büyük kenarı izle ve karesini al"
+      ],
+      "complexity": "O(r*c) zaman, O(r*c) alan",
+      "hint": "Üç komşunun en küçüğü karenin dolu olmasını güvence altına alır.",
+      "code": [
+        {
+          "kod": "def kare(g):\n    r, c = len(g), len(g[0])\n    dp = [[0] * (c + 1) for _ in range(r + 1)]\n    en = 0",
+          "md": "**Tablo ve rekor:** `dp[i][j]` hücrede biten en büyük karenin kenar uzunluğudur; ekstra satır ve sütun kenar kontrolünü gereksiz kılar."
+        },
+        {
+          "kod": "    for i in range(1, r + 1):\n        for j in range(1, c + 1):\n            if g[i - 1][j - 1] == 1:",
+          "md": "**Yalnızca 1'ler:** hücre 0 ise orada kare bitemez, değer 0 kalır; 1 ise kare büyüyebilir."
+        },
+        {
+          "kod": "                dp[i][j] = 1 + min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1])\n                en = max(en, dp[i][j])",
+          "md": "**Üç komşunun en küçüğü:** kenar uzunluğu üst, sol ve çapraz komşunun en küçüğünün bir fazlasıdır, çünkü kare ancak üç yönde de dolu olabilir. Rekor `en` her hücrede güncellenir."
+        },
+        {
+          "kod": "    return en * en",
+          "md": "**Alan:** istenen sonuç kenarın karesidir."
+        }
+      ]
+    }
+  ]
+}

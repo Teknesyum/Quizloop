@@ -1,0 +1,432 @@
+{
+  "chapter": "Kayan Pencere",
+  "concept": "kayan-pencere",
+  "tell": "Kayan pencere, ardışık bir parçayı temsil eden iki sınırı birlikte kaydırır; pencereye giren eleman eklenir, çıkan eleman düşülür ve her şey baştan hesaplanmaz.\n\n- **Sabit boy**: pencere k uzunluğunda kalır, her adımda bir giren bir çıkan vardır.\n- **Değişken boy**: sağ sınır genişletir, pencere kuralı bozulunca sol sınır daraltır.\n- Pencerenin durumunu (toplam, sayaç, tablo) artımlı güncelle.\n- Teknik, daralmanın durumu tek yönde değiştirdiği (ör. pozitif sayılar) problemlerde çalışır.\n- Hiçbir sınır geri gitmediği için toplam iş doğrusaldır.",
+  "questions": [
+    {
+      "key": "en-iyi-hafta",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit'in dükkânında n günlük satış rakamları var. Ardışık k günün toplamı en yüksek olan dönemi bulmak istiyor. En uygun yaklaşım hangisi?",
+      "vurgu": [
+        "Ardışık k günün"
+      ],
+      "choices": [
+        "k uzunluklu pencereyi kaydır; girene ekle, çıkandan düş",
+        "Her başlangıç için k günü baştan topla ve en yükseği tut",
+        "Günleri büyükten küçüğe sırala ve en büyük k günün toplamını al",
+        "Toplam üzerinde ikili arama yap, bulunamazsa k'yı bir büyütüp tekrarla"
+      ],
+      "why": [
+        "Her pencerede k eleman yeniden toplanır; toplam iş n çarpı k olur.",
+        "Sıralama günlerin ardışıklığını bozar; seçilen günler yan yana olmayabilir.",
+        "Toplam bir dizi üzerinde sıralı bir anahtar değildir; aranacak sıralı bir yapı yok."
+      ],
+      "steps": [
+        "İlk k günün toplamını hesapla",
+        "Her adımda yeni günü ekle, en eski günü çıkar",
+        "En büyük toplamı güncelle"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "hint": "Pencereler arasında k - 1 eleman ortaktır; yeniden toplamaya gerek yok.",
+      "code": [
+        {
+          "kod": "def en_iyi_toplam(a, k):\n    top = sum(a[:k])\n    en = top",
+          "md": "**İlk pencere:** İlk `k` günün toplamı bir kez hesaplanır ve şimdilik en iyi değer sayılır; bundan sonra pencere yeniden toplanmayacak."
+        },
+        {
+          "kod": "    for i in range(k, len(a)):\n        top += a[i] - a[i - k]\n        en = max(en, top)",
+          "md": "**Pencereyi kaydır:** Sağa bir adım atınca yeni gün eklenir, en eski gün çıkarılır; böylece her pencere O(1) ile bulunur ve en iyisi güncellenir."
+        },
+        {
+          "kod": "    return en",
+          "md": "**Sonuç:** Tüm pencerelerin en büyük toplamı döner."
+        }
+      ]
+    },
+    {
+      "key": "pencere-maliyeti",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes her k uzunluklu pencerenin toplamını, pencere her kaydığında baştan toplayarak hesaplıyor. Kaydırma sırasında giren ve çıkan elemanı kullanan artımlı yönteme geçerse zaman karmaşıklığı nasıl değişir?",
+      "vurgu": [
+        "baştan toplayarak"
+      ],
+      "choices": [
+        "O(n·k) yerine O(n); her kaymada yalnızca iki eleman işlenir",
+        "O(n²) yerine O(n log n); pencere toplamları sıralı tutulur",
+        "O(n) yerine O(log n); girip çıkan elemana ikili aramayla ulaşılır",
+        "Değişmez, yalnızca sabit çarpan düşer; pencere sayısı aynı kalır"
+      ],
+      "why": [
+        "Artımlı yöntem de her elemanı en az bir kez okur; logaritmik olamaz.",
+        "Pencere sayısı yaklaşık n; k arttıkça fark büyür, bu yüzden sabit çarpan değildir.",
+        "Sıralama içermez; n log n bir basamak yoktur."
+      ],
+      "steps": [
+        "İlk pencereyi bir kez topla",
+        "Her kaymada tek ekleme, tek çıkarma",
+        "Toplam n adım"
+      ],
+      "complexity": "O(n) zaman, O(1) ek alan (çıktı hariç)",
+      "hint": "Her pencere için iş k'ya mı bağlı yoksa sabit mi, ona bak.",
+      "code": [
+        {
+          "kod": "def pencere_toplamlari(a, k):\n    top = sum(a[:k])\n    sonuc = [top]",
+          "md": "**İlk pencere:** İlk `k` elemanın toplamı bir kez hesaplanır ve sonuç listesinin ilk elemanı olur."
+        },
+        {
+          "kod": "    for i in range(k, len(a)):\n        top += a[i] - a[i - k]\n        sonuc.append(top)",
+          "md": "**Pencereyi kaydır:** Her adımda giren eleman eklenir, çıkan eleman düşülür; pencereyi baştan toplamak yerine bu fark yöntemi kullanılır ve toplam süre doğrusal kalır."
+        },
+        {
+          "kod": "    return sonuc",
+          "md": "**Sonuç:** Tüm pencere toplamları sırayla döner."
+        }
+      ]
+    },
+    {
+      "key": "en-kisa-hedef",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa pozitif sayılardan oluşan bir dizide toplamı en az verilen hedef kadar olan en kısa ardışık parçayı arıyor. Böyle bir parça hiç yoksa fonksiyon ne döndürmeli ve en kısa uzunluk nasıl başlatılmalı?",
+      "vurgu": [
+        "hiç yoksa"
+      ],
+      "choices": [
+        "Uzunluğu sonsuz gibi büyük başlat; sonda hâlâ büyükse 0 döndür",
+        "Uzunluğu 0 başlat, her bulunan parçada min ile güncelle",
+        "Hedefe ulaşılamıyorsa dizi uzunluğunu döndür ve uzunluğu n başlat",
+        "Uzunluğu 1 başlat ve parça bulunamazsa 1 döndür"
+      ],
+      "why": [
+        "min alındığında 0 hiçbir zaman büyümez; en kısa uzunluk hep 0 kalır.",
+        "Hedefe ulaşılamıyorsa tüm dizi de yetmiyordur; uzunluk anlamsız olur.",
+        "Tek elemanın hedefi karşıladığı varsayılamaz; sonuç keyfî olur."
+      ],
+      "steps": [
+        "Sağı genişlet, toplamı artır",
+        "Toplam hedefe ulaştıkça solu daralt ve uzunluğu kaydet",
+        "Hiç ulaşılmadıysa 0 döndür"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "hint": "min ile başlayan bir değişken, başlangıçta büyük olmalı.",
+      "code": [
+        {
+          "kod": "def en_kisa(a, hedef):\n    sol = top = 0\n    en = len(a) + 1",
+          "md": "**Başlangıç:** `sol` ve `top` sıfırdan başlar, `en` imkânsız büyük bir uzunlukla kurulur; böylece hiç çözüm bulunmazsa fark edilir."
+        },
+        {
+          "kod": "    for sag, x in enumerate(a):\n        top += x",
+          "md": "**Sağı genişlet:** Her yeni eleman pencereye eklenir; pozitif sayılarla toplam yalnızca büyür."
+        },
+        {
+          "kod": "        while top >= hedef:\n            en = min(en, sag - sol + 1)\n            top -= a[sol]\n            sol += 1",
+          "md": "**Soldan daralt:** Toplam hedefe ulaşınca uzunluk kaydedilir ve sol eleman çıkarılır; hâlâ yeterliyse pencere daha da daralır, çünkü en kısa olanı arıyoruz."
+        },
+        {
+          "kod": "    return 0 if en > len(a) else en",
+          "md": "**Sonuç:** Hiç pencere hedefe ulaşmadıysa 0 döner, yoksa en kısa uzunluk."
+        }
+      ]
+    },
+    {
+      "key": "tekrarsiz-sifre",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan bir metindeki hiçbir harfin tekrar etmediği en uzun ardışık parçanın uzunluğunu arıyor. Aklındaki ana hat hangisi?",
+      "vurgu": [
+        "hiçbir harfin tekrar etmediği"
+      ],
+      "choices": [
+        "Değişken pencere, son görülen yer tablosu; tekrarda sol sınırı ötesine taşı",
+        "Tüm alt metinleri üret ve her birini ayrı ayrı tekrar için kontrol et",
+        "Harfleri sırala, komşuları karşılaştırarak tekrarlı harfleri bul ve aralıkları ölç",
+        "Sabit boylu pencereyle her uzunluğu sırayla dene, tekrar çıkan uzunlukta dur"
+      ],
+      "why": [
+        "Alt metin sayısı kareli artar; her birini kontrol etmek daha da pahalıdır.",
+        "Sıralama harflerin sırasını yok eder; ardışıklık kavramı kaybolur.",
+        "Her uzunluk için ayrı geçiş gerekir; toplam iş kareli olur."
+      ],
+      "steps": [
+        "Sağ sınırı bir harf ilerlet",
+        "Harf pencerede varsa sol sınırı önceki yerin bir sağına al",
+        "Harfin son yerini güncelle",
+        "En büyük uzunluğu kaydet"
+      ],
+      "complexity": "O(n) zaman, O(k) alan (k alfabe boyutu)",
+      "hint": "Tekrar bulununca pencereyi sıfırlama, sadece sol ucu ileri sür.",
+      "devam": "sol-sinir-geri-gitmesi",
+      "code": [
+        {
+          "kod": "def uzun_tekrarsiz(s):\n    son = {}\n    sol = en = 0",
+          "md": "**Başlangıç:** `son` her karakterin son görüldüğü yeri tutar; `sol` pencerenin başıdır."
+        },
+        {
+          "kod": "    for i, c in enumerate(s):\n        if c in son and son[c] >= sol:\n            sol = son[c] + 1",
+          "md": "**Tekrar var mı:** Karakter pencerenin içinde daha önce görülmüşse `sol` onun ötesine atlar; `>= sol` koşulu pencere dışında kalmış eski kayıtları yok sayar."
+        },
+        {
+          "kod": "        son[c] = i\n        en = max(en, i - sol + 1)",
+          "md": "**Kaydet ve ölç:** Karakterin yeri güncellenir ve pencere uzunluğu en iyiyle karşılaştırılır."
+        },
+        {
+          "kod": "    return en",
+          "md": "**Sonuç:** En uzun tekrarsız parçanın uzunluğu döner."
+        }
+      ]
+    },
+    {
+      "key": "sol-sinir-geri-gitmesi",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Önceki soruda sol sınırı tekrar eden harfin bir sağına taşıyordun. Serkan aynı problemi şu satırla yazdı: koşulsuz `if c in son: sol = son[c] + 1`. 'abba' girdisinde beklenen uzunluk 2 iken kodu 3 veriyor. Hata nedir?",
+      "vurgu": [
+        "'abba'"
+      ],
+      "choices": [
+        "Sol sınır geri gidiyor; yeni değerle mevcut sol karşılaştırılıp büyüğü alınmalı",
+        "Harfin son yeri, tekrar kontrolünden önce döngünün başında güncellenmeli",
+        "En büyük uzunluk her adımda değil, döngü bittikten sonra bir kez hesaplanmalı",
+        "Sözlük yerine küme kullanılıp her tekrar çıktığında pencere sol uçtan baştan taranmalı"
+      ],
+      "why": [
+        "Güncellemeyi öne almak tekrarın yerini kaybettirir; sorun sol sınırın yönündedir.",
+        "Uzunluk her adımda ölçülmezse ara en büyük değer kaçar.",
+        "Pencereyi baştan taramak doğru olsa da doğrusal zamanı bozar ve asıl hatayı açıklamaz."
+      ],
+      "steps": [
+        "'abba' üçüncü harfte sol sınır 2 olur",
+        "Dördüncü harf a eski yerine göre sol sınırı 1'e çeker",
+        "Sol sınır hiç geri gitmemeli",
+        "max ile ya da yer kontrolü ile korunur"
+      ],
+      "complexity": "O(n) zaman, O(k) alan",
+      "hint": "Eski tekrarın yeri artık pencerenin dışında kalmış olabilir.",
+      "code": [
+        {
+          "kod": "def uzun_tekrarsiz2(s):\n    son = {}\n    sol = en = 0",
+          "md": "**Başlangıç:** `son` her karakterin son yerini, `sol` pencerenin başını tutar."
+        },
+        {
+          "kod": "    for i, c in enumerate(s):\n        if c in son:\n            sol = max(sol, son[c] + 1)",
+          "md": "**Sol sınırı geri alma:** Karakter daha önce görülmüşse `sol` yalnızca ileri gider; `max` sayesinde pencere dışı eski bir kayıt sol sınırı geriye çekemez."
+        },
+        {
+          "kod": "        son[c] = i\n        en = max(en, i - sol + 1)",
+          "md": "**Kaydet ve ölç:** Karakterin yeri güncellenir, pencere uzunluğu en iyiyle kıyaslanır."
+        },
+        {
+          "kod": "    return en",
+          "md": "**Sonuç:** En uzun tekrarsız parçanın uzunluğu döner."
+        }
+      ]
+    },
+    {
+      "key": "en-cok-k-harf",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit bir metinde en çok k farklı harf içeren en uzun ardışık parçayı arıyor. Pencerenin sağ ucu genişlerken farklı harf sayısı k'yı aştı. Bir sonraki adım ne olmalı?",
+      "vurgu": [
+        "en çok k farklı harf"
+      ],
+      "choices": [
+        "Sol sınırı farklı harf sayısı k'ya inene dek ilerlet, sayaçları düş",
+        "Pencereyi tamamen sıfırla ve sağ sınırdan yeni bir pencere başlat",
+        "Sağ sınırı bir geri al ve o noktadan yeni bir pencere kur, sayaçlar korunsun",
+        "Sayaçları sil ve metni baştan tara, en uzun parçayı yeniden ara"
+      ],
+      "why": [
+        "Sıfırlama o ana dek biriken geçerli bilgiyi atar ve zamanı kareli yapar.",
+        "Sağ sınır geri giderse doğrusal süre bozulur.",
+        "Baştan tarama doğrusal garantiyi kaybettirir."
+      ],
+      "steps": [
+        "Sağ harfi sayaçta artır",
+        "Farklı harf sayısı k'yı aşarsa sol harfin sayacını düşür",
+        "Sayaç sıfıra inince harfi çıkar",
+        "Geçerli pencerenin uzunluğunu kaydet"
+      ],
+      "complexity": "O(n) zaman, O(k) alan",
+      "hint": "Daraltma bir döngüdür, tek adım yetmeyebilir.",
+      "code": [
+        {
+          "kod": "def en_uzun_k(s, k):\n    sayac = {}\n    sol = en = 0",
+          "md": "**Başlangıç:** `sayac` penceredeki harflerin sayısını tutar; `sol` ve `en` sıfırdan başlar."
+        },
+        {
+          "kod": "    for sag, c in enumerate(s):\n        sayac[c] = sayac.get(c, 0) + 1",
+          "md": "**Sağı genişlet:** Her yeni harf sayılır; pencere büyüdükçe farklı harf sayısı artabilir."
+        },
+        {
+          "kod": "        while len(sayac) > k:\n            d = s[sol]\n            sayac[d] -= 1\n            if sayac[d] == 0:\n                del sayac[d]\n            sol += 1",
+          "md": "**Fazlalığı çıkar:** Farklı harf sayısı `k`'yı aşınca soldan harf atılır; sayısı sıfıra düşen harf sözlükten silinir ki `len(sayac)` doğru kalsın."
+        },
+        {
+          "kod": "        en = max(en, sag - sol + 1)\n    return en",
+          "md": "**Ölç ve dön:** Geçerli pencerenin uzunluğu en iyiyle kıyaslanır; sonda en uzun uzunluk döner."
+        }
+      ]
+    },
+    {
+      "key": "negatifli-hedef",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal'in dizisinde negatif sayılar da var. Toplamı tam olarak hedefe eşit olan ardışık parçaların sayısını bulacak. Kayan pencere burada neden yetmez ve ne kullanılır?",
+      "vurgu": [
+        "negatif sayılar da var"
+      ],
+      "choices": [
+        "Daraltma toplamı azaltmaz; önek toplamları ve sayaç tablosu kullanılır",
+        "Negatifler mutlak değere çevrilip aynı pencere algoritması çalıştırılır",
+        "Önek toplamları üzerinde, sıralı olduklarını varsayarak ikili arama yapılır",
+        "Sol sınır hiç ilerletilmeyip yalnızca sağ sınır gezdirilir, toplam her adım sayılır"
+      ],
+      "why": [
+        "Mutlak değer toplamları değiştirir; bulunan parçalar gerçek toplamı vermez.",
+        "Önek toplamları sıralı olmak zorunda değildir; ikili arama uygulanamaz.",
+        "Her başlangıç için ayrı toplama gerekir; yine kareli iş çıkar."
+      ],
+      "steps": [
+        "Önek toplamını yürüt",
+        "Her adımda toplam - hedef değerinin kaç kez görüldüğünü ekle",
+        "Mevcut toplamı sayaca ekle",
+        "Başta 0 toplamı bir kez sayılır"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "Negatif varsa toplamın monotonluğu gider; pencere kuralı da gider.",
+      "code": [
+        {
+          "kod": "def hedef_say(a, hedef):\n    sayac = {0: 1}\n    top = say = 0",
+          "md": "**Önek toplam sözlüğü:** Boş önek bir kez sayıldığı için `{0: 1}` ile başlanır; negatif sayılar kayan pencereyi bozduğundan önek toplamı kullanılır."
+        },
+        {
+          "kod": "    for x in a:\n        top += x\n        say += sayac.get(top - hedef, 0)",
+          "md": "**Aranan öneki say:** O ana kadarki toplamdan hedef çıkarılan önek daha önce kaç kez görüldüyse o kadar parça `x` ile biter."
+        },
+        {
+          "kod": "        sayac[top] = sayac.get(top, 0) + 1",
+          "md": "**Toplamı kaydet:** Mevcut önek toplamının sayısı artırılır, sonraki elemanlar bunu kullanır."
+        },
+        {
+          "kod": "    return say",
+          "md": "**Sonuç:** Hedefi veren tüm parçaların sayısı döner."
+        }
+      ]
+    },
+    {
+      "key": "pencere-en-buyuk",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa k uzunluklu her pencerenin en büyük elemanını doğrusal zamanda listelemek istiyor. Pencere her kaydığında en büyüğü baştan aramak yavaş. Kritik veri yapısı ve kuralı hangisi?",
+      "vurgu": [
+        "her pencerenin en büyük elemanını"
+      ],
+      "choices": [
+        "İki uçlu kuyruk: yeni elemandan küçükleri sondan, süresi dolanı baştan at",
+        "Her pencereyi ayrı ayrı sırala ve en sondaki elemanı sonuca yaz",
+        "Yalnızca bir max değişkeni tut, çıkan eleman en büyükse pencereye yeniden bak",
+        "Min yığın tut ve her kaymada yığının tamamını pencereden yeniden kur"
+      ],
+      "why": [
+        "Her pencerede sıralama k log k iş ekler; toplam doğrusal olmaz.",
+        "Çıkan eleman en büyükse yeni en büyük bilgisi saklanmadığından yine tarama gerekir.",
+        "Yığını yeniden kurmak pencere başına k iş demektir."
+      ],
+      "steps": [
+        "Kuyruğa indeks ekle, değerler azalan sırada kalsın",
+        "Süresi dolan baş indeksi at",
+        "Yeni elemandan küçük sondaki indeksleri at",
+        "Pencere dolunca baştaki değeri yaz"
+      ],
+      "complexity": "O(n) zaman, O(k) alan",
+      "hint": "Bir eleman, kendinden büyük ve daha yeni biri geldiyse bir daha en büyük olamaz.",
+      "code": [
+        {
+          "kod": "from collections import deque\n\ndef pencere_max(a, k):\n    d = deque()\n    sonuc = []",
+          "md": "**Kuyruk kurulumu:** `deque` pencere içindeki adayların indislerini azalan değer sırasıyla tutar; en büyük her zaman kuyruğun başındadır."
+        },
+        {
+          "kod": "    for i, x in enumerate(a):\n        while d and a[d[-1]] <= x:\n            d.pop()\n        d.append(i)",
+          "md": "**Küçükleri at, yeniyi ekle:** Yeni sayıdan küçük eşit adaylar artık hiç en büyük olamaz, o yüzden sondan atılır; sonra yeni indis eklenir."
+        },
+        {
+          "kod": "        if d[0] <= i - k:\n            d.popleft()",
+          "md": "**Pencere dışını at:** Baştaki indis pencerenin dışına çıktıysa çıkarılır."
+        },
+        {
+          "kod": "        if i >= k - 1:\n            sonuc.append(a[d[0]])\n    return sonuc",
+          "md": "**Sonucu yaz:** İlk pencere dolduğunda baştaki aday o pencerenin en büyüğüdür; her eleman en fazla bir kez girip çıktığı için süre O(n)."
+        }
+      ]
+    },
+    {
+      "key": "harf-kartlari",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Furkan'ın elinde uzun bir metin ve harf kartları var. Kartlardaki tüm harfleri (tekrarlar dahil) içeren en kısa ardışık parçayı bulmak istiyor. Yaklaşımını ve pencerenin ne zaman genişleyip ne zaman daraldığını anlat.",
+      "beklenen": "Değişken boylu pencere + ihtiyaç sayaçları. Sağ sınır genişler ve eksik harf sayısı azalır; eksik sıfır olunca (pencere geçerli) sol sınır daraltılırken her adımda en kısa pencere kaydedilir; daraltma bir harfi eksik bırakınca yeniden genişlemeye geçilir.",
+      "steps": [
+        "Kartlardaki harf sayılarını tabloya yaz, eksik toplamı tut",
+        "Sağ harf ihtiyaç duyulansa eksik azalır",
+        "Eksik 0 iken en kısa pencereyi kaydet ve solu ilerlet",
+        "Sol harf ihtiyaç duyulansa eksik artar"
+      ],
+      "complexity": "O(n + m) zaman, O(alfabe) alan",
+      "code": [
+        {
+          "kod": "def en_kisa_kapsayan(s, t):\n    ihtiyac = {}\n    for c in t:\n        ihtiyac[c] = ihtiyac.get(c, 0) + 1\n    eksik = len(t)",
+          "md": "**İhtiyaç tablosu:** `t`'deki her harfin kaç kez gerektiği sayılır ve `eksik` henüz karşılanmamış harf sayısını tutar."
+        },
+        {
+          "kod": "    sol = 0\n    en = (len(s) + 1, 0)",
+          "md": "**Pencere hazırlığı:** Sol sınır ve en iyi pencere (uzunluk, başlangıç) tutulur; başlangıç değeri imkânsız büyük uzunluktur."
+        },
+        {
+          "kod": "    for sag, c in enumerate(s):\n        if ihtiyac.get(c, 0) > 0:\n            eksik -= 1\n        ihtiyac[c] = ihtiyac.get(c, 0) - 1",
+          "md": "**Sağı genişlet:** Gelen harf hâlâ gerekiyorsa `eksik` azalır; sayaç her halükârda düşer, gereksiz harfler eksiye gider."
+        },
+        {
+          "kod": "        while eksik == 0:\n            if sag - sol + 1 < en[0]:\n                en = (sag - sol + 1, sol)\n            d = s[sol]\n            ihtiyac[d] += 1\n            if ihtiyac[d] > 0:\n                eksik += 1\n            sol += 1",
+          "md": "**Soldan daralt:** Her şey karşılandığında pencere kaydedilir ve sol harf çıkarılır; çıkan harf yeniden gerekir hale gelirse `eksik` artar ve daralma durur."
+        },
+        {
+          "kod": "    return '' if en[0] > len(s) else s[en[1]:en[1] + en[0]]",
+          "md": "**Sonuç:** Hiç pencere bulunmadıysa boş dizgi, yoksa en kısa kapsayan parça döner."
+        }
+      ]
+    },
+    {
+      "key": "sifir-cevirme-hakki",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Serkan'ın ikili (0 ve 1) bir dizisi var ve en çok k tane 0'ı 1'e çevirme hakkı var. Çevirme sonrası art arda en uzun 1 dizisini bulmak istiyor. Dizinin kendisini değiştirmeden nasıl çözersin?",
+      "beklenen": "Değişken pencere: pencere içindeki 0 sayısını tut. Sağ sınır genişletilir, 0 sayısı k'yı aşarsa sol sınır, bir 0 çıkana dek ilerler. Her adımda pencere uzunluğunun en büyüğü cevaptır.",
+      "steps": [
+        "Sağ sınırı ilerlet, 0 gelirse sayacı artır",
+        "Sayaç k'yı aşarsa solu ilerletip 0 çıkarana dek daralt",
+        "Pencere uzunluğunun en büyüğünü sakla"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "code": [
+        {
+          "kod": "def en_uzun_bir(a, k):\n    sol = sifir = en = 0",
+          "md": "**Başlangıç:** `sol` pencerenin başı, `sifir` penceredeki sıfır sayısıdır."
+        },
+        {
+          "kod": "    for sag, x in enumerate(a):\n        if x == 0:\n            sifir += 1",
+          "md": "**Sağı genişlet:** Yeni eleman sıfırsa çevirme hakkından harcanmış sayılır."
+        },
+        {
+          "kod": "        while sifir > k:\n            if a[sol] == 0:\n                sifir -= 1\n            sol += 1",
+          "md": "**Hak aşılırsa daralt:** Sıfır sayısı `k`'yı aşınca sol uç ilerler; çıkan eleman sıfırsa sayaç düşer, böylece pencere hep en fazla `k` sıfır içerir."
+        },
+        {
+          "kod": "        en = max(en, sag - sol + 1)\n    return en",
+          "md": "**Ölç ve dön:** Geçerli pencerenin uzunluğu en iyiyle kıyaslanır ve en uzun değer döner."
+        }
+      ]
+    }
+  ]
+}

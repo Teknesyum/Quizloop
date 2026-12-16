@@ -1,0 +1,428 @@
+{
+  "chapter": "Segment Ağacı ve Fenwick",
+  "concept": "segment-fenwick",
+  "tell": "Aralık sorguları ve güncellemeler birlikte geldiğinde düz dizi ya da önek toplamı yetmez. Segment ağacı ve Fenwick ağacı, diziyi parçalara bölüp her işlemi O(log n) adımda yapar.\n\n- **Önek toplamı**: güncelleme yoksa en basit ve en hızlı seçim.\n- **Fenwick ağacı**: nokta güncelleme ve önek sorgusu, kısa kod, düşük bellek.\n- **Segment ağacı**: toplam, minimum gibi birleştirilebilir her değer için; her düğüm bir aralığı temsil eder.\n- **Tembel yayılım**: aralık güncellemesini aşağı inmeden düğümde bekletir, gerektiğinde çocuklara aktarır.\n- **Ters sayısı**: sıkıştırılmış değerler üzerinde Fenwick ile soldan sağa sayılır.",
+  "questions": [
+    {
+      "key": "onek-toplam",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit'in elinde bir milyon sayılık bir dizi var ve diziyi hiç değiştirmeden yüz binlerce \"l ile r arasındaki sayıların toplamı kaç?\" sorusu gelecek. Hangi yaklaşımı seçersin?",
+      "vurgu": [
+        "hiç değiştirmeden"
+      ],
+      "choices": [
+        "Önek toplam dizisi kurup her sorguyu iki değerin farkıyla cevaplamak",
+        "Her sorguda l'den r'ye kadar aralığı baştan sona gezip elemanları tek tek toplamak",
+        "Sparse table kurup aralığı çakışan iki parçaya bölerek parçaların toplamını toplamak",
+        "Diziyi sıralayıp l ve r değerlerini ikili arama ile bulup arasındakileri toplamak"
+      ],
+      "why": [
+        "Sorgu sayısı çarpı aralık uzunluğu bu boyutta çok yavaştır.",
+        "Toplam çakışan kısmı iki kez sayar, sonuç yanlış çıkar.",
+        "Sıralamak elemanların konumlarını bozar, aralık anlamını yitirir."
+      ],
+      "steps": [
+        "Önek dizisinin başına 0 koy",
+        "Her konuma kendinden önceki toplamı ekle",
+        "Sorguda sağ uç değerinden sol uçtan önceki değeri çıkar"
+      ],
+      "complexity": "O(n) hazırlık, O(1) sorgu",
+      "hint": "Güncelleme gelmeyecekse ağaç kurmak gereksizdir.",
+      "code": [
+        {
+          "kod": "def hazirla(a):\n    onek = [0]",
+          "md": "**Başlangıç:** önek dizisi 0 ile başlar; böylece sol uç 0 olduğunda ayrıca kenar durum yazmak gerekmez."
+        },
+        {
+          "kod": "    for x in a:\n        onek.append(onek[-1] + x)\n    return onek",
+          "md": "**Birikim:** her yeni değer, önceki toplamın üstüne eklenir; her konum başından o konuma kadarki toplamı tutar."
+        },
+        {
+          "kod": "def aralik(onek, l, r):\n    return onek[r + 1] - onek[l]",
+          "md": "**Sorgu:** r'ye kadar olan toplamdan l'den önceki toplam çıkarılır; kalan tam aralığın toplamıdır, tek işlemde."
+        }
+      ]
+    },
+    {
+      "key": "fenwick-temel",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes bir dizide iki iş yapacak: bir elemanın değerini değiştirmek ve baştan bir konuma kadar toplamı sormak. İkisi de yüz binlerce kez gelecek. Hangi yapı en uygundur?",
+      "vurgu": [
+        "yüz binlerce kez"
+      ],
+      "choices": [
+        "Fenwick ağacı: iki işlem de bit hilesiyle log n adımda yapılır",
+        "Önek dizisini her güncellemede baştan hesaplayıp sorguyu doğrudan okumak",
+        "Düz dizi tutup her sorguda baştan o konuma kadar tek tek toplamak",
+        "Önek dizisinde yalnızca güncellenen hücreyi değiştirip sorguyu o hücreden okumak"
+      ],
+      "why": [
+        "Her güncelleme n adım sürer, güncelleme sayısı çok olduğundan yavaştır.",
+        "Her sorgu n adım sürer, sorgu sayısı çok olduğundan yavaştır.",
+        "Sonraki hücreler eski toplamı taşıdığı için sorgular yanlış çıkar."
+      ],
+      "steps": [
+        "Her hücre, sonuna kadar kısa bir aralığın toplamını tutar",
+        "Güncellemede i'yi i & -i kadar artırıp hücreleri güncelle",
+        "Sorguda i'yi i & -i kadar azaltıp hücreleri topla"
+      ],
+      "complexity": "O(log n) güncelleme ve sorgu, O(n) alan",
+      "hint": "Fenwick'te indeks 1'den başlar.",
+      "code": [
+        {
+          "kod": "class Fenwick:\n    def __init__(self, n):\n        self.n = n\n        self.t = [0] * (n + 1)",
+          "md": "**Yapı:** 1'den n'ye indeks kullanan t dizisi; 0. hücre kullanılmaz çünkü i & -i sıfırda ilerleyemez."
+        },
+        {
+          "kod": "    def ekle(self, i, d):\n        while i <= self.n:\n            self.t[i] += d\n            i += i & -i",
+          "md": "**Güncelleme:** i & -i en düşük açık biti verir; ekleyerek, bu değerden etkilenen bir sonraki hücreye atlanır."
+        },
+        {
+          "kod": "    def onek(self, i):\n        s = 0\n        while i > 0:\n            s += self.t[i]\n            i -= i & -i\n        return s",
+          "md": "**Önek sorgusu:** en düşük bit çıkarılarak ilerlenir; her hücre ayrık bir parçayı temsil ettiğinden toplamlar çakışmaz."
+        },
+        {
+          "kod": "    def aralik(self, l, r):\n        return self.onek(r) - self.onek(l - 1)",
+          "md": "**Aralık:** iki önek farkıdır; l = 1 için onek(0) sıfır döner, ayrıca kontrol gerekmez."
+        }
+      ]
+    },
+    {
+      "key": "min-agaci",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan bir dizide elemanları tek tek değiştirecek ve \"l ile r arasındaki en küçük değer kaç?\" sorusunu çok kez soracak. Hangi yapı uygundur?",
+      "vurgu": [
+        "en küçük değer"
+      ],
+      "choices": [
+        "Segment ağacı: düğümler aralık minimumunu tutar, güncelleme yaprak-kök yolunu yeniler",
+        "Önek minimum dizisi tutup r'deki değerden l-1'deki değeri çıkararak aralığın minimumunu bulmak",
+        "Önek toplam dizisi tutup aralıktaki en küçük toplamı veren konumu minimum saymak",
+        "Her güncellemeden sonra bütün diziyi sıralayıp sorguda l ile r arasındaki ilk elemanı almak"
+      ],
+      "why": [
+        "Minimum çıkarılamaz; önek minimumlarından aralığın minimumu bulunamaz.",
+        "Toplamın küçük olması minimum eleman hakkında bilgi vermez.",
+        "Sıralamak hem pahalıdır hem konumları bozar."
+      ],
+      "steps": [
+        "Yapraklara dizi elemanlarını koy",
+        "Üst düğümleri iki çocuğun minimumuyla doldur",
+        "Güncellemede yaprak değiştir, yoldaki ata düğümleri yeniden hesapla",
+        "Sorguda aralığı kapsayan en az sayıda düğümü birleştir"
+      ],
+      "complexity": "O(log n) güncelleme ve sorgu, O(n) alan",
+      "hint": "Sonsuz değeri yapı dışı boş yer için kullan.",
+      "code": [
+        {
+          "kod": "class MinAgac:\n    def __init__(self, a):\n        self.n = len(a)\n        self.t = [float('inf')] * self.n + list(a)",
+          "md": "**Yerleşim:** yapraklar dizinin ikinci yarısındadır; üst düğümler ilk yarıya sığar, ek bellek gerekmez."
+        },
+        {
+          "kod": "        for i in range(self.n - 1, 0, -1):\n            self.t[i] = min(self.t[2 * i], self.t[2 * i + 1])",
+          "md": "**Kurulum:** düğüm, çocuklarının minimumudur; aşağıdan yukarı gidilir ki çocuklar hazır olsun."
+        },
+        {
+          "kod": "    def guncelle(self, i, v):\n        i += self.n\n        self.t[i] = v\n        while i > 1:\n            i //= 2\n            self.t[i] = min(self.t[2 * i], self.t[2 * i + 1])",
+          "md": "**Güncelleme:** yaprak değişir, kök yolundaki her ata yeniden hesaplanır; yol uzunluğu log n olduğu için hızlıdır."
+        },
+        {
+          "kod": "    def sorgu(self, l, r):\n        l += self.n\n        r += self.n + 1\n        m = float('inf')\n        while l < r:\n            if l & 1:\n                m = min(m, self.t[l])\n                l += 1\n            if r & 1:\n                r -= 1\n                m = min(m, self.t[r])\n            l //= 2\n            r //= 2\n        return m",
+          "md": "**Sorgu:** sol sınır sağ çocuksa ve sağ sınır dışta kalıyorsa ilgili düğüm alınır; aralık yukarı çıkarken daralır, aralığın tam kapsayan düğümleri birleşir."
+        }
+      ]
+    },
+    {
+      "key": "tembel-ekle",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa'nın dizisinde iki işlem var: \"l ile r arasındaki her elemana v ekle\" ve \"l ile r arasındaki toplam kaç?\". Her ikisi de yüz binlerce kez gelecek ve elemanları tek tek güncellemek çok yavaş. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "her elemana v ekle"
+      ],
+      "choices": [
+        "Tembel segment ağacı: kapsanan düğümü güncelleyip eklemeyi çocuklara sonra aktarmak üzere bekletmek",
+        "Segment ağacında aralıktaki her yaprağı tek tek güncelleyip etkilenen bütün üst düğümleri yeniden hesaplamak",
+        "Güncellemeyi yalnızca kökteki toplama ekleyip sorguda hiçbir düğümü aşağı itmeden aralık toplamını okumak",
+        "Tek bir Fenwick ağacında iki uca nokta ekleyip aralık toplamını iki önek farkı olarak okumak"
+      ],
+      "why": [
+        "Aralık uzunluğu kadar işlem gerekir, güncelleme sayısı çok olunca yavaşlar.",
+        "Aşağıdaki düğümler eskimiş kalır ve sorgular yanlış çıkar.",
+        "İki uca eklenen değer aralığın içindeki toplamı doğru yansıtmaz; tek ağaç bunun için yetmez."
+      ],
+      "steps": [
+        "Tam kapsanan düğümde toplamı v çarpı uzunluk kadar artır, bekleyen ekleme değerini yaz",
+        "Kısmen kapsanan düğümde çocuklara inmeden önce bekleyeni aktar",
+        "Çocuklardan dönünce düğümün toplamını yeniden hesapla"
+      ],
+      "complexity": "O(log n) her işlem, O(n) alan",
+      "hint": "Bekleyen değer, çocuğun tüm aralığına uygulanacak ekleme miktarıdır.",
+      "code": [
+        {
+          "kod": "class Tembel:\n    def __init__(self, a):\n        self.n = len(a)\n        self.s = [0] * (4 * self.n)\n        self.z = [0] * (4 * self.n)\n        self.kur(1, 0, self.n - 1, a)\n    def kur(self, d, l, r, a):\n        if l == r:\n            self.s[d] = a[l]\n            return\n        m = (l + r) // 2\n        self.kur(2 * d, l, m, a)\n        self.kur(2 * d + 1, m + 1, r, a)\n        self.s[d] = self.s[2 * d] + self.s[2 * d + 1]",
+          "md": "**Yapı:** s düğümün gerçek toplamını, z çocuklara henüz verilmemiş ekleme miktarını tutur; kurulum çocuklardan toplanır."
+        },
+        {
+          "kod": "    def it(self, d, l, r):\n        if self.z[d]:\n            m = (l + r) // 2\n            for c, cl, cr in ((2 * d, l, m), (2 * d + 1, m + 1, r)):\n                self.s[c] += self.z[d] * (cr - cl + 1)\n                self.z[c] += self.z[d]\n            self.z[d] = 0",
+          "md": "**Aktarma (it):** bekleyen eklemeyi iki çocuğa uzunlukla çarpıp verir ve sıfırlar; çarpım, her elemana v eklemenin toplamdaki payıdır."
+        },
+        {
+          "kod": "    def ekle(self, d, l, r, x, y, v):\n        if y < l or r < x:\n            return\n        if x <= l and r <= y:\n            self.s[d] += v * (r - l + 1)\n            self.z[d] += v\n            return\n        self.it(d, l, r)\n        m = (l + r) // 2\n        self.ekle(2 * d, l, m, x, y, v)\n        self.ekle(2 * d + 1, m + 1, r, x, y, v)\n        self.s[d] = self.s[2 * d] + self.s[2 * d + 1]",
+          "md": "**Aralığa ekleme:** aralık düğümü tam kaplarsa durulur; yoksa önce aktarılır, sonra iki yöne inilip toplam çocuklardan yeniden kurulur."
+        },
+        {
+          "kod": "    def topla(self, d, l, r, x, y):\n        if y < l or r < x:\n            return 0\n        if x <= l and r <= y:\n            return self.s[d]\n        self.it(d, l, r)\n        m = (l + r) // 2\n        return self.topla(2 * d, l, m, x, y) + self.topla(2 * d + 1, m + 1, r, x, y)",
+          "md": "**Toplam sorgusu:** tam kapsanan düğümün toplamı yeterlidir; kısmen kapsananda aktarma yapılır ki çocuklar güncel kalsın."
+        }
+      ],
+      "devam": "tembel-hata"
+    },
+    {
+      "key": "tembel-hata",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal'in tembel yayılımlı segment ağacında, bazı aralıklara ekleme yaptıktan sonra yapılan toplam sorguları yanlış çıkıyor. Kodunda sorgu ve güncelleme fonksiyonları kısmen kapsanan bir düğümden çocuklara inerken düğümdeki bekleyen ekleme değerine hiç dokunmuyor. Doğru düzeltme hangisidir?",
+      "vurgu": [
+        "hiç dokunmuyor"
+      ],
+      "choices": [
+        "İnmeden önce düğümdeki bekleyen eklemeyi çocuklara uygulayıp düğümdeki bekleyeni sıfırlamak",
+        "Bekleyen değeri hiç tutmayıp güncellemelerde yalnızca yaprakları değiştirip üst düğümleri sonra yeniden toplamak",
+        "Bekleyen değeri aktarmak yerine sorgu sonucuna kökten itibaren gördüğü bekleyenleri toplayıp eklemek",
+        "Çocuklara aktarma yaparken düğümdeki bekleyen değeri sıfırlamayıp çocuklarda da tutmak"
+      ],
+      "why": [
+        "Aralık güncellemeleri doğrusal zamana döner, tembel yayılımın amacı kaybolur.",
+        "Düğüm bazında farklı aralık kapsamı olduğu için tek bir toplama her yeri düzeltmez, yanlış değerler kalır.",
+        "Aynı bekleyen değer sonraki aktarmada tekrar uygulanır ve toplamlar şişer."
+      ],
+      "steps": [
+        "Kısmen kapsanan düğümde çocuklara inmeden önce aktarma çağır",
+        "Aktarmada çocuğun toplamına bekleyen çarpı uzunluk ekle",
+        "Aktarılan değeri çocuklara bekleyen olarak yaz, kendi değerini sıfırla"
+      ],
+      "complexity": "O(log n) her işlem",
+      "hint": "Hem güncellemede hem sorguda aynı noktada aktarma yapılmalı.",
+      "code": [
+        {
+          "kod": "class Tembel:\n    def __init__(self, a):\n        self.n = len(a)\n        self.s = [0] * (4 * self.n)\n        self.z = [0] * (4 * self.n)\n        self.kur(1, 0, self.n - 1, a)\n    def kur(self, d, l, r, a):\n        if l == r:\n            self.s[d] = a[l]\n            return\n        m = (l + r) // 2\n        self.kur(2 * d, l, m, a)\n        self.kur(2 * d + 1, m + 1, r, a)\n        self.s[d] = self.s[2 * d] + self.s[2 * d + 1]",
+          "md": "**Yapı:** düğüm toplamı ve bekleyen ekleme birlikte tutulur; sorun, bu ikisinin çocuklarla tutarlı kalmasıdır."
+        },
+        {
+          "kod": "    def it(self, d, l, r):\n        if self.z[d]:\n            m = (l + r) // 2\n            for c, cl, cr in ((2 * d, l, m), (2 * d + 1, m + 1, r)):\n                self.s[c] += self.z[d] * (cr - cl + 1)\n                self.z[c] += self.z[d]\n            self.z[d] = 0",
+          "md": "**Düzeltme noktası:** çocuklara inmeden önce çağrılan bu fonksiyon, bekleyeni iki çocuğa verip sıfırlar; eksikse alt düğümler eskimiş kalır."
+        },
+        {
+          "kod": "    def ekle(self, d, l, r, x, y, v):\n        if y < l or r < x:\n            return\n        if x <= l and r <= y:\n            self.s[d] += v * (r - l + 1)\n            self.z[d] += v\n            return\n        self.it(d, l, r)\n        m = (l + r) // 2\n        self.ekle(2 * d, l, m, x, y, v)\n        self.ekle(2 * d + 1, m + 1, r, x, y, v)\n        self.s[d] = self.s[2 * d] + self.s[2 * d + 1]",
+          "md": "**Güncelleme:** aktarma, çocuklara inmeden hemen önce çağrılır; ardından geri dönüşte toplam çocuklardan yeniden kurulur."
+        },
+        {
+          "kod": "    def topla(self, d, l, r, x, y):\n        if y < l or r < x:\n            return 0\n        if x <= l and r <= y:\n            return self.s[d]\n        self.it(d, l, r)\n        m = (l + r) // 2\n        return self.topla(2 * d, l, m, x, y) + self.topla(2 * d + 1, m + 1, r, x, y)",
+          "md": "**Sorgu:** aynı aktarma burada da şarttır; yoksa çocuktan okunan toplam bekleyen eklemeyi içermez."
+        }
+      ]
+    },
+    {
+      "key": "agac-boyutu",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Furkan özyinelemeli bir segment ağacını bir dizide tutuyor; kökü 1. hücreye, i. düğümün çocuklarını 2i ve 2i+1 hücrelerine koyuyor. n elemanlı bir dizi için bu dizinin kaç hücre olması güvenlidir ve n sayısı iki kuvveti olmadığında neden n'nin iki katı yetmez?",
+      "beklenen": "Beklenen cevap: Güvenli boyut 4n hücredir. Ağacın yüksekliği log2(n) yukarı yuvarlanır; son seviyede 2 kuvveti kadar düğüm olabilir, n iki kuvveti değilse son seviye yarım dolu olsa bile üst seviyelerin indeksleri tam ağaç gibi ilerlediği için en büyük indeks 2n'yi aşabilir ve 4n'den küçük kalır.",
+      "steps": [
+        "Yüksekliği hesapla: yukarı yuvarlanmış log2(n)",
+        "Son seviyedeki en büyük olası indeks, tam ikili ağaç sayısına yaklaşır",
+        "Bu sayı 4n'den küçük kalır; 2n bazı n değerlerinde yetmez"
+      ],
+      "complexity": "O(n) alan",
+      "code": [
+        {
+          "kod": "def en_buyuk_indeks(n):\n    en = 0",
+          "md": "**Hazırlık:** en büyük kullanılan hücre indeksi izlenir; kullanılan boyut buradan okunur."
+        },
+        {
+          "kod": "    def gez(d, l, r):\n        nonlocal en\n        en = max(en, d)",
+          "md": "**Gezinti:** özyinelemeli kurulumun aynı yolunu izler; her düğümün indeksi kaydedilir."
+        },
+        {
+          "kod": "        if l == r:\n            return\n        m = (l + r) // 2\n        gez(2 * d, l, m)\n        gez(2 * d + 1, m + 1, r)",
+          "md": "**İniş:** aralık ikiye bölünür; yaprakta durulur. Bölme yarı yarıya değilse bir taraf daha derin olur, indeksler ağaç tam olmasa da hızla büyür."
+        },
+        {
+          "kod": "    gez(1, 0, n - 1)\n    return en",
+          "md": "**Sonuç:** gerçek en büyük indeks; her n için 4n'den küçük çıkar."
+        }
+      ]
+    },
+    {
+      "key": "fenwick-sifir",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit'in Fenwick ağacı 0 tabanlı dizi indeksleriyle çalışıyor: ilk elemanı güncellemek için ekle(0, değer) çağırıyor ve program sonsuz döngüye giriyor. Sorun nedir ve çözüm nedir?",
+      "vurgu": [
+        "ekle(0, değer)"
+      ],
+      "choices": [
+        "i & -i sıfırda sıfır verir; ağaç 1 tabanlı olmalı, dış indeksler bir artırılmalı",
+        "Döngünün koşulunu i < n yerine i <= n yapıp aynı 0 tabanlı indeksle devam etmek yeterlidir",
+        "Sıçramayı i & -i yerine i & i ile hesaplayıp indeksleri 0 tabanlı bırakmak gerekir",
+        "Ağaç dizisini 2n boyutunda açıp sıçramaları yine 0 tabanlı indekslerle yapmak gerekir"
+      ],
+      "why": [
+        "Koşul değişse de i hiç değişmeyeceği için döngü yine sonsuza gider.",
+        "i & i değeri i'nin kendisidir; indeks ikiye katlanır ve sıçrama mantığı bozulur.",
+        "Boyut sıfır indeksinin ilerlememesini düzeltmez."
+      ],
+      "steps": [
+        "Sorun: sıfırın en düşük açık biti yoktur",
+        "Dış indeksi bir artırarak ağacı 1 tabanlı kullan",
+        "Sorguda da aynı kaydırmayı uygula"
+      ],
+      "complexity": "O(log n) her işlem",
+      "hint": "Fenwick'i hep 1 tabanlı düşün; dış arayüzü 0 tabanlı yapabilirsin.",
+      "code": [
+        {
+          "kod": "class SifirTabanli:\n    def __init__(self, n):\n        self.n = n\n        self.t = [0] * (n + 1)",
+          "md": "**Yapı:** iç dizi 1'den n'ye kullanılır; dış arayüz 0 tabanlı kalır."
+        },
+        {
+          "kod": "    def ekle(self, i, d):\n        i += 1\n        while i <= self.n:\n            self.t[i] += d\n            i += i & -i",
+          "md": "**Kaydırma:** dış indeks bir artırılır; böylece en düşük açık bit her zaman vardır ve döngü ilerler."
+        },
+        {
+          "kod": "    def onek(self, i):\n        i += 1\n        s = 0\n        while i > 0:\n            s += self.t[i]\n            i -= i & -i\n        return s",
+          "md": "**Sorgu:** aynı kaydırma sorguda da uygulanır; dış 0 tabanlı i, içte i+1 olur ve a[0..i] toplamı döner."
+        }
+      ]
+    },
+    {
+      "key": "ters-sayisi",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes iki yüz bin sayılık bir dizide, soldaki bir elemanın sağdaki bir elemandan büyük olduğu kaç çift (ters) olduğunu bilmek istiyor. Doğrudan her çifti denemek yetmez. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "kaç çift"
+      ],
+      "choices": [
+        "Değerleri sıkıştırıp soldan sağa gitmek; Fenwick ile kendinden büyük önceki sayısını sorup elemanı eklemek",
+        "Her elemanı kendinden sağdaki bütün elemanlarla tek tek karşılaştırıp kendinden küçük çıkanları saymak",
+        "Diziyi sıralayıp özgün ve sıralı dizi arasında yeri değişen elemanların sayısını ters sayısı saymak",
+        "Soldan sağa ilerleyip Fenwick'te her eleman için daha önce eklenenlerden kendinden küçük olanların sayısını toplamak"
+      ],
+      "why": [
+        "Çift sayısı n²/2 olduğundan iki yüz bin eleman için işlem sayısı çok büyük kalır.",
+        "Yeri değişen eleman sayısı ters sayısıyla eşit değildir.",
+        "Bu sayı ters olmayan çiftleri verir, ters çiftleri değil."
+      ],
+      "steps": [
+        "Değerleri 1..k aralığına sıkıştır",
+        "Soldan sağa ilerle, görülen sayıdan kendinden küçük veya eşit sayıyı çıkar",
+        "Elemanı Fenwick'e ekle"
+      ],
+      "complexity": "O(n log n) zaman, O(n) alan",
+      "hint": "Eşit değerler ters oluşturmaz; sorguyu \"küçük veya eşit\" say.",
+      "code": [
+        {
+          "kod": "def ters_sayisi(a):\n    sira = {v: i + 1 for i, v in enumerate(sorted(set(a)))}\n    k = len(sira)\n    t = [0] * (k + 1)",
+          "md": "**Sıkıştırma:** değerler 1..k sıralarına çevrilir; böylece Fenwick büyüklüğü değer aralığına değil farklı değer sayısına bağlı kalır."
+        },
+        {
+          "kod": "    def ekle(i):\n        while i <= k:\n            t[i] += 1\n            i += i & -i",
+          "md": "**Ekleme:** görülen değerin sırasına bir sayar; Fenwick burada bir \"kaç tane\" sayacıdır."
+        },
+        {
+          "kod": "    def say(i):\n        s = 0\n        while i > 0:\n            s += t[i]\n            i -= i & -i\n        return s",
+          "md": "**Sayma:** sırası i veya daha küçük kaç değer eklendi sorusuna cevap verir."
+        },
+        {
+          "kod": "    toplam = 0\n    for gorulen, v in enumerate(a):\n        toplam += gorulen - say(sira[v])\n        ekle(sira[v])\n    return toplam",
+          "md": "**Ana döngü:** o ana kadar görülenlerden kendinden küçük veya eşit olanlar çıkarılınca büyük olanlar, yani bu elemanla oluşan ters sayısı kalır."
+        }
+      ]
+    },
+    {
+      "key": "maks-alt-dizi",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Ali Kemal'in dizisinde iki işlem var: bir elemanı yeni bir değerle değiştirmek ve \"l ile r arasındaki en büyük toplamlı bitişik alt dizinin toplamı kaç?\" sorusu. İkisi de yüz binlerce kez gelecek. Segment ağacının her düğümünde ne tutarsın ve iki çocuğu nasıl birleştirirsin?",
+      "beklenen": "Beklenen cevap: Her düğümde dört değer tutulur: aralığın toplamı, en iyi önek toplamı, en iyi sonek toplamı ve en iyi alt dizi toplamı. Birleştirmede toplam toplanır, önek solun önekiyle sol toplam artı sağ önekin büyüğü olur, sonek benzer biçimde; en iyi, solun en iyisi, sağın en iyisi ve soldaki sonek ile sağdaki önek toplamından büyük olandır.",
+      "steps": [
+        "Düğümde toplam, önek, sonek ve en iyi alt dizi toplamını tut",
+        "Birleştirmede orta noktadan geçen alt diziyi sol sonek ve sağ önek ile hesapla",
+        "Güncellemede yaprak değiştir, yoldaki düğümleri yeniden birleştir",
+        "Sorguda kapsanan düğümleri soldan sağa birleştir"
+      ],
+      "complexity": "O(log n) her işlem, O(n) alan",
+      "code": [
+        {
+          "kod": "def birlestir(a, b):\n    top = a[0] + b[0]\n    onek = max(a[1], a[0] + b[1])\n    sonek = max(b[2], b[0] + a[2])\n    en = max(a[3], b[3], a[2] + b[1])\n    return (top, onek, sonek, en)",
+          "md": "**Birleştirme:** dört değerden her biri, ya tek bir çocuktan ya da iki çocuğun orta noktada birleşmesinden gelir; en iyi alt dizi üç olasılığın büyüğüdür."
+        },
+        {
+          "kod": "def yaprak(v):\n    return (v, v, v, v)",
+          "md": "**Yaprak:** tek elemanlı aralıkta dört değer de elemanın kendisidir; alt dizi boş olamaz."
+        },
+        {
+          "kod": "class MaksAgac:\n    def __init__(self, a):\n        self.n = len(a)\n        self.t = [None] * (4 * self.n)\n        self.kur(1, 0, self.n - 1, a)\n    def kur(self, d, l, r, a):\n        if l == r:\n            self.t[d] = yaprak(a[l])\n            return\n        m = (l + r) // 2\n        self.kur(2 * d, l, m, a)\n        self.kur(2 * d + 1, m + 1, r, a)\n        self.t[d] = birlestir(self.t[2 * d], self.t[2 * d + 1])",
+          "md": "**Kurulum:** düğümler çocuklardan birleştirilir; sıra önemlidir çünkü sol ve sağ aynı değildir."
+        },
+        {
+          "kod": "    def guncelle(self, d, l, r, i, v):\n        if l == r:\n            self.t[d] = yaprak(v)\n            return\n        m = (l + r) // 2\n        if i <= m:\n            self.guncelle(2 * d, l, m, i, v)\n        else:\n            self.guncelle(2 * d + 1, m + 1, r, i, v)\n        self.t[d] = birlestir(self.t[2 * d], self.t[2 * d + 1])",
+          "md": "**Güncelleme:** yalnızca ilgili yol yeniden birleştirilir."
+        },
+        {
+          "kod": "    def sorgu(self, d, l, r, x, y):\n        if x <= l and r <= y:\n            return self.t[d]\n        m = (l + r) // 2\n        if y <= m:\n            return self.sorgu(2 * d, l, m, x, y)\n        if x > m:\n            return self.sorgu(2 * d + 1, m + 1, r, x, y)\n        return birlestir(self.sorgu(2 * d, l, m, x, y), self.sorgu(2 * d + 1, m + 1, r, x, y))",
+          "md": "**Sorgu:** iki yöne de uzanan aralıkta sol ve sağ sonuç, sırayla birleştirilir."
+        }
+      ]
+    },
+    {
+      "key": "aralik-atama",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan'ın dizisinde iki işlem var: \"l ile r arasındaki bütün elemanları x yap\" ve \"l ile r arasındaki toplam kaç?\". Her ikisi de yüz binlerce kez gelecek. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "bütün elemanları x yap"
+      ],
+      "choices": [
+        "Atama işaretli tembel segment ağacı: toplam x çarpı uzunluk olur, işaret çocuklardaki eskinin üstüne yazılır",
+        "Atamayı ekleme gibi ele alıp aralığa x ile ilk elemanın mevcut değeri arasındaki tek bir farkı eklemek",
+        "Atamayı tembel yapmayıp aralıktaki her yaprağa tek tek x yazıp etkilenen bütün üst düğümleri yeniden toplamak",
+        "Atama işaretini yalnızca kökteki düğümde tutup sorguda hiçbir çocuğa aşağı aktarma yapmadan toplamı okumak"
+      ],
+      "why": [
+        "Elemanların mevcut değerleri farklı olduğundan tek bir fark bütün aralığa uygulanamaz.",
+        "Aralık uzunluğu kadar işlem gerekir, işlem sayısı büyüyünce yavaşlar.",
+        "Alt düğümlerin güncel olmaması sorgularda hataya yol açar."
+      ],
+      "steps": [
+        "Bekleyen atamayı \"yok\" değerinden ayırt etmek için boş bir işaret kullan",
+        "Tam kapsanan düğümde toplamı x çarpı uzunluk yap",
+        "Çocuklara inerken bekleyen atamayı çocukların toplamına ve işaretine yaz"
+      ],
+      "complexity": "O(log n) her işlem, O(n) alan",
+      "hint": "Atama işareti 0 olabilir; \"yok\" ile 0'ı karıştırma.",
+      "code": [
+        {
+          "kod": "class Atama:\n    def __init__(self, a):\n        self.n = len(a)\n        self.s = [0] * (4 * self.n)\n        self.z = [None] * (4 * self.n)\n        self.kur(1, 0, self.n - 1, a)\n    def kur(self, d, l, r, a):\n        if l == r:\n            self.s[d] = a[l]\n            return\n        m = (l + r) // 2\n        self.kur(2 * d, l, m, a)\n        self.kur(2 * d + 1, m + 1, r, a)\n        self.s[d] = self.s[2 * d] + self.s[2 * d + 1]",
+          "md": "**Yapı:** z boş (None) ise bekleyen atama yok demektir; 0 da geçerli bir atamadır, bu yüzden None kullanılır."
+        },
+        {
+          "kod": "    def it(self, d, l, r):\n        if self.z[d] is not None:\n            m = (l + r) // 2\n            for c, cl, cr in ((2 * d, l, m), (2 * d + 1, m + 1, r)):\n                self.s[c] = self.z[d] * (cr - cl + 1)\n                self.z[c] = self.z[d]\n            self.z[d] = None",
+          "md": "**Aktarma:** çocuğun toplamı üzerine yazılır, ekleme gibi artırılmaz; eski işaret de silinir çünkü atama öncekini geçersiz kılar."
+        },
+        {
+          "kod": "    def ata(self, d, l, r, x, y, v):\n        if y < l or r < x:\n            return\n        if x <= l and r <= y:\n            self.s[d] = v * (r - l + 1)\n            self.z[d] = v\n            return\n        self.it(d, l, r)\n        m = (l + r) // 2\n        self.ata(2 * d, l, m, x, y, v)\n        self.ata(2 * d + 1, m + 1, r, x, y, v)\n        self.s[d] = self.s[2 * d] + self.s[2 * d + 1]",
+          "md": "**Atama:** tam kapsanan düğümde durulur; kısmi kapsamada önce aktarma yapılır ki eski atama yeni yazılanı ezmesin."
+        },
+        {
+          "kod": "    def topla(self, d, l, r, x, y):\n        if y < l or r < x:\n            return 0\n        if x <= l and r <= y:\n            return self.s[d]\n        self.it(d, l, r)\n        m = (l + r) // 2\n        return self.topla(2 * d, l, m, x, y) + self.topla(2 * d + 1, m + 1, r, x, y)",
+          "md": "**Toplam sorgusu:** aktarma sayesinde çocukların toplamları güncel okunur."
+        }
+      ]
+    }
+  ]
+}

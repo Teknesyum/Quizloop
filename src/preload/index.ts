@@ -103,6 +103,7 @@ const api: QuizloopApi = {
       ipcRenderer.invoke(CH.sessionStart, moduleId, chapter ?? null, partial ?? false),
     known: (id: string) => ipcRenderer.invoke(CH.sessionKnown, id),
     reveal: (id: string) => ipcRenderer.invoke(CH.sessionReveal, id),
+    solve: (id: string) => ipcRenderer.invoke(CH.sessionSolve, id),
     answer: (id: string, key: ChoiceKey) => ipcRenderer.invoke(CH.sessionAnswer, id, key),
     grade: (id: string, self, ms: number) => ipcRenderer.invoke(CH.sessionGrade, id, self, ms),
     flag: (id: string, note?: string) => ipcRenderer.invoke(CH.sessionFlag, id, note),

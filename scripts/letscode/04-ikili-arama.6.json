@@ -1,0 +1,1023 @@
+{
+  "questions": [
+    {
+      "key": "e6-fark-mesafe",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa'nın A listesindeki bir sayı, B listesindeki hiçbir sayıyla farkı d'yi aşmıyorsa 'yakın', aksi halde 'uzak' sayılıyor. Serkan A'daki uzak sayıların adedini istiyor; B yüz binlerce elemanlı. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "hiçbir sayıyla"
+      ],
+      "choices": [
+        "B'yi sıralarım; A'daki her sayının en yakın iki B komşusunu ikili bulur, ikisi de d'den uzaksa sayarım",
+        "A'yı sıralayıp B'deki her sayıyı A'da ikili aramayla ararım; tam eşleşmesi bulunmayan sayıları uzak kabul ederim",
+        "Her sayı için B'nin yalnızca en küçük ve en büyük elemanına bakarım; ikisine de d'den uzaksa sayıyı uzak kabul ederim",
+        "Her sayı için B'yi baştan sona gezer ve farkı d'yi aşmayan eleman var mı diye iç içe iki döngüyle bakarım"
+      ],
+      "why": [
+        "Yakınlık tam eşitlik değil fark sınırıdır; tam eşleşme aramak yakın komşuları kaçırır.",
+        "B'nin ortasındaki bir eleman da sayıya yakın olabilir; uç elemanlar yeterli değildir.",
+        "Sonuç doğru olur ama yüz binlerce elemanda iç içe iki döngü çok yavaştır."
+      ],
+      "steps": [
+        "B'yi sırala",
+        "Her x için bisect_left ile yerleşme konumunu bul",
+        "Konumdaki ve bir öncesindeki B değerinin uzaklığına bak",
+        "En yakın fark d'den büyükse x uzak"
+      ],
+      "complexity": "O((n + m) log m) zaman, O(m) alan",
+      "hint": "En yakın değer her zaman yerleşme konumunun iki yanındaki komşulardan biridir.",
+      "code": [
+        {
+          "kod": "from bisect import bisect_left\n\ndef uzak(a, b, d):\n    b = sorted(b)\n    say = 0",
+          "md": "**Hazırlık:** B sıralanır ki her sayının yakınındaki değerler ikili aramayla bulunabilsin."
+        },
+        {
+          "kod": "    for x in a:\n        j = bisect_left(b, x)",
+          "md": "**Yerleşme konumu:** x'in B içinde ekleneceği yer bulunur; en yakın değerler bu yerin iki yanındadır."
+        },
+        {
+          "kod": "        yakin = min(abs(b[k] - x) for k in (j - 1, j) if 0 <= k < len(b))\n        if yakin > d:\n            say += 1\n    return say",
+          "md": "**Komşu sınaması:** sınır dışı konumlar atlanır; en yakın mesafe d'yi aşıyorsa x uzaktır."
+        }
+      ]
+    },
+    {
+      "key": "e6-pozitif-negatif",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal'in sıcaklık kayıtları küçükten büyüğe sıralı ve içinde sıfır değerler de var (hiçbiri eksik değil). Furkan negatif kayıtların sayısıyla pozitif kayıtların sayısından hangisinin büyük olduğunu bilmek istiyor. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "sıfır değerler"
+      ],
+      "choices": [
+        "Sıfır için sol ve sağ sınırı ikili aramayla bulurum; negatif sayısı sol sınır, pozitif sayısı n eksi sağ sınırdır",
+        "Yalnızca ilk sıfırın konumunu bulurum; negatif sayısı o konumdur, pozitif sayısı n eksi o konum eksi birdir",
+        "Dizinin ortasına bakıp işaretini görürüm; ortaya göre yalnızca işaretin geldiği yarıyı sayar, diğer yarıyı atlarım",
+        "Dizinin ilk ve son elemanının işaretine bakarım; ikisi de pozitifse hepsini pozitif, negatifse hepsini negatif sayarım"
+      ],
+      "why": [
+        "Sıfırlar birden çok olabilir, tek konum sağdaki sıfırları pozitif sayar.",
+        "Yarısını saymak sıfırların ve diğer yarıdaki işaretlerin kaymasını hesaba katmaz.",
+        "Uçların işareti aradaki sıfırları ve işaret değişimini söylemez."
+      ],
+      "steps": [
+        "Negatif sayısı = ilk sıfır ya da pozitifin konumu",
+        "Pozitif sayısı = n - sıfırdan büyük ilk konum",
+        "İkisini karşılaştır"
+      ],
+      "complexity": "O(log n) zaman, O(1) alan",
+      "hint": "Sıfırlar iki sınırın arasında kalır; bisect_left ve bisect_right bu iki sınırı verir.",
+      "code": [
+        {
+          "kod": "from bisect import bisect_left, bisect_right\n\ndef say(a):\n    n = len(a)",
+          "md": "**Hazırlık:** iki sınır için kitaplıktaki ikili aramalar kullanılacak."
+        },
+        {
+          "kod": "    neg = bisect_left(a, 0)\n    poz = n - bisect_right(a, 0)",
+          "md": "**İki sınır:** sıfırdan küçüklerin sayısı soldaki, sıfırdan büyüklerin sayısı sağdaki sınırdan çıkar; sıfırlar iki sınırın arasında kalır."
+        },
+        {
+          "kod": "    return max(neg, poz)",
+          "md": "**Karşılaştırma:** negatif ve pozitif sayılarından büyüğü sonuçtur."
+        }
+      ]
+    },
+    {
+      "key": "e6-azalan-dizi-arama",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan'ın puan tablosu büyükten küçüğe (azalan) sıralı. Furkan bir puanın tabloda olup olmadığını ikili aramayla bulmak istiyor. Normal artan sıralı dizi için yazdığı koda göre hangi değişiklik gerekir?",
+      "vurgu": [
+        "büyükten küçüğe"
+      ],
+      "choices": [
+        "Karşılaştırmayı ters çeviririm: orta eleman hedeften büyükse aranan sağdadır, küçükse soldadır",
+        "Orta eleman hedeften küçükse lo'yu ilerletmeye devam ederim; azalan dizide de artan dizideki kuralın aynısı işler",
+        "Diziyi her sorguda ters çevirip normal ikili aramayı çağırırım; ters çevirme maliyeti arama süresini değiştirmez",
+        "Azalan dizide ikili arama uygulanamaz, bu yüzden tüm diziyi baştan sona gezerek hedefi doğrusal ararım"
+      ],
+      "why": [
+        "Artan dizinin kuralı burada yön hatasına yol açar, aranan eleman yanlış yarıda aranır.",
+        "Her sorguda diziyi çevirmek aramanın kendisinden daha pahalıdır.",
+        "Sıralılık yönü ne olursa olsun ikili arama uygulanabilir; doğrusal arama gereksiz yavaştır."
+      ],
+      "steps": [
+        "Sınırlar yine 0 ve n-1",
+        "Orta eleman hedefse bitti",
+        "Orta > hedef ise aranan sağda: lo=o+1",
+        "Orta < hedef ise sol: hi=o-1"
+      ],
+      "complexity": "O(log n) zaman, O(1) alan",
+      "hint": "Yalnızca 'büyükse hangi yana gideceğim' kuralı tersine döner; sınırlar ve döngü aynıdır.",
+      "code": [
+        {
+          "kod": "def ara(a, t):\n    lo, hi = 0, len(a) - 1",
+          "md": "**Sınırlar:** artan dizideki ile aynıdır; yön ters olsa da aralık kapalı iki uçla tutulur."
+        },
+        {
+          "kod": "    while lo <= hi:\n        o = (lo + hi) // 2\n        if a[o] == t:\n            return o",
+          "md": "**Eşleşme:** orta eleman hedefse konum döner."
+        },
+        {
+          "kod": "        if a[o] > t:\n            lo = o + 1\n        else:\n            hi = o - 1\n    return -1",
+          "md": "**Ters kural:** azalan dizide hedeften büyük bir eleman görmek, hedefin sağda olduğu anlamına gelir."
+        }
+      ]
+    },
+    {
+      "key": "e6-ip-araligi",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan'ın ağ yönetiminde birbiriyle çakışmayan IP aralıkları (başlangıç, bitiş dahil) başlangıca göre sıralı tutuluyor. Mustafa bir adresin hangi aralığa ait olduğunu (hiçbirine ait olmayabilir) çok sayıda sorgu için hızlı bilmek istiyor. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "çakışmayan"
+      ],
+      "choices": [
+        "Başlangıçlarda adresten büyük ilk konumu ikili bulup bir geri giderim; bitişi adresi kapsıyorsa aralık odur",
+        "Başlangıçlarda adrese eşit ya da büyük ilk konumu bulur ve o aralığa aitmiş gibi doğrudan cevap olarak veririm",
+        "Yalnızca bitişler üzerinde arama yapar, adresten büyük ilk bitişin aralığını bulur ve başlangıcını hiç kontrol etmem",
+        "Başlangıçlarda adresin tam eşini ararım; bulunamazsa adres hiçbir aralığa ait değildir sonucunu veririm"
+      ],
+      "why": [
+        "Adresten sonra başlayan bir aralık adresi içermez; kapsama kontrolü şarttır.",
+        "Aralıklar arasında boşluk olabilir; başlangıç kontrolü olmadan boşluktaki adres yanlış eşleşir.",
+        "Adres aralığın içinde, başlangıçla eşit olmadan da bulunabilir."
+      ],
+      "steps": [
+        "Başlangıçları ve bitişleri paralel listelerde tut",
+        "bisect_right ile adresten büyük ilk başlangıcı bul",
+        "Bir geri git: i-1",
+        "bit[i-1] >= adres ise aralık budur"
+      ],
+      "complexity": "O(log n) sorgu, O(1) alan",
+      "hint": "Adresten küçük ya da eşit son başlangıç tek adaydır; aralıklar çakışmadığı için başka aday olamaz.",
+      "code": [
+        {
+          "kod": "from bisect import bisect_right\n\ndef hangi(bas, bit, ip):",
+          "md": "**Kitaplık:** bisect_right, adresten büyük ilk başlangıcın konumunu ikili aramayla verir."
+        },
+        {
+          "kod": "    i = bisect_right(bas, ip) - 1",
+          "md": "**Tek aday:** adrese eşit ya da ondan küçük son başlangıç, adresi içerebilecek tek aralığın başlangıcıdır."
+        },
+        {
+          "kod": "    if i >= 0 and ip <= bit[i]:\n        return i\n    return -1",
+          "md": "**Kapsama:** bitiş adresi kapsıyorsa aralık budur; kapsamıyorsa adres iki aralığın arasındaki bir boşluktadır."
+        }
+      ]
+    },
+    {
+      "key": "e6-yari-cogunluk",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal'in oy kağıtlarında numaralar artan sırada dizili. Mustafa, belirli bir t numarasının kağıtların yarısından fazlasında geçip geçmediğini sormak istiyor. Dizi çok büyük ve sorular çok. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "yarısından fazlasında"
+      ],
+      "choices": [
+        "t'nin ilk konumunu i ikili aramayla bulurum; i + n//2 konumu dizi içindeyse ve orada da t varsa t çoğunluktur",
+        "Tam ortadaki elemanın t olup olmadığına bakarım; ortadaki t ise t çoğunluktur, değilse çoğunluk değildir",
+        "t'nin son konumunu ikili aramayla bulup n//2 ile karşılaştırırım; son konum yarıdan büyükse t çoğunluktur",
+        "Diziyi baştan sona gezip t'yi sayarım; sayı n/2'den büyükse çoğunluktur, bu işte sıralılığın bir katkısı yoktur"
+      ],
+      "why": [
+        "Ortadaki eleman t olsa bile t'nin sayısı yarıyı aşmayabilir.",
+        "Son konum, t'nin kaç kez geçtiğini söylemez; başlangıç bilinmeden sayı çıkarılamaz.",
+        "Sonuç doğru olur ama sıralılığı hiç kullanmadığı için her soruda doğrusal zaman harcar."
+      ],
+      "steps": [
+        "i = t'nin ilk konumu (bisect_left)",
+        "i + n//2 dizi sınırı içinde mi",
+        "a[i + n//2] == t mi",
+        "İkisi de doğruysa çoğunluk"
+      ],
+      "complexity": "O(log n) zaman, O(1) alan",
+      "hint": "t en az n//2 + 1 kez geçiyorsa ilk konumdan n//2 kadar sonra hâlâ t vardır.",
+      "code": [
+        {
+          "kod": "from bisect import bisect_left\n\ndef cogunluk(a, t):\n    n = len(a)",
+          "md": "**Hazırlık:** yalnızca uzunluk ve ilk konum gerekir."
+        },
+        {
+          "kod": "    i = bisect_left(a, t)",
+          "md": "**İlk konum:** t'nin bulunduğu bloğun başlangıcı ikili aramayla bulunur."
+        },
+        {
+          "kod": "    return i + n // 2 < n and a[i + n // 2] == t",
+          "md": "**Yarıdan fazla:** blok n//2 + 1 uzunluğa ulaşıyorsa ilk konumdan n//2 sonrası hâlâ t'dir; bu, saymaya gerek bırakmaz."
+        }
+      ]
+    },
+    {
+      "key": "e6-ortak-eleman",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan'ın tablosunda her satır kendi içinde kesin artan sırada ve satırlar farklı sayıda sayı içerebiliyor. Sabit, tüm satırlarda bulunan en küçük sayıyı arıyor (yoksa -1). Satırlar arası sıralama yok. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "tüm satırlarda"
+      ],
+      "choices": [
+        "İlk satırın sayılarını küçükten adaylar alırım; her aday için diğer satırlarda ikili arama yapar, ilk ortak olanı veririm",
+        "Her satırın ilk sayısını alır, bunların en büyüğünü cevap kabul ederim; çünkü ortak sayı hiçbir satır başından küçük olamaz",
+        "Her satırın ortanca elemanını alır, bunların en küçüğünü cevap kabul ederim ve başka bir sınama yapmadan sonucu veririm",
+        "İlk satırın adaylarını yalnızca ikinci satırda ararım; satırlar aynı ortak sayıları içerdiğinden diğer satırlara bakmam"
+      ],
+      "why": [
+        "Satırların ilk sayıları ortak sayıyı garanti etmez; o sayı bazı satırlarda bulunmayabilir.",
+        "Ortanca ortak bir sayı olmak zorunda değildir; yalnızca bir satırın elemanıdır.",
+        "Üçüncü ve sonraki satırlarda bulunmayan bir sayı yanlışlıkla cevap sayılabilir."
+      ],
+      "steps": [
+        "İlk satırın elemanlarını sırayla al",
+        "Her diğer satırda bisect_left ile ara",
+        "Hepsinde varsa bu aday cevap",
+        "Hiçbiri olmazsa -1"
+      ],
+      "complexity": "O(m · n log k) zaman (m: ilk satır boyu, n: satır, k: satır uzunluğu), O(1) alan",
+      "hint": "İlk satır sıralı olduğu için bulunan ilk ortak aday en küçüktür.",
+      "code": [
+        {
+          "kod": "from bisect import bisect_left\n\ndef ortak(t):",
+          "md": "**Hazırlık:** her satır sıralı olduğundan satırlarda ikili arama yapılabilir."
+        },
+        {
+          "kod": "    for x in t[0]:",
+          "md": "**Aday:** ilk satırın elemanları küçükten büyüğe denenir, böylece ilk ortak olan en küçüktür."
+        },
+        {
+          "kod": "        if all(bisect_left(s, x) < len(s) and s[bisect_left(s, x)] == x for s in t[1:]):\n            return x\n    return -1",
+          "md": "**Sınama:** diğer her satırda adayın bulunması gerekir; biri eksikse aday elenir."
+        }
+      ]
+    },
+    {
+      "key": "e6-butce-esya",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes'in marketinde ürün fiyatları sırasız bir listede. Sabit çeşitli bütçeler için, her ürünü en çok bir kez alarak en fazla kaç ürün alabileceğini soruyor; bütçe sorgusu çok. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "en fazla kaç ürün"
+      ],
+      "choices": [
+        "Fiyatları sıralayıp önek toplamlarını çıkarırım; her bütçe için toplamı bütçeyi aşmayan en uzun öneği bisect_right bulur",
+        "Fiyatları listedeki sırayla gezer, bütçe bitene kadar alırım; alınan ürün sayısı doğrudan cevap olur diye düşünürüm",
+        "En pahalı üründen başlayıp bütçeye sığdığı sürece alırım; böylece bütçeyi en iyi biçimde kullanmış olurum diye varsayarım",
+        "Bütçeyi ortalama fiyata bölüp aşağı yuvarlarım ve bu sayıyı cevap kabul ederim, bütçenin kalanına bakmam"
+      ],
+      "why": [
+        "Sırasız gezmek ucuz ürünleri atlayıp daha az ürün almaya yol açabilir.",
+        "Pahalı ürünlerle başlamak aynı bütçeye daha az ürün sığdırır.",
+        "Ortalama fiyat, en ucuz ürünlerin toplamını yansıtmaz; sonuç eksik ya da fazla çıkar."
+      ],
+      "steps": [
+        "Fiyatları sırala",
+        "Önek toplamlarını çıkar",
+        "Bütçe için bisect_right(pre, bütçe) sayıyı verir"
+      ],
+      "complexity": "O(n log n) hazırlık, sorgu başına O(log n)",
+      "hint": "Ucuz ürünler önce alınır; önek toplamları artan olduğu için ikili arama mümkündür.",
+      "code": [
+        {
+          "kod": "from bisect import bisect_right\nfrom itertools import accumulate",
+          "md": "**Kitaplıklar:** accumulate birikimli toplamı, bisect_right ikili aramayı sağlar."
+        },
+        {
+          "kod": "def hazirla(fiyat):\n    return list(accumulate(sorted(fiyat)))",
+          "md": "**Önek toplamları:** sıralı fiyatların birikimli toplamı, ilk j ürünün bedelini verir ve artandır."
+        },
+        {
+          "kod": "def kac(pre, butce):\n    return bisect_right(pre, butce)",
+          "md": "**Sorgu:** toplamı bütçeye sığan önek sayısı, alınabilecek ürün sayısıdır; eşitlik sığdığı için bisect_right kullanılır."
+        }
+      ],
+      "devam": "e6-en-guzel-esya"
+    },
+    {
+      "key": "e6-en-guzel-esya",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Önceki sorudaki hazırlık fikrini düşün. Furkan'ın vitrininde her eşyanın bir fiyatı ve bir güzellik puanı var (fiyatlar aynı olabilir). Ali Kemal çeşitli bütçeler soruyor: bütçesine sığan eşyalar arasında en yüksek güzellik puanı kaç? Eşya sayısı ve bütçe sayısı çok. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "en yüksek güzellik puanı"
+      ],
+      "choices": [
+        "Fiyata göre sıralar, puanların önek maksimumunu tutarım; bisect_right ile bulunan konumdaki maksimumu veririm",
+        "Eşyaları güzellik puanına göre sıralar ve her bütçe için en güzelden başlayıp fiyatı sığan ilk eşyayı arayarak ilerlerim",
+        "Eşyaları fiyata göre sıralayıp bütçeye en yakın fiyatlı eşyanın güzelliğini cevap veririm; önekleri hiç taramam",
+        "Her bütçe için tüm eşyaları gezer ve fiyatı bütçeyi aşmayanlar arasında en büyük puanı tek geçişte bulurum"
+      ],
+      "why": [
+        "Doğru sonuca varır ama her sorguda doğrusal ya da daha çok iş yapar.",
+        "Bütçeye en yakın fiyatlı eşya, daha ucuz bir eşyadan daha az güzel olabilir.",
+        "Her sorguda tüm eşyalara bakmak sorgu sayısı büyüdükçe çok pahalıdır."
+      ],
+      "steps": [
+        "Fiyata göre sırala",
+        "Önek maksimumu dizisini kur",
+        "bisect_right ile bütçeye sığan son eşyayı bul",
+        "O konumdaki önek maksimumu cevaptır, hiç yoksa 0"
+      ],
+      "complexity": "O((n + q) log n) zaman, O(n) alan",
+      "hint": "Önek maksimumu, 'bu fiyata kadar en iyi puan' bilgisini hazır tutar.",
+      "code": [
+        {
+          "kod": "from bisect import bisect_right\n\ndef hazirla(esyalar):\n    esyalar = sorted(esyalar)\n    fiyat = [p for p, _ in esyalar]\n    en, m = [], 0",
+          "md": "**Fiyat sırası:** eşyalar fiyata göre sıralanır; fiyat listesi ikili aramada anahtar olur."
+        },
+        {
+          "kod": "    for _, g in esyalar:\n        m = max(m, g)\n        en.append(m)\n    return fiyat, en",
+          "md": "**Önek maksimumu:** her konumda o fiyata kadar görülen en yüksek puan tutulur; böylece sorguda tarama gerekmez."
+        },
+        {
+          "kod": "def sorgu(h, b):\n    fiyat, en = h\n    j = bisect_right(fiyat, b)\n    return en[j - 1] if j else 0",
+          "md": "**Sorgu:** bütçeyi aşmayan eşya sayısı j'dir; j sıfırsa hiçbir eşya sığmaz, değilse j-1 konumundaki önek maksimumu cevaptır."
+        }
+      ]
+    },
+    {
+      "key": "e6-anlik-goruntu",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit'in uzunluğu 100 bin olan bir dizisi var; değerler değişiyor (set) ve ara sıra o anki durumun bir 'anlık görüntüsü' alınıyor (snap, sıra numarası döner). Mustafa Enes sonradan 'i. indeksin s numaralı görüntüdeki değeri neydi' diye sorabilecek. Görüntü sayısı da çok. Hangi tasarım doğrudur?",
+      "vurgu": [
+        "anlık görüntüsü"
+      ],
+      "choices": [
+        "Her indeks için (görüntü no, değer) kayıtlarını artan tutarım; numarası s'yi aşmayan son kaydı ikili ararım",
+        "Her görüntüde dizinin tamamını kopyalayıp saklarım; sorguda doğrudan kopyadan okurum ve hiçbir arama yapmam",
+        "Her indekste yalnızca en son değeri saklarım; geçmiş değerler gerekirse yeniden hesaplanabilir sayılır",
+        "Her indeksin değerlerini değerin büyüklüğüne göre sıralı saklar, görüntü numarasıyla o listede ikili arama yaparım"
+      ],
+      "why": [
+        "Sorgu hızlı olur ama her görüntüde yüz bin değer kopyalandığı için bellek görüntü sayısıyla çarpılır.",
+        "Geçmiş değerler kaybolur, eski görüntüler sorulduğunda doğru yanıt verilemez.",
+        "Liste değere göre sıralıyken görüntü numarası artan değildir; ikili arama anlamsız sonuç verir."
+      ],
+      "steps": [
+        "Her indeks: [(görüntü_no, değer)] listesi",
+        "set: aynı görüntüdeyse son kaydı güncelle, değilse ekle",
+        "snap: sayacı artır",
+        "get: bisect_right ile s'ye eşit ya da küçük son kaydı bul"
+      ],
+      "complexity": "set ve snap O(1), get O(log k); bellek yalnızca değişen kayıtlar kadar",
+      "hint": "Görüntü numaraları ekleme sırasında kendiliğinden artan olduğu için listeler sıralı kalır.",
+      "code": [
+        {
+          "kod": "from bisect import bisect_right\n\nclass Anlik:\n    def __init__(self, n):\n        self.k = [[(0, 0)] for _ in range(n)]\n        self.no = 0",
+          "md": "**Yapı:** her indeksin kendi kayıt listesi vardır; başlangıç değeri 0 ve görüntü numarası 0 ile işaretlenir."
+        },
+        {
+          "kod": "    def set(self, i, v):\n        l = self.k[i]\n        if l[-1][0] == self.no:\n            l[-1] = (self.no, v)\n        else:\n            l.append((self.no, v))",
+          "md": "**Yazma:** aynı görüntü dönemindeki ikinci yazma son kaydı değiştirir, yeni dönemde yeni kayıt eklenir; bu bellek ve sıra düzenini korur."
+        },
+        {
+          "kod": "    def snap(self):\n        self.no += 1\n        return self.no - 1",
+          "md": "**Görüntü:** yalnızca sayaç artar, hiçbir veri kopyalanmaz."
+        },
+        {
+          "kod": "    def get(self, i, s):\n        l = self.k[i]\n        j = bisect_right(l, (s, float('inf'))) - 1\n        return l[j][1]",
+          "md": "**Okuma:** numarası s'yi aşmayan son kayıt, o görüntüdeki değerdir; sonsuz ikinci elemanlı demet eşit numaralı kayıtları da kapsar."
+        }
+      ]
+    },
+    {
+      "key": "e6-aralik-sikligi",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal'in sabit bir tamsayı dizisi var ve Furkan'ın çok sayıda sorusu var: 'l ile r konumları arasında x değeri kaç kez geçiyor?' Dizi ve sorgu sayısı yüz binlerde, değerler büyük aralıkta. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "l ile r konumları arasında"
+      ],
+      "choices": [
+        "Her değerin konumlarını artan listede saklarım; x'in listesinde [l, r] içine düşenleri iki ikili aramayla sayarım",
+        "Her sorguda l'den r'ye kadar gezer ve x'i sayarım; dizi sabit olduğundan hesabı ayrıca hızlandırmaya gerek duymam",
+        "Her değerin yalnızca dizideki toplam sayısını saklarım ve sorguda aralığı yok sayıp bu toplamı cevap olarak veririm",
+        "Her olası değer için ayrı bir önek toplamı dizisi kurarım; böylece sorgu sabit sürede cevaplanır ve bellek kaygısı olmaz"
+      ],
+      "why": [
+        "Doğru sonuç verir ama her sorgu aralık uzunluğu kadar iş yapar; sorgular çok olduğunda toplam yavaşlar.",
+        "Toplam sayı, aralık dışındaki geçişleri de sayar; sonuç şişer.",
+        "Değerler büyük aralıkta olduğundan değer sayısı kadar dizi kurmak belleği aşar."
+      ],
+      "steps": [
+        "Değer → artan konum listesi sözlüğü",
+        "Sorguda x'in listesini al",
+        "bisect_left(l) ve bisect_right(r)",
+        "İkisinin farkı cevap"
+      ],
+      "complexity": "O(n) hazırlık, sorgu başına O(log n)",
+      "hint": "Konum listeleri toplamda yalnızca n eleman tutar; bu yüzden bellek dizi uzunluğuyla sınırlı kalır.",
+      "code": [
+        {
+          "kod": "from bisect import bisect_left, bisect_right\nfrom collections import defaultdict\n\ndef hazirla(a):\n    yer = defaultdict(list)\n    for i, v in enumerate(a):\n        yer[v].append(i)\n    return yer",
+          "md": "**Konum listeleri:** konumlar soldan sağa eklendiği için her liste sıralı kalır; toplam boyut n'dir."
+        },
+        {
+          "kod": "def say(yer, l, r, x):\n    p = yer.get(x, [])",
+          "md": "**Sorgu:** x hiç yoksa boş liste kullanılır ve cevap sıfır olur."
+        },
+        {
+          "kod": "    return bisect_right(p, r) - bisect_left(p, l)",
+          "md": "**Aralık sayımı:** r'yi aşan ilk konum ile l'ye ulaşan ilk konum arasındaki fark, aralıktaki geçiş sayısıdır."
+        }
+      ]
+    },
+    {
+      "key": "e6-takvim-cakisma",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan'ın salon rezervasyon sisteminde etkinlikler [başlangıç, bitiş) yarı açık aralıklarla ekleniyor ve mevcut hiçbir etkinlikle çakışan etkinlik kabul edilmiyor. Mustafa her yeni isteğin çakışıp çakışmadığını hızlı sınamak istiyor; istek sayısı çok. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "yarı açık"
+      ],
+      "choices": [
+        "Etkinlikleri başlangıca göre sıralı tutarım; yeni başlangıcın yerini ikili bulur, komşu aralıklardan biri çakışıyorsa reddederim",
+        "Yeni etkinliğin başlangıcını yalnızca önceki başlangıçlarla karşılaştırır, farklıysa kabul ederim; bitişlere hiç bakmam",
+        "Etkinlikleri bitişe göre sıralı tutar, yeni başlangıcın bitişlerden birine eşit olup olmadığını ikili sınarım, değilse kabul ederim",
+        "Her yeni isteği tüm eski etkinliklerle tek tek karşılaştırır, çakışma yoksa listenin sonuna eklerim ve sıralama tutmam"
+      ],
+      "why": [
+        "Aynı başlangıçlı olmasa da bir etkinlik diğerinin içine girebilir; bitişler de denetlenmeli.",
+        "Eşitlik aramak çakışmaları yakalamaz; aralıklar eşit olmadan da kesişir.",
+        "Doğru sonuç verir ama her istek tüm etkinliklere bakar, istek çoksa yavaşlar."
+      ],
+      "steps": [
+        "Başlangıçları sıralı liste tut, bitişleri paralel tut",
+        "bisect_left ile yeni başlangıcın yerini bul",
+        "Önceki etkinlik: bitiş > yeni başlangıç ise çakışır",
+        "Sonraki etkinlik: başlangıç < yeni bitiş ise çakışır",
+        "Çakışmıyorsa araya ekle"
+      ],
+      "complexity": "Kontrol O(log n); Python'da listeye araya ekleme O(n) kaydırır, dengeli ağaçla toplam O(log n)",
+      "hint": "Sıralı çakışmasız etkinlikler arasında yalnızca iki komşu çakışabilir.",
+      "code": [
+        {
+          "kod": "from bisect import bisect_left\n\nclass Takvim:\n    def __init__(self):\n        self.b = []\n        self.e = []",
+          "md": "**Yapı:** paralel iki liste başlangıçları ve bitişleri aynı sırayla tutar."
+        },
+        {
+          "kod": "    def ekle(self, s, e):\n        i = bisect_left(self.b, s)",
+          "md": "**Yer:** yeni başlangıcın başlangıç listesindeki konumu ikili aramayla bulunur."
+        },
+        {
+          "kod": "        if i > 0 and self.e[i - 1] > s:\n            return False\n        if i < len(self.b) and self.b[i] < e:\n            return False",
+          "md": "**İki komşu:** önceki etkinliğin bitişi s'yi aşıyorsa ya da sonrakinin başlangıcı e'den küçükse çakışma vardır; yarı açık olduğu için bitişin başlangıca eşit olması çakışma değildir."
+        },
+        {
+          "kod": "        self.b.insert(i, s)\n        self.e.insert(i, e)\n        return True",
+          "md": "**Ekle:** çakışma yoksa sıra bozulmadan araya eklenir."
+        }
+      ]
+    },
+    {
+      "key": "e6-kare-toplami",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan'ın tamsayı oyununda negatif olmayan bir c veriliyor ve a² + b² = c olacak şekilde iki negatif olmayan tamsayı a, b bulunup bulunmadığı soruluyor. c iki milyara kadar çıkabiliyor. Mustafa her aday için tam kare denetimini ikili aramayla yapmak istiyor. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "tam kare denetimini"
+      ],
+      "choices": [
+        "a'yı 0'dan karekök c'ye kadar tararım; kalan c - a² için karekökü ikili bulur, karesi kalana eşitse tamam",
+        "a ve b'yi 0'dan c'ye kadar iç içe iki döngüyle denerim; karelerinin toplamı c'ye eşit olan çifti ararım",
+        "c'nin karekökünü alıp yalnızca a = b durumuna bakarım; c'nin yarısı tam kare değilse çözüm yoktur derim",
+        "c'yi iki eşit parçaya bölüp her parçanın tam kare olup olmadığına bakarım; ikisi de değilse çözüm yoktur derim"
+      ],
+      "why": [
+        "Doğru sonuç verir ama c iki milyar olduğunda döngü sayısı kareye çıkar, tamamlanmaz.",
+        "a = b yalnızca özel bir durumdur; farklı a ve b'ler çözüm verebilir.",
+        "Parçalar eşit olmak zorunda değildir, çözümler eşit bölmeye uymaz."
+      ],
+      "steps": [
+        "a² <= c olduğu sürece a'yı artır",
+        "kalan = c - a²",
+        "kalanın karekökünü ikili aramayla bul",
+        "kök² == kalan ise True"
+      ],
+      "complexity": "O(√c log c) zaman, O(1) alan",
+      "hint": "a'nın üst sınırı karekök c olduğundan döngü en çok yaklaşık 46 bin adım atar.",
+      "code": [
+        {
+          "kod": "def tam_kare(x):\n    lo, hi = 0, x",
+          "md": "**Karekök aralığı:** x'in tamsayı karekökü 0 ile x arasındadır."
+        },
+        {
+          "kod": "    while lo < hi:\n        m = (lo + hi + 1) // 2\n        if m * m <= x:\n            lo = m\n        else:\n            hi = m - 1\n    return lo * lo == x",
+          "md": "**En büyük uygun kök:** karesi x'i aşmayan en büyük sayı bulunur; karesi x'e eşitse x tam karedir."
+        },
+        {
+          "kod": "def toplam(c):\n    a = 0\n    while a * a <= c:\n        if tam_kare(c - a * a):\n            return True\n        a += 1\n    return False",
+          "md": "**Tarama:** a'nın karesi c'yi aşınca durulur; her aday için kalan değerin tam kare olup olmadığına bakılır."
+        }
+      ]
+    },
+    {
+      "key": "e6-enterpolasyon",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal'in sıralı telefon numaraları neredeyse eşit aralıklarla dağılmış. Mustafa ikili aramanın ortasına bakmak yerine, hedefin değerine orantılı bir konuma bakmak istiyor. Hangi ifade bu yöntem ve davranışı için doğrudur?",
+      "vurgu": [
+        "eşit aralıklarla"
+      ],
+      "choices": [
+        "Konumu lo + (hedef - a[lo]) * (hi - lo) / (a[hi] - a[lo]) ile tahmin ederim; düzgün dağılımda çok hızlı, çarpıkta doğrusaldır",
+        "Aynı formülü kullanırım; dağılım ne olursa olsun en kötü durum da ikili aramayla aynı logaritmik sınırda kalır, önlem gerekmez",
+        "Formüldeki a[hi] - a[lo] sıfır olabilir ama bu hiçbir zaman sorun çıkarmaz, çünkü aralık her zaman farklı değerler içerir",
+        "Formül yerine aralıktan rastgele bir konum seçerim; rastgele seçim dağılım bilgisini kullanmadan da aynı hızı verir"
+      ],
+      "why": [
+        "Çarpık dağılımda her tahmin aralığı yalnızca bir eleman daraltabilir, süre doğrusala çıkar.",
+        "Aralığın uçları eşit olabilir, sıfıra bölme olmaması için ayrıca denetlenmelidir.",
+        "Rastgele seçim dağılım bilgisini kullanmaz, düzgün dağılımda sağlayacağı kazancı sağlayamaz."
+      ],
+      "steps": [
+        "lo=0, hi=n-1",
+        "Hedef a[lo]..a[hi] aralığındaysa devam et",
+        "a[lo]==a[hi] ise doğrudan karşılaştır",
+        "p = orantılı konum",
+        "Karşılaştırıp aralığı daralt"
+      ],
+      "complexity": "Düzgün dağılımda ortalama O(log log n), en kötü O(n)",
+      "hint": "Tahmin değeri aralık içinde kalmalıdır; sınır kontrolü a[lo] <= hedef <= a[hi] ile sağlanır.",
+      "code": [
+        {
+          "kod": "def enter(a, t):\n    lo, hi = 0, len(a) - 1",
+          "md": "**Aralık:** ikili aramadaki gibi iki uç tutulur."
+        },
+        {
+          "kod": "    while lo <= hi and a[lo] <= t <= a[hi]:\n        if a[lo] == a[hi]:\n            return lo if a[lo] == t else -1",
+          "md": "**Sınır koruması:** hedef uç değerlerin dışındaysa aranan yoktur; uçlar eşitse formül sıfıra bölerdi, bu yüzden doğrudan karşılaştırılır."
+        },
+        {
+          "kod": "        p = lo + (t - a[lo]) * (hi - lo) // (a[hi] - a[lo])",
+          "md": "**Orantılı tahmin:** hedef değerin uçlar arasındaki göreli yeri, konumun da göreli yeri gibi alınır."
+        },
+        {
+          "kod": "        if a[p] == t:\n            return p\n        if a[p] < t:\n            lo = p + 1\n        else:\n            hi = p - 1\n    return -1",
+          "md": "**Daralt:** tahmin edilen konum küçükse sağa, büyükse sola daralır; tahmin isabet ettiyse konum döner."
+        }
+      ]
+    },
+    {
+      "key": "e6-en-sik-eleman-artir",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit'in sayı listesinde Mustafa toplam en çok k kez bir elemanı bir artırabilir (her artış bir birim, aynı elemana birden çok kez uygulanabilir). Serkan işlemlerden sonra listede aynı değerin en çok kaç kez geçebileceğini istiyor. Liste yüz binlerce elemanlı. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "en çok kaç kez"
+      ],
+      "choices": [
+        "Sıralar, önek toplamı çıkarırım; ardışık f elemanlı pencerenin eşitleme maliyeti k'yı aşmıyorsa f uygundur, f'yi ikili ararım",
+        "En küçük f elemanı alıp onları listenin en büyük değerine eşitlemeyi dener ve f'yi bu maliyete göre büyütürüm",
+        "En sık geçen değeri bulur, k artışı o değerin hemen altındaki elemanlara rastgele dağıtır ve sıklığı yeniden sayarım, başka bir şey denemem",
+        "En büyük elemanı hedef alır, k artışı onu büyütmek için harcarım; diğerlerini aynı değere getirmeye çalışmam"
+      ],
+      "why": [
+        "Hedef değer en büyük eleman olmak zorunda değildir; en küçük f elemanı pahalı olabilir.",
+        "Artışlar aynı değere ulaşacak en yakın elemanlara verilmelidir, rastgele dağıtmak israftır.",
+        "Büyütülen eleman tek kalır; aynı değere gelen eleman sayısı artmaz."
+      ],
+      "steps": [
+        "Diziyi sırala, önek toplamlarını çıkar",
+        "f için pencerelerden biri: a[i+f-1]*f - toplam(pencere) <= k",
+        "f büyüdükçe zorlaşır: tekdüze",
+        "f üzerinde ikili ara"
+      ],
+      "complexity": "O(n log n) zaman, O(n) alan",
+      "hint": "Aynı değere getirilecek elemanlar sıralı listede ardışık ve hedef pencerenin en büyüğüdür.",
+      "code": [
+        {
+          "kod": "def sik(a, k):\n    a = sorted(a)\n    pre = [0]\n    for x in a:\n        pre.append(pre[-1] + x)\n    n = len(a)",
+          "md": "**Hazırlık:** sıralama ve önek toplamları, pencere maliyetini sabit sürede hesaplamamızı sağlar."
+        },
+        {
+          "kod": "    def olur(f):\n        return any(a[i + f - 1] * f - (pre[i + f] - pre[i]) <= k for i in range(n - f + 1))",
+          "md": "**Uygunluk:** f elemanı pencerenin en büyüğüne eşitlemenin maliyeti, hedef çarpı f eksi pencere toplamıdır."
+        },
+        {
+          "kod": "    lo, hi = 1, n\n    while lo < hi:\n        f = (lo + hi + 1) // 2\n        if olur(f):\n            lo = f\n        else:\n            hi = f - 1\n    return lo",
+          "md": "**Arama:** f uygunsa daha küçük f de uygundur; en büyük uygun f aranır, bu yüzden ortayı yukarı yuvarlarız."
+        }
+      ]
+    },
+    {
+      "key": "e6-yakin-toplam",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan'ın iki sıralı fiyat listesi var. Her listeden birer fiyat seçilecek ve iki fiyatın toplamı Ali Kemal'in verdiği hedefe en yakın olsun. Listeler yüz binlerce elemanlı ve iç içe iki döngü kabul edilemiyor. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "birer fiyat"
+      ],
+      "choices": [
+        "Birinci listedeki her x için ikinci listede hedef - x'e en yakın iki komşuyu ikili bulur, en iyi toplamı tutarım",
+        "Her listenin ortadaki elemanlarını toplayıp hedefle karşılaştırırım; uymuyorsa yöntemi bırakıp başka bir şey denemem",
+        "Birinci listenin en küçüğünü ikincinin en büyüğüyle eşleştirir, toplamı hedefe en yakın varsayarak cevap veririm",
+        "Her x için ikinci listede tam olarak hedef - x'i ararım; bulunmayan x'leri atlayıp bulunanların toplamını veririm"
+      ],
+      "why": [
+        "Ortadaki elemanlar hedefe en yakın toplamı vermek zorunda değildir.",
+        "Uç değerlerin toplamı hedeften çok uzak olabilir; aradaki çiftler kaçar.",
+        "Tam eşleşme bulunmayabilir; o zaman hiç cevap çıkmaz ya da yakın çift gözden kaçar."
+      ],
+      "steps": [
+        "Her x için hedef - x'i ikinci listede bul",
+        "bisect_left ile yerleşme konumu",
+        "Konumdaki ve öncesindeki değeri dene",
+        "Hedefe en yakın toplamı tut"
+      ],
+      "complexity": "O(n log m) zaman, O(1) alan",
+      "hint": "Hedef - x değerine en yakın eleman, yerleşme konumunun iki komşusundan biridir.",
+      "code": [
+        {
+          "kod": "from bisect import bisect_left\n\ndef yakin(a, b, h):\n    en = None",
+          "md": "**Hazırlık:** en iyi toplam başta tanımsızdır; her aday toplam bununla karşılaştırılır."
+        },
+        {
+          "kod": "    for x in a:\n        j = bisect_left(b, h - x)",
+          "md": "**Aranan:** ikinci listeden x ile birlikte hedefi tutturacak değere en yakın değer, hedef - x'in yerleşme konumu civarındadır."
+        },
+        {
+          "kod": "        for k in (j - 1, j):\n            if 0 <= k < len(b):\n                s = x + b[k]\n                if en is None or abs(s - h) < abs(en - h):\n                    en = s\n    return en",
+          "md": "**İki komşu:** sınır dışı konumlar atlanır; hedefe daha yakın toplam bulunursa güncellenir."
+        }
+      ],
+      "devam": "e6-mutlak-fark-toplam"
+    },
+    {
+      "key": "e6-mutlak-fark-toplam",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Önceki sorudaki en yakın komşu fikrini hatırla. Serkan'ın iki eşit uzunlukta listesi a ve b var; farkın mutlak değerlerinin toplamı Σ|a[i] - b[i]| hesaplanıyor. Mustafa a listesinde en çok bir elemanı, a'nın başka bir elemanıyla değiştirebilir ve toplamı en aza indirmek istiyor. Liste yüz binlerce elemanlı. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "en çok bir elemanı"
+      ],
+      "choices": [
+        "a'nın sıralı kopyasını tutarım; her i için b[i]'ye en yakın a değerini ikili bulur, en büyük kazancı düşerim",
+        "Farkı en büyük olan konumu bulur ve onu a'nın en küçük elemanıyla değiştirir, toplamı yeniden hesaplarım",
+        "Her i için a'nın tüm elemanlarını deneyip toplamı yeniden hesaplarım; en iyisini seçerim, bu hiçbir zaman çok yavaş olmaz",
+        "b[i]'ye en yakın değeri aramak yerine a'nın ortancasını her konuma koyarım ve toplamın düştüğü yerde dururum"
+      ],
+      "why": [
+        "En büyük fark en çok kazanç sağlamaz; asıl ölçüt b'ye ne kadar yaklaşıldığıdır.",
+        "Her konum için tüm a'ları denemek ikinci dereceden zaman harcar ve liste büyükse tamamlanmaz.",
+        "Ortanca her konum için b[i]'ye yakın bir değer olmak zorunda değildir."
+      ],
+      "steps": [
+        "Toplamı hesapla",
+        "a'yı sıralı kopyala",
+        "Her i için b[i]'ye en yakın a değerini bul",
+        "Kazanç = |a[i]-b[i]| - yeni fark",
+        "En büyük kazancı toplamdan düş"
+      ],
+      "complexity": "O(n log n) zaman, O(n) alan",
+      "hint": "Değişim yalnızca tek konumu etkiler; her konum için en iyi değiştirici b[i]'ye en yakın a değeridir.",
+      "code": [
+        {
+          "kod": "from bisect import bisect_left\n\ndef fark(a, b):\n    s = sorted(a)\n    top = sum(abs(x - y) for x, y in zip(a, b))\n    kazanc = 0",
+          "md": "**Hazırlık:** başlangıç toplamı ve en iyi kazanç tutulur; sıralı kopya en yakın değeri bulmak içindir."
+        },
+        {
+          "kod": "    for x, y in zip(a, b):\n        d = abs(x - y)\n        j = bisect_left(s, y)",
+          "md": "**Konum başına:** değişirsek b[i] ile yeni fark ne olur diye sıralı kopyada y'nin yerleşme konumuna bakılır."
+        },
+        {
+          "kod": "        en = min(abs(s[k] - y) for k in (j - 1, j) if 0 <= k < len(s))\n        kazanc = max(kazanc, d - en)\n    return top - kazanc",
+          "md": "**Kazanç:** en yakın iki komşudan hangisi y'ye daha yakınsa o kullanılır; kazanç eski fark eksi yeni farktır ve en büyüğü toplamdan düşülür."
+        }
+      ]
+    },
+    {
+      "key": "e6-ambalaj",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes'in deposunda boyları farklı paketler ve birkaç tedarikçi var; her tedarikçi kendi kutu boylarını sunuyor. Her paket kendinden büyük ya da eşit bir kutuya konacak ve boş kalan yer 'atık' sayılacak. Ali Kemal tek bir tedarikçi seçip toplam atığı en aza indirmek istiyor (hiçbir tedarikçi tüm paketleri karşılamıyorsa -1). Paket ve kutu sayıları yüz binlerde. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "tek bir tedarikçi"
+      ],
+      "choices": [
+        "Paketleri sıralayıp önek toplamı çıkarırım; kutu boyu için sığan paket aralığını ikili bulur, atığı adet çarpı kutu eksi toplam alırım",
+        "Her paketi tedarikçinin en büyük kutusuna koyarım; böylece her paket kesin sığar ve atık hesaplaması basitleşir diye düşünürüm",
+        "Her paket için kutuları tek tek gezip en küçük sığanı seçerim; paketleri ve kutuları hiç sıralamam, çünkü sıralama sonucu değiştirmez diye düşünürüm",
+        "Her tedarikçi için paketlerin ortalama boyuna en yakın kutuyu seçer, tüm paketleri o kutuya koyarım diye varsayarım"
+      ],
+      "why": [
+        "Her paketi en büyük kutuya koymak atığı gereksiz büyütür.",
+        "Doğru sonuç verir ama paket sayısı çarpı kutu sayısı kadar iş yapar; sayılar yüz binlerde olunca tamamlanmaz.",
+        "Tek bir kutu boyu, farklı boydaki paketleri aynı verimle karşılamaz; çoğu pakete sığmayabilir."
+      ],
+      "steps": [
+        "Paketleri sırala, önek toplamlarını çıkar",
+        "Her tedarikçi: kutuları sırala, en büyük kutu en büyük pakete sığmıyorsa atla",
+        "Her kutu için sığan son paket konumunu bisect_right ile bul",
+        "Atık += kutu*adet - paket toplamı",
+        "En küçük atığı tut"
+      ],
+      "complexity": "O((p + K) log p) zaman, p: paket, K: toplam kutu",
+      "hint": "Her kutu, bir önceki kutunun karşıladığı pakete kadarını bırakıp yalnızca sığan yeni paketleri karşılar.",
+      "code": [
+        {
+          "kod": "from bisect import bisect_right\n\ndef atik(paket, tedarik):\n    p = sorted(paket)\n    pre = [0]\n    for x in p:\n        pre.append(pre[-1] + x)\n    en = None",
+          "md": "**Paketler:** sıralı paketler ve önek toplamları, bir paket aralığının toplam boyunu sabit sürede verir."
+        },
+        {
+          "kod": "    for kutular in tedarik:\n        k = sorted(kutular)\n        if k[-1] < p[-1]:\n            continue",
+          "md": "**Elenme:** en büyük kutu en büyük pakete sığmıyorsa tedarikçi tüm paketleri karşılayamaz."
+        },
+        {
+          "kod": "        top = 0\n        onceki = 0\n        for b in k:\n            j = bisect_right(p, b)\n            top += b * (j - onceki) - (pre[j] - pre[onceki])\n            onceki = j",
+          "md": "**Aralıklar:** her kutu, daha küçük kutuların almadığı ve kendisine sığan paketleri alır; atık kutu boyu çarpı adet eksi paket toplamıdır."
+        },
+        {
+          "kod": "        if en is None or top < en:\n            en = top\n    return -1 if en is None else en",
+          "md": "**En iyi tedarikçi:** karşılayabilen tedarikçiler arasında en az atığa sahip olan seçilir."
+        }
+      ]
+    },
+    {
+      "key": "e6-uc-bolen-sayi",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan'ın sayma oyununda pozitif tamsayılardan yalnızca a, b ya da c'den en az birine bölünenler sayılıyor. Sabit, küçükten büyüğe sıralanmış bu sayılardan n. olanını bulmak istiyor; a, b, c ve n bir milyara kadar çıkabilir. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "en az birine"
+      ],
+      "choices": [
+        "Cevap üzerinde ikili arama; x'e kadar adedi teklerin toplamından ikili katları çıkarıp üçlü ortak katı ekleyerek sayarım",
+        "Cevap üzerinde ikili arama yaparım ama x'e kadar sayı adedini yalnızca x//a + x//b + x//c olarak hesaplarım",
+        "Sayıları 1'den başlayarak tek tek tarar, a, b ya da c'ye bölünenleri sayar ve n'inciye gelince dururum, hiçbir sınır kullanmam",
+        "a, b ve c'nin en küçüğünü n ile çarpıp sonucu cevap kabul ederim; diğer sayılar yalnızca ek eleman getirir derim"
+      ],
+      "why": [
+        "Birden çok sayıya bölünen değerler birden fazla kez sayılır, adet şişer.",
+        "Doğru sonucu verir ama cevap milyarlarca olabildiğinden döngü tamamlanmaz.",
+        "Diğer sayılar araya girip sıralamayı değiştirir; cevap en küçük sayının n katından küçük olabilir."
+      ],
+      "steps": [
+        "ab, ac, bc, abc için ortak katları (okek) hesapla",
+        "say(x) = x//a + x//b + x//c - x//ab - x//ac - x//bc + x//abc",
+        "say x ile azalmaz",
+        "say(m) >= n ise hi=m, değilse lo=m+1"
+      ],
+      "complexity": "O(log (n · min(a, b, c))) zaman, O(1) alan",
+      "hint": "Üç kümenin birleşiminin boyu dahil etme-dışlama ile bulunur; bu sayı x arttıkça artar, bu yüzden ikili arama yapılabilir.",
+      "code": [
+        {
+          "kod": "from math import gcd\n\ndef bolunen(n, a, b, c):\n    def okek(x, y):\n        return x * y // gcd(x, y)\n    ab, ac, bc = okek(a, b), okek(a, c), okek(b, c)\n    abc = okek(ab, c)",
+          "md": "**Ortak katlar:** dahil etme-dışlama için ikili ve üçlü en küçük ortak katlar önceden bulunur."
+        },
+        {
+          "kod": "    def say(x):\n        return x // a + x // b + x // c - x // ab - x // ac - x // bc + x // abc",
+          "md": "**Adet:** x'e kadar a, b ya da c'ye bölünen sayıların adedi; çift ve üçlü sayılanlar dahil etme-dışlama ile düzeltilir."
+        },
+        {
+          "kod": "    lo, hi = 1, n * min(a, b, c)",
+          "md": "**Aralık:** yalnızca en küçük sayının katları bile n. değere en çok n kat ulaştığından üst sınır n çarpı en küçük sayıdır."
+        },
+        {
+          "kod": "    while lo < hi:\n        m = (lo + hi) // 2\n        if say(m) >= n:\n            hi = m\n        else:\n            lo = m + 1\n    return lo",
+          "md": "**Arama:** adedi n'ye ulaşan en küçük x, n. bölünen sayıdır."
+        }
+      ]
+    },
+    {
+      "key": "e6-sag-kucuk-sayisi",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Ali Kemal'in sayı listesinde her konum için, o konumun sağındaki elemanlardan kaç tanesinin kendisinden kesin küçük olduğunu Mustafa Enes bilmek istiyor. Liste yüz binlerce elemanlı. Sıralı bir listeyle ikili arama kullanan bir yaklaşım kur ve Python'daki sınırını söyle.",
+      "vurgu": [
+        "sağındaki elemanlardan"
+      ],
+      "beklenen": "Listeyi sağdan sola gezerim ve o ana dek görülen elemanları sıralı bir listede tutarım. Her eleman için bisect_left, sağdaki kesin küçüklerin sayısını verir; sonra eleman sıralı listeye insort ile eklenir. Sorun: Python listesine araya ekleme kaydırma yaptığından en kötü durumda O(n²) olur; garanti O(n log n) için Fenwick ağacı (değer sıkıştırmasıyla) ya da birleştirme sıralaması kullanılır.",
+      "steps": [
+        "Sağdan sola gez",
+        "bisect_left(s, x) = sağdaki kesin küçük sayısı",
+        "insort(s, x) ile sıralı listeye ekle",
+        "Sonuçları ters çevir",
+        "Büyük girdilerde Fenwick/birleştirme sıralaması düşün"
+      ],
+      "complexity": "Ortalama O(n log n) arama + O(n) kaydırma, en kötü O(n²); Fenwick ile O(n log n)",
+      "hint": "bisect_left kesin küçükleri sayar; eşitler sayıya dahil olmaz.",
+      "code": [
+        {
+          "kod": "from bisect import bisect_left, insort\n\ndef sag(a):\n    s = []\n    r = []",
+          "md": "**Hazırlık:** s, şimdiye dek görülen (yani sağdaki) elemanları sıralı tutar; r sonuçları ters sırayla toplar."
+        },
+        {
+          "kod": "    for x in reversed(a):\n        r.append(bisect_left(s, x))",
+          "md": "**Sayım:** x'ten kesin küçük eleman sayısı, x'in sıralı listedeki ilk yerleşme konumudur."
+        },
+        {
+          "kod": "        insort(s, x)\n    return r[::-1]",
+          "md": "**Ekle ve çevir:** x sonraki (soldaki) elemanlar için sağda kalacağından listeye eklenir; sonuçlar sağdan sola toplandığı için sonda çevrilir."
+        }
+      ]
+    },
+    {
+      "key": "e6-nehir-atlayis",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Furkan bir nehri geçmek için sol kıyıdan sağ kıyıya (L metre ötede) en çok k atlayışla ilerleyecek; yalnızca belirli konumlardaki taşlara ve iki kıyıya basabiliyor. Sabit, en uzun atlayışın mümkün olduğunca kısa olmasını istiyor. Nasıl bir yol izlersin?",
+      "vurgu": [
+        "en uzun atlayışın"
+      ],
+      "beklenen": "Atlayış uzunluğu üzerinde ikili arama: aday M için açgözlüce her seferinde basılabilecek en uzak taşa (M mesafe içindeki son taş) atlarım; bunu bisect_right bulur. Gereken atlayış sayısı k'yı aşmıyorsa M yeterlidir ve küçültülür, aşıyorsa büyütülür. Alt sınır ardışık iki nokta arasındaki en büyük boşluk, üst sınır L'dir.",
+      "steps": [
+        "Noktalar: 0, taşlar, L (sıralı)",
+        "Aralık: en büyük boşluk .. L",
+        "Aday M için en uzak taşa açgözlü atla",
+        "Atlayış sayısı <= k ise M uygun",
+        "Uygunsa hi=M, değilse lo=M+1"
+      ],
+      "complexity": "O((n + k) log L) zaman, O(n) alan",
+      "hint": "M büyüdükçe gereken atlayış sayısı azalır; uygunluk tekdüzedir.",
+      "code": [
+        {
+          "kod": "from bisect import bisect_right\n\ndef atlayis(taslar, L, k):\n    p = [0] + sorted(taslar) + [L]",
+          "md": "**Noktalar:** iki kıyı ve taşlar tek sıralı listede toplanır."
+        },
+        {
+          "kod": "    def olur(M):\n        i = 0\n        say = 0\n        while i < len(p) - 1:\n            j = bisect_right(p, p[i] + M) - 1\n            if j == i:\n                return False\n            i = j\n            say += 1\n        return say <= k",
+          "md": "**Uygunluk:** her adımda M içinde ulaşılabilecek en uzak noktaya atlanır; ilerlenemiyorsa M yetersizdir, atlayış sayısı k'yı aşıyorsa yetersizdir."
+        },
+        {
+          "kod": "    lo = max(p[i + 1] - p[i] for i in range(len(p) - 1))\n    hi = L\n    while lo < hi:\n        m = (lo + hi) // 2\n        if olur(m):\n            hi = m\n        else:\n            lo = m + 1\n    return lo",
+          "md": "**Arama:** alt sınır en büyük boşluktur (daha kısası aşılamaz); uygun M bulunca küçültülür."
+        }
+      ]
+    },
+    {
+      "key": "e6-dizi-azalt",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Serkan'ın negatif olmayan sayı listesinde bir işlem şöyle: sıfırdan büyük bir a[i] (i > 0) seç, a[i]'yi bir azalt, a[i-1]'i bir artır. Mustafa istediği kadar işlem yaparak listenin en büyük elemanını en aza indirmek istiyor. Nasıl bir yaklaşım kurarsın?",
+      "vurgu": [
+        "en büyük elemanını"
+      ],
+      "beklenen": "Cevap (en büyük değer) üzerinde ikili arama: aday M için listeyi sağdan sola gezerim; her elemanda M'yi aşan kısmı (taşmayı) bir sola taşırım. Başa gelindiğinde ilk eleman artı taşma M'yi aşmıyorsa M uygundur. M büyüdükçe uygunluk bozulmaz, bu yüzden en küçük uygun M ikili aramayla bulunur. Değerler yalnızca sola gidebildiği için başlangıç sınırı a[0]'dan büyük olmalıdır.",
+      "steps": [
+        "Aralık 0..max(a)",
+        "Aday M: sağdan sola taşmayı taşı",
+        "taşma = max(0, a[i] + taşma - M)",
+        "a[0] + taşma <= M ise uygun",
+        "En küçük uygun M"
+      ],
+      "complexity": "O(n log max) zaman, O(1) alan",
+      "hint": "Taşan değer yalnızca sola gidebilir; bu yüzden hesap sağdan sola yapılır.",
+      "code": [
+        {
+          "kod": "def kucult(a):\n    def olur(M):\n        tasma = 0",
+          "md": "**Uygunluk sorusu:** en büyük değer en fazla M olabilir mi?"
+        },
+        {
+          "kod": "        for x in reversed(a[1:]):\n            tasma = max(0, x + tasma - M)\n        return a[0] + tasma <= M",
+          "md": "**Taşma:** her elemanın M'yi aşan kısmı bir sola taşınır; ilk eleman gelen taşmayla birlikte M'yi aşmıyorsa M mümkündür."
+        },
+        {
+          "kod": "    lo, hi = 0, max(a)\n    while lo < hi:\n        m = (lo + hi) // 2\n        if olur(m):\n            hi = m\n        else:\n            lo = m + 1\n    return lo",
+          "md": "**Arama:** uygun M'ler bir eşikten sonra başlar; en küçük uygun değer aranır."
+        }
+      ]
+    },
+    {
+      "key": "e6-carpim-kinci",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Mustafa Enes'in iki sıralı tamsayı listesi var ve sayılar negatif de olabilir. Ali Kemal, bir elemanı birinci, bir elemanı ikinci listeden alarak oluşan tüm çarpımlar içinde k. en küçüğünü istiyor; liste boyları yüz binlerce. Çarpımları tek tek üretmeden nasıl çözersin?",
+      "vurgu": [
+        "k. en küçüğünü"
+      ],
+      "beklenen": "Çarpım değeri üzerinde ikili arama: aday x için 'çarpımı x'e eşit ya da küçük olan çift sayısı'nı hesaplarım. Birinci listedeki her v için işarete bakarım: v pozitifse b ≤ x // v olanları, v negatifse b ≥ ceil(x / v) olanları ikinci listede bisect ile sayarım; v sıfırsa x ≥ 0 olduğunda tüm elemanlar sayılır. Sayı k'ya ulaşıyorsa x yeterlidir ve küçültülür. Aralık ± en büyük çarpım mutlak değeridir.",
+      "steps": [
+        "Aralık [-10^10, 10^10]",
+        "say(x): her v için işarete göre bisect",
+        "v>0: b <= floor(x/v); v<0: b >= ceil(x/v)",
+        "say >= k ise hi=x",
+        "En küçük uygun x cevap"
+      ],
+      "complexity": "O((n log m) · log V) zaman, O(1) alan",
+      "hint": "Negatif çarpanda eşitsizlik yön değiştirir; bölme sonucunun yuvarlama yönü de ona göre seçilir.",
+      "code": [
+        {
+          "kod": "from bisect import bisect_left, bisect_right\n\ndef carpim(a, b, k):\n    def say(x):\n        s = 0",
+          "md": "**Sayım sorusu:** çarpımı x'i aşmayan kaç çift var?"
+        },
+        {
+          "kod": "        for v in a:\n            if v > 0:\n                s += bisect_right(b, x // v)\n            elif v < 0:\n                c = -((-x) // v)\n                s += len(b) - bisect_left(b, c)\n            else:\n                s += len(b) if x >= 0 else 0\n        return s",
+          "md": "**İşarete göre:** pozitif v için b ≤ x // v; negatif v için bölme eşitsizliği ters çevirir ve b ≥ x / v'nin tavanı olur; sıfır çarpım her çifti x ≥ 0 iken sayar."
+        },
+        {
+          "kod": "    lo, hi = -10 ** 10, 10 ** 10\n    while lo < hi:\n        m = (lo + hi) // 2\n        if say(m) >= k:\n            hi = m\n        else:\n            lo = m + 1\n    return lo",
+          "md": "**Değer araması:** sayı k'ya ulaşıyorsa cevap en çok m'dir; ulaşmıyorsa m'den büyüktür."
+        }
+      ]
+    },
+    {
+      "key": "e6-alt-dizi-toplam-kinci",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Furkan'ın pozitif tamsayı dizisinde tüm ardışık alt dizilerin toplamları ayrı birer sayı olarak düşünülüyor (aynı toplam birden çok kez sayılır). Sabit bu toplamlar içinde k. en küçüğünü istiyor; dizi yüz binlerce elemanlı, alt dizi sayısı kare mertebesinde. Nasıl çözersin?",
+      "vurgu": [
+        "k. en küçüğünü"
+      ],
+      "beklenen": "Toplam değeri S üzerinde ikili arama: aday S için toplamı S'yi aşmayan ardışık alt dizi sayısını iki göstericiyle (kayan pencere) O(n) sürede sayarım; her sağ uç r için en soldaki geçerli l bulunur ve r-l+1 alt dizi eklenir. Sayı k'ya ulaşıyorsa S yeterlidir, küçültülür. Pozitif elemanlar sayesinde pencere tek yönlü ilerler.",
+      "steps": [
+        "Aralık [min(a), toplam(a)]",
+        "say(S): kayan pencereyle toplamı <= S alt dizi sayısı",
+        "Pencere toplamı S'yi aşarsa soldan daralt",
+        "say(S) >= k ise hi=S",
+        "En küçük uygun S"
+      ],
+      "complexity": "O(n log (toplam)) zaman, O(1) alan",
+      "hint": "Elemanlar pozitif olmasa pencere tek yönlü ilerlemez; bu yöntem pozitiflik varsayımına dayanır.",
+      "code": [
+        {
+          "kod": "def toplam_kinci(a, k):\n    def say(S):\n        c = 0\n        l = 0\n        t = 0",
+          "md": "**Sayım:** toplamı S'yi aşmayan ardışık alt dizilerin sayısı bulunacak."
+        },
+        {
+          "kod": "        for r, x in enumerate(a):\n            t += x\n            while t > S:\n                t -= a[l]\n                l += 1\n            c += r - l + 1\n        return c",
+          "md": "**Kayan pencere:** r sabitken geçerli en soldaki l bulunur; l..r içindeki r-l+1 alt dizi (r'de biten) hepsi S'yi aşmaz."
+        },
+        {
+          "kod": "    lo, hi = min(a), sum(a)\n    while lo < hi:\n        m = (lo + hi) // 2\n        if say(m) >= k:\n            hi = m\n        else:\n            lo = m + 1\n    return lo",
+          "md": "**Değer araması:** en küçük toplam en küçük elemandır, en büyüğü dizinin tamamıdır; sayı k'ya ulaşan ilk S cevaptır."
+        }
+      ]
+    },
+    {
+      "key": "e6-gorev-ata",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Mustafa Enes'in görevleri güç ister ve işçilerin güçleri var; bir işçi, gücü görevin gücünden az değilse görevi yapar. Elde p hap var, bir hap bir işçinin gücünü s kadar artırır ve her işçi en çok bir hap alabilir. Her işçi en çok bir görev yapabilir. Serkan en çok kaç görev tamamlanabileceğini istiyor. Nasıl bir yaklaşım kurarsın?",
+      "vurgu": [
+        "en çok kaç görev"
+      ],
+      "beklenen": "Görev sayısı m üzerinde ikili arama: m görev yapılabiliyorsa daha azı da yapılır. Aday m için en kolay m görevi ve en güçlü m işçiyi alırım. İşçileri zayıftan güçlüye gezerim: işçinin hapla yetişebileceği tüm görevleri bir deque'e koyarım. En kolay görev hapsız yapılabiliyorsa onu yaptırırım; değilse hap kullanıp ulaşılabilir en zor görevi veririm. Hap biterse ya da deque boşsa m olmaz.",
+      "steps": [
+        "Görevleri ve işçileri sırala",
+        "Aralık 0..min(görev, işçi)",
+        "m için en kolay m görev, en güçlü m işçi",
+        "Zayıf işçiden başla, hapla yetişilen görevleri deque'e ekle",
+        "Hapsız yeterse en kolayı, değilse hapla en zoru ver"
+      ],
+      "complexity": "O(n log n + m log n) zaman, O(n) alan",
+      "hint": "Hap kullanılacaksa işçinin ulaşabildiği en zor görev verilir; böylece güçlü işçiler kolay görevlerde israf edilmez.",
+      "code": [
+        {
+          "kod": "from collections import deque\n\ndef gorev(gorevler, isciler, hap, guc):\n    g = sorted(gorevler)\n    w = sorted(isciler)",
+          "md": "**Hazırlık:** hem görevler hem işçiler sıralanır; açgözlü eşleştirme bu sıraya dayanır."
+        },
+        {
+          "kod": "    def olur(m):\n        d = deque()\n        p = hap\n        i = 0\n        for x in w[len(w) - m:]:\n            while i < m and g[i] <= x + guc:\n                d.append(g[i])\n                i += 1",
+          "md": "**Aday m:** en kolay m görev ve en güçlü m işçi alınır; her işçi için hapla yetişebileceği görevler deque'e girer."
+        },
+        {
+          "kod": "            if not d:\n                return False\n            if d[0] <= x:\n                d.popleft()\n            else:\n                if p == 0:\n                    return False\n                p -= 1\n                d.pop()\n        return True",
+          "md": "**Eşleştirme:** hapsız yapılabilen en kolay görev varsa o seçilir; yoksa hap harcanıp ulaşılabilen en zor görev verilir."
+        },
+        {
+          "kod": "    lo, hi = 0, min(len(g), len(w))\n    while lo < hi:\n        m = (lo + hi + 1) // 2\n        if olur(m):\n            lo = m\n        else:\n            hi = m - 1\n    return lo",
+          "md": "**Arama:** m görev olabiliyorsa daha azı da olur; en büyük uygun m aranır."
+        }
+      ]
+    },
+    {
+      "key": "e6-iyi-taban",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Ali Kemal'in elinde 3 ile 10^18 arasında bir sayı n var. Mustafa n'yi bir k (k ≥ 2) tabanında yazınca yalnızca 1 rakamlarından oluşan en küçük tabanı k'yı arıyor. n çok büyük olduğundan tabanları tek tek denemek olanaksız. Nasıl bir yaklaşım izlersin?",
+      "vurgu": [
+        "yalnızca 1 rakamlarından"
+      ],
+      "beklenen": "Basamak sayısı m'yi sabitleyip taban üzerinde ikili aramayla çözerim: n = 1 + k + ... + k^(m-1) toplamı k ile artar. m'yi büyükten küçüğe denerim, çünkü basamak sayısı büyüdükçe taban küçülür; ilk bulunan eşleşme en küçük tabandır. Hiç bulunmazsa n-1 tabanı (iki basamak) her zaman çalışır.",
+      "steps": [
+        "m: basamak sayısı, 2 tabanında bit_length üst sınır",
+        "Her m için k aralığı 2..n^(1/(m-1))+2",
+        "Toplam (k^m - 1)/(k - 1) ile k'yı ikili ara",
+        "Toplam n'ye eşitse k'yı döndür",
+        "Hiçbiri olmazsa n-1"
+      ],
+      "complexity": "O(log² n) toplam adım (m ≤ 60), her adımda O(m) çarpma",
+      "hint": "Aynı n için basamak sayısı arttıkça taban azalır; bu yüzden en büyük m'den başlamak en küçük tabanı verir.",
+      "code": [
+        {
+          "kod": "def taban(n):\n    for m in range(n.bit_length(), 2, -1):",
+          "md": "**Basamak sayısı:** en küçük tabanın (2) en çok n.bit_length() basamak üretebileceğini kullanıp m büyükten küçüğe denenir."
+        },
+        {
+          "kod": "        lo, hi = 2, int(n ** (1 / (m - 1))) + 2",
+          "md": "**Taban aralığı:** k^(m-1) n'den küçük olduğundan k en çok n'nin (m-1). kökü kadardır; küçük bir pay float hatasını karşılar."
+        },
+        {
+          "kod": "        while lo < hi:\n            k = (lo + hi) // 2\n            if (k ** m - 1) // (k - 1) >= n:\n                hi = k\n            else:\n                lo = k + 1",
+          "md": "**Taban araması:** m basamaklı tümü-bir sayı k ile artar; n'ye ulaşan ilk k bulunur."
+        },
+        {
+          "kod": "        if (lo ** m - 1) // (lo - 1) == n:\n            return lo\n    return n - 1",
+          "md": "**Eşleşme:** tam eşitlik varsa en büyük m'den bulunan bu taban en küçüğüdür; hiçbiri yoksa iki basamaklı 11 yazımı n-1 tabanıyla çalışır."
+        }
+      ]
+    }
+  ]
+}

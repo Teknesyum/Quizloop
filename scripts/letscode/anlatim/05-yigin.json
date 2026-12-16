@@ -1,0 +1,181 @@
+[
+  {
+    "type": "text",
+    "md": "Yığın, **son giren elemanın ilk çıktığı** bir yapıdır. İç içe geçmiş yapılarda ve \"**en yakın** önceki/sonraki büyük ya da küçük\" sorularında doğal araçtır."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 1: Ne Zaman Aklına Gelmeli\n\nProblem metninde şu sinyalleri gördüğünde yığını düşün:\n\n- \"**Geri al**\", \"bir önceki duruma dön\", \"en son yapılanı iptal et\".\n- **Parantez**, etiket, iç içe blok: her kapanan **en son açılanla** eşleşmeli.\n- İşlemin **sonda** yazıldığı ifadeler ya da işlenenlerin bir süre **bekletilmesi**.\n- \"Her eleman için **sağındaki/solundaki ilk büyük** (ya da küçük)\", \"**kaç gün sonra** daha sıcak\" → **monoton yığın**.\n- \"Bitişik sütunlarda **en büyük dikdörtgen**\", \"bir elemanın **etkili olduğu aralık**\" → monoton yığın.\n- \"**Sırayı bozmadan** k eleman silerek en küçük/en büyük sonucu elde et\" → açgözlü + monoton yığın.\n- Yığına ek bir **sabit süreli sorgu** (en küçük ne?) ya da yığınla **başka yapı** kurma isteniyor."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 2: Temel Fikir\n\nSabit'in mutfağında yıkanmış tabaklar üst üste konur; sıradaki tabak hep **en üstteki**, yani en son konandır.\n\n- Yığının yalnızca **tepesi** görünür: `append` ile koy, `pop` ile al, `[-1]` ile bak. Hepsi **O(1)**.\n- İç içe yapılarda en son açılan, ilk kapanması gerekendir: tam yığının sırası.\n- **Monoton yığın:** yığındaki değerler hep **azalan** (ya da hep artan) tutulur. Sırayı bozacak yeni eleman gelince, ondan küçük olanlar **çıkarılır**.\n- Furkan'ın konser sırası benzetmesi: uzun boylu biri gelince, önündeki kısalar için \"**sağımdaki ilk uzun**\" cevabı artık bellidir; onlar sıradan çıkar, bir daha kimseye engel olmazlar.\n- Her eleman yığına **bir kez girer, en fazla bir kez çıkar**. İç içe `for` + `while` görünse de toplam iş **O(n)**."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 3: Adım Adım İz\n\nDizi `[2, 1, 5, 3, 4]`; her eleman için sağındaki ilk büyük değer aranıyor. Yığında **indeksler** tutulur:\n\n- Gelen değer, tepedeki değerden büyükse tepe cevabını bulmuştur ve çıkar.\n- Döngü bitince yığında kalanların sağında büyük yoktur."
+  },
+  {
+    "type": "table",
+    "header": [
+      "i (x)",
+      "Yığın (önce)",
+      "Karar",
+      "Yığın (sonra)",
+      "Bulunan cevaplar"
+    ],
+    "rows": [
+      [
+        "0 (2)",
+        "[ ]",
+        "Yığın boş, ekle",
+        "[0]",
+        "—"
+      ],
+      [
+        "1 (1)",
+        "[0]",
+        "1 < 2, kimse çıkmaz, ekle",
+        "[0, 1]",
+        "—"
+      ],
+      [
+        "2 (5)",
+        "[0, 1]",
+        "5 > 1 → 1'in cevabı 5; 5 > 2 → 2'nin cevabı 5; ekle",
+        "[2]",
+        "c[1] = 5, c[0] = 5"
+      ],
+      [
+        "3 (3)",
+        "[2]",
+        "3 < 5, ekle",
+        "[2, 3]",
+        "—"
+      ],
+      [
+        "4 (4)",
+        "[2, 3]",
+        "4 > 3 → 3'ün cevabı 4; 4 < 5, ekle",
+        "[2, 4]",
+        "c[3] = 4"
+      ],
+      [
+        "Son",
+        "[2, 4]",
+        "Kalanların sağında büyük yok",
+        "—",
+        "c[2] = c[4] = -1"
+      ]
+    ],
+    "caption": "Sonuç [5, 5, -1, 4, -1]; yığındaki değerler her an azalan sırada."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 4: Şablon Kod\n\nMonoton yığının iskeleti (\"sağdaki ilk büyük\"):\n\n```python\ndef sonraki_buyuk(dizi):\n    cevap = [-1] * len(dizi)\n    yigin = []\n    for i, x in enumerate(dizi):\n        while yigin and dizi[yigin[-1]] < x:\n            cevap[yigin.pop()] = x\n        yigin.append(i)\n    return cevap\n```\n\n- `cevap = [-1] * len(dizi)` → cevabı bulunamayanlar varsayılan değerde kalır.\n- `yigin = []` → **indeks** tutar; değer `dizi[i]` ile okunur, mesafe gerekirse indeks farkından gelir.\n- `while yigin and dizi[yigin[-1]] < x` → gelen eleman tepeden büyük olduğu sürece tepe **cevabını buldu**; `if` değil `while`, çünkü birden çok eleman çözülebilir.\n- `cevap[yigin.pop()] = x` → çıkarılan indeksin cevabı yazılır, bir daha bakılmaz.\n- `yigin.append(i)` → yeni eleman kendi cevabını beklemeye başlar; yığın **azalan** kalır.\n\nVaryant ayarları:\n\n- \"Sağdaki ilk **küçük**\" için karşılaştırmayı `>` yap; yığın **artan** kalır.\n- \"**Soldaki** ilk büyük\" için diziyi sağdan sola gez ya da çıkarma bittikten sonra tepeye bak.\n- Eşit değerlerin çözülüp çözülmeyeceğine `<` ile `<=` farkı karar verir."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 5: Klasik Yığın Kullanımları\n\n**Geri al geçmişi.** Her işlem yığına eklenir, geri alma `pop` ile en sonuncuyu verir. \"Yinele\" de isteniyorsa geri alınanları **ikinci bir yığında** tut; yeni işlem gelince o yığını boşalt.\n\n**Eşleştirme.** Açılanı yığına at, kapananı tepeyle eşle. Üç ayrı durum geçersizdir:\n\n- Kapanan geldiğinde yığın **boş**.\n- Tepe, kapananın **türüyle** eşleşmiyor.\n- Metin bitti ama yığında **açık kalan** var.\n\n```python\ndef dengeli_mi(s):\n    eslesen = {\")\": \"(\", \"]\": \"[\", \"}\": \"{\"}\n    yigin = []\n    for c in s:\n        if c in \"([{\":\n            yigin.append(c)\n        elif c in eslesen:\n            if not yigin or yigin.pop() != eslesen[c]:\n                return False\n    return not yigin\n```\n\n**En küçüğü sabit sürede bilen yığın.** Her elemanın yanına \"**bu eleman eklendiğinde** yığındaki en küçük\" değeri de koy. Çıkarınca alttakinin kendi en küçüğü otomatik geri gelir:\n\n```python\nclass MinYigin:\n    def __init__(self):\n        self.y = []\n\n    def ekle(self, x):\n        en_kucuk = min(x, self.y[-1][1]) if self.y else x\n        self.y.append((x, en_kucuk))\n\n    def cikar(self):\n        return self.y.pop()[0]\n\n    def en_kucuk(self):\n        return self.y[-1][1]\n```\n\n**Sonek ifade değerlendirme.** İşleneni yığına at; işlem gelince **iki** değer çek. İlk çekilen **sağ** işlenendir:\n\n```python\ndef sonek_hesapla(parcalar):\n    yigin = []\n    for p in parcalar:\n        if p in (\"+\", \"-\", \"*\", \"/\"):\n            b = yigin.pop()\n            a = yigin.pop()\n            if p == \"+\":\n                yigin.append(a + b)\n            elif p == \"-\":\n                yigin.append(a - b)\n            elif p == \"*\":\n                yigin.append(a * b)\n            else:\n                yigin.append(int(a / b))\n        else:\n            yigin.append(int(p))\n    return yigin[-1]\n```\n\n- Sıra önemli: `b = pop()`, `a = pop()`, sonuç `a - b`. Ters yazarsan çıkarma ve bölme **işaret değiştirir**.\n- Sıfıra doğru bölme isteniyorsa `int(a / b)`; Python'un `//` işlemi negatiflerde **aşağı** yuvarlar.\n\n**İki yığınla kuyruk.** `giris` yığınına ekle; `cikis` boşsa `giris`'i tümüyle ona aktar (sıra **ters döner**, en eski tepeye gelir), sonra `cikis`'ten al:\n\n```python\nclass Kuyruk:\n    def __init__(self):\n        self.giris, self.cikis = [], []\n\n    def ekle(self, x):\n        self.giris.append(x)\n\n    def cikar(self):\n        if not self.cikis:\n            while self.giris:\n                self.cikis.append(self.giris.pop())\n        return self.cikis.pop()\n```\n\n- Aktarma yalnızca `cikis` **boşken** yapılır. Her eleman en fazla bir kez aktarılır: işlem başına **amortize O(1)**."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 6: Monoton Yığın Varyantları\n\n**Kaç adım sonra.** Değer yerine **mesafe** isteniyorsa çıkarılan indeks ile şu anki indeksin **farkını** yaz:\n\n```python\ndef kac_gun_sonra(t):\n    cevap = [0] * len(t)\n    yigin = []\n    for i, x in enumerate(t):\n        while yigin and t[yigin[-1]] < x:\n            j = yigin.pop()\n            cevap[j] = i - j\n        yigin.append(i)\n    return cevap\n```\n\n**Dairesel dizi.** Son elemandan sonra baştakiler gelir. Diziyi **iki tur** gez (`i % n`); ikinci turda yalnızca bekleyenleri çöz, **yeni indeks ekleme**:\n\n```python\ndef dairesel_sonraki(dizi):\n    n = len(dizi)\n    cevap = [-1] * n\n    yigin = []\n    for i in range(2 * n):\n        x = dizi[i % n]\n        while yigin and dizi[yigin[-1]] < x:\n            cevap[yigin.pop()] = x\n        if i < n:\n            yigin.append(i)\n    return cevap\n```\n\n**Histogramda en büyük dikdörtgen.** Her sütun için soru: \"bu yükseklikle sola ve sağa ne kadar **uzanabilirim**?\" Yığını **artan** tut; bir sütun çıkarılırken:\n\n- **Sağ sınırı** onu çıkaran şu anki indekstir.\n- **Sol sınırı** yığında altında kalan indekstir (yoksa -1).\n- Genişlik `i - sol - 1`. Sona eklenen **0 yüksekliği** kalan herkesi çözer.\n\n```python\ndef en_buyuk_dikdortgen(h):\n    yigin, en_iyi = [], 0\n    for i, x in enumerate(h + [0]):\n        while yigin and h[yigin[-1]] >= x:\n            boy = h[yigin.pop()]\n            sol = yigin[-1] if yigin else -1\n            en_iyi = max(en_iyi, boy * (i - sol - 1))\n        yigin.append(i)\n    return en_iyi\n```\n\n**Sırayı bozmadan silerek en küçük sayı.** Açgözlü kural: soldaki rakam sağındakinden **büyükse** onu silmek her zaman kazandırır. Yığın **artan** kalır:\n\n```python\ndef k_rakam_sil(sayi, k):\n    yigin = []\n    for r in sayi:\n        while k and yigin and yigin[-1] > r:\n            yigin.pop()\n            k -= 1\n        yigin.append(r)\n    if k:\n        yigin = yigin[:-k]\n    return \"\".join(yigin).lstrip(\"0\") or \"0\"\n```\n\n- Hak bitmezse kalan k rakamı **sondan** sil; artan dizide en büyükler sondadır.\n- **Baştaki sıfırları** temizle; hiç rakam kalmazsa sonuç `\"0\"`.\n- En **büyük** sayı istenseydi kural tersine döner: yığın azalan tutulur."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 7: Karmaşıklık ve Karşılaştırma\n\nYığın kalıplarının maliyeti:"
+  },
+  {
+    "type": "table",
+    "header": [
+      "Yaklaşım",
+      "Zaman",
+      "Ek alan",
+      "Ne zaman"
+    ],
+    "rows": [
+      [
+        "Her eleman için sağa doğrusal tarama",
+        "O(n²)",
+        "O(1)",
+        "n çok küçük ya da doğrulama"
+      ],
+      [
+        "Monoton yığın",
+        "O(n)",
+        "O(n)",
+        "Sonraki/önceki büyük ya da küçük, mesafe"
+      ],
+      [
+        "Monoton yığın, iki tur",
+        "O(n)",
+        "O(n)",
+        "Dairesel dizi"
+      ],
+      [
+        "Histogram, her çift sütun",
+        "O(n²)",
+        "O(1)",
+        "Yalnızca küçük girdi"
+      ],
+      [
+        "Histogram, monoton yığın",
+        "O(n)",
+        "O(n)",
+        "Her sütunun uzanabildiği aralık"
+      ],
+      [
+        "Parantez eşleme",
+        "O(n)",
+        "O(n)",
+        "İç içe yapı denetimi"
+      ],
+      [
+        "En küçüklü yığın",
+        "İşlem başına O(1)",
+        "O(n)",
+        "Sabit sürede en küçük sorgusu"
+      ],
+      [
+        "İki yığınla kuyruk",
+        "Amortize O(1)",
+        "O(n)",
+        "Yalnızca yığın varken ilk giren ilk çıkar"
+      ]
+    ],
+    "caption": "İç içe for + while olsa bile her indeks bir kez girip bir kez çıktığı için toplam O(n)."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 8: Sık Hatalar\n\nYığın kodunda tipik tuzaklar:"
+  },
+  {
+    "type": "hint",
+    "md": "**Boş yığından çekmek:** `pop` ya da `[-1]` öncesinde yığının boş olmadığını kontrol et. Eşleştirmede kapanan karakter yığın boşken gelirse cevap hemen **geçersiz**."
+  },
+  {
+    "type": "hint",
+    "md": "**Sonda boş mu kontrolü:** eşleştirmede metin bittiğinde yığında açık kalan varsa ifade **dengesiz**; yalnızca tepeyi kontrol etmek yetmez."
+  },
+  {
+    "type": "hint",
+    "md": "**İşlenen sırası:** sonek değerlendirmede ilk çekilen **sağ** işlenendir. `a - b` yerine `b - a` yazmak sessizce yanlış sonuç verir."
+  },
+  {
+    "type": "hint",
+    "md": "**Değer yerine indeks:** mesafe ya da genişlik gerekiyorsa yığında **indeks** tut. Yalnızca değer tutarsan \"kaç gün sonra\" sorusunu cevaplayamazsın."
+  },
+  {
+    "type": "hint",
+    "md": "**Eşit değerler:** `<` ile `<=` seçimi eşit elemanların birbirini çözüp çözmeyeceğini belirler. Histogramda `>=` ile çıkarmak tekrarlı yüksekliklerde de doğru alanı verir."
+  },
+  {
+    "type": "hint",
+    "md": "**Kalanları unutmak:** döngü bitince yığında bekleyenleri işlemeyi unutma: ya varsayılan cevapla başlat ya da sona nöbetçi (0 yüksekliği gibi) ekle. Silme probleminde kullanılmayan hakları sondan harca."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 9: Mülakatta Nasıl Anlatırsın\n\n30 saniyelik ana hat kalıbı:\n\n- **Gözlem:** \"Her eleman için en yakın büyük aranıyor; kaba yol O(n²).\"\n- **Yapı:** \"Cevabını henüz bulamamış indeksleri azalan bir yığında bekletiyorum.\"\n- **Adım:** \"Gelen eleman tepeden büyükse tepenin cevabı o; çıkarıp yazıyorum, sonra gelen elemanı ekliyorum.\"\n- **Maliyet:** \"Her indeks bir kez girip bir kez çıkıyor: **O(n) zaman, O(n) alan**.\"\n- **Kenarlar:** \"Eşit değerler, boş dizi, döngü bitince yığında kalanlar.\""
+  }
+]

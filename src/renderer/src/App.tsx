@@ -3,7 +3,7 @@ import { tinykeys } from 'tinykeys'
 import { ScaleSwitch } from '../../../teknesyum-ui/ustcubuk/ScaleSwitch'
 import { LangSwitch, TitleBar } from '../../../teknesyum-ui/ustcubuk/TitleBar'
 import { runBack } from './back'
-import { remind } from './remind'
+import { onRemindTap, remind } from './remind'
 import { Confirm } from './components/Confirm'
 import { ContactDialog } from '@renderer/components/ContactDialog'
 import { ReportButton } from '@renderer/components/ReportButton'
@@ -128,13 +128,25 @@ export default function App(): React.JSX.Element {
   }, [])
 
   const goalNotify = settings?.goalNotify
+  const times = settings?.goalTimes.join(',')
   const modules = useApp((s) => s.modules)
   useEffect(() => {
     if (!goalNotify || !modules) return
     remind(modules)
-    const id = window.setInterval(() => remind(useApp.getState().modules ?? []), 600_000)
+    const id = window.setInterval(() => remind(useApp.getState().modules ?? []), 60_000)
     return () => window.clearInterval(id)
-  }, [goalNotify, modules])
+  }, [goalNotify, modules, times])
+
+  useEffect(
+    () =>
+      onRemindTap((moduleId) => {
+        const app = useApp.getState()
+        if (moduleId && app.modules?.some((m) => m.id === moduleId))
+          app.go({ name: 'session', moduleId, chapter: null })
+        else app.go({ name: 'goals' })
+      }),
+    []
+  )
 
   useEffect(() => {
     loadSettings()
@@ -277,6 +289,7 @@ export default function App(): React.JSX.Element {
               moduleId={route.moduleId}
               chapter={route.chapter ?? null}
               partial={route.partial ?? false}
+              hyper={route.hyper ?? false}
             />
           )}
         </main>

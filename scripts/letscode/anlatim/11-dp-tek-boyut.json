@@ -1,0 +1,193 @@
+[
+  {
+    "type": "text",
+    "md": "Dinamik programlama, büyük bir soruyu **üst üste binen küçük alt sorulara** bölüp her birini **bir kez** çözer ve cevapları bir tabloda biriktirir. Tek boyutlu hâlinde her alt soru tek bir indeksle (**dp[i]**) anlatılır."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 1: Ne Zaman Aklına Gelmeli\n\nProblem metninde şu sinyalleri görürsen tek boyutlu DP (dinamik programlama) düşün:\n\n- **\"Kaç farklı yolla\"**, **\"en az\"**, **\"en çok\"**, **\"mümkün mü\"** gibi sayma ya da eniyileme soruları.\n- Her adımda **küçük bir seçim** var: bir ya da iki adım, al ya da atla, şu parçayı kullan ya da kullanma.\n- Kaba kuvvet ağacında **aynı alt durum tekrar tekrar** çıkıyor (örneğin \"5. konumdan sonrası\" birden çok yoldan geliyor).\n- Girdi **tek bir dizi, metin ya da sayı**; ilerleme soldan sağa ya da küçükten büyüğe doğal.\n- Açgözlü bir seçim cazip ama **bir karşı örnek** onu bozuyor: o zaman bütün seçenekleri tabloyla dene."
+  },
+  {
+    "type": "hint",
+    "md": "Kısa test: \"i. konuma kadar olan en iyi cevabı bilseydim, i+1 için ne yapardım?\" sorusuna net bir cevabın varsa elinde bir DP vardır."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 2: Temel Fikir\n\nSerkan'ı düşün: her akşam ertesi günün planını yaparken **önceki günlerin defterine** bakıyor, hesabı baştan yapmıyor.\n\n- **Durum**: dp[i] tek cümleyle neyi anlatıyor? (\"ilk i eleman için en iyi değer\", \"i'de biten en iyi değer\" gibi.)\n- **Geçiş**: dp[i], hangi **önceki durumlardan** ve hangi **seçimle** gelir? Son adımı düşün: \"en son ne yaptım?\"\n- **Taban**: zinciri başlatan değerler (dp[0], dp[1]); boş girdi burada karşılanır.\n- **Cevap**: tablonun hangi hücresi soruyu cevaplıyor? dp[n] mi, bütün dp'lerin en büyüğü mü?\n- **Sıra**: bir hücre hesaplanırken baktığı hücreler **hazır olmalı**; çoğu zaman soldan sağa doldurmak yeter."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 3: Adım Adım İz\n\nÖrnek: basamak maliyetleri **[3, 2, 5, 1, 4]**. Her seferinde bir ya da iki basamak çıkılıyor, bastığın basamağın maliyetini ödüyorsun; 0. ya da 1. basamaktan ücretsiz başlayabiliyorsun ve en üste (5. konum) çıkmak istiyorsun.\n\n- **Durum**: dp[i] = i. konuma varmanın en düşük maliyeti.\n- **Geçiş**: i'ye ya i-1'den ya i-2'den gelinir; dp[i] = min(dp[i-1] + maliyet[i-1], dp[i-2] + maliyet[i-2]).\n- **Taban**: dp[0] = dp[1] = 0."
+  },
+  {
+    "type": "table",
+    "header": [
+      "Adım",
+      "Durum",
+      "Karar"
+    ],
+    "rows": [
+      [
+        "i = 0, 1",
+        "dp = [0, 0, _, _, _, _]",
+        "Taban: ücretsiz başlangıç"
+      ],
+      [
+        "i = 2",
+        "min(0 + 2, 0 + 3) = 2",
+        "1. basamaktan gel, dp[2] = 2"
+      ],
+      [
+        "i = 3",
+        "min(2 + 5, 0 + 2) = 2",
+        "1. basamaktan iki adım at, dp[3] = 2"
+      ],
+      [
+        "i = 4",
+        "min(2 + 1, 2 + 5) = 3",
+        "3. basamaktan gel, dp[4] = 3"
+      ],
+      [
+        "i = 5",
+        "min(3 + 4, 2 + 1) = 3",
+        "3. basamaktan iki adım at, dp[5] = 3"
+      ],
+      [
+        "Bitiş",
+        "dp = [0, 0, 2, 2, 3, 3]",
+        "Cevap dp[5] = 3"
+      ]
+    ],
+    "caption": "Her hücre yalnızca iki önceki hücreye bakar; tablo soldan sağa bir kez dolar."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 4: Şablon Kod\n\nAlttan yukarı (tablo doldurarak) tek boyutlu DP iskeleti:\n\n```python\ndef en_ucuz_cikis(maliyet):\n    n = len(maliyet)\n    dp = [0] * (n + 1)\n    for i in range(2, n + 1):\n        dp[i] = min(dp[i - 1] + maliyet[i - 1],\n                    dp[i - 2] + maliyet[i - 2])\n    return dp[n]\n```\n\n- `dp = [0] * (n + 1)` → **n + 1** hücre: 0'dan n'ye kadar bütün konumlar; boş önek de bir durumdur.\n- `for i in range(2, n + 1)` → taban hücreleri hazır, geri kalanı **soldan sağa** doldurulur.\n- `min(dp[i - 1] + ..., dp[i - 2] + ...)` → **son adımın** her seçeneği denenir, en iyisi tutulur.\n- `return dp[n]` → cevap tablonun son hücresinde; başka problemlerde `max(dp)` olabilir.\n- Aynı şeyi **yukarıdan aşağı** da yazabilirsin: özyineleme + `functools.lru_cache`; mantık aynı, yalnızca sıra kendiliğinden belirlenir."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 5: Sayma, Al-Atla ve Alan İndirme\n\nBu bölümdeki soruların bir kısmı aynı iskeletin küçük oynamalarıdır.\n\n**A. Yol sayma**: sinyal \"kaç farklı şekilde\". Fark: `min` yerine **toplama**, taban **dp[0] = 1** (hiçbir şey yapmamak bir yoldur).\n\n```python\ndef yol_say(n, adimlar):\n    dp = [1] + [0] * n\n    for i in range(1, n + 1):\n        for a in adimlar:\n            if a <= i:\n                dp[i] += dp[i - a]\n    return dp[n]\n```\n\n- **Koşullu sayma**: bazı geçişler yalnızca bir şart sağlanınca geçerliyse (parça belirli bir aralıkta olmalı, sıfırla başlamamalı gibi), toplamaya o geçişi **yalnızca şart doğruysa** ekle.\n\n**B. Al ya da atla**: sinyal \"yan yana iki tanesi seçilemez\". Fark: her eleman için iki seçenek; almak bir öncekini yasaklar.\n\n```python\ndef al_atla(x):\n    al, atla = 0, 0\n    for v in x:\n        al, atla = atla + v, max(al, atla)\n    return max(al, atla)\n```\n\n- `al` → bu elemanı aldıysam en iyi toplam; `atla` → almadıysam en iyi toplam."
+  },
+  {
+    "type": "text",
+    "md": "**C. Dairesel dizi**: sinyal \"ilk ve son eleman da komşu\". Fark: ilk ve son aynı anda seçilemez; diziyi **iki doğrusal parçaya** ayırıp ikisini de çöz, iyisini al.\n\n```python\ndef dairesel(x):\n    if len(x) == 1:\n        return x[0]\n    return max(al_atla(x[1:]), al_atla(x[:-1]))\n```\n\n- Tek elemanlı dizi **özel durumdur**: iki dilim de boş kalır.\n\n**D. Alan indirme**: sinyal \"n çok büyük, bellek dar\". Geçiş yalnızca **sabit sayıda** önceki hücreye bakıyorsa tabloyu birkaç değişkene indir.\n\n```python\ndef iki_degisken(n):\n    a, b = 0, 1\n    for _ in range(n):\n        a, b = b, a + b\n    return a\n```\n\n- `a, b = b, a + b` → iki değer **aynı anda** kayar; ayrı satırlarda yazarsan biri ezilir."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 6: Eniyileme, Dizi ve Durum Makinesi Desenleri\n\n**E. Sınırsız seçim (en az adet)**: sinyal \"her parçadan sınırsız var, en az kaç tane\". Fark: dp[x] için bütün parçalar denenir; ulaşılamayan değerler **sonsuz** ile işaretlenir. Açgözlü (en büyüğü al) bazı kümelerde yanılır.\n\n```python\ndef en_az_adet(parcalar, hedef):\n    INF = float('inf')\n    dp = [0] + [INF] * hedef\n    for x in range(1, hedef + 1):\n        for p in parcalar:\n            if p <= x:\n                dp[x] = min(dp[x], dp[x - p] + 1)\n    return dp[hedef] if dp[hedef] != INF else -1\n```\n\n**F. Parçalama**: sinyal \"metin şu parçalara bölünebilir mi\". Durum **önek** üzerinden kurulur: dp[i] = ilk i karakter düzgün bölünebiliyor mu.\n\n```python\ndef parcala(s, gecerli):\n    n = len(s)\n    dp = [True] + [False] * n\n    for i in range(1, n + 1):\n        for j in range(i):\n            if dp[j] and gecerli(s[j:i]):\n                dp[i] = True\n                break\n    return dp[n]\n```\n\n- Parça kontrolünü **küme** ile yap; j döngüsünü en uzun parça boyuyla sınırlarsan hızlanır."
+  },
+  {
+    "type": "text",
+    "md": "**G. Bitişik blok (Kadane)**: sinyal \"en büyük toplamlı **bitişik** parça\". Durum: **burada biten** en iyi blok. Ya bloğu uzatırsın ya da bu elemandan yeniden başlarsın.\n\n```python\ndef en_iyi_blok(a):\n    simdi = en = a[0]\n    for x in a[1:]:\n        simdi = max(x, simdi + x)\n        en = max(en, simdi)\n    return en\n```\n\n- Başlangıç **ilk elemandır**, 0 değil; boş blok yasaksa hepsi negatif dizide de doğru çalışır.\n\n**H. Artan alt dizi**: sinyal \"bitişik olmak zorunda değil, kesinlikle artan, en uzun\". O(n²) sürüm: dp[i] = i'de biten en uzun artan dizi.\n\n```python\ndef artan_kare(a):\n    dp = [1] * len(a)\n    for i in range(len(a)):\n        for j in range(i):\n            if a[j] < a[i]:\n                dp[i] = max(dp[i], dp[j] + 1)\n    return max(dp, default=0)\n```\n\n- n büyükse **uç değerler** listesi tut: k uzunluklu artan dizilerin bitebileceği en küçük değer. Her eleman ikili aramayla yerine yazılır, liste boyu cevaptır.\n\n```python\nfrom bisect import bisect_left\n\ndef artan_hizli(a):\n    uclar = []\n    for x in a:\n        k = bisect_left(uclar, x)\n        if k == len(uclar):\n            uclar.append(x)\n        else:\n            uclar[k] = x\n    return len(uclar)\n```\n\n- `bisect_left` **kesin artış** içindir; eşitlere izin verilseydi `bisect_right` gerekirdi."
+  },
+  {
+    "type": "text",
+    "md": "**I. Durum makinesi**: sinyal, her gün ya da adımda **birkaç ayrı hâlden** birindesin ve kurallar hâller arası geçişi kısıtlıyor (elinde mal var/yok, bekleme süresi, işlem sayısı). Her hâl için ayrı bir dp değişkeni tut, hepsini **aynı anda** güncelle.\n\n```python\ndef komisyonlu(fiyat, ucret):\n    elde, bos = -fiyat[0], 0\n    for p in fiyat[1:]:\n        elde, bos = max(elde, bos - p), max(bos, elde + p - ucret)\n    return bos\n```\n\n- `elde` → elinde mal varken en iyi kâr; `bos` → elin boşken en iyi kâr.\n- Ek bir kural gelirse (örneğin bir işlemden sonra bir gün bekleme) **yeni bir hâl** ekle ve hangi hâlden hangisine geçilebildiğini yaz.\n- Önce hâlleri ve okları kâğıda çiz, sonra koda dök."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 7: Karmaşıklık ve Karşılaştırma\n\nAynı soruya farklı yaklaşımların maliyeti çok farklıdır:"
+  },
+  {
+    "type": "table",
+    "header": [
+      "Yaklaşım",
+      "Zaman",
+      "Alan",
+      "Ne zaman"
+    ],
+    "rows": [
+      [
+        "Düz özyineleme",
+        "Üstel",
+        "O(n) yığın",
+        "Yalnızca fikir denemek için; çözümde kullanma"
+      ],
+      [
+        "Bellekli özyineleme",
+        "O(n · seçim)",
+        "O(n)",
+        "Geçiş doğal olarak yukarıdan aşağı yazılıyorsa"
+      ],
+      [
+        "Alttan yukarı tablo",
+        "O(n · seçim)",
+        "O(n)",
+        "Varsayılan tercih; yığın taşması riski yok"
+      ],
+      [
+        "Birkaç değişken",
+        "O(n · seçim)",
+        "O(1)",
+        "Geçiş sabit sayıda önceki hücreye bakıyorsa"
+      ],
+      [
+        "Sınırsız seçim (en az adet)",
+        "O(hedef · parça)",
+        "O(hedef)",
+        "Hedef değer makul büyüklükteyse"
+      ],
+      [
+        "Parçalama",
+        "O(n² · kontrol)",
+        "O(n)",
+        "Metin bölme, sözlük kontrolü"
+      ],
+      [
+        "Artan alt dizi, kare",
+        "O(n²)",
+        "O(n)",
+        "n birkaç bine kadar"
+      ],
+      [
+        "Artan alt dizi, uç değerler",
+        "O(n log n)",
+        "O(n)",
+        "n yüz binler mertebesinde"
+      ],
+      [
+        "Kadane / durum makinesi",
+        "O(n)",
+        "O(1)",
+        "Bitişik blok ya da hâller arası geçiş"
+      ]
+    ],
+    "caption": "Seçim: her hücrede denenen seçenek sayısı."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 8: Sık Hatalar\n\nTablo doğru kurulsa bile şu noktalar sonucu sessizce bozar:"
+  },
+  {
+    "type": "hint",
+    "md": "**Taban değerleri**: sayma problemlerinde dp[0] = 1'dir (boş seçim bir yoldur). Tabanı yanlış koymak bütün tabloyu kaydırır."
+  },
+  {
+    "type": "hint",
+    "md": "**Ulaşılamaz durum**: \"en az\" sorularında ulaşılamayan hücreyi 0 değil **sonsuz** başlat; sonunda sonsuz kaldıysa cevap \"yok\"tur (-1 gibi)."
+  },
+  {
+    "type": "hint",
+    "md": "**Boş blok tuzağı**: bitişik blok sorularında sayaçları 0 ile başlatmak, hepsi negatif dizide 0 döndürür. İlk elemanla başlat."
+  },
+  {
+    "type": "hint",
+    "md": "**Dairesel kenar**: dairesel dizide tek elemanlı girdiyi ayrıca karşıla; iki dilim de boş kalır."
+  },
+  {
+    "type": "hint",
+    "md": "**Koşullu geçiş**: tek başına geçersiz parçaları (örneğin '0') ve iki karakterli parçanın **aralık** kontrolünü unutma; geçersiz geçiş toplamaya girmemeli."
+  },
+  {
+    "type": "hint",
+    "md": "**Eşzamanlı güncelleme**: durum makinesinde ya da iki değişkenli sürümde yeni değerleri **aynı anda** hesapla (`a, b = ...`). Sırayla yazarsan yeni değer eskisinin yerine kullanılır."
+  },
+  {
+    "type": "hint",
+    "md": "**Derin özyineleme**: n büyükse bellekli özyineleme Python'da yığın sınırına takılır; alttan yukarı tabloya geç."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 9: Mülakatta Nasıl Anlatırsın\n\n30 saniyelik ana hat kalıbı:\n\n- \"Kaba kuvvet üstel, çünkü **aynı alt problem** tekrar çıkıyor; bu yüzden DP.\"\n- \"**Durumum**: dp[i] = ... (tek cümle).\"\n- \"**Geçişim**: son adım ya şu ya bu; dp[i] = ... .\"\n- \"**Tabanım**: dp[0] = ..., boş girdi şunu döndürür.\"\n- \"**Karmaşıklık**: O(n) zaman; geçiş iki hücreye baktığı için alanı O(1)'e indirebilirim.\"\n- Ardından küçük bir girdide tabloyu **elle iki üç adım** doldurup göster."
+  }
+]

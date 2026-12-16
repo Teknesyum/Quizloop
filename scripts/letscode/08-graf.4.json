@@ -1,0 +1,1023 @@
+{
+  "questions": [
+    {
+      "key": "e4-mesafe-k-agac",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan'a bir ikili ağaç, ağaçtaki bir hedef düğüm ve bir k sayısı veriliyor. Hedef düğümden tam k kenar uzaktaki tüm düğümleri listelemesi isteniyor; yukarı (ebeveyn) yönde de gidilebilir. Çocuk işaretçileri yalnızca aşağıyı gösterdiğine göre ne yaparsın?",
+      "vurgu": [
+        "tam k kenar uzaktaki"
+      ],
+      "choices": [
+        "Ebeveyni sözlüğe yaz; hedeften sol, sağ, ebeveyn komşularıyla k seviye BFS yap",
+        "Yalnızca hedefin alt ağacına inip k derinlikteki düğümleri ara, ebeveyne hiç çıkma",
+        "Kökten başlayıp k derinlikteki tüm düğümleri listele, hedefin konumunu hesaba katma",
+        "Ağacı sıralı diziye çevir, hedefin indeksinden k pozisyon yandaki elemanları al"
+      ],
+      "why": [
+        "Ebeveyn yönündeki düğümler kaçar",
+        "Hedefin konumunu hesaba katmaz",
+        "Dizi komşuluğu ağaç mesafesini temsil etmez"
+      ],
+      "steps": [
+        "Ebeveyn bağlantısı ekle",
+        "Ağaç artık yönsüz graf gibi",
+        "Ziyaret kümesi geri dönüşü engeller"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "Ziyaret kümesi olmadan ebeveyn ile çocuk arasında gidip gelirsin.",
+      "code": [
+        {
+          "kod": "class TreeNode:\n    def __init__(self, val=0, left=None, right=None):\n        self.val = val\n        self.left = left\n        self.right = right",
+          "md": "**Düğüm tipi:** yalnızca aşağı bağlantı veren sıradan ikili ağaç düğümü."
+        },
+        {
+          "kod": "def mesafe_k(kok, hedef, k):\n    ebeveyn = {kok: None}\n    st = [kok]\n    while st:\n        u = st.pop()\n        for c in (u.left, u.right):\n            if c:\n                ebeveyn[c] = u\n                st.append(c)",
+          "md": "**Ebeveyn tablosu:** her düğümün ebeveyni kaydedilir; böylece ağaç iki yönlü gezilebilir bir grafa dönüşür."
+        },
+        {
+          "kod": "    gor = {hedef}\n    seviye = [hedef]\n    for _ in range(k):\n        yeni = []\n        for u in seviye:\n            for v in (u.left, u.right, ebeveyn[u]):\n                if v and v not in gor:\n                    gor.add(v)\n                    yeni.append(v)\n        seviye = yeni",
+          "md": "**Seviye seviye yayılma:** her tur bir kenar uzaklığı ekler; ziyaret kümesi ebeveynden geri dönüşü engeller."
+        },
+        {
+          "kod": "    return sorted(u.val for u in seviye)",
+          "md": "**Sonuç:** k tur sonunda kalan seviye, hedeften tam k uzaktaki düğümlerdir."
+        }
+      ],
+      "devam": "e4-enfeksiyon-suresi"
+    },
+    {
+      "key": "e4-dikey-sira",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal bir ikili ağacı dikey sütunlara göre listelemek istiyor: kök sütun 0, sol çocuk bir sütun sola, sağ çocuk bir sütun sağa gider. Çıktı soldan sağa sütun sütun, her sütunda yukarıdan aşağıya; aynı satır ve sütundaki düğümler değerine göre küçükten büyüğe. Nasıl yaparsın?",
+      "vurgu": [
+        "dikey sütunlara göre"
+      ],
+      "choices": [
+        "Her düğüm için (sütun, satır, değer) kaydet, üçlüleri sırala ve sütuna göre grupla",
+        "Düğümleri yalnızca değerlerine göre sırala, sütun ve satır bilgisini kaydetmeden yaz",
+        "Sadece sol alt ağacı gezip sütunları soldan sağa listele, sağ taraftaki düğümleri sona ekle",
+        "Seviye sırasında yazdır, sütun numarasını tutma; aynı seviyedekileri değere göre diz"
+      ],
+      "why": [
+        "Konum bilgisi kaybolur",
+        "Sağ alt ağaç ve sütun ilişkisi yok sayılır",
+        "Sütun gruplaması yapılamaz"
+      ],
+      "steps": [
+        "Her düğümün sütun ve satırı vardır",
+        "Sıralama anahtarı (sütun, satır, değer)",
+        "Sütunlar ardışık gruplanır"
+      ],
+      "complexity": "O(n log n) zaman, O(n) alan",
+      "hint": "Sıralama anahtarı satırı da içermezse yukarıdan aşağıya düzen bozulur.",
+      "code": [
+        {
+          "kod": "class TreeNode:\n    def __init__(self, val=0, left=None, right=None):\n        self.val = val\n        self.left = left\n        self.right = right",
+          "md": "**Düğüm tipi:** sıradan ikili ağaç düğümü."
+        },
+        {
+          "kod": "def dikey(kok):\n    kayit = []\n    st = [(kok, 0, 0)]\n    while st:\n        u, s, r = st.pop()\n        if u is None:\n            continue\n        kayit.append((s, r, u.val))\n        st.append((u.left, s - 1, r + 1))\n        st.append((u.right, s + 1, r + 1))",
+          "md": "**Gezinti:** her düğümün sütunu soldaki çocukta bir azalır, sağdakinde bir artar; satır her inişte artar."
+        },
+        {
+          "kod": "    kayit.sort()\n    sonuc = []\n    onceki = None",
+          "md": "**Sıralama:** (sütun, satır, değer) sırası sütunları soldan sağa, sütun içinde yukarıdan aşağıya ve eşitlikte değere göre dizer."
+        },
+        {
+          "kod": "    for s, r, v in kayit:\n        if s != onceki:\n            sonuc.append([])\n            onceki = s\n        sonuc[-1].append(v)\n    return sonuc",
+          "md": "**Gruplama:** sütun değişince yeni liste açılır."
+        }
+      ]
+    },
+    {
+      "key": "e4-zikzak-seviye",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit bir ikili ağacı seviye seviye, ama zikzak biçimde okumak istiyor: birinci seviye soldan sağa, ikinci seviye sağdan sola, üçüncü yine soldan sağa. Hangi küçük değişiklik yeter?",
+      "vurgu": [
+        "zikzak"
+      ],
+      "choices": [
+        "Normal BFS yap; ikinci, dördüncü gibi alternatif seviyelerin listesini ters çevir",
+        "Çocukları kuyruğa her seviyede ters sırada ekle, hiçbir listeyi sonradan ters çevirme",
+        "Ağacı iki kez gez; birinde soldan sağa, ötekinde sağdan sola listele ve sonuçları birleştir",
+        "Her seviyedeki değerleri büyükten küçüğe sırala, sonra bir seviyeyi atlayıp küçükten büyüğe diz"
+      ],
+      "why": [
+        "Çocukları tersine eklemek sonraki seviyelerin sırasını bozar",
+        "İki gezinti gereksiz iş ve doğru sırayı garanti etmez",
+        "Sıralama konumdan bağımsız sonuç verir"
+      ],
+      "steps": [
+        "Seviye sırası değişmez",
+        "Hangi seviyeler ters",
+        "Tur sayacı tut"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "Kuyruğa ekleme sırasını değil yalnızca çıktıyı çevir.",
+      "code": [
+        {
+          "kod": "from collections import deque\n\nclass TreeNode:\n    def __init__(self, val=0, left=None, right=None):\n        self.val = val\n        self.left = left\n        self.right = right",
+          "md": "**Düğüm tipi:** önceki soruların ağaç düğümü."
+        },
+        {
+          "kod": "def zikzak(kok):\n    if kok is None:\n        return []\n    q = deque([kok])\n    sonuc = []\n    ters = False",
+          "md": "**Hazırlık:** BFS kuyruğu ve yön bayrağı; soldan sağa ile başlanır."
+        },
+        {
+          "kod": "    while q:\n        l = []\n        for _ in range(len(q)):\n            u = q.popleft()\n            l.append(u.val)\n            if u.left:\n                q.append(u.left)\n            if u.right:\n                q.append(u.right)",
+          "md": "**Seviye turu:** düğümler her zamanki sırayla toplanır; yön yalnızca listeye uygulanır."
+        },
+        {
+          "kod": "        sonuc.append(l[::-1] if ters else l)\n        ters = not ters\n    return sonuc",
+          "md": "**Yön değişimi:** ters bayrağı her seviyede çevrilir."
+        }
+      ]
+    },
+    {
+      "key": "e4-enfeksiyon-suresi",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa'nın ağacında bir düğümden başlayan bir bulaşma var: her dakika enfekte düğümün ebeveyni ve çocukları da enfekte oluyor. Değerleri benzersiz bir ikili ağaçta başlangıç değeri verilince tüm ağacın enfekte olması kaç dakika sürer? Önceki ebeveyn fikrini kullan.",
+      "vurgu": [
+        "kaç dakika sürer"
+      ],
+      "choices": [
+        "Ağacı iki yönlü komşuluk listesine çevir, başlangıçtan BFS yap; son seviye dakikadır",
+        "Ağacın yüksekliğini bulup başlangıç düğümün yerine bakmadan bu değeri dakika olarak yaz",
+        "Başlangıç düğümün alt ağaç yüksekliğini hesapla; yukarıdaki ebeveyne bulaşmayı sayma",
+        "Kökten başlangıç düğümüne kadar olan derinliği hesapla ve bunu dakika sayısı olarak yaz"
+      ],
+      "why": [
+        "Yükseklik başlangıç yerinden bağımsızdır",
+        "Alt ağaç yüksekliği yukarı yönü hesaba katmaz",
+        "Derinlik tek başına bulaşma süresi değildir"
+      ],
+      "steps": [
+        "Ağaç iki yönlü graf olur",
+        "Başlangıç noktası verildi",
+        "Son seviye cevaptır"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "Tek düğümlü ağaçta süre 0'dır.",
+      "code": [
+        {
+          "kod": "class TreeNode:\n    def __init__(self, val=0, left=None, right=None):\n        self.val = val\n        self.left = left\n        self.right = right",
+          "md": "**Düğüm tipi:** değerleri benzersiz ikili ağaç düğümü."
+        },
+        {
+          "kod": "def enfekte(kok, bas):\n    g = {}\n    st = [kok]\n    while st:\n        u = st.pop()\n        g.setdefault(u.val, [])\n        for c in (u.left, u.right):\n            if c:\n                g.setdefault(c.val, []).append(u.val)\n                g[u.val].append(c.val)\n                st.append(c)",
+          "md": "**Graf çevirisi:** her ebeveyn-çocuk bağı iki yönlü kenar yapılır; bulaşma yukarı ve aşağı yürür."
+        },
+        {
+          "kod": "    gor = {bas}\n    seviye = [bas]\n    dk = -1\n    while seviye:\n        dk += 1\n        yeni = []\n        for u in seviye:\n            for v in g[u]:\n                if v not in gor:\n                    gor.add(v)\n                    yeni.append(v)\n        seviye = yeni",
+          "md": "**Yayılma:** her tur bir dakikadır; dakika sayacı -1'den başlar çünkü başlangıç anı 0'dır."
+        },
+        {
+          "kod": "    return dk",
+          "md": "**Sonuç:** yeni düğüm bulunmayan son turdan önceki sayı toplam süredir."
+        }
+      ]
+    },
+    {
+      "key": "e4-agac-capi",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan'ın ağı yönsüz bir ağaç (n düğüm, n-1 kenar). Ağacın çapı, herhangi iki düğüm arasındaki en uzun yolun kenar sayısıdır. Ağırlıksız bir ağaçta bunu nasıl iki geçişle bulursun?",
+      "vurgu": [
+        "en uzun yolun"
+      ],
+      "choices": [
+        "Rastgele düğümden BFS ile en uzağı bul; ondan ikinci BFS mesafesi çaptır",
+        "Her düğümden ayrı DFS yap, bulunan en kısa mesafeleri topla ve toplamı çap olarak yaz",
+        "Kenar sayısını ikiye böl; ağaçta çap kenarların yarısıdır, gezmeye gerek yok",
+        "En yüksek dereceli düğümü bul ve onun komşu sayısını çap uzunluğu olarak yaz"
+      ],
+      "why": [
+        "Kısa mesafelerin toplamı çapı vermez",
+        "Kenar sayısı yapıdan bağımsız sabit değildir",
+        "Derece uzunluğu göstermez"
+      ],
+      "steps": [
+        "Ağaçta uzak uçlardan biri hep çap ucudur",
+        "İki BFS yeter",
+        "İkinci BFS'nin en büyük mesafesi çaptır"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "Birinci BFS için hangi düğümü seçtiğin fark etmez.",
+      "code": [
+        {
+          "kod": "from collections import deque\n\ndef cap(n, kenarlar):\n    g = [[] for _ in range(n)]\n    for a, b in kenarlar:\n        g[a].append(b)\n        g[b].append(a)",
+          "md": "**Graf:** ağaç komşuluk listesiyle tutulur."
+        },
+        {
+          "kod": "    def bfs(s):\n        d = [-1] * n\n        d[s] = 0\n        q = deque([s])\n        son = s\n        while q:\n            u = q.popleft()\n            son = u\n            for v in g[u]:\n                if d[v] == -1:\n                    d[v] = d[u] + 1\n                    q.append(v)\n        return son, d[son]",
+          "md": "**BFS:** kaynaktan en uzak düğümü ve mesafesini döndürür; son çıkan düğüm en uzaktır."
+        },
+        {
+          "kod": "    uc, _ = bfs(0)",
+          "md": "**Birinci geçiş:** keyfi bir düğümden en uzak düğüm çapın bir ucudur."
+        },
+        {
+          "kod": "    return bfs(uc)[1]",
+          "md": "**İkinci geçiş:** bu uçtan en uzak mesafe çapın uzunluğudur."
+        }
+      ],
+      "devam": "e4-mesafe-toplami"
+    },
+    {
+      "key": "e4-mesafe-toplami",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Furkan'ın ağacında (n düğüm, yönsüz) her düğüm için diğer tüm düğümlere olan uzaklıkların toplamını istiyor. Her düğümden ayrı BFS yapmak O(n²). Daha hızlı yöntem?",
+      "beklenen": "Köklendirme değiştirme (rerooting): 0'ı kök al, alt ağaç boyutlarını ve 0'ın uzaklık toplamını tek DFS ile bul. Çocuğa geçerken cevap = ebeveyn cevabı - çocuğun alt ağaç boyutu + (n - çocuğun alt ağaç boyutu).",
+      "steps": [
+        "Alt ağaç boyutlarını ve kökün toplamını hesapla",
+        "Çocuğa geçişte iki taraftaki düğüm sayısına göre farkı uygula",
+        "Her düğüm için tek geçişle yay"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "Çocuk cevabı, ebeveyn cevabından iki taraftaki düğüm sayısıyla türetilir.",
+      "code": [
+        {
+          "kod": "def mesafe_toplam(n, kenarlar):\n    g = [[] for _ in range(n)]\n    for a, b in kenarlar:\n        g[a].append(b)\n        g[b].append(a)\n    boy = [1] * n\n    ans = [0] * n\n    ebv = [-1] * n\n    sira = [0]\n    for u in sira:\n        for v in g[u]:\n            if v != ebv[u]:\n                ebv[v] = u\n                sira.append(v)",
+          "md": "**Sıralama:** kökten başlayan BFS sırası çıkarılır; ebeveyn tablosu ve ters sıra özyinelemeye gerek bırakmaz."
+        },
+        {
+          "kod": "    for u in reversed(sira):\n        if ebv[u] != -1:\n            boy[ebv[u]] += boy[u]\n            ans[ebv[u]] += ans[u] + boy[u]",
+          "md": "**Aşağıdan yukarı:** alt ağaç boyutları ve kök için uzaklık toplamı biriktirilir; çocuktaki her düğüm bir kenar daha uzaktır."
+        },
+        {
+          "kod": "    for u in sira:\n        if ebv[u] != -1:\n            ans[u] = ans[ebv[u]] - boy[u] + (n - boy[u])",
+          "md": "**Yukarıdan aşağı:** çocuğa geçince alt ağaçtaki boy[u] düğüm bir kenar yaklaşır, geri kalan n - boy[u] düğüm bir kenar uzaklaşır."
+        },
+        {
+          "kod": "    return ans",
+          "md": "**Sonuç:** her düğüm için tüm uzaklıkların toplamı O(n)'de hesaplanır."
+        }
+      ]
+    },
+    {
+      "key": "e4-dag-yol-sayisi",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes'in yönlü, döngüsüz grafında 0'dan n-1'e giden farklı yolların sayısını (listelemeden) istiyor. Sayı çok büyük olabilir. En verimli ana hat?",
+      "vurgu": [
+        "yolların sayısını"
+      ],
+      "choices": [
+        "DFS + bellek: yol(u) = komşu yol sayıları toplamı, yol(hedef)=1; her düğüm bir kez",
+        "Tüm yolları tek tek üretip listeye ekle, sonra listenin uzunluğunu sayı olarak yaz",
+        "BFS ile 0'dan hedefe en kısa yolu bul, bulunan yolun kenar sayısını yanıt olarak yaz",
+        "Grafın kenar sayısını say ve bu sayıyı yol sayısı olarak yaz, düğümlere hiç bakmadan"
+      ],
+      "why": [
+        "Üstel zaman alabilir, yalnızca sayı isteniyor",
+        "En kısa yol sayıyı vermez",
+        "Kenar sayısı yol sayısı değildir"
+      ],
+      "steps": [
+        "Alt problem: u'dan hedefe yol sayısı",
+        "Tekrarlı hesabı bellekle",
+        "Taban: hedefte 1"
+      ],
+      "complexity": "O(V+E) zaman, O(V) alan",
+      "hint": "Döngü yoksa bellekleme güvenlidir; döngüde sonsuz özyineleme olur.",
+      "code": [
+        {
+          "kod": "from functools import lru_cache\n\ndef yol_say(g):\n    n = len(g)",
+          "md": "**Hazırlık:** düğüm sayısı n; hedef n-1'dir."
+        },
+        {
+          "kod": "    @lru_cache(None)\n    def f(u):\n        if u == n - 1:\n            return 1",
+          "md": "**Taban:** hedefe varmış bir düğümden hedefe giden tek (boş) yol vardır."
+        },
+        {
+          "kod": "        return sum(f(v) for v in g[u])",
+          "md": "**Geçiş:** u'dan hedefe yol sayısı komşulardan hedefe yol sayılarının toplamıdır; bellekleme aynı düğümün tekrar hesaplanmasını önler."
+        },
+        {
+          "kod": "    return f(0)",
+          "md": "**Sonuç:** 0'dan hedefe yol sayısı döner."
+        }
+      ]
+    },
+    {
+      "key": "e4-proje-suresi",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit'in bir projesinde n görev var; her görevin süresi (ay) belli ve bazı görevlerin başka görevleri bitirmesi gerekiyor. Aynı anda istediği kadar görev yapılabilir. Tüm projenin en erken bitiş süresi kaçtır? Hangi hesap?",
+      "vurgu": [
+        "en erken bitiş"
+      ],
+      "choices": [
+        "Topolojik sırada bitiş = süre + önkoşul bitişlerinin en büyüğü; sonuç maksimum bitiş",
+        "Tüm görev sürelerini topla; görevler ardışık yapılıyormuş gibi toplam süreyi yanıt yaz",
+        "En uzun süreli tek görevin süresini al, önkoşul zincirlerini hesaba katmadan yanıt yaz",
+        "Önkoşul sayısı en çok olan görevi bul ve onun süresini projenin toplam süresi say"
+      ],
+      "why": [
+        "Paralel yapılabildiği için toplam gereğinden uzun çıkar",
+        "Zincirleme önkoşulları yok sayar",
+        "Önkoşul sayısı süre uzunluğunu belirlemez"
+      ],
+      "steps": [
+        "DAG'da en uzun yol",
+        "Başlangıç görevleri kendi süreleriyle başlar",
+        "Sonuç maksimum bitiş"
+      ],
+      "complexity": "O(V+E) zaman, O(V+E) alan",
+      "hint": "Aynı anda yapılabilen görevlerin sürelerini toplama, en büyüğünü al.",
+      "code": [
+        {
+          "kod": "from collections import deque\n\ndef proje(n, on, sure):\n    g = [[] for _ in range(n + 1)]\n    d = [0] * (n + 1)\n    for a, b in on:\n        g[a].append(b)\n        d[b] += 1",
+          "md": "**Graf:** görev numaraları 1'den başlar; önkoşuldan göreve kenar çekilir."
+        },
+        {
+          "kod": "    bitis = [0] * (n + 1)\n    q = deque()\n    for i in range(1, n + 1):\n        if d[i] == 0:\n            bitis[i] = sure[i - 1]\n            q.append(i)",
+          "md": "**Başlangıç:** önkoşulsuz görevler hemen başlar, bitişleri kendi sürelerine eşittir."
+        },
+        {
+          "kod": "    while q:\n        u = q.popleft()\n        for v in g[u]:\n            bitis[v] = max(bitis[v], bitis[u] + sure[v - 1])\n            d[v] -= 1\n            if d[v] == 0:\n                q.append(v)",
+          "md": "**Yayılma:** bir görev, önkoşullarının en geç bitenini bekler; bu yüzden bitiş en büyük değerle güncellenir."
+        },
+        {
+          "kod": "    return max(bitis)",
+          "md": "**Sonuç:** projenin süresi, en geç biten görevin bitişidir (grafikteki en uzun yol)."
+        }
+      ]
+    },
+    {
+      "key": "e4-alt-agac-etiket",
+      "difficulty": "kolay",
+      "kind": "acik-uclu",
+      "stem": "Ali Kemal'in elinde n düğümlü bir ağaç ve her düğümün küçük harf etiketi var. 0. düğüm kök. Her düğüm için kendi alt ağacında (kendisi dahil) kendisiyle aynı etikete sahip düğüm sayısını nasıl hesaplarsın?",
+      "beklenen": "DFS ile alt ağaç harf sayacı: her düğüm çocuklarının 26'lık sayaçlarını toplar, kendi harfini bir artırır; düğümün cevabı kendi harfinin sayacıdır.",
+      "steps": [
+        "Çocukların sayaçlarını birleştir",
+        "Kendi harfini artır",
+        "Cevap kendi harfinin sayacı"
+      ],
+      "complexity": "O(26 * n) zaman, O(26 * n) alan",
+      "hint": "Sayaçları birleştirmeden önce kendi harfini eklemek cevabı yanlışlaştırmaz ama sırayı tutarlı yap.",
+      "code": [
+        {
+          "kod": "def etiket(n, kenarlar, harf):\n    g = [[] for _ in range(n)]\n    for a, b in kenarlar:\n        g[a].append(b)\n        g[b].append(a)\n    ans = [0] * n",
+          "md": "**Hazırlık:** komşuluk listesi ve sonuç dizisi."
+        },
+        {
+          "kod": "    def dfs(u, p):\n        say = [0] * 26\n        for v in g[u]:\n            if v != p:\n                s = dfs(v, u)\n                for i in range(26):\n                    say[i] += s[i]",
+          "md": "**Çocuklar:** alt ağaçların harf sayaçları toplanır; ebeveyn kenarı atlanır."
+        },
+        {
+          "kod": "        say[ord(harf[u]) - 97] += 1\n        ans[u] = say[ord(harf[u]) - 97]\n        return say",
+          "md": "**Düğümün kendisi:** kendi harfi eklenir ve cevap bu harfin toplam sayısıdır."
+        },
+        {
+          "kod": "    dfs(0, -1)\n    return ans",
+          "md": "**Sonuç:** her düğüm için alt ağaçtaki aynı etiketli düğüm sayısı."
+        }
+      ]
+    },
+    {
+      "key": "e4-gereksiz-kenar",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan bir ağaç kurmaya çalışırken (1'den n'e numaralı düğümler) kenarları sırayla ekledi ve araya bir fazladan kenar karıştı, artık döngü var. Döngüyü oluşturan ve silinince geri ağaç kalan, listede EN SON gelen kenarı nasıl bulursun?",
+      "vurgu": [
+        "EN SON gelen"
+      ],
+      "choices": [
+        "Kenarları sırayla birleşim-bul'a ekle; uçları aynı kümede olan ilk kenar gereksizdir",
+        "Her kenarı tek tek silip grafın bağlı kalıp kalmadığına bak, bağlı kalan ilk kenarı seç",
+        "Düğüm derecelerini topla ve en yüksek dereceli düğüme bağlı son kenarı sil",
+        "Kenarları uç değerlerine göre sırala ve listenin ortasındaki kenarı sil"
+      ],
+      "why": [
+        "Çok yavaş çözüm ve ilk bulduğunu değil sonuncuyu hedefler",
+        "Derece döngüyü göstermez",
+        "Sıralama kenar bilgisini bozar"
+      ],
+      "steps": [
+        "Küme yapısı kullan",
+        "Kapanan kenar zaten aynı kümede",
+        "Girdi sırası önemli"
+      ],
+      "complexity": "O(N α(N)) zaman, O(N) alan",
+      "hint": "Listedeki ilk döngü kapatan kenar, tek fazla kenar olduğunda aranan kenardır.",
+      "code": [
+        {
+          "kod": "def gereksiz(kenarlar):\n    n = len(kenarlar)\n    p = list(range(n + 1))",
+          "md": "**Küme yapısı:** her düğüm kendi kümesinde başlar; 1'den n'e numaralandığı için n + 1 elemanlı dizi yeter."
+        },
+        {
+          "kod": "    def bul(x):\n        while p[x] != x:\n            p[x] = p[p[x]]\n            x = p[x]\n        return x",
+          "md": "**Kök bulma:** yol sıkıştırmayla ağaçlar kısa kalır."
+        },
+        {
+          "kod": "    for a, b in kenarlar:\n        ra, rb = bul(a), bul(b)\n        if ra == rb:\n            return [a, b]",
+          "md": "**Döngü:** iki uç zaten aynı kümedeyse bu kenar ikinci bir yol açar, yani gereksizdir."
+        },
+        {
+          "kod": "        p[ra] = rb\n    return []",
+          "md": "**Birleştirme:** değilse kümeler birleştirilir; her listede tam bir fazla kenar olduğu için dönüş her zaman bulunur."
+        }
+      ],
+      "devam": "e4-ag-baglama"
+    },
+    {
+      "key": "e4-ag-baglama",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Bu sefer Furkan'ın n bilgisayarı ve bazı kabloları var (0'dan n-1'e numaralı). Bir kabloyu çıkarıp başka iki bilgisayarın arasına takabilirsin. Tüm bilgisayarları birbirine bağlamak için en az kaç taşıma gerekir, imkânsızsa -1?",
+      "vurgu": [
+        "en az kaç taşıma"
+      ],
+      "choices": [
+        "Kablo n-1'den azsa -1; değilse bileşen sayısı - 1, çünkü fazla kablolar birleştirir",
+        "Her bilgisayarı kendi bağlantısıyla ayrı ayrı bağlamak için n taşıma gerekir, kablo sayısına bakma",
+        "Mevcut kablo sayısı kadar taşıma yap; her kabloyu çıkarıp bir bilgisayar çiftine tak",
+        "Bileşen sayısını bul ve iki katını yaz, çünkü her bileşen için iki ucun taşınması gerekir"
+      ],
+      "why": [
+        "Bağlı bilgisayarları yeniden bağlamak gerekmez",
+        "Kablo sayısı taşıma sayısı değildir",
+        "Her birleştirme tek taşımadır, iki değil"
+      ],
+      "steps": [
+        "Birleştirmek için n-1 kablo şart",
+        "Bileşen kadar köprü gerekli",
+        "Fazla kablo bulunur"
+      ],
+      "complexity": "O(V+E α(V)) zaman, O(V) alan",
+      "hint": "Önce kablo sayısına bak, sonra bileşenleri say.",
+      "code": [
+        {
+          "kod": "def baglama(n, kablo):\n    if len(kablo) < n - 1:\n        return -1",
+          "md": "**Yeterlilik:** n bilgisayarı bağlamak için en az n-1 kablo şarttır; azsa taşımayla da çözülmez."
+        },
+        {
+          "kod": "    p = list(range(n))\n    def bul(x):\n        while p[x] != x:\n            p[x] = p[p[x]]\n            x = p[x]\n        return x",
+          "md": "**Küme yapısı:** bileşenleri saymak için birleşim-bul kullanılır."
+        },
+        {
+          "kod": "    k = n\n    for a, b in kablo:\n        ra, rb = bul(a), bul(b)\n        if ra != rb:\n            p[ra] = rb\n            k -= 1",
+          "md": "**Sayım:** her başarılı birleştirme bileşen sayısını bir azaltır."
+        },
+        {
+          "kod": "    return k - 1",
+          "md": "**Sonuç:** her ek bileşen için bir taşıma yeter; yeterli kablo olduğundan fazlalık kablo her zaman bulunur."
+        }
+      ]
+    },
+    {
+      "key": "e4-yon-cevir",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes'in ülkesinde n şehir ve n-1 tek yönlü yol var; yollar yönü yok sayılırsa bir ağaç oluşturuyor. Her şehirden 0. şehre gidilebilmesi için yönü çevrilmesi gereken en az yol sayısı nedir?",
+      "vurgu": [
+        "0. şehre gidilebilmesi"
+      ],
+      "choices": [
+        "0'dan yönsüz BFS/DFS yap; uzağa bakan (yönü dışarı olan) kenarları say",
+        "Hiçbir yola bakmadan tüm yolların yönünü çevir, böylece her şehirden 0'a yol açılır",
+        "Yolların yarısını çevir; ağaçta yarısı doğru yöndedir, kalanı çevirmek yeterli olur",
+        "Derecesi 1 olan şehirlerin yani yaprakların sayısını bul ve yanıt olarak yaz"
+      ],
+      "why": [
+        "Gereksiz çevirme sayısı fazla olur",
+        "Sayı yapıya bağlıdır, sabit oran değildir",
+        "Yaprak sayısı çevrilecek yolu belirlemez"
+      ],
+      "steps": [
+        "Her kenar iki yönde gezilsin",
+        "Orijinal yönü kökten uzağa bakıyorsa çevrilmeli",
+        "Ağaçta tek yol var"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "Ağaçta her şehre tek yol olduğundan çevirmeler bağımsızdır.",
+      "code": [
+        {
+          "kod": "def yon(n, yollar):\n    g = [[] for _ in range(n)]\n    for a, b in yollar:\n        g[a].append((b, 1))\n        g[b].append((a, 0))",
+          "md": "**Graf:** her yol iki yönlü gezilir; orijinal yönde gidilirse kenara 1 (çevrilmeli olabilir), ters yönde 0 yazılır."
+        },
+        {
+          "kod": "    gor = {0}\n    st = [0]\n    say = 0\n    while st:\n        u = st.pop()\n        for v, w in g[u]:\n            if v not in gor:\n                gor.add(v)\n                say += w\n                st.append(v)",
+          "md": "**Gezinti:** 0'dan uzaklaşırken orijinal yönü uzağa bakan yol, 0'a doğru gelmeyi engeller ve çevrilmelidir."
+        },
+        {
+          "kod": "    return say",
+          "md": "**Sonuç:** ağaçta her şehre tek yol vardığı için sayım doğrudan en azdır."
+        }
+      ]
+    },
+    {
+      "key": "e4-tek-degerli-yol",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit bir ikili ağaçta, tüm düğümleri aynı değere sahip olan en uzun yolun kenar sayısını arıyor. Yol herhangi iki düğüm arasında olabilir ve kökten geçmek zorunda değil. Hangi gezinti ve hangi hesap?",
+      "vurgu": [
+        "aynı değere sahip"
+      ],
+      "choices": [
+        "Sonradan sıralı DFS: aynı değerli çocuğa dalı +1 uzat, en iyiyi iki dal toplamıyla güncelle, tek dal ver",
+        "Seviye sırasında gezip ardışık seviyelerde aynı değerli düğümleri say, en büyük sayıyı yol uzunluğu al",
+        "Kökten en derin yaprağa inen tek yolu izle ve değerlerin eşit olup olmadığına bakmadan uzunluğunu yaz",
+        "Düğümleri değerlerine göre sıralayıp yan yana gelenleri ardışık eşleştir, eşleşme sayısını yol uzunluğu say"
+      ],
+      "why": [
+        "Kökten geçmeyen yollar kaçar ve dallanan yolu yanlış hesaplar",
+        "Derinlik değer eşitliğiyle ilgisizdir",
+        "Sıralama ağaç yolunu temsil etmez"
+      ],
+      "steps": [
+        "Yukarıya tek dal verilir",
+        "Düğümde iki dal birleşir",
+        "Değer farklıysa dal sıfırlanır"
+      ],
+      "complexity": "O(n) zaman, O(h) alan",
+      "hint": "Yukarıya iki dalı birden döndürmek geçersiz yol üretir.",
+      "code": [
+        {
+          "kod": "class TreeNode:\n    def __init__(self, val=0, left=None, right=None):\n        self.val = val\n        self.left = left\n        self.right = right",
+          "md": "**Düğüm tipi:** önceki ağaç sorularındaki düğüm."
+        },
+        {
+          "kod": "def tek_yol(kok):\n    en = [0]\n    def dfs(u):\n        if u is None:\n            return 0\n        sol = dfs(u.left)\n        sag = dfs(u.right)",
+          "md": "**Alt dallar:** önce çocukların kendi yukarı doğru yol uzunlukları alınır (sonradan sıralı)."
+        },
+        {
+          "kod": "        s = sol + 1 if u.left and u.left.val == u.val else 0\n        g = sag + 1 if u.right and u.right.val == u.val else 0",
+          "md": "**Eşitlik sınaması:** çocuk değeri farklıysa o dalın katkısı sıfırlanır."
+        },
+        {
+          "kod": "        en[0] = max(en[0], s + g)\n        return max(s, g)\n    dfs(kok)\n    return en[0]",
+          "md": "**Birleştirme:** düğümde iki dal birleşip bir yol oluşturabilir ama yukarıya yalnızca tek dal verilebilir; sonuç tüm düğümlerdeki en iyi toplamdır."
+        }
+      ]
+    },
+    {
+      "key": "e4-mukemmel-kareler",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit bir pozitif n sayısını mümkün olan en az sayıda tam kare sayının (1, 4, 9, 16, ...) toplamı olarak yazmak istiyor. Bunu bir graf problemi gibi düşünmek istersen düğümler ve kenarlar ne olur?",
+      "vurgu": [
+        "en az sayıda tam kare"
+      ],
+      "choices": [
+        "Düğümler 0..n sayıları, bir tam kare çıkarma kenar; n'den 0'a BFS ile en kısa yolu bul",
+        "Düğümler tam kareler olsun, aralarında kenar yok; her adımda n'ye sığan en büyük kareyi seç",
+        "Her sayıyı ikiye bölüp iki tam kare toplamı olarak yazmaya çalış, yazamazsan n'i ata",
+        "n'in bölenlerini düğüm yap, bölenler arası kenarlarda DFS çalıştır ve ilk toplamı al"
+      ],
+      "why": [
+        "Açgözlü seçim en az sayıyı garanti etmez",
+        "Her sayı iki kareyle yazılamaz",
+        "Bölenler kare toplamıyla ilgisizdir"
+      ],
+      "steps": [
+        "Her sayıdan kare çıkarma bir adımdır",
+        "Aranan adım sayısı en kısa yoldur",
+        "Ağırlıksız kenarlarda BFS"
+      ],
+      "complexity": "O(n √n) zaman, O(n) alan",
+      "hint": "Ziyaret kümesi olmadan aynı sayıya defalarca varırsın.",
+      "code": [
+        {
+          "kod": "def kare(n):\n    q = [n]\n    gor = {n}\n    adim = 0",
+          "md": "**Başlangıç:** BFS n'den başlar; her seviye bir kare kullanmak demektir."
+        },
+        {
+          "kod": "    while q:\n        adim += 1\n        yeni = []\n        for u in q:\n            i = 1\n            while i * i <= u:\n                v = u - i * i\n                if v == 0:\n                    return adim\n                if v not in gor:\n                    gor.add(v)\n                    yeni.append(v)\n                i += 1\n        q = yeni",
+          "md": "**Seviye turu:** u'dan çıkarılabilecek her kare bir komşudur; 0'a ilk ulaşan seviye en az sayıyı verir."
+        },
+        {
+          "kod": "    return adim",
+          "md": "**Sonuç:** her pozitif sayı 1'lerin toplamı olduğu için 0'a mutlaka ulaşılır."
+        }
+      ]
+    },
+    {
+      "key": "e4-yildiz-merkezi",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal'e n düğümlü bir yıldız graf veriliyor: tek bir merkez düğüm var ve diğer her düğüm yalnızca ona bağlı. Kenar listesi karışık sırada veriliyor. Merkezi en hızlı nasıl bulursun?",
+      "vurgu": [
+        "tek bir merkez düğüm"
+      ],
+      "choices": [
+        "Yalnızca ilk iki kenara bak; ikisinde de geçen düğüm merkezdir, tam tarama gerekmez",
+        "Tüm düğümlerin derecesini say, kenar listesini baştan sona gezerek her uca bir sayaç ekle, en büyüğünü seç",
+        "Herhangi bir düğümden BFS yap, en uzak düğümü bul ve bunu merkez kabul et",
+        "Ağacın çapını hesapla ve çap yolunun orta noktasındaki düğümü merkez olarak seç"
+      ],
+      "why": [
+        "Doğru ama gereksiz yere O(n) çalışır",
+        "Yıldızda mesafe bilgisi gerekmez",
+        "Çap hesabı fazladan iş ve merkez yalnızca iki kenardan bellidir"
+      ],
+      "steps": [
+        "Merkez her kenarda bulunur",
+        "İki kenar yeter",
+        "Ortak düğümü seç"
+      ],
+      "complexity": "O(1) zaman, O(1) alan",
+      "hint": "Yıldızda her kenar merkezde buluşur.",
+      "code": [
+        {
+          "kod": "def merkez(kenarlar):",
+          "md": "**Girdi:** yalnızca kenar listesi gerekir; derece saymaya ya da gezmeye gerek yoktur."
+        },
+        {
+          "kod": "    a, b = kenarlar[0]\n    c, d = kenarlar[1]",
+          "md": "**İlk iki kenar:** merkez her kenarın bir ucudur; bu yüzden ilk iki kenarın ortak ucu merkez olmak zorundadır."
+        },
+        {
+          "kod": "    return a if a in (c, d) else b",
+          "md": "**Ortak uç:** a ikinci kenarda varsa merkez a, yoksa b'dir."
+        }
+      ]
+    },
+    {
+      "key": "e4-kok-yaprak-toplam",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes'in ikili ağacında düğümler yalnızca 0-9 arası rakam taşıyor. Kökten yapraka giden her yol bir sayı oluşturuyor (örneğin 4-9-5 yolu 495). Bütün yaprak yollarının sayılarının toplamını nasıl hesaplarsın?",
+      "vurgu": [
+        "Kökten yapraka giden her yol"
+      ],
+      "choices": [
+        "DFS yaparken yolda biriken sayıyı s = s * 10 + değer ile taşı; yaprakta sayıyı toplama ekle",
+        "Seviye sırasında tüm düğüm değerlerini topla, hangi yolun hangi yaprağa gittiğini ayırmadan",
+        "Sadece en soldaki kökten yaprağa yolu izle, rakamları yan yana yazıp o tek sayıyı döndür",
+        "Yapraktan köke doğru ters sayı oluşturup yalnızca en büyüğünü yanıt olarak al, diğerlerini at"
+      ],
+      "why": [
+        "Yolun basamak konumunu bilmeden sayı kurulamaz",
+        "Diğer yollar atlanır",
+        "Toplam isteniyor, en büyüğü değil"
+      ],
+      "steps": [
+        "Aşağı inerken sayıyı büyüt",
+        "Yaprak çocuğu olmayan düğümdür",
+        "Sonuçları topla"
+      ],
+      "complexity": "O(n) zaman, O(h) alan",
+      "hint": "Çocuğu olmayan düğüm yapraktır; tek çocuklu düğüm yaprak değildir.",
+      "code": [
+        {
+          "kod": "class TreeNode:\n    def __init__(self, val=0, left=None, right=None):\n        self.val = val\n        self.left = left\n        self.right = right",
+          "md": "**Düğüm tipi:** rakam taşıyan ikili ağaç düğümü."
+        },
+        {
+          "kod": "def topla(kok):\n    def dfs(u, s):\n        if u is None:\n            return 0\n        s = s * 10 + u.val",
+          "md": "**Yolu büyütme:** her düğümde şimdiye kadarki yolun sayısı bir basamak sola kayar ve düğümün rakamı eklenir."
+        },
+        {
+          "kod": "        if u.left is None and u.right is None:\n            return s\n        return dfs(u.left, s) + dfs(u.right, s)",
+          "md": "**Yaprak ve dallanma:** yaprakta yolun sayısı döner; aksi halde iki alt ağacın toplamı alınır."
+        },
+        {
+          "kod": "    return dfs(kok, 0)",
+          "md": "**Sonuç:** kökten başlayıp tüm yaprak sayıları toplanır."
+        }
+      ]
+    },
+    {
+      "key": "e4-ortak-ata",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan'ın ikili ağacında iki düğüm veriliyor (ikisi de ağaçta var). Her ikisinin de alt ağacında bulunduğu en derin düğümü, yani ortak atayı nasıl bulursun?",
+      "vurgu": [
+        "en derin düğümü"
+      ],
+      "choices": [
+        "Özyinelemeli DFS: p ya da q ise kendini döndür; sol ve sağ ikisi de döndürürse ata budur",
+        "Her düğümün derinliğini sözlükte sakla ve p ile q'dan derinliği küçük olanı ortak ata seç",
+        "Köke en yakın düğümü ortak ata seç; p ile q'nun hangi alt ağaçlarda olduğuna bakmadan kökü yaz",
+        "p ve q'nun değerlerinin ortalamasını al ve ağaçta o değere sahip düğümü ortak ata say"
+      ],
+      "why": [
+        "Derinlik yalnız başına ata bilgisi vermez",
+        "Kök hep ortak ata olurdu ama en derin olanı değil",
+        "Değer ortalaması ağaç yapısıyla ilgisiz"
+      ],
+      "steps": [
+        "Alt ağaçlarda p ve q ara",
+        "İki taraftan da dönüş varsa ayrım noktası",
+        "Bulunan ilk düğümü yukarı taşı"
+      ],
+      "complexity": "O(n) zaman, O(h) alan",
+      "hint": "Bir düğüm diğerinin atası olabilir; bu durum da aynı kodla çözülür.",
+      "code": [
+        {
+          "kod": "class TreeNode:\n    def __init__(self, val=0, left=None, right=None):\n        self.val = val\n        self.left = left\n        self.right = right",
+          "md": "**Düğüm tipi:** sıradan ikili ağaç düğümü."
+        },
+        {
+          "kod": "def ata(u, p, q):\n    if u is None or u is p or u is q:\n        return u",
+          "md": "**Taban durumu:** boş düğümde ya da aranan düğümlerden birinde yukarıya o düğüm bildirilir."
+        },
+        {
+          "kod": "    sol = ata(u.left, p, q)\n    sag = ata(u.right, p, q)",
+          "md": "**Alt ağaçlar:** iki alt ağaçtan sonuç toplanır."
+        },
+        {
+          "kod": "    if sol and sag:\n        return u\n    return sol or sag",
+          "md": "**Birleşme:** iki taraftan da düğüm geldiyse yollar bu düğümde ayrılıyor demektir; yoksa gelen tek sonucu yukarı taşırız."
+        }
+      ]
+    },
+    {
+      "key": "e4-su-surahisi",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan'ın iki su kabı var: biri a, diğeri b litre alıyor ve sınırsız su kaynağı elinde. Kabı doldurmak, boşaltmak veya birinden diğerine ağzına kadar ya da bitene dek aktarmak serbest. İki kaptaki toplam miktarın tam t litre olması mümkün mü? Nasıl modellersin?",
+      "vurgu": [
+        "tam t litre"
+      ],
+      "choices": [
+        "Durum (x, y), altı hamle kenar; (0,0)'dan BFS yap, x, y ya da x+y t mi diye bak",
+        "t sayısını a ve b'nin ortalamasıyla karşılaştırıp küçükse mümkün, büyükse imkânsız de",
+        "Yalnızca büyük kabı doldur ve su miktarını t ile karşılaştır, aktarma yapmadan karar ver",
+        "Her kap için ayrı ayrı t'yi kabın kapasitesine bölmeye çalış, kalan sıfırsa mümkün de"
+      ],
+      "why": [
+        "Ortalama ulaşılabilirliği belirlemez",
+        "Aktarma hamleleri hiç kullanılmaz",
+        "Bölmek doldurma hamlelerini modellemez"
+      ],
+      "steps": [
+        "Her durum bir düğüm",
+        "Altı hamle altı kenar",
+        "Durum sayısı sınırlı"
+      ],
+      "complexity": "O(a b) zaman, O(a b) alan",
+      "hint": "Aktarma miktarı alıcıda boş yer ile vericideki suyun küçüğüdür.",
+      "code": [
+        {
+          "kod": "def su(a, b, t):\n    gor = {(0, 0)}\n    q = [(0, 0)]",
+          "md": "**Durum uzayı:** düğüm (x, y), yani iki kaptaki su miktarı; başlangıç iki kap da boş."
+        },
+        {
+          "kod": "    for x, y in q:\n        if t in (x, y, x + y):\n            return True",
+          "md": "**Hedef sınaması:** istenen miktar tek kapta ya da toplamda varsa durum yeterlidir."
+        },
+        {
+          "kod": "        a1 = min(x, b - y)\n        a2 = min(y, a - x)\n        for nx, ny in ((a, y), (x, b), (0, y), (x, 0), (x - a1, y + a1), (x + a2, y - a2)):\n            if (nx, ny) not in gor:\n                gor.add((nx, ny))\n                q.append((nx, ny))\n    return False",
+          "md": "**Hamleler:** doldur, boşalt ve iki yönlü aktar altı komşu verir; ziyaret edilmemiş olanlar kuyruğa girer."
+        }
+      ]
+    },
+    {
+      "key": "e4-ag-gecikmesi",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit'in ağında 1'den n'e numaralı n sunucu var; yönlü bağlantıların her birinin bir gecikmesi var. Bir sunucudan sinyal başlatılıyor; sinyalin tüm sunuculara ulaşması için gereken en kısa süre nedir (ulaşılamayan sunucu varsa -1)?",
+      "vurgu": [
+        "tüm sunuculara ulaşması"
+      ],
+      "choices": [
+        "Başlangıçtan Dijkstra ile en kısa mesafeleri bul; en büyüğü yanıttır, sonsuz kalan varsa -1",
+        "Tüm bağlantı gecikmelerini topla; sinyal her bağlantıdan sırayla geçiyormuş gibi toplamı yaz",
+        "En küçük gecikmeli bağlantıyı bul ve onun gecikmesini yanıt olarak yaz, diğerlerine bakma",
+        "Bağlantı sayısını n'e bölüp bulunan değeri ortalama gecikme olarak yanıt yaz"
+      ],
+      "why": [
+        "Sinyal tüm kenarlardan sırayla geçmez",
+        "En küçük gecikme tüm sunucuları kapsamaz",
+        "Bağlantı sayısı süre değildir"
+      ],
+      "steps": [
+        "Ağırlıklı kenar",
+        "Öncelik kuyruğu",
+        "Maksimum en kısa mesafe"
+      ],
+      "complexity": "O(E log V) zaman, O(V+E) alan",
+      "hint": "Negatif kenar yoksa Dijkstra yeterlidir.",
+      "code": [
+        {
+          "kod": "import heapq\n\ndef gecikme(zamanlar, n, k):\n    g = [[] for _ in range(n + 1)]\n    for u, v, w in zamanlar:\n        g[u].append((v, w))\n    d = [float('inf')] * (n + 1)\n    d[k] = 0\n    h = [(0, k)]",
+          "md": "**Hazırlık:** komşuluk listesi ve başlangıçta yalnızca kaynağın mesafesi 0'dır."
+        },
+        {
+          "kod": "    while h:\n        t, u = heapq.heappop(h)\n        if t > d[u]:\n            continue\n        for v, w in g[u]:\n            if t + w < d[v]:\n                d[v] = t + w\n                heapq.heappush(h, (t + w, v))",
+          "md": "**Dijkstra:** her adımda en yakın düğüm genişletilir; daha kısa yol bulununca mesafe güncellenir."
+        },
+        {
+          "kod": "    en = max(d[1:])\n    return -1 if en == float('inf') else en",
+          "md": "**Sonuç:** sinyalin herkese ulaşma süresi en uzak sunucunun mesafesidir."
+        }
+      ]
+    },
+    {
+      "key": "e4-en-ucuz-ucus",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa'nın uçuş ağında n şehir ve yönlü, fiyatlı uçuşlar var. Kaynak şehirden hedef şehre en fazla k aktarma ile giderken en düşük fiyat nedir (yoksa -1)? Sade Dijkstra neden tek başına yetmez?",
+      "vurgu": [
+        "en fazla k aktarma"
+      ],
+      "choices": [
+        "Aktarma sınırı duruma girer; k+1 tur Bellman-Ford ya da (şehir, aktarma) Dijkstra",
+        "Sade Dijkstra ile hedefe en ucuz yolu bul ve aktarma sayısına bakmadan sonucu yaz",
+        "Yalnızca kaynaktan hedefe doğrudan uçuşlara bak ve bunların en ucuzunu yanıt olarak yaz",
+        "Fiyatı en düşük uçuşu tekrar tekrar kullanarak hedefe ulaşmaya çalış ve toplamı yaz"
+      ],
+      "why": [
+        "Dijkstra aktarma sınırını göz ardı eder",
+        "k > 0 için daha fazla seçenek vardır",
+        "Aynı uçuşu tekrar seçmek yolu ilerletmez"
+      ],
+      "steps": [
+        "Her turda bir uçuş daha",
+        "Önceki turun tablosundan güncelle",
+        "Sınır turu bitirir"
+      ],
+      "complexity": "O(k E) zaman, O(V) alan",
+      "hint": "Güncellemeyi aynı turun yeni değerlerinden yapma.",
+      "code": [
+        {
+          "kod": "def ucus(n, ucuslar, kaynak, hedef, k):\n    d = [float('inf')] * n\n    d[kaynak] = 0",
+          "md": "**Başlangıç:** kaynakta fiyat 0, diğer şehirlerde henüz sonsuz."
+        },
+        {
+          "kod": "    for _ in range(k + 1):\n        y = d[:]\n        for a, b, w in ucuslar:\n            if d[a] + w < y[b]:\n                y[b] = d[a] + w\n        d = y",
+          "md": "**Tur tur gevşetme:** her turda en fazla bir uçuş eklenir; önceki tablodan okunduğu için sınır aşılmaz."
+        },
+        {
+          "kod": "    return -1 if d[hedef] == float('inf') else d[hedef]",
+          "md": "**Sonuç:** k+1 uçuş (k aktarma) içinde hedefe ulaşabilen en düşük fiyat."
+        }
+      ]
+    },
+    {
+      "key": "e4-tum-dugum-gezi",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal'in n düğümlü bağlı, yönsüz grafında (n <= 12) bir düğümden başlayıp tüm düğümleri en az bir kez ziyaret eden en kısa yürüyüşün kenar sayısı isteniyor. Başlangıç düğümü ve düğümlerin tekrarı serbest. Hangi durum temsilini seçersin?",
+      "vurgu": [
+        "tüm düğümleri en az bir kez"
+      ],
+      "choices": [
+        "Durum (düğüm, maske); her düğüm kendi bitiyle kuyruğa girer, çok kaynaklı BFS; tam maskeye varan seviye yanıt",
+        "Her düğüm için yalnızca ziyaret edildi bayrağı tutarak tek BFS yürüt ve bayrakların hepsi dolunca seviyeyi yaz",
+        "En küçük yayılan ağacı hesapla, ağacın kenar sayısını yürüyüş uzunluğu olarak yaz, geri dönüşleri sayma",
+        "Düğümleri numarasına göre sıralayıp ardışık düğüm çiftleri arasındaki en kısa mesafeleri BFS ile bulup topla"
+      ],
+      "why": [
+        "Maske olmadan ziyaret edilenler bilinmez",
+        "Yayılan ağaç yürüyüş değildir; geri dönüş gerekir",
+        "Sıralama tüm olası gezileri denemez"
+      ],
+      "steps": [
+        "Küçük n bit maskesine izin verir",
+        "Kenarlar ağırlıksız",
+        "Aynı durum tekrar işlenmesin"
+      ],
+      "complexity": "O(2^n n) zaman, O(2^n n) alan",
+      "hint": "Maskeyi duruma katmazsan geri dönüşlü gezileri sayamazsın.",
+      "code": [
+        {
+          "kod": "def tum(g):\n    n = len(g)\n    hedef = (1 << n) - 1\n    q = [(i, 1 << i) for i in range(n)]\n    gor = set(q)\n    adim = 0",
+          "md": "**Çoklu kaynak:** başlangıç düğümü serbest olduğu için her düğüm kendi biti açık durumla kuyruğa girer."
+        },
+        {
+          "kod": "    while q:\n        yeni = []\n        for u, m in q:\n            if m == hedef:\n                return adim\n            for v in g[u]:\n                s = (v, m | (1 << v))\n                if s not in gor:\n                    gor.add(s)\n                    yeni.append(s)\n        q = yeni\n        adim += 1",
+          "md": "**Seviye turu:** her kenar yürüyüşe bir adım ekler ve maskeye yeni düğümü katar; durum kümesi aynı (düğüm, maske) ikilisinin tekrarını engeller."
+        },
+        {
+          "kod": "    return -1",
+          "md": "**Sonuç:** graf bağlı olduğu için tam maskeye mutlaka ulaşılır."
+        }
+      ]
+    },
+    {
+      "key": "e4-en-kisa-yol-sayisi",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan'ın yönsüz, ağırlıksız grafında 0 numaralı düğümden son düğüme giden EN KISA yolların kaç tane olduğu soruluyor. Mevcut en kısa mesafeyi bulmak yetmiyor; sayıyı nasıl çıkarırsın?",
+      "vurgu": [
+        "EN KISA yolların kaç tane"
+      ],
+      "choices": [
+        "BFS'de mesafeyle birlikte yol sayısı tut; komşu mesafesi mevcut+1 ise mevcudun sayısını ekle",
+        "Önce 0'dan son düğüme giden tüm yolları DFS ile listele, sonra en kısa uzunlukta olanları say",
+        "Yalnızca BFS ile en kısa mesafeyi bul ve bu mesafe değerini yol sayısı olarak yaz",
+        "Toplam kenar sayısını son düğümün derecesine böl ve sonucu yol sayısı olarak yaz"
+      ],
+      "why": [
+        "Üstel olabilir",
+        "Mesafe yol sayısını vermez",
+        "Derece ve kenar sayısı yol sayısını belirlemez"
+      ],
+      "steps": [
+        "Mesafe ve sayaç birlikte",
+        "Aynı seviyedeki yolların toplamı",
+        "Yeni keşifte sayaç sıfırdan eklenir"
+      ],
+      "complexity": "O(V+E) zaman, O(V) alan",
+      "hint": "Mesafe farkı tam bir olan komşuluklar sayacı taşır, diğerleri değil.",
+      "code": [
+        {
+          "kod": "from collections import deque\n\ndef say(g):\n    n = len(g)\n    d = [-1] * n\n    c = [0] * n\n    d[0] = 0\n    c[0] = 1\n    q = deque([0])",
+          "md": "**Hazırlık:** mesafe -1 (ziyaret edilmedi), yol sayacı 0; kaynağın tek (boş) yolu vardır."
+        },
+        {
+          "kod": "    while q:\n        u = q.popleft()\n        for v in g[u]:\n            if d[v] == -1:\n                d[v] = d[u] + 1\n                q.append(v)\n            if d[v] == d[u] + 1:\n                c[v] += c[u]",
+          "md": "**BFS ve sayım:** v'ye u'dan bir adımda en kısa yolla ulaşılıyorsa u'ya gelen tüm en kısa yollar v'ye de uzanır."
+        },
+        {
+          "kod": "    return c[n - 1]",
+          "md": "**Sonuç:** son düğüme gelen en kısa yol sayısı."
+        }
+      ]
+    },
+    {
+      "key": "e4-en-kisa-dongu",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Sabit'in yönsüz grafında (n düğüm, kenar listesi verilmiş) en kısa döngünün uzunluğunu (kenar sayısı) bulmak istiyor; döngü yoksa -1. Nasıl yaparsın?",
+      "beklenen": "Her düğümden BFS yap. Ziyaret edilmiş ama ebeveyn olmayan bir komşuya rastladığında d[u]+d[v]+1 bir döngü uzunluğu adayıdır; en küçük aday cevaptır.",
+      "steps": [
+        "Her düğümü kaynak alarak BFS",
+        "Ebeveyn olmayan ziyaretli komşu döngü demek",
+        "Mesafelerin toplamı artı bir adaydır"
+      ],
+      "complexity": "O(V (V+E)) zaman, O(V+E) alan",
+      "hint": "Tek bir BFS yetmez; döngü hangi kaynaktan görüleceği belli olmaz.",
+      "code": [
+        {
+          "kod": "from collections import deque\n\ndef en_kisa(n, kenarlar):\n    g = [[] for _ in range(n)]\n    for a, b in kenarlar:\n        g[a].append(b)\n        g[b].append(a)\n    en = float('inf')",
+          "md": "**Graf:** komşuluk listesi; sonuç sonsuzla başlar."
+        },
+        {
+          "kod": "    for s in range(n):\n        d = [-1] * n\n        p = [-1] * n\n        d[s] = 0\n        q = deque([s])\n        while q:\n            u = q.popleft()\n            for v in g[u]:\n                if d[v] == -1:\n                    d[v] = d[u] + 1\n                    p[v] = u\n                    q.append(v)\n                elif p[u] != v:\n                    en = min(en, d[u] + d[v] + 1)",
+          "md": "**Her kaynaktan BFS:** daha önce görülmüş ve ebeveyn olmayan komşu iki yolu birleştirir; uzunluk iki mesafenin toplamı artı bağlayan kenardır."
+        },
+        {
+          "kod": "    return -1 if en == float('inf') else en",
+          "md": "**Sonuç:** tüm kaynaklardaki adayların en küçüğü, döngü yoksa -1."
+        }
+      ]
+    },
+    {
+      "key": "e4-yuvarlanan-top",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Mustafa Enes'in labirentinde 0 boş, 1 duvar. Top bir yöne yuvarlanınca duvara çarpana kadar durmuyor. Başlangıç ve hedef konumları verilince topun hedefte durması için kat edeceği en kısa mesafe (geçilen hücre sayısı) nedir; durulamıyorsa -1? Her yuvarlanma ne tür bir kenar?",
+      "beklenen": "Her yuvarlanma, duruş hücrelerini birbirine bağlayan ağırlıklı bir kenardır (ağırlık = geçilen hücre sayısı). Duruş hücreleri üzerinde Dijkstra çalıştır; hedefte durulan mesafe cevaptır.",
+      "steps": [
+        "Duruş hücreleri düğümdür",
+        "Kenar ağırlığı yuvarlanma uzunluğudur",
+        "Dijkstra çalıştır"
+      ],
+      "complexity": "O(R C log(R C)) zaman, O(R C) alan",
+      "hint": "Hedefte durmak ile hedeften geçmek aynı şey değildir.",
+      "code": [
+        {
+          "kod": "import heapq\n\ndef top(m, b, h):\n    R, C = len(m), len(m[0])\n    d = {tuple(b): 0}\n    k = [(0, b[0], b[1])]",
+          "md": "**Hazırlık:** mesafeler duruş hücreleri için tutulur; kuyrukta en yakın duruş önce işlenir."
+        },
+        {
+          "kod": "    while k:\n        t, r, c = heapq.heappop(k)\n        if [r, c] == list(h):\n            return t\n        if t > d.get((r, c), float('inf')):\n            continue\n        for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):\n            nr, nc, s = r, c, 0\n            while 0 <= nr + dr < R and 0 <= nc + dc < C and m[nr + dr][nc + dc] == 0:\n                nr += dr\n                nc += dc\n                s += 1\n            if s and t + s < d.get((nr, nc), float('inf')):\n                d[(nr, nc)] = t + s\n                heapq.heappush(k, (t + s, nr, nc))",
+          "md": "**Yuvarlanma:** her yönde duvara kadar gidilir; durulan hücre yeni düğüm, geçilen hücre sayısı kenar ağırlığıdır."
+        },
+        {
+          "kod": "    return -1",
+          "md": "**Sonuç:** hedefte durulamıyorsa -1; hedeften yalnızca geçmek yetmez, durmak gerekir."
+        }
+      ]
+    },
+    {
+      "key": "e4-zengin-sessiz",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Sabit'in n kişilik topluluğunda bazı çiftler için 'a, b'den zengindir' bilgisi (a,b) veriliyor ve her kişinin bir sessizlik değeri var (hepsi farklı). Her kişi x için, x'ten en az onun kadar zengin olan herkes arasında en sessiz (en küçük değerli) kişiyi bulmak istiyor. Kenarları nasıl çevirip ne yaparsın?",
+      "beklenen": "Zenginlik bilgisinden yönlü graf kur: zengin kişiden fakire kenar. Her x için ona ulaşabilen tüm düğümler daha zengindir. Bellekli DFS ile ters graf üzerinde (ya da zenginden fakire topolojik sırada) her düğüm için en küçük sessizlik değerli kişiyi taşı.",
+      "steps": [
+        "Zengin -> fakir yönlü kenar",
+        "Her kişi için ulaşabildiği zenginlerin en sessizi",
+        "Bellekli DFS ya da topolojik sıra"
+      ],
+      "complexity": "O(n + e) zaman, O(n + e) alan",
+      "hint": "Kendisi de adaydır; cevabı hiç zengin kimse yoksa kendisidir.",
+      "code": [
+        {
+          "kod": "def sessiz(zengin, quiet):\n    n = len(quiet)\n    g = [[] for _ in range(n)]\n    for a, b in zengin:\n        g[b].append(a)\n    ans = [-1] * n",
+          "md": "**Ters graf:** b için kendisinden zengin olanlar (a) komşu yapılır; her kişi kendi başına aday olduğu için ans başta boş bırakılır."
+        },
+        {
+          "kod": "    def dfs(u):\n        if ans[u] != -1:\n            return ans[u]\n        ans[u] = u\n        for v in g[u]:\n            c = dfs(v)\n            if quiet[c] < quiet[ans[u]]:\n                ans[u] = c\n        return ans[u]",
+          "md": "**Bellekli DFS:** u önce kendisini aday alır, sonra kendisinden zengin olan herkesin cevabıyla karşılaştırır; döngü olmadığı için özyineleme sonlanır."
+        },
+        {
+          "kod": "    return [dfs(i) for i in range(n)]",
+          "md": "**Sonuç:** her kişi için en sessiz, en az kendisi kadar zengin kişi."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1075 @@
+{
+  "questions": [
+    {
+      "key": "e4-lcs-iki-satir",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit, çok uzun iki dizginin en uzun ortak alt dizisinin yalnızca uzunluğunu bulacak ve belleği azaltmak istiyor. Tam n x m tablo yerine hangi düzen yeterlidir?",
+      "vurgu": [
+        "yalnızca uzunluğunu"
+      ],
+      "choices": [
+        "Yalnızca önceki ve şimdiki satırı tut; kısa dizgiyi sütun yap, hücre üst ve sol komşuya bakar",
+        "Yalnızca ana köşegen üzerindeki hücreleri sakla ve diğer hücreleri gerektiğinde köşegenden türet",
+        "Her satırın başında diziyi sıfırla ve tek bir satırla çalış, önceki satırı hiç tutma",
+        "Yalnızca son sütunu tut ve her satırda o sütunu yeniden yaz, diğerlerini at"
+      ],
+      "why": [
+        "Her hücre üst ve sol komşuya da bağlı, köşegen tek başına yetmez",
+        "Önceki satırın bilgisi kaybolur, uyuşmazlıkta büyük komşu bulunamaz",
+        "Satırın diğer hücreleri de geçişlerde gerekli"
+      ],
+      "steps": [
+        "Bağımlılığa bak: üst ve sol",
+        "Eski satırı tut, yeniyi üret",
+        "Kısa dizgiyi sütun seç"
+      ],
+      "complexity": "O(n*m) zaman, O(min(n,m)) alan",
+      "hint": "Satır satır ilerleyen tablolarda yalnızca bir önceki satır gerekiyorsa tamamını saklamak israftır.",
+      "code": [
+        {
+          "kod": "def lcs(a, b):\n    if len(b) > len(a):\n        a, b = b, a",
+          "md": "**Alan:** kısa dizgiyi sütun yapmak satır uzunluğunu küçük tutar."
+        },
+        {
+          "kod": "    onceki = [0] * (len(b) + 1)",
+          "md": "**Taban:** boş önekle uzunluk 0."
+        },
+        {
+          "kod": "    for x in a:\n        simdi = [0]\n        for j, y in enumerate(b, 1):",
+          "md": "**Satır:** her harf için yeni bir satır üretilir."
+        },
+        {
+          "kod": "            simdi.append(onceki[j - 1] + 1 if x == y else max(onceki[j], simdi[j - 1]))\n        onceki = simdi\n    return onceki[-1]",
+          "md": "**Geçiş:** eşleşme önceki satırın köşegeninden, uyuşmazlık üst ve soldan gelir; satır bitince eskisi atılır."
+        }
+      ],
+      "devam": "e4-lcs-dizgisi"
+    },
+    {
+      "key": "e4-lcs-dizgisi",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Önceki soruda iki satırla ortak alt dizinin uzunluğunu bulmuştuk. Şimdi Ali Kemal uzunluğa ek olarak ortak alt dizinin kendisini de yazdırmak istiyor. Hangi yaklaşım doğru?",
+      "vurgu": [
+        "kendisini de yazdırmak"
+      ],
+      "choices": [
+        "Tam tabloyu sakla; sağ alttan eşitse harfi alıp köşegene, değilse büyük komşuya git; ters çevir",
+        "İki satırı tut ve satırlardaki değişimlerden harfleri geri topla, tabloyu sonradan kurma",
+        "Uzunluğu bulduktan sonra iki dizgideki ortak harfleri alfabetik sırayla yazdırıp tabloya hiç bakma",
+        "Tabloyu iki kez doldur, ikinci geçişte harfleri ekle ve ilk geçişteki değerleri sil"
+      ],
+      "why": [
+        "Silinen satırlarda hangi hücreden gelindiği bilgisi yok, harfler geri kurulamaz",
+        "Ortak harfler sıralı olmak zorunda değil; sıra korunmalı",
+        "Aynı tabloyu tekrar doldurmak ek bilgi üretmez"
+      ],
+      "steps": [
+        "Geri izleme tablonun tamamını ister",
+        "Eşitse köşegen, değilse büyük komşu",
+        "Harfler ters sırayla toplanır"
+      ],
+      "complexity": "O(n*m) zaman, O(n*m) alan",
+      "hint": "Bellek azaltmak geri izleme imkanını götürür; ikisini birden isteyen için ayrı bir yöntem (Hirschberg) gerekir.",
+      "code": [
+        {
+          "kod": "def lcs_dizgi(a, b):\n    n, m = len(a), len(b)\n    dp = [[0] * (m + 1) for _ in range(n + 1)]",
+          "md": "**Tablo:** geri izleme için tüm hücreler saklanır."
+        },
+        {
+          "kod": "    for i in range(1, n + 1):\n        for j in range(1, m + 1):\n            if a[i - 1] == b[j - 1]:\n                dp[i][j] = dp[i - 1][j - 1] + 1\n            else:\n                dp[i][j] = max(dp[i - 1][j], dp[i][j - 1])",
+          "md": "**Doldurma:** standart ortak alt dizi geçişi."
+        },
+        {
+          "kod": "    sonuc = []\n    i, j = n, m",
+          "md": "**Başlangıç:** geri izleme sağ alt hücreden başlar."
+        },
+        {
+          "kod": "    while i and j:\n        if a[i - 1] == b[j - 1]:\n            sonuc.append(a[i - 1])\n            i -= 1\n            j -= 1\n        elif dp[i - 1][j] >= dp[i][j - 1]:\n            i -= 1\n        else:\n            j -= 1\n    return \"\".join(reversed(sonuc))",
+          "md": "**Yürüyüş:** eşleşen harf alınır ve köşegene inilir; değilse değeri büyük komşuya gidilir; harfler sondan başa toplandığı için ters çevrilir."
+        }
+      ]
+    },
+    {
+      "key": "e4-duzenleme-tek-satir",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa iki kelime arasındaki düzenleme mesafesini (ekleme, silme, değiştirme) hesaplarken belleği tek bir dizi ile sınırlamak istiyor. Hangi ayrıntıya özellikle dikkat etmeli?",
+      "vurgu": [
+        "tek bir dizi"
+      ],
+      "choices": [
+        "Yerinde güncellerken hücreyi ezmeden önce eski dp[j]'yi değişkene al; sonraki köşegen odur",
+        "Satırı sağdan sola doldur ve köşegen için hiçbir şey saklama, soldaki komşu zaten günceldir",
+        "Her hücreyi doğrudan yeni değerle değiştir, ek değişken kullanma; köşegen değeri dizide kalır",
+        "Kelimeleri harf sırasına göre sıralayıp tek boyutlu en kısa yol algoritması uygula, dp'yi bırak"
+      ],
+      "why": [
+        "Sağdan sola gidince soldaki komşu henüz yeni satırın değerini taşımaz",
+        "Eski değer üzerine yazılınca köşegen komşunun değeri kaybolur",
+        "Sıralama kelimelerin harf sırasını bozar"
+      ],
+      "steps": [
+        "Üç bağımlılık: üst, sol, köşegen",
+        "Üst güncellenirken köşegen kaybolur",
+        "Eski değeri sakla"
+      ],
+      "complexity": "O(n*m) zaman, O(m) alan",
+      "hint": "Tek dizide dp[j] hem üst hücre hem de güncelleme hedefidir; köşegen için ek bir değişken şart.",
+      "code": [
+        {
+          "kod": "def mesafe(a, b):\n    m = len(b)\n    dp = list(range(m + 1))",
+          "md": "**Başlangıç:** boş a ile b'nin ilk j harfi arasındaki mesafe j."
+        },
+        {
+          "kod": "    for i, x in enumerate(a, 1):\n        kose = dp[0]\n        dp[0] = i",
+          "md": "**Satır başı:** köşegen için eski ilk değer saklanır, ilk sütun i olur."
+        },
+        {
+          "kod": "        for j, y in enumerate(b, 1):\n            ust = dp[j]",
+          "md": "**Eski değer:** güncellenmeden önceki dp[j] bir sonraki hücrenin köşegenidir."
+        },
+        {
+          "kod": "            dp[j] = kose if x == y else 1 + min(kose, dp[j], dp[j - 1])\n            kose = ust\n    return dp[m]",
+          "md": "**Geçiş:** eşitse köşegen, değilse üç komşunun en küçüğü artı bir; sonra köşegen ilerletilir."
+        }
+      ]
+    },
+    {
+      "key": "e4-hirschberg",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Serkan iki çok uzun dizginin yalnızca en uzun ortak alt dizisinin uzunluğunu değil, kendisini de bulmak istiyor ama n x m tabloyu belleğe sığdıramıyor. Bellek kullanımını doğrusal tutarak ortak alt dizinin kendisini nasıl bulursun?",
+      "vurgu": [
+        "belleğe sığdıramıyor"
+      ],
+      "beklenen": "Böl ve yönet (Hirschberg): a'yı ortadan ikiye böl. İlk yarı için b ile iki satırlık ileri hesapla (uzunluk satırı), ikinci yarının tersi ve b'nin tersi için de aynısını yap. b'de kesim noktasını iki uzunluğun toplamı en büyük olacak şekilde seç. Sonra iki yarıyı bağımsız olarak özyinelemeli çöz ve sonuçları birleştir. Zaman O(n*m), alan O(m).",
+      "steps": [
+        "Uzunluk satırını iki satırla hesapla",
+        "a'yı ikiye böl, ileri ve geri satırlar çıkar",
+        "b'de en iyi kesim noktasını bul",
+        "İki yarıyı özyinelemeli çöz"
+      ],
+      "complexity": "O(n*m) zaman, O(n + m) alan",
+      "hint": "Tam tabloyu saklamadan geri izleme mümkün olmaz; ortada buluşma bu engeli aşar.",
+      "code": [
+        {
+          "kod": "def uzunluk_satiri(a, b):\n    son = [0] * (len(b) + 1)\n    for x in a:\n        yeni = [0]\n        for j, y in enumerate(b, 1):\n            yeni.append(son[j - 1] + 1 if x == y else max(son[j], yeni[j - 1]))\n        son = yeni\n    return son",
+          "md": "**Yardımcı:** a'nın tamamı işlenince her b öneki için ortak alt dizi uzunluğu; yalnızca iki satır bellekte."
+        },
+        {
+          "kod": "def hirsch(a, b):\n    if not a or not b:\n        return \"\"\n    if len(a) == 1:\n        return a if a in b else \"\"",
+          "md": "**Taban:** boş girdi boş sonuç; tek harf b'de varsa sonuçtur."
+        },
+        {
+          "kod": "    h = len(a) // 2\n    sol = uzunluk_satiri(a[:h], b)\n    sag = uzunluk_satiri(a[h:][::-1], b[::-1])",
+          "md": "**Bölme:** a ikiye ayrılır; sağ yarı için hem a hem b ters çevrilerek geriden uzunluk elde edilir."
+        },
+        {
+          "kod": "    k = max(range(len(b) + 1), key=lambda j: sol[j] + sag[len(b) - j])\n    return hirsch(a[:h], b[:k]) + hirsch(a[h:], b[k:])",
+          "md": "**Kesim:** iki yarının uzunlukları toplamı en büyük olan b noktası seçilir; iki alt problem bağımsız çözülüp birleştirilir."
+        }
+      ]
+    },
+    {
+      "key": "e4-yol-geri-izle",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan'ın robotu bir ızgaranın sol üstünden sağ altına yalnızca sağa ya da aşağı gidiyor ve her hücrenin bir ücreti var. En ucuz yolun yalnızca toplamını değil, hangi hücrelerden geçtiğini de yazdırmak istiyor. Nasıl yapar?",
+      "vurgu": [
+        "hangi hücrelerden geçtiğini de"
+      ],
+      "choices": [
+        "Tüm tabloyu sakla; sağ alttan üst ve soldan küçük dp'ye doğru yürüyüp hücreleri topla, sonda ters çevir",
+        "Tek satırlık dizi yeter, yol dizinin içinden okunur ve önceki satırlar yeniden hesaplanır",
+        "İleri doğru her hücrede en ucuz komşuya git, tablo gerekmez ve geri dönüş yapılmaz, toplam ücreti en aza indirir",
+        "Hücreleri ücrete göre sırala ve ilk satırdakileri yaz, konum bilgisini ayrıca saklama"
+      ],
+      "why": [
+        "Tek satırda önceki satırların bilgisi kalmaz, yol geri kurulamaz",
+        "Yerel ucuz komşu toplam ücreti en aza indirmeyebilir",
+        "Sıralama konum bilgisini yok eder"
+      ],
+      "steps": [
+        "Toplam için tabloyu doldur",
+        "Geri yürürken ucuz komşuyu seç",
+        "Kenarlarda tek yön var"
+      ],
+      "complexity": "O(r*c) zaman, O(r*c) alan",
+      "hint": "Toplamı değil yolu istiyorsan, hangi komşudan geldiğini geri okumak için tablonun tamamı gerekir.",
+      "code": [
+        {
+          "kod": "def yol(g):\n    r, c = len(g), len(g[0])\n    INF = float('inf')\n    dp = [[0] * c for _ in range(r)]\n    dp[0][0] = g[0][0]",
+          "md": "**Tablo:** her hücrede ona varmanın en ucuz toplamı saklanır."
+        },
+        {
+          "kod": "    for i in range(r):\n        for j in range(c):\n            if i or j:\n                dp[i][j] = g[i][j] + min(dp[i - 1][j] if i else INF, dp[i][j - 1] if j else INF)",
+          "md": "**Doldurma:** kenarlarda var olmayan komşu sonsuz sayılır."
+        },
+        {
+          "kod": "    i, j = r - 1, c - 1\n    p = [(i, j)]",
+          "md": "**Geri izleme:** sağ alt hücreden başlanır."
+        },
+        {
+          "kod": "    while i or j:\n        if i == 0:\n            j -= 1\n        elif j == 0:\n            i -= 1\n        elif dp[i - 1][j] <= dp[i][j - 1]:\n            i -= 1\n        else:\n            j -= 1\n        p.append((i, j))\n    return dp[-1][-1], p[::-1]",
+          "md": "**Yürüyüş:** her adımda daha ucuz komşuya geri gidilir; yol ters sırada toplandığı için sonunda çevrilir."
+        }
+      ]
+    },
+    {
+      "key": "e4-dikdortgen-toplam",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes bir sayı matrisi üzerinde çok sayıda soru cevaplayacak: her soruda sol üst ve sağ alt köşesi verilen dikdörtgenin içindeki sayıların toplamı sorulacak. Her sorunun hızlı cevaplanması için ne yapar?",
+      "vurgu": [
+        "çok sayıda soru"
+      ],
+      "choices": [
+        "Ön toplam tablosu P kur; sorguyu P[r2+1][c2+1] - P[r1][c2+1] - P[r2+1][c1] + P[r1][c1] ile ver",
+        "Her sorguda dikdörtgendeki hücreleri teker teker topla; sorgu sayısı büyüyünce her sorgu tüm alanı gezer",
+        "Sorgu dikdörtgeninin sağ alt köşesindeki ön toplamı doğrudan cevap say, başka çıkarma yapma",
+        "Sol üst ve sağ alt köşelerin ön toplamlarının farkını al ve yan şeritleri ayrıca düşme"
+      ],
+      "why": [
+        "Sorgu sayısı çok olduğunda her sorgu tüm alanı gezer; tekrar eden iş hesaplanır",
+        "Köşenin ön toplamı dikdörtgen dışındaki hücreleri de içerir",
+        "Fark, dikdörtgenin yan şeritlerini doğru çıkarmaz"
+      ],
+      "steps": [
+        "Ön toplam tablosunu bir kez kur",
+        "Sorguda dört köşeye bak",
+        "Çakışan bölgeyi bir kez ekle"
+      ],
+      "complexity": "O(r*c) hazırlık, O(1) sorgu, O(r*c) alan",
+      "hint": "Dahil-hariç ilkesi: iki kenar şeridi çıkarılır, çakışan köşe geri eklenir.",
+      "code": [
+        {
+          "kod": "def ontoplam(m):\n    r, c = len(m), len(m[0])\n    p = [[0] * (c + 1) for _ in range(r + 1)]",
+          "md": "**Tablo:** bir satır ve sütun fazlalık, boş öneklerin 0 olması içindir."
+        },
+        {
+          "kod": "    for i in range(r):\n        for j in range(c):\n            p[i + 1][j + 1] = m[i][j] + p[i][j + 1] + p[i + 1][j] - p[i][j]\n    return p",
+          "md": "**Doldurma:** üst ve sol bölgeler toplanır, ikisinde de bulunan köşe bir kez çıkarılır."
+        },
+        {
+          "kod": "def sorgu(p, r1, c1, r2, c2):\n    return p[r2 + 1][c2 + 1] - p[r1][c2 + 1] - p[r2 + 1][c1] + p[r1][c1]",
+          "md": "**Sorgu:** sağ alt bölgeden üst ve sol şeritler çıkarılır, ikisinde birden çıkarılan köşe geri eklenir."
+        }
+      ],
+      "devam": "e4-en-buyuk-toplam-dikdortgen"
+    },
+    {
+      "key": "e4-en-buyuk-toplam-dikdortgen",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Önceki soruda dikdörtgen toplamlarını ön toplamla hızlı bulmuştuk. Şimdi Sabit, negatif sayıların da bulunduğu bir matriste toplamı en büyük olan dikdörtgen alt matrisi arıyor. Hangi yaklaşım iyi?",
+      "vurgu": [
+        "toplamı en büyük olan dikdörtgen"
+      ],
+      "choices": [
+        "Sol ve sağ sütun çiftini sabitle; aradaki satır toplamları 1B dizi olur, orada Kadane çalıştır",
+        "Her satırda ayrı Kadane çalıştır ve satır sonuçlarını topla, sütun aralığını satıra göre değiştir",
+        "Tüm pozitif hücreleri topla ve negatifleri atla; seçilen kümeyi dikdörtgen kabul et",
+        "Her hücreden pozitif komşuları yukarı doğru genişlet, negatif gelince dur ve en iyisini seç"
+      ],
+      "why": [
+        "Dikdörtgenin satırları aynı sütun aralığını paylaşmak zorunda; bağımsız satır parçaları dikdörtgen vermez",
+        "Negatif hücreler araya girince seçilen küme dikdörtgen olmaz",
+        "Yerel genişletme dikdörtgen biçimini koruyamaz"
+      ],
+      "steps": [
+        "İki sütunu sabitle",
+        "Satır toplamlarını biriktir",
+        "Tek boyutlu en büyük bitişik toplamı bul"
+      ],
+      "complexity": "O(c^2 * r) zaman, O(r) alan",
+      "hint": "İki boyutlu problemi tek boyutluya indirgemek yeni bir tablo kurmaktan ucuzdur.",
+      "code": [
+        {
+          "kod": "def en_buyuk_toplam(m):\n    r, c = len(m), len(m[0])\n    en = float('-inf')",
+          "md": "**Kurulum:** en, şimdiye kadarki en iyi toplam; negatifler olabileceğinden eksi sonsuzdan başlar."
+        },
+        {
+          "kod": "    for sol in range(c):\n        satir = [0] * r\n        for sag in range(sol, c):",
+          "md": "**Sütun çifti:** sol sabit, sağ ilerler; satir her satırın aralıktaki toplamını tutar."
+        },
+        {
+          "kod": "            for i in range(r):\n                satir[i] += m[i][sag]",
+          "md": "**Birikim:** sağ sütun eklenince her satırın toplamı güncellenir."
+        },
+        {
+          "kod": "            akim = 0\n            for x in satir:\n                akim = max(x, akim + x)\n                en = max(en, akim)\n    return en",
+          "md": "**Kadane:** satır toplamları üzerinde en büyük bitişik parça bulunur, bu parça dikdörtgenin satır aralığıdır."
+        }
+      ]
+    },
+    {
+      "key": "e4-kenarli-kare",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal'in elindeki 0/1 matriste yalnızca kenarları 1 olan (içi boş olabilir) en büyük kare alt matrisin alanını bulmak istiyor. Hangi yaklaşım doğru?",
+      "vurgu": [
+        "yalnızca kenarları 1"
+      ],
+      "choices": [
+        "Sol ve yukarı ardışık 1 uzunluklarını tut; her sağ alt köşede k'yı azaltarak karşı kenarları sına",
+        "Dolu kare kuralını kullan: 1 + min(üst, sol, köşegen), sonra içi dolu olanları da kenarlı say",
+        "Yalnızca dört köşenin 1 olmasına bak ve aradaki kenar hücrelerini kontrol etmeden kabul et",
+        "Satır ve sütunlardaki en uzun 1 serilerinin küçüğünü al, serilerin hizalanıp hizalanmadığına bakma"
+      ],
+      "why": [
+        "Bu kural içi de dolu kareyi arar; sadece kenarı 1 olan kareler daha çoktur",
+        "Köşeler 1 olsa da kenarlar boşluklu olabilir",
+        "En uzun seriler aynı kareyi oluşturmayabilir"
+      ],
+      "steps": [
+        "Sol ve yukarı serilerini ön hesapla",
+        "Köşe adayı için kenarı büyükten azalt",
+        "Karşı kenarları kontrol et"
+      ],
+      "complexity": "O(r*c*min(r,c)) zaman, O(r*c) alan",
+      "hint": "Serileri ön hesaplamak, kenar kontrolünü sabit zamana indirir.",
+      "code": [
+        {
+          "kod": "def kenarli_kare(g):\n    r, c = len(g), len(g[0])\n    sol = [[0] * c for _ in range(r)]\n    yu = [[0] * c for _ in range(r)]",
+          "md": "**Tablolar:** sol, bir hücrede biten yatay 1 serisini; yu, dikey seriyi tutar."
+        },
+        {
+          "kod": "    for i in range(r):\n        for j in range(c):\n            if g[i][j]:\n                sol[i][j] = (sol[i][j - 1] if j else 0) + 1\n                yu[i][j] = (yu[i - 1][j] if i else 0) + 1",
+          "md": "**Ön hesap:** her hücrede solda ve yukarıda ardışık 1 sayısı."
+        },
+        {
+          "kod": "    en = 0\n    for i in range(r):\n        for j in range(c):\n            k = min(sol[i][j], yu[i][j])",
+          "md": "**Aday:** sağ alt köşe (i, j); kenar en fazla sol ve yukarı serilerinin küçüğü kadar olabilir."
+        },
+        {
+          "kod": "            while k > en:\n                if sol[i - k + 1][j] >= k and yu[i][j - k + 1] >= k:\n                    en = k\n                    break\n                k -= 1\n    return en * en",
+          "md": "**Kontrol:** üst kenarın sağ ucu (i-k+1, j) ve sol kenarın alt ucu (i, j-k+1) de k uzunlukta seri taşımalıdır."
+        }
+      ]
+    },
+    {
+      "key": "e4-dikdortgen-say",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa'nın elinde 0/1 matris var ve tamamı 1'lerden oluşan (her boyutta) dikdörtgen alt matrislerin toplam sayısını bulmak istiyor. Hangi yaklaşım doğru?",
+      "vurgu": [
+        "her boyutta"
+      ],
+      "choices": [
+        "Sütun yüksekliklerini tut; sola giderken yüksekliklerin kümülatif minimumlarını topla",
+        "Kare kuralını kullan, karelerin sayısını bul ve dikdörtgen sayısını bu sayıya eşit kabul et",
+        "1'lerin sayısından kombinasyon hesapla; yerleşimine bakmadan her 1 çiftinden bir dikdörtgen çıkar",
+        "Tüm alt matrisleri üretip her birini tamamen 1 mi diye tek tek tara ve say, yükseklik tutma"
+      ],
+      "why": [
+        "Kareler dikdörtgenlerin yalnızca özel bir hali, çoğu dikdörtgeni kaçırır",
+        "1'lerin yerleşimi dikdörtgen oluşumunu belirler, sayısı değil",
+        "Alt matris sayısı çok büyüktür ve her biri ayrıca kontrol edilir; yükseklik bilgisi bunu ucuzlatır"
+      ],
+      "steps": [
+        "Sütun yüksekliklerini güncelle",
+        "Sola doğru en küçük yüksekliği taşı",
+        "Her adımda o kadar dikdörtgen eklenir"
+      ],
+      "complexity": "O(r*c^2) zaman, O(c) alan",
+      "hint": "Yükseklik h olan bir sütunda biten h farklı dikdörtgen yüksekliği vardır.",
+      "code": [
+        {
+          "kod": "def dikdortgen_say(m):\n    r, c = len(m), len(m[0])\n    h = [0] * c\n    top = 0",
+          "md": "**Hazırlık:** h[j] sütun j'de son satıra kadar ardışık 1 yüksekliği; top, sayaç."
+        },
+        {
+          "kod": "    for i in range(r):\n        for j in range(c):\n            h[j] = h[j] + 1 if m[i][j] else 0",
+          "md": "**Yükseklik:** her satırda güncellenir."
+        },
+        {
+          "kod": "        for j in range(c):\n            mn = h[j]",
+          "md": "**Sağ alt köşe:** j sütunu dikdörtgenin sağ kenarıdır."
+        },
+        {
+          "kod": "            for k in range(j, -1, -1):\n                mn = min(mn, h[k])\n                if mn == 0:\n                    break\n                top += mn\n    return top",
+          "md": "**Sola yürüyüş:** genişlik arttıkça yükseklik en küçük sütunla sınırlanır; bu yükseklik kadar dikdörtgen eklenir."
+        }
+      ]
+    },
+    {
+      "key": "e4-canta-yeniden-kur",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan 0/1 sırt çantası problemini çözdü ama yalnızca en yüksek değeri değil, hangi eşyaları seçtiğini de listelemek istiyor. Nasıl yapar?",
+      "vurgu": [
+        "hangi eşyaları seçtiğini"
+      ],
+      "choices": [
+        "2B dp[i][w] tablosunu sakla; sondan başla, dp[i][w] != dp[i-1][w] ise i. eşyayı al, ağırlığını düş",
+        "Tek boyutlu dizi yeter, eşyalar dizinin indekslerinden okunur ve önceki eşya satırları dizinin geçmişinden geri çıkarılır",
+        "Eşyaları değer/ağırlık oranına göre sırala ve ilk uygun olanları sığdığı kadar seç",
+        "En değerli eşyadan başla ve sığdığı kadar al, sığmayanı atlayıp bir sonrakine geç"
+      ],
+      "why": [
+        "Tek dizide önceki eşya satırlarının bilgisi yok, seçim geri kurulamaz",
+        "Oran sıralaması optimum seçimi garanti etmez",
+        "Açgözlü seçim en iyi değeri vermeyebilir"
+      ],
+      "steps": [
+        "Eşya x kapasite tablosu",
+        "Değer değişmediyse eşya alınmadı",
+        "Kapasiteden eşyanın ağırlığını çıkar"
+      ],
+      "complexity": "O(n*W) zaman, O(n*W) alan",
+      "hint": "Değer değişimi, o eşyanın dahil olduğunun işaretidir.",
+      "code": [
+        {
+          "kod": "def secilen(esya, W):\n    n = len(esya)\n    dp = [[0] * (W + 1) for _ in range(n + 1)]",
+          "md": "**Tablo:** satır eşya sayısıdır; geri izleme için tamamı saklanır."
+        },
+        {
+          "kod": "    for i, (a, d) in enumerate(esya, 1):\n        for w in range(W + 1):\n            dp[i][w] = dp[i - 1][w]\n            if w >= a:\n                dp[i][w] = max(dp[i][w], dp[i - 1][w - a] + d)",
+          "md": "**Doldurma:** eşyayı almamak ya da almak seçeneklerinden büyüğü yazılır."
+        },
+        {
+          "kod": "    sec = []\n    w = W",
+          "md": "**Geri izleme:** en büyük kapasiteden başlanır."
+        },
+        {
+          "kod": "    for i in range(n, 0, -1):\n        if dp[i][w] != dp[i - 1][w]:\n            sec.append(i - 1)\n            w -= esya[i - 1][0]\n    return dp[n][W], sorted(sec)",
+          "md": "**Okuma:** değer değiştiyse eşya seçilmiştir, kapasite onun ağırlığı kadar azalır."
+        }
+      ],
+      "devam": "e4-canta-deger-uzayi"
+    },
+    {
+      "key": "e4-canta-deger-uzayi",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Önceki soruda eşyaları kapasiteye göre kurulan tabloyla seçmiştik. Şimdi Furkan'ın çantası milyar mertebesinde bir kilo taşıyor ama eşyaların değerleri küçük ve değerlerin toplamı birkaç bine geçmiyor. Kapasiteye göre dp bellek ve zaman bakımından çok pahalı. Ne yapar?",
+      "vurgu": [
+        "milyar mertebesinde bir kilo"
+      ],
+      "choices": [
+        "dp[v] = tam v değerine ulaşmanın en az ağırlığı; v'yi geriye tara, ağırlığı sığan en büyük v'yi al",
+        "Kapasiteyi yine dizi indeksi yap, belleği büyüt ve milyar uzunluklu diziyi her eşya için baştan sona tara",
+        "Eşyaları değere göre sırala ve ağırlık toplamını kontrol et, kapasiteyi aşana kadar ekle",
+        "Kapasiteyi bin ile böl ve yuvarla, eşya ağırlıklarını da aynı oranda küçült"
+      ],
+      "why": [
+        "Milyar uzunluklu tablo bellek ve zaman için uygun değil",
+        "Sıralama seçimi çözmez, alt küme araması gerekir",
+        "Yuvarlama kesin sonucu bozar, eşyalar sığmayabilir"
+      ],
+      "steps": [
+        "Boyutları değiş tokuş et",
+        "Değer toplamı küçük olan tarafı indeks yap",
+        "Ağırlığı en aza indir"
+      ],
+      "complexity": "O(n * toplam değer) zaman, O(toplam değer) alan",
+      "hint": "Hangi niceliğin küçük olduğuna bakıp onu tablonun ekseni yapmak ana fikirdir.",
+      "code": [
+        {
+          "kod": "def canta_deger(esya, W):\n    top = sum(d for a, d in esya)\n    INF = float('inf')\n    dp = [0] + [INF] * top",
+          "md": "**Durum:** dp[v], değeri tam v olan seçimin en küçük ağırlığıdır; ulaşılamayanlar sonsuz."
+        },
+        {
+          "kod": "    for a, d in esya:\n        for v in range(top, d - 1, -1):",
+          "md": "**Yön:** her eşya bir kez kullanılacağından değer ters taranır."
+        },
+        {
+          "kod": "            dp[v] = min(dp[v], dp[v - d] + a)",
+          "md": "**Geçiş:** eşyayı alınca değer d artar, ağırlık a eklenir."
+        },
+        {
+          "kod": "    return max(v for v in range(top + 1) if dp[v] <= W)",
+          "md": "**Sonuç:** ağırlığı kapasiteyi aşmayan en büyük değer."
+        }
+      ]
+    },
+    {
+      "key": "e4-palindrom-bellek",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes en uzun palindromik alt dizinin uzunluğunu bulan dp[i][j] tablosunu tek bir diziyle yürütmek istiyor. Tablo dp[i][j] = s[i]==s[j] ise dp[i+1][j-1] + 2, değilse max(dp[i+1][j], dp[i][j-1]) kuralıyla doluyor. Bellek azaltma için hangi düzen çalışır?",
+      "vurgu": [
+        "tek bir diziyle"
+      ],
+      "choices": [
+        "i'yi sondan başa gez, diziyi yerinde güncelle; dp[i+1][j-1] için eski dp[j-1]'i değişkende sakla",
+        "j'yi sondan başa gez, i'yi artan sırayla ilerlet ve diziyi satır satır yerinde güncelle",
+        "Yalnızca ana köşegen üzerindeki hücreleri sakla ve her hücreyi kenar komşularına bakmadan köşegenden türet",
+        "Dizgiyi tersleyip tek boyutlu en uzun artan alt dizi algoritmasını uygula ve uzunluğu ver"
+      ],
+      "why": [
+        "Bu sıra dp[i+1][..] değerleri hazır olmadan dp[i][j]'yi hesaplamaya kalkar",
+        "Her hücre iki farklı kenar komşusuna bağlıdır, köşegen yetmez",
+        "Palindromik alt dizi ters ile ortak alt dizi problemidir; artan alt dizi başka bir problem"
+      ],
+      "steps": [
+        "Bağımlılıklar bir alt satırda",
+        "Güncellemeden önce köşegeni hatırla",
+        "Satırı yerinde güncelle"
+      ],
+      "complexity": "O(n^2) zaman, O(n) alan",
+      "hint": "Tek dizi, bir üst satırın değerlerini taşırken yeni satırla üzerine yazılır; köşegen kaybolmasın diye kaydedilir.",
+      "code": [
+        {
+          "kod": "def lps(s):\n    n = len(s)\n    dp = [0] * n",
+          "md": "**Tablo:** dp[j], şimdi işlenen i için s[i..j] aralığının en uzun palindromik alt dizisidir."
+        },
+        {
+          "kod": "    for i in range(n - 1, -1, -1):\n        dp[i] = 1\n        onceki = 0",
+          "md": "**Satır başı:** tek harf 1; onceki, dp[i+1][j-1] değerini taşır."
+        },
+        {
+          "kod": "        for j in range(i + 1, n):\n            gecici = dp[j]",
+          "md": "**Eski değer:** güncellemeden önce dp[i+1][j] saklanır, bir sonraki hücrenin köşegenidir."
+        },
+        {
+          "kod": "            if s[i] == s[j]:\n                dp[j] = onceki + 2\n            else:\n                dp[j] = max(dp[j], dp[j - 1])\n            onceki = gecici\n    return dp[n - 1]",
+          "md": "**Geçiş:** eşitse iç aralığa iki eklenir, değilse üstteki ve soldaki iyi olan alınır."
+        }
+      ]
+    },
+    {
+      "key": "e4-alt-kume-bitset",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit, pozitif tamsayılar listesinden bazılarını seçerek tam T toplamı elde edilip edilemeyeceğini bit işlemleriyle çok hızlı kontrol etmek istiyor. Hangi düzen uygun?",
+      "vurgu": [
+        "bit işlemleriyle"
+      ],
+      "choices": [
+        "Ulaşılabilir toplamları bit olarak tut: başta 1, her x için maske |= maske << x; T. bit açık mı bak",
+        "Başta 1 olan maskede her x için maske |= maske >> x uygula ve sonunda T. bitin açık olup olmadığına bak",
+        "Başta 1 olan maskede her sayı için maske ^= maske << x (XOR ile birleştir) uygula, T. biti oku",
+        "Tüm 2^n alt kümeyi bit maskeleriyle gez, her alt kümenin toplamını ayrı ayrı hesapla"
+      ],
+      "why": [
+        "Sağa kaydırmak toplamları küçültür, ulaşılabilir toplamları büyütmez",
+        "XOR bir toplama iki yoldan ulaşılınca biti kapatır",
+        "Alt küme sayısı üstel büyür; birikimli maske hepsini tek işlemde toplar"
+      ],
+      "steps": [
+        "Bit k: k toplamı ulaşılabilir",
+        "Yeni sayı toplamları x kadar kaydırır",
+        "Eski toplamları da koru"
+      ],
+      "complexity": "O(n * T / 64) zaman, O(T / 64) alan",
+      "hint": "Kaydırma ve veya, boolean dp'nin bir satırını tek makine işleminde günceller.",
+      "code": [
+        {
+          "kod": "def var_mi(a, t):\n    maske = 1",
+          "md": "**Başlangıç:** yalnızca sıfır toplamı ulaşılabilir (bit 0 açık)."
+        },
+        {
+          "kod": "    for x in a:\n        maske |= maske << x",
+          "md": "**Geçiş:** mevcut her toplama x eklenmiş hali yeni biti açar; eskiler korunur."
+        },
+        {
+          "kod": "    return bool(maske >> t & 1)",
+          "md": "**Sonuç:** T. bit açıksa o toplam elde edilebilir."
+        }
+      ]
+    },
+    {
+      "key": "e4-kesisen-cizgiler",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal iki sıra sayı yazdı: üst satırda a, alt satırda b. Üst ve alt satırlardaki eşit değerli sayıları düz çizgilerle bağlayacak. Çizgiler birbirini kesmeyecek ve her sayıya en fazla bir çizgi bağlanacak. En fazla kaç çizgi çizilebilir?",
+      "vurgu": [
+        "birbirini kesmeyecek"
+      ],
+      "choices": [
+        "Bu en uzun ortak alt dizidir: sıralı eşleşmeler kesişmez; dp[i][j] iki önekin en çok çizgi sayısı",
+        "Eşit değerli tüm çiftleri bağla ve sayısını ver; kesişmeleri ayrıca sayıp çıkarma",
+        "Her sayıyı alttaki ilk eşiyle soldan sağa açgözlü bağla ve bağlanamayanları atla, geri dönme",
+        "Yalnızca en uzun artan alt diziyi hesapla; değerlerin artan olması çizgilerin kesişmemesi için gerekir"
+      ],
+      "why": [
+        "Eşit değerli tüm çiftleri bağlamak çizgileri kesiştirir",
+        "İlk eşi seçmek sonraki sayılara engel olabilir",
+        "Artan olmak koşul değil; sıra korunması yeterli"
+      ],
+      "steps": [
+        "Kesişmeme sıranın korunması demek",
+        "Bu bilinen bir probleme indirgenir",
+        "Önek çifti tablosu"
+      ],
+      "complexity": "O(n*m) zaman, O(n*m) alan",
+      "hint": "Yeni tablo kurmak yerine bilinen probleme indirgeme çoğu zaman en kısa yoldur.",
+      "code": [
+        {
+          "kod": "def kesisen(a, b):\n    n, m = len(a), len(b)\n    dp = [[0] * (m + 1) for _ in range(n + 1)]",
+          "md": "**Tablo:** bağlanabilecek en çok çizgi sayısı, iki önek için."
+        },
+        {
+          "kod": "    for i in range(1, n + 1):\n        for j in range(1, m + 1):\n            if a[i - 1] == b[j - 1]:\n                dp[i][j] = dp[i - 1][j - 1] + 1",
+          "md": "**Çizgi çek:** son iki sayı eşitse onları bağlamak mümkün ve diğerleriyle kesişmez."
+        },
+        {
+          "kod": "            else:\n                dp[i][j] = max(dp[i - 1][j], dp[i][j - 1])\n    return dp[n][m]",
+          "md": "**Atla:** son sayılardan birini kullanmadan en iyi sonuç alınır."
+        }
+      ]
+    },
+    {
+      "key": "e4-tas-oyunu-iki",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Mustafa ile Serkan sırayla oynuyor. Bir sıra taş yığını var. Başlangıçta M = 1. Sırası gelen oyuncu, soldan ilk X yığını (1 ≤ X ≤ 2M) alıyor ve M = max(M, X) oluyor. Oyun yığınlar bitince bitiyor ve iki oyuncu da en iyi oynuyor. Başlayanın toplayabileceği en çok taş nasıl bulunur? Durumu ve geçişi anlat.",
+      "vurgu": [
+        "1 ≤ X ≤ 2M"
+      ],
+      "beklenen": "Durum (i, M): i. yığından itibaren kalan yığınlar ve geçerli M ile sırası gelenin alabileceği en çok taş. Ek toplam son[i] ile: son[i] - sırası gelen için rakibin alacağı kısım. Eğer i + 2M ≥ n ise hepsini alır, son[i]. Aksi halde max over X (son[i] - f(i + X, max(M, X))). Bellekleme ile O(n^3) durum-geçiş.",
+      "steps": [
+        "Durumu başlangıç ve M ile tanımla",
+        "Kalan toplamı sondan ön hesapla",
+        "Rakibin alacağını çıkar",
+        "Hepsi alınabiliyorsa taban"
+      ],
+      "complexity": "O(n^3) zaman, O(n^2) alan",
+      "hint": "Rakibin kazancı senin kaybın; bu yüzden kalan toplamdan rakibin en iyi sonucu çıkarılır.",
+      "code": [
+        {
+          "kod": "def tas2(p):\n    from functools import lru_cache\n    n = len(p)\n    son = [0] * (n + 1)\n    for i in range(n - 1, -1, -1):\n        son[i] = son[i + 1] + p[i]",
+          "md": "**Son toplamlar:** i'den sona kalan taşlar tek çıkarmayla bulunur."
+        },
+        {
+          "kod": "    @lru_cache(None)\n    def f(i, M):",
+          "md": "**Durum:** f(i, M), sırası gelenin i'den itibaren alabileceği en çok taş."
+        },
+        {
+          "kod": "        if i + 2 * M >= n:\n            return son[i]",
+          "md": "**Taban:** kalan yığınların hepsi tek hamlede alınabiliyorsa hepsi alınır."
+        },
+        {
+          "kod": "        return max(son[i] - f(i + x, max(M, x)) for x in range(1, 2 * M + 1))\n    return f(0, 1)",
+          "md": "**Geçiş:** x yığın alınırsa rakip kalan oyunda en iyisini yapar; benim payım kalan toplamdan onun payı çıkarılarak bulunur."
+        }
+      ]
+    },
+    {
+      "key": "e4-zar-hedef",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan, her biri 1'den k'ya kadar yüzü olan n zar atıyor. Atılan zarların toplamının tam T olduğu kaç farklı sonuç dizisi vardır? Zarlar ayırt edilebilir. Sonuç mod 1_000_000_007.",
+      "vurgu": [
+        "Zarlar ayırt edilebilir"
+      ],
+      "choices": [
+        "dp[i][s] = i zarla toplam s gelme sayısı; dp[i][s] = Σ dp[i-1][s-yüz], yüz = 1..k, mod ile",
+        "k^n sonucun hepsini özyinelemeyle üretip toplamı T olanları tek tek say, modu yalnızca sonda al",
+        "T'yi n'e böl, her zar o değeri alsın; bölünmüyorsa kalanı son zara ekleyip tek diziliş say",
+        "Önce toplamı T olan tek bir dizilişi bul, onun permütasyonlarını say ve sonucu k ile çarp"
+      ],
+      "why": [
+        "Sonuç sayısı üstel büyür; tablo olmadan zaman yetmez",
+        "Aynı toplama farklı yüz dağılımlarıyla ulaşılabilir",
+        "Farklı bileşimlerin permütasyon sayıları farklıdır; tek örnekten genelleme yapılamaz"
+      ],
+      "steps": [
+        "Zar sayısı ve toplam durumu",
+        "Son zarın yüzü kaç",
+        "Önceki toplamları toplayarak ilerle"
+      ],
+      "complexity": "O(n*k*T) zaman, O(T) alan",
+      "hint": "Her zar bir önceki turun toplamlarını yeni tabloya dağıtır.",
+      "code": [
+        {
+          "kod": "def zar(n, k, t):\n    MOD = 10 ** 9 + 7\n    dp = [0] * (t + 1)\n    dp[0] = 1",
+          "md": "**Taban:** sıfır zarla sıfır toplamın bir yolu var."
+        },
+        {
+          "kod": "    for _ in range(n):\n        yeni = [0] * (t + 1)",
+          "md": "**Zar turu:** her zar yeni bir tablo üretir."
+        },
+        {
+          "kod": "        for s in range(t + 1):\n            if dp[s]:\n                for f in range(1, k + 1):\n                    if s + f <= t:\n                        yeni[s + f] = (yeni[s + f] + dp[s]) % MOD",
+          "md": "**Dağıtım:** mevcut her toplamdan her yüz için ileri taşıma yapılır, T'yi aşan toplamlar atılır."
+        },
+        {
+          "kod": "        dp = yeni\n    return dp[t]",
+          "md": "**Sonuç:** n zardan sonra toplamı T olan diziliş sayısı."
+        }
+      ]
+    },
+    {
+      "key": "e4-uclu-ucus",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan'ın n şehirli bir uçuş ağı var: (a, b, fiyat) şeklinde tek yönlü uçuşlar. Kaynak şehirden hedef şehre en çok K aktarmayla (yani en çok K+1 uçuşla) en ucuz yolculuğun fiyatı nedir?",
+      "vurgu": [
+        "en çok K aktarmayla"
+      ],
+      "choices": [
+        "K+1 tur boyunca gevşet; her turu önceki turun kopyasından oku, böylece turda tek uçuş eklenir",
+        "Dijkstra'yı aktarma sınırı olmadan çalıştırıp sonucu ver; sınırı aşarsa o yolu atmadan kabul et",
+        "Aynı diziyi yerinde güncelleyerek K+1 tur çalıştır ve her turda tüm kenarları gez",
+        "Her şehre ziyaret işareti koy ve ilk bulunan yolu ver; aktarma sayısını ayrıca sayma"
+      ],
+      "why": [
+        "En ucuz yol sınırı aşan aktarma sayısına sahip olabilir",
+        "Yerinde güncelleme tek turda birden çok uçuşu zincirler, sınırı bozar",
+        "İlk bulunan yol en ucuz olmak zorunda değil"
+      ],
+      "steps": [
+        "Durumu uçuş sayısı yap",
+        "Her tur öncekinden kopya alsın",
+        "K+1 turdan sonra bak"
+      ],
+      "complexity": "O(K*E) zaman, O(n) alan",
+      "hint": "Kopya kullanımı, turun uçuş sayısını katı biçimde sınırlar.",
+      "code": [
+        {
+          "kod": "def ucus(n, ucuslar, kaynak, hedef, K):\n    INF = float('inf')\n    dp = [INF] * n\n    dp[kaynak] = 0",
+          "md": "**Başlangıç:** kaynak 0, diğer şehirler ulaşılamaz."
+        },
+        {
+          "kod": "    for _ in range(K + 1):\n        yeni = dp[:]",
+          "md": "**Tur:** her tur bir uçuş ekler; yeni, önceki turun kopyasıdır."
+        },
+        {
+          "kod": "        for a, b, f in ucuslar:\n            if dp[a] + f < yeni[b]:\n                yeni[b] = dp[a] + f\n        dp = yeni",
+          "md": "**Gevşetme:** uçuşlar eski diziden okunur, yeniye yazılır; böylece tur başına tek uçuş eklenir."
+        },
+        {
+          "kod": "    return -1 if dp[hedef] == INF else dp[hedef]",
+          "md": "**Sonuç:** hedef ulaşılamıyorsa -1."
+        }
+      ]
+    },
+    {
+      "key": "e4-renk-boya-k",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes n evi k renkten biriyle boyayacak; yan yana iki ev aynı renkte olamaz ve her ev-renk çiftinin bir maliyeti var. Zamanı O(n*k)'ya indirmek istiyor. Hangi düzen çalışır?",
+      "vurgu": [
+        "O(n*k)"
+      ],
+      "choices": [
+        "Önceki evin en küçük iki dp değerini tut; r en küçüğün rengiyse ikinciyi, değilse en küçüğü ekle",
+        "Her evde en ucuz rengi seç, komşuyla aynıysa ikinci en ucuzu seç ve seçimi kesinleştirip geriye dönme",
+        "Renkleri maliyete göre sırala ve her evi sırayla boya, komşu evlerin yan yana olduğunu yok say",
+        "Tüm evleri tek bir renge boya ve en ucuz rengi seç, böylece her ev yalnızca bir kez hesaplanır"
+      ],
+      "why": [
+        "Yerel seçim sonraki evlerde pahalı renklere zorlayabilir",
+        "Sıralama komşu kısıtını ve evlerin yan yana düzenini dikkate almaz",
+        "Komşu evler aynı renk olamaz, bu çözüm kuralı bozar"
+      ],
+      "steps": [
+        "Önceki evin en iyi iki değerini bul",
+        "Kendi rengi en iyiyse ikinciyi kullan",
+        "Satır başına doğrusal tarama"
+      ],
+      "complexity": "O(n*k) zaman, O(k) alan",
+      "hint": "Önceki evin yalnızca bir rengi yasaklıdır; kalan en iyi iki değerden biri her zaman yeter.",
+      "code": [
+        {
+          "kod": "def boya_k(c):\n    n, k = len(c), len(c[0])\n    dp = c[0][:]",
+          "md": "**Taban:** ilk evin her rengi kendi maliyeti."
+        },
+        {
+          "kod": "    for i in range(1, n):\n        m1 = m2 = float('inf')\n        r1 = -1",
+          "md": "**En iyi iki:** m1 en küçük, m2 ikinci en küçük, r1 en küçüğün rengi."
+        },
+        {
+          "kod": "        for r in range(k):\n            if dp[r] < m1:\n                m2 = m1\n                m1 = dp[r]\n                r1 = r\n            elif dp[r] < m2:\n                m2 = dp[r]",
+          "md": "**Tarama:** önceki evin değerlerinden iki en küçüğü tek geçişte bulunur."
+        },
+        {
+          "kod": "        dp = [c[i][r] + (m2 if r == r1 else m1) for r in range(k)]\n    return min(dp)",
+          "md": "**Geçiş:** aynı renk yasak olduğundan en küçüğün rengi ikinciyi, diğer renkler en küçüğü kullanır."
+        }
+      ]
+    },
+    {
+      "key": "e4-iki-islem-kar",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit bir hissenin günlük fiyatlarını biliyor ve en fazla k kez al-sat işlemi yapabilir (aynı anda en çok bir hisse elinde; satmadan yeniden alamaz). En yüksek karı nasıl bulur?",
+      "vurgu": [
+        "en fazla k kez"
+      ],
+      "choices": [
+        "dp[t][d] = max(dp[t][d-1], fiyat[d] + max_j(dp[t-1][j] - fiyat[j])); iç max'ı koşarak taşı",
+        "Her günlük yükselişi topla, işlem sayısı sınırsızmış gibi davranıp k sınırını sona kadar yok say",
+        "En düşük fiyattan al, en yüksek fiyattan sat; kalan işlem haklarını ikinci en iyi çiftle doldur",
+        "En iyi tek işlemi bul ve aynı al-sat çiftini k kez art arda tekrarlayarak karları topla"
+      ],
+      "why": [
+        "Bu işlem sayısı sınırını yok sayar",
+        "Tek işlem k işlemden iyi olabilir ama ikinci işlemin getirisini kaçırır",
+        "Tekrar aynı işlem aynı günleri kullanır, farklı işlemler gerekir"
+      ],
+      "steps": [
+        "İşlem sayısı ve gün durumu",
+        "Son satış gününü seç",
+        "Alış gününü koşarak taşı"
+      ],
+      "complexity": "O(k*n) zaman, O(k*n) alan",
+      "hint": "Alış günü üzerindeki maksimum, satır boyunca tek değişkende taşınır; böylece iç döngü kalkar.",
+      "code": [
+        {
+          "kod": "def kar(k, f):\n    if not f:\n        return 0\n    dp = [[0] * len(f) for _ in range(k + 1)]",
+          "md": "**Tablo:** satır işlem sayısı, sütun gün; 0 işlemde kar 0."
+        },
+        {
+          "kod": "    for t in range(1, k + 1):\n        en = -f[0]",
+          "md": "**İşlem:** en, önceki işlemle elde edilen karın artı bir alış fiyatının eksisinin en iyisi."
+        },
+        {
+          "kod": "        for d in range(1, len(f)):\n            dp[t][d] = max(dp[t][d - 1], f[d] + en)",
+          "md": "**Satış:** o gün satmak ya da satmamak; satış karı alış maliyeti en iyi alışla bulunur."
+        },
+        {
+          "kod": "            en = max(en, dp[t - 1][d] - f[d])\n    return dp[k][-1]",
+          "md": "**Alışı güncelle:** o gün alış yapmanın değeri, bir önceki işlemin karı eksi fiyattır."
+        }
+      ]
+    },
+    {
+      "key": "e4-bool-parantez",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal T ve F harfleri ile & (ve), | (veya), ^ (özel veya) operatörlerinden oluşan bir ifade yazdı, örneğin T|T&F^T. İfadeyi farklı parantezlemelerle değerlendirirse sonucun T çıktığı kaç parantezleme vardır?",
+      "vurgu": [
+        "farklı parantezlemelerle"
+      ],
+      "choices": [
+        "Aralık dp'si T[i][j], F[i][j]; her son operatör k için sol ve sağ sayıları operatöre göre birleştir",
+        "İfadeyi soldan sağa tek bir parantezlemeyle değerlendirip sonuç T ise 1, değilse 0 yaz, farklı parantezleri tarama",
+        "Operatörleri öncelik sırasına göre sırala ve bir kez hesapla; parantezleme farklarını yok say",
+        "Parantezleme sayısını 2^n kabul edip her birini ayrı ayrı değerlendirmeden T sayısını bul"
+      ],
+      "why": [
+        "Tek parantezleme yalnızca bir sonuç verir, sayma yapmaz",
+        "Öncelik sırası parantezleme çeşitliliğini yok sayar",
+        "Parantezleme sayısı Catalan sayısına göre büyür; bu sayı da doğru değil"
+      ],
+      "steps": [
+        "Aralık durumu ve iki sayı tut",
+        "Son işlenen operatörü seç",
+        "Toplam çiftlerden T olmayanı hesapla"
+      ],
+      "complexity": "O(n^3) zaman, O(n^2) alan",
+      "hint": "Doğru sonucu saymak için yanlışları da saymak gerekir: XOR ve OR iki tarafın yanlışlarına bağlıdır.",
+      "code": [
+        {
+          "kod": "def bool_say(s):\n    sym = s[0::2]\n    op = s[1::2]\n    n = len(sym)",
+          "md": "**Ayrıştırma:** semboller ve operatörler ayrılır."
+        },
+        {
+          "kod": "    T = [[0] * n for _ in range(n)]\n    F = [[0] * n for _ in range(n)]\n    for i in range(n):\n        T[i][i] = 1 if sym[i] == 'T' else 0\n        F[i][i] = 1 - T[i][i]",
+          "md": "**Taban:** tek sembolün doğru ya da yanlış olduğu bir yol."
+        },
+        {
+          "kod": "    for uz in range(2, n + 1):\n        for i in range(n - uz + 1):\n            j = i + uz - 1\n            for k in range(i, j):",
+          "md": "**Aralık sırası:** k, sol ve sağı ayıran operatörün konumu."
+        },
+        {
+          "kod": "                lt, lf, rt, rf = T[i][k], F[i][k], T[k + 1][j], F[k + 1][j]\n                tum = (lt + lf) * (rt + rf)\n                if op[k] == '&':\n                    t = lt * rt\n                elif op[k] == '|':\n                    t = tum - lf * rf\n                else:\n                    t = lt * rf + lf * rt\n                T[i][j] += t\n                F[i][j] += tum - t\n    return T[0][n - 1]",
+          "md": "**Birleştirme:** operatör doğru sonuç sayısını belirler; geri kalan çiftler yanlıştır."
+        }
+      ]
+    },
+    {
+      "key": "e4-en-iyi-ikili-agac",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa sıralı n anahtar ve her birinin arama sıklığını biliyor. Bu anahtarlardan bir ikili arama ağacı kuracak. Ağaç maliyeti, her anahtarın sıklığı çarpı derinliği (kök derinliği 1) toplamı. Maliyeti en az olan ağaç nasıl bulunur?",
+      "vurgu": [
+        "sıklığı çarpı derinliği"
+      ],
+      "choices": [
+        "dp[i][j] = i..j için en ucuz ağaç; kök k için dp[i][k-1] + dp[k+1][j] + sıklık toplamı, kısa aralıktan uzuna",
+        "En sık aranan anahtarı kök yap ve her alt ağaçta aynısını tekrarla, derinlik dengesine ve toplam maliyete ayrıca bakma",
+        "Anahtarları ikiye bölerek tam dengeli bir ağaç kur ve sıklıklara hiç bakma",
+        "Anahtarları sıklığa göre sırala ve bu sırayla ağaca ekle; ekleme sırası ağacın biçimini belirler"
+      ],
+      "why": [
+        "Yerel olarak en sık anahtar, alt ağaçların dengesini bozup toplamı artırabilir",
+        "Denge sıklıkları hesaba katmaz, nadir anahtarlar köke yakın kalabilir",
+        "Ekleme sırası sıklık sırasıyla olsa da sıralı anahtar düzeni korunmalı, ağaç çarpıklaşabilir"
+      ],
+      "steps": [
+        "Aralık durumu",
+        "Kökü seç",
+        "Her seviye iner, tüm alt ağaç bir derinlik daha ödenir"
+      ],
+      "complexity": "O(n^3) zaman, O(n^2) alan",
+      "hint": "Kök seçilince alt ağaçların her anahtarı bir seviye derinleşir; bu yüzden aralık toplamı eklenir.",
+      "code": [
+        {
+          "kod": "def obst(f):\n    n = len(f)\n    on = [0]\n    for x in f:\n        on.append(on[-1] + x)",
+          "md": "**Ön toplam:** aralık sıklık toplamı kolay bulunur."
+        },
+        {
+          "kod": "    dp = [[0] * (n + 2) for _ in range(n + 2)]",
+          "md": "**Tablo:** boş aralıkların maliyeti 0 olduğundan fazladan satır ve sütun ayrılır."
+        },
+        {
+          "kod": "    for uz in range(1, n + 1):\n        for i in range(1, n - uz + 2):\n            j = i + uz - 1",
+          "md": "**Aralık sırası:** küçük aralıklar önce."
+        },
+        {
+          "kod": "            dp[i][j] = min(dp[i][k - 1] + dp[k + 1][j] for k in range(i, j + 1)) + on[j] - on[i - 1]\n    return dp[1][n]",
+          "md": "**Geçiş:** her kök adayı için iki alt ağacın maliyeti toplanır, aralığın tüm anahtarları bir seviye derinleştiği için toplam sıklık eklenir."
+        }
+      ]
+    },
+    {
+      "key": "e4-k-palindrom-bolme",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan bir dizgiyi tam k bitişik parçaya bölecek. Her parçayı palindrom yapmak için harf değiştirebilir (ekleme/silme yok); bir değişiklik bir harfi başka bir harfe çevirir. Tüm parçalar için toplam değişiklik sayısı en az kaç olur?",
+      "vurgu": [
+        "tam k bitişik parçaya"
+      ],
+      "choices": [
+        "mal[i][j] = mal[i+1][j-1] + (s[i] != s[j]); sonra dp[p][i] = min_j dp[p-1][j] + mal[j][i-1]",
+        "Dizgiyi eşit uzunlukta k parçaya böl ve her parçanın maliyetini topla; sınırları serbest bırakma",
+        "Tüm dizgiyi tek palindrom yap, kalan k-1 parçaya bakma ve toplamı bu maliyete eşitle",
+        "Her parçada palindrom olmayan harf sayısını say ve değiştirme sayısı olarak topla"
+      ],
+      "why": [
+        "Eşit bölme, parça sınırlarının serbest seçimini yok sayar",
+        "Parça sayısı tam k olmak zorunda, tek palindrom yetmez",
+        "Harf sayısı karşılaştırması simetrik çiftlerin uyumsuzluğunu ölçmez"
+      ],
+      "steps": [
+        "Aralık maliyet tablosu",
+        "Parça sayısı ve önek durumu",
+        "Son parçanın başlangıcını dene"
+      ],
+      "complexity": "O(n^2 * k) zaman, O(n^2) alan",
+      "hint": "Maliyet tablosu ve bölme tablosu iki aşamalıdır; ilki ikincinin ucuz sorgusunu sağlar.",
+      "code": [
+        {
+          "kod": "def k_pal(s, k):\n    n = len(s)\n    mal = [[0] * n for _ in range(n)]",
+          "md": "**Maliyet tablosu:** mal[i][j], s[i..j] aralığını palindrom yapmak için gereken değişiklik sayısı."
+        },
+        {
+          "kod": "    for uz in range(2, n + 1):\n        for i in range(n - uz + 1):\n            j = i + uz - 1\n            mal[i][j] = mal[i + 1][j - 1] + (s[i] != s[j])",
+          "md": "**Doldurma:** uç harfler farklıysa bir değişiklik, içerisi aynı mantıkla."
+        },
+        {
+          "kod": "    INF = float('inf')\n    dp = [[INF] * (n + 1) for _ in range(k + 1)]\n    dp[0][0] = 0",
+          "md": "**Bölme tablosu:** dp[p][i], ilk i harfin p parçaya bölünmesinin en az maliyeti."
+        },
+        {
+          "kod": "    for p in range(1, k + 1):\n        for i in range(p, n + 1):\n            for j in range(p - 1, i):\n                dp[p][i] = min(dp[p][i], dp[p - 1][j] + mal[j][i - 1])\n    return dp[k][n]",
+          "md": "**Geçiş:** son parça j'den i-1'e kadardır; öncesi p-1 parçaya bölünmüştür."
+        }
+      ]
+    },
+    {
+      "key": "e4-karisik-dizgi",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Furkan'ın a dizgisini şu kurala göre karıştırıyor: dizgi boş değilse iki boş olmayan parçaya bölünür, istenirse iki parçanın yeri değiştirilir, sonra her parça aynı kuralla yinelemeli karıştırılabilir. b dizgisi a'nın bir karışık hali olabilir mi? Durumu ve geçişi anlat.",
+      "vurgu": [
+        "iki boş olmayan parçaya bölünür"
+      ],
+      "beklenen": "Üç boyutlu bellekleme: f(i, j, n) = a'nın i'den başlayan n harfi, b'nin j'den başlayan n harfinin bir karışımı mı. Taban: parçalar eşitse doğru, harf kümeleri farklıysa yanlış. Geçiş: her k (1 ≤ k < n) için yer değiştirmeden f(i,j,k) ve f(i+k,j+k,n-k), ya da yer değiştirerek f(i,j+n-k,k) ve f(i+k,j,n-k). Biri doğruysa doğru.",
+      "steps": [
+        "Başlangıç ve uzunluk durumu",
+        "Eşit ya da harf kümesi farklıysa hızlı karar",
+        "Her bölme noktası için iki seçenek",
+        "Alt problemleri bellekle"
+      ],
+      "complexity": "O(n^4) zaman, O(n^3) alan",
+      "hint": "Harf çokluğu kontrolü pek çok dalı erkenden keser.",
+      "code": [
+        {
+          "kod": "def karisik(a, b):\n    from functools import lru_cache\n    if len(a) != len(b):\n        return False",
+          "md": "**Ön kontrol:** farklı uzunluktaki dizgiler karışık olamaz."
+        },
+        {
+          "kod": "    @lru_cache(None)\n    def f(i, j, n):",
+          "md": "**Durum:** a ve b'nin ilgili parçalarının başlangıçları ve uzunluğu."
+        },
+        {
+          "kod": "        if a[i:i + n] == b[j:j + n]:\n            return True\n        if sorted(a[i:i + n]) != sorted(b[j:j + n]):\n            return False",
+          "md": "**Hızlı kararlar:** parçalar zaten eşitse doğru; harf çokluğu farklıysa yanlış."
+        },
+        {
+          "kod": "        for k in range(1, n):\n            if f(i, j, k) and f(i + k, j + k, n - k):\n                return True\n            if f(i, j + n - k, k) and f(i + k, j, n - k):\n                return True\n        return False\n    return f(0, 0, len(a))",
+          "md": "**Bölme:** yer değiştirmeli ve değiştirmesiz iki seçenek denenir, her parça yinelemeli karıştırılabildiği için alt çağrılar aynı biçimde sorulur."
+        }
+      ]
+    },
+    {
+      "key": "e4-nokta-carpim",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Mustafa Enes iki sayı dizisi a ve b'den aynı uzunlukta, boş olmayan birer alt dizi seçiyor ve karşılıklı elemanları çarpıp topluyor. Bu iç çarpımın alabileceği en büyük değeri nasıl bulursun? Negatif sayılar olabilir.",
+      "vurgu": [
+        "aynı uzunlukta, boş olmayan"
+      ],
+      "beklenen": "dp[i][j] = a'nın ilk i ve b'nin ilk j elemanından seçilen en iyi iç çarpım (boş yasak, başta eksi sonsuz). c = a[i-1]*b[j-1]. Geçiş: max(c (yeni başlayan tek çift), dp[i-1][j-1] + c (önceki eşleşmeye ekle), dp[i-1][j] (a'nın son elemanını atla), dp[i][j-1] (b'ninkini atla)). Cevap dp[n][m].",
+      "steps": [
+        "Önek çifti tablosu",
+        "Boş seçim geçersiz",
+        "Yeni çift başlat ya da uzat",
+        "Atlamalarla en iyiyi koru"
+      ],
+      "complexity": "O(n*m) zaman, O(n*m) alan",
+      "hint": "Negatif çarpımlarda uzatmak zarar verebilir; bu yüzden her hücre baştan başlama seçeneği taşır.",
+      "code": [
+        {
+          "kod": "def nokta(a, b):\n    n, m = len(a), len(b)\n    NEG = float('-inf')\n    dp = [[NEG] * (m + 1) for _ in range(n + 1)]",
+          "md": "**Tablo:** boş seçim geçersiz olduğundan 0 satır ve sütunu eksi sonsuzdur."
+        },
+        {
+          "kod": "    for i in range(1, n + 1):\n        for j in range(1, m + 1):\n            c = a[i - 1] * b[j - 1]",
+          "md": "**Çift:** son iki elemanın çarpımı."
+        },
+        {
+          "kod": "            dp[i][j] = max(c, dp[i - 1][j - 1] + c)",
+          "md": "**Başlat ya da uzat:** tek çiftle başlamak ya da önceki eşleşmelere eklemek."
+        },
+        {
+          "kod": "            dp[i][j] = max(dp[i][j], dp[i - 1][j], dp[i][j - 1])\n    return dp[n][m]",
+          "md": "**Atla:** son elemanlardan birini kullanmayan en iyi sonuç korunur."
+        }
+      ]
+    },
+    {
+      "key": "e4-dizi-bol",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Sabit pozitif sayılardan oluşan bir diziyi tam k boş olmayan bitişik parçaya bölecek. Parça toplamlarının en büyüğünü olabildiğince küçültmek istiyor. Bu en küçük en-büyük-toplamı nasıl bulursun? Durumu ve geçişi anlat.",
+      "vurgu": [
+        "tam k boş olmayan bitişik parçaya"
+      ],
+      "beklenen": "Ön toplam dizisi kur. dp[p][i] = ilk i elemanı p parçaya bölmenin en küçük 'en büyük parça toplamı'. Geçiş: son parça j'den i'ye kadarsa dp[p][i] = min_j max(dp[p-1][j], ön[i] - ön[j]). Taban dp[0][0] = 0. Alternatif: cevap üzerinde ikili arama ve açgözlü parça sayma.",
+      "steps": [
+        "Ön toplamlarla parça toplamı",
+        "Parça sayısı ve önek durumu",
+        "Son parçanın başlangıcını dene",
+        "En büyük parçayı küçült"
+      ],
+      "complexity": "O(k*n^2) zaman, O(k*n) alan",
+      "hint": "Min-max yapısında önceki parçaların en büyüğü ile son parça toplamının büyüğü alınır.",
+      "code": [
+        {
+          "kod": "def bol(a, k):\n    n = len(a)\n    on = [0]\n    for x in a:\n        on.append(on[-1] + x)",
+          "md": "**Ön toplam:** herhangi bir parçanın toplamı iki ön toplamın farkıdır."
+        },
+        {
+          "kod": "    INF = float('inf')\n    dp = [[INF] * (n + 1) for _ in range(k + 1)]\n    dp[0][0] = 0",
+          "md": "**Tablo:** dp[p][i], ilk i elemanı p parçaya bölmenin en iyi sonucudur."
+        },
+        {
+          "kod": "    for p in range(1, k + 1):\n        for i in range(p, n + 1):\n            for j in range(p - 1, i):",
+          "md": "**Döngüler:** p parçanın her biri en az bir eleman taşır; j son parçanın başlangıç noktasıdır."
+        },
+        {
+          "kod": "                dp[p][i] = min(dp[p][i], max(dp[p - 1][j], on[i] - on[j]))\n    return dp[k][n]",
+          "md": "**Geçiş:** önceki parçaların en büyüğü ile son parçanın toplamından büyüğü alınır, j üzerinden en küçüğü seçilir."
+        }
+      ]
+    }
+  ]
+}

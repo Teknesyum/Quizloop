@@ -43,7 +43,13 @@ interface SessionState extends Record<string, unknown> {
   state: Phase
   shownAt: number
   flagged: boolean
-  start(moduleId: string, chapter?: string | null, partial?: boolean): Promise<void>
+  hyper: boolean
+  start(
+    moduleId: string,
+    chapter?: string | null,
+    partial?: boolean,
+    hyper?: boolean
+  ): Promise<void>
   known(): Promise<void>
   reveal(): Promise<void>
   pick(key: ChoiceKey): Promise<void>
@@ -84,17 +90,24 @@ async function once(job: () => Promise<void>): Promise<void> {
 }
 
 export const useSession = create<SessionState>((set, get) => {
+  const land = async (q: QuestionView | null): Promise<Phase> => {
+    const { hyper, sessionId } = get()
+    if (!q || !hyper || !sessionId) return show(q)
+    const result = await window.quizloop.session.solve(sessionId)
+    return { phase: 'solved', q, known: false, wrong: {}, result }
+  }
+
   const gradeNow = async (self: SelfAssess): Promise<void> => {
     const { state, sessionId, shownAt } = get()
     if (state.phase !== 'solved' || !sessionId) return
     const g = await window.quizloop.session.grade(sessionId, self, performance.now() - shownAt)
     if (g.next) {
-      const next = g.next
+      const next = await land(g.next)
       swap(() =>
         set((s) => ({
           score: s.score + g.scoreDelta,
           recent: pushRecent(s.recent, g.scoreDelta),
-          state: show(next),
+          state: next,
           shownAt: performance.now(),
           flagged: false
         }))
@@ -103,7 +116,7 @@ export const useSession = create<SessionState>((set, get) => {
     }
     set((s) => ({
       score: s.score + g.scoreDelta,
-          recent: pushRecent(s.recent, g.scoreDelta),
+      recent: pushRecent(s.recent, g.scoreDelta),
       state: { phase: 'graded', q: state.q, grade: g },
       flagged: false
     }))
@@ -118,16 +131,20 @@ export const useSession = create<SessionState>((set, get) => {
     state: { phase: 'idle' },
     shownAt: 0,
     flagged: false,
-    start: async (moduleId, chapter, partial) => {
-      set({ state: { phase: 'loading' }, moduleId, score: 0, recent: [], flagged: false })
+    hyper: false,
+    start: async (moduleId, chapter, partial, hyper) => {
+      set({
+        state: { phase: 'loading' },
+        moduleId,
+        score: 0,
+        recent: [],
+        flagged: false,
+        hyper: hyper ?? false
+      })
       try {
         const r = await window.quizloop.session.start(moduleId, chapter ?? null, partial ?? false)
-        set({
-          sessionId: r.sessionId,
-          total: r.total,
-          state: show(r.first),
-          shownAt: performance.now()
-        })
+        set({ sessionId: r.sessionId, total: r.total })
+        set({ state: await land(r.first), shownAt: performance.now() })
       } catch (e) {
         set({ state: { phase: 'failed', message: messageOf(e) } })
       }
@@ -198,7 +215,7 @@ export const useSession = create<SessionState>((set, get) => {
         void get().end()
         return
       }
-      swap(() => set({ state: show(next), shownAt: performance.now() }))
+      void land(next).then((p) => swap(() => set({ state: p, shownAt: performance.now() })))
     },
     flag: async (note?: string) => {
       const { sessionId, state, flagged } = get()

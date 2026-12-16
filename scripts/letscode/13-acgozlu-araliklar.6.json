@@ -1,0 +1,1017 @@
+{
+  "questions": [
+    {
+      "key": "e6-sinir-farki",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit'in tamsayı dizisinde her elemana, [-k, k] aralığından seçtiği bir tamsayıyı ekleyebiliyor; her eleman için seçim ayrı yapılır. İşlemden sonra dizinin en büyük ve en küçük elemanı arasındaki farkı olabildiğince küçültmek istiyor. Elde edilebilecek en küçük fark nasıl bulunur?",
+      "vurgu": [
+        "arasındaki farkı"
+      ],
+      "choices": [
+        "En büyüğü k azalt, en küçüğü k artır: fark = max(0, max - min - 2k)",
+        "Diziyi sırala ve komşu farkların en küçüğünden 2k çıkarıp sonucu sıfırla sınırla",
+        "Her elemanı dizinin ortalamasına olabildiğince yaklaştır, kalan en büyük sapmanın iki katını yaz",
+        "Her eleman için -k ile k arasındaki tüm eklemeleri dene ve farkı en çok küçülten birleşimi seç"
+      ],
+      "why": [
+        "Komşu fark, aralığı belirlemez; fark en uzak iki elemandan gelir",
+        "Ortalamaya çekmek, uç elemanlarla sınırlı olan aralığı gereksiz zorlaştırır ve doğru sınırı vermez",
+        "Eleman başına 2k + 1 seçenek üstel büyüme yaratır, n büyükken bitmez"
+      ],
+      "steps": [
+        "En büyük ve en küçüğü bul",
+        "Aralarındaki farktan 2k çıkar",
+        "Negatifse 0 yaz"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "hint": "Fark yalnızca en büyük ve en küçük elemanlara bağlıdır.",
+      "code": [
+        {
+          "kod": "def aralik(a, k):\n    fark = max(a) - min(a)",
+          "md": "**Mevcut fark:** sonuç yalnızca iki uç elemana bağlıdır; ortadaki elemanlar her zaman bu aralığın içinde kalacak biçimde ayarlanabilir."
+        },
+        {
+          "kod": "    fark -= 2 * k",
+          "md": "**Daralt:** en büyük eleman k azalır, en küçük k artar; toplamda fark 2k küçülür."
+        },
+        {
+          "kod": "    return max(0, fark)",
+          "md": "**Sıfırın altına inmez:** uçlar kesişirse hepsini aynı değere getirebiliriz, fark sıfırdır."
+        }
+      ]
+    },
+    {
+      "key": "e6-ucus-rezerv",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan'ın havayolunda 1'den n'ye numaralı uçuşlar var. Her rezervasyon (ilk, son, koltuk) üçlüsüdür: ilk ile son arasındaki (uçlar dahil) her uçuş için koltuk adet koltuk ayırır. n ve rezervasyon sayısı 2 * 10^5'e kadar. Her uçuş için toplam ayrılan koltuk sayısını bulmak için hangi yaklaşım uygundur?",
+      "vurgu": [
+        "Her uçuş için toplam"
+      ],
+      "choices": [
+        "Fark dizisi: ilk konumuna +koltuk, son + 1 konumuna -koltuk yaz; sonunda önek toplamı al",
+        "Her rezervasyon için ilk'ten son'a kadar tüm uçuşlara koltuğu tek tek ekle ve sonucu yaz",
+        "Rezervasyonları ilk'e göre sırala, birleştir ve birleşen aralığın koltuk toplamını tüm uçuşlara yaz",
+        "Her uçuş için tüm rezervasyonlara bak, uçuşu kapsayanların koltuklarını topla ve sonucu sırala"
+      ],
+      "why": [
+        "Her rezervasyonda aralığı gezmek O(n * m) iş yapar, 2 * 10^5'te yetişmez",
+        "Birleştirilen aralığın içindeki uçuşların her biri aynı sayıda koltuk almamıştır; değerler birbirinden farklıdır",
+        "Her uçuş için tüm rezervasyonlara bakmak da O(n * m) olur"
+      ],
+      "steps": [
+        "Aralığın başına +koltuk, sonrasına -koltuk yaz",
+        "Önek toplamı al",
+        "Her uçuşun toplamını oku"
+      ],
+      "complexity": "O(n + m) zaman, O(n) alan",
+      "hint": "Aralığa ekleme yerine sınırlara ekleme yap, sonra bir kez birleştir.",
+      "code": [
+        {
+          "kod": "def rezerv(n, r):\n    fark = [0] * (n + 2)",
+          "md": "**Fark dizisi:** aralığın tamamını değil yalnızca iki ucunu güncelleyeceğiz; bir fazla yer, son + 1 konumu içindir."
+        },
+        {
+          "kod": "    for a, b, k in r:\n        fark[a] += k\n        fark[b + 1] -= k",
+          "md": "**Sınır güncellemesi:** a konumundan itibaren k fazla koltuk başlar, b + 1'de biter; aradaki tüm uçuşlar önek toplamında bunu görür."
+        },
+        {
+          "kod": "    cev, t = [], 0\n    for i in range(1, n + 1):\n        t += fark[i]\n        cev.append(t)\n    return cev",
+          "md": "**Önek toplamı:** soldan sağa toplanan değişimler her uçuşun gerçek koltuk sayısını verir."
+        }
+      ]
+    },
+    {
+      "key": "e6-fincan-su",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes'in tezgahında soğuk, ılık ve sıcak su için üç tür bardak var; c = [a, b, d] her türden doldurulacak bardak sayısı. Her saniye ya iki farklı türden birer bardak ya da tek bir türden bir bardak doldurabiliyor. Hepsini doldurmak için gereken en az saniye kaçtır, nasıl bulursun?",
+      "vurgu": [
+        "en az saniye"
+      ],
+      "choices": [
+        "max(en çok bardaklı tür, toplamın yarısının yukarı yuvarlanmışı) hesapla",
+        "Toplamı ikiye böl ve yukarı yuvarla; çiftler her zaman farklı türlerden kurulabilir",
+        "Üç türün toplamını yaz; her saniyede yalnızca bir bardak doldurulabildiği için başka seçenek yoktur",
+        "En az bardaklı türü bitir, sonra kalan iki türü eşleyip arta kalan tek türü tek tek doldur"
+      ],
+      "why": [
+        "Bir tür toplamın yarısından fazlaysa eşleştirecek farklı tür kalmaz ve yarıya inmek yetersiz kalır",
+        "Saniye başına iki farklı türden doldurma hakkı yok sayılıyor; bu sınır çok gevşek",
+        "En küçüğü ilk bitirmek en büyük türü eşleşmeden bırakabilir ve tek başına doldurmayı artırır"
+      ],
+      "steps": [
+        "En büyük türü bul",
+        "Toplamın yarısını yukarı yuvarla",
+        "İkisinin büyüğünü al"
+      ],
+      "complexity": "O(1) zaman, O(1) alan",
+      "hint": "İki alt sınır vardır: en büyük tür ve toplamın yarısı.",
+      "code": [
+        {
+          "kod": "def sure(c):\n    toplam = sum(c)",
+          "md": "**Toplam:** her saniye en çok iki bardak dolduğundan toplamın yarısı (yukarı yuvarlanmış) bir alt sınırdır."
+        },
+        {
+          "kod": "    en_cok = max(c)",
+          "md": "**En büyük tür:** aynı türden iki bardak aynı saniyede dolmaz; en kalabalık tür kendi başına bu kadar saniye ister."
+        },
+        {
+          "kod": "    return max(en_cok, (toplam + 1) // 2)",
+          "md": "**İkisinin büyüğü:** iki sınır da gereklidir ve büyüğü her zaman ulaşılabilirdir."
+        }
+      ]
+    },
+    {
+      "key": "e6-tas-puan",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan'ın önünde üç taş yığını var (boyutlar a, b, c, her biri en çok 10^5). Her hamlede boş olmayan iki farklı yığından birer taş alıyor ve 1 puan kazanıyor. Hamle yapılamayana kadar en çok kaç puan alabilir?",
+      "vurgu": [
+        "en çok kaç puan"
+      ],
+      "choices": [
+        "Her hamlede en büyük iki yığından birer taş al; en az iki yığın dolu olduğu sürece sürdür",
+        "Her hamlede en küçük yığınla en büyük yığından birer taş al, en küçük yığın bitince dur",
+        "Toplam taş sayısını ikiye böl ve aşağı yuvarla; çiftler her zaman farklı yığınlardan kurulabilir",
+        "En büyük iki yığının toplamını yaz; üçüncü yığındaki taşlar bu eşleşmelerde hiç kullanılmaz"
+      ],
+      "why": [
+        "Küçüğü hemen bitirmek büyük yığınları dengesiz bırakır ve eşleşemeyen taş kalır",
+        "Bir yığın diğer ikisinin toplamından büyükse eşleşemeyen taşlar kalır; toplamın yarısı fazla sayar",
+        "Üçüncü yığındaki taşlar da büyük ikisi tükenirken eşleşmelere katılır"
+      ],
+      "steps": [
+        "Yığınları sırala",
+        "En büyük iki yığından birer taş al",
+        "İkinci yığın boşalınca dur"
+      ],
+      "complexity": "O(toplam taş) zaman, O(1) alan",
+      "hint": "En büyük yığını hep tüketmek, ileride eşleşecek çift bırakmak demektir.",
+      "code": [
+        {
+          "kod": "def puan(a, b, c):\n    s = [a, b, c]\n    p = 0",
+          "md": "**Hazırlık:** üç yığın bir listede tutulur; `p` kazanılan puandır."
+        },
+        {
+          "kod": "    while True:\n        s.sort()",
+          "md": "**Sırala:** en büyük iki yığın her turda yeniden belirlenir."
+        },
+        {
+          "kod": "        if s[1] == 0:\n            return p",
+          "md": "**Bitiş:** ortadaki yığın boşsa en çok bir yığın dolu kalmıştır, eşleştirme yapılamaz."
+        },
+        {
+          "kod": "        s[2] -= 1\n        s[1] -= 1\n        p += 1",
+          "md": "**Hamle:** en büyük iki yığından birer taş alınır; büyükleri azaltmak ileride daha çok eşleşme bırakır."
+        }
+      ]
+    },
+    {
+      "key": "e6-domino-cevir",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit'in n dominosunun üst yüzü u[i] ve alt yüzü a[i] (değerler 1-6). Bir dominoyu çevirmek üst ile alt yüzünü yer değiştirir. Tüm üst yüzlerin ya da tüm alt yüzlerin aynı değeri göstermesi isteniyor; en az kaç çevirme gerekir (imkânsızsa -1)? Hangi yaklaşım doğru?",
+      "vurgu": [
+        "en az kaç çevirme"
+      ],
+      "choices": [
+        "Hedef değer yalnız ilk dominodan gelir; iki aday için gereken çevirmeyi say",
+        "En sık görünen değeri hedef seç; üst ve alt yüzlerde bu değerin geçtiği domino sayısını topla ve yanıt yap",
+        "Üst sırayı sabit tut ve alt sırada üstle aynı olmayan her dominoyu çevir",
+        "Üstle altı farklı olan domino sayısını bul ve bunu çevirme sayısı olarak yaz, sıfırsa -1 yaz"
+      ],
+      "why": [
+        "Her iki yüzü de aynı değer olan dominolar iki kez sayılır ve sayım yanıltır",
+        "Yalnızca üst sırayı sabit tutmak, alt sırayı hedef seçtiğinde daha az çevirme gerektiren çözümü kaçırır",
+        "Farklı yüzlü domino sayısı hedef değeri tanımlamaz; hangi değere eşitleneceği belirsizdir"
+      ],
+      "steps": [
+        "Adayları u[0] ve a[0] ile sınırla",
+        "Her dominoda aday var mı kontrol et",
+        "İki sıranın çevirme sayısının küçüğünü al"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "hint": "İlk dominonun iki yüzünden biri mutlaka hedef değerdir.",
+      "code": [
+        {
+          "kod": "def cevir(u, a):\n    for h in (u[0], a[0]):",
+          "md": "**Adaylar:** hedef değer ilk dominonun yüzlerinden biri olmak zorundadır, yani en çok iki aday vardır."
+        },
+        {
+          "kod": "        if all(x == h or y == h for x, y in zip(u, a)):",
+          "md": "**Uygunluk:** her dominonun en az bir yüzü h olmalıdır, yoksa çevirmeyle kurtarılamaz."
+        },
+        {
+          "kod": "            return min(len(u) - u.count(h), len(a) - a.count(h))\n    return -1",
+          "md": "**Çevirme sayısı:** üst sırayı h yapmak için üstü h olmayanlar çevrilir, alt sıra için tersi; ikisinin küçüğü alınır. Hiçbir aday uymazsa -1."
+        }
+      ]
+    },
+    {
+      "key": "e6-takvim-ekle",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa'nın toplantı takvimi [bas, bit) aralıklarını kabul ediyor. Yeni bir toplantı eklenirken mevcut bir toplantıyla çakışıyorsa reddedilir, çakışmıyorsa eklenir. İstek sayısı 10^5 düzeyinde ve her istek hemen yanıtlanmalı. Hangi yapıyı kullanırsın?",
+      "vurgu": [
+        "hemen yanıtlanmalı"
+      ],
+      "choices": [
+        "Sıralı tut; ikili aramayla yer bul, yalnız iki komşuyla çakışmaya bak",
+        "Yalnızca başlangıç saatlerini kümede tut; aynı başlangıç varsa reddet, başka bir kontrol yapma ve yeni aralığı ekle",
+        "Yalnızca en son eklenen toplantıyla karşılaştır; çakışmıyorsa listenin sonuna ekle",
+        "Her istekte listeyi baştan sona gezip çakışma sayısını yeniden hesapla ve sayı sıfırsa ekle"
+      ],
+      "why": [
+        "Başlangıçları farklı iki toplantı da çakışabilir (biri diğerinin içinde kalabilir)",
+        "Önceki toplantılar listede daha önce eklenenlerin arasında kalabilir; yalnızca sonuncuya bakmak onları kaçırır",
+        "Her istekte tüm listeyi taramak O(n) maliyetlidir, 10^5 istekte yavaşlar"
+      ],
+      "steps": [
+        "Sıralı listede yeri ikili aramayla bul",
+        "Önceki ve sonraki komşuyla çakışmaya bak",
+        "Çakışmıyorsa araya ekle"
+      ],
+      "complexity": "O(log n) arama + ekleme maliyeti",
+      "hint": "Sıralı ayrık aralıklarda çakışma yalnızca komşularla olabilir.",
+      "code": [
+        {
+          "kod": "from bisect import bisect_left\nclass Takvim:\n    def __init__(self):\n        self.b = []",
+          "md": "**Yapı:** ayrık aralıklar (bas, bit) çiftleri olarak başlangıca göre sıralı tutulur."
+        },
+        {
+          "kod": "    def ekle(self, s, e):\n        i = bisect_left(self.b, (s, e))",
+          "md": "**Yer bul:** ikili arama yeni aralığın eklenebileceği sıralı konumu verir."
+        },
+        {
+          "kod": "        if i > 0 and self.b[i - 1][1] > s:\n            return False\n        if i < len(self.b) and self.b[i][0] < e:\n            return False",
+          "md": "**Komşu kontrolü:** aralıklar ayrık olduğundan çakışma ancak hemen önceki (bitişi s'den büyük) ya da hemen sonraki (başlangıcı e'den küçük) aralıkla olabilir."
+        },
+        {
+          "kod": "        self.b.insert(i, (s, e))\n        return True",
+          "md": "**Ekle:** çakışma yoksa aralık sıralı konumuna yerleşir."
+        }
+      ],
+      "devam": "e6-takvim-k-kat"
+    },
+    {
+      "key": "e6-takvim-k-kat",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Önceki soruda çakışma yasaktı. Şimdi Mustafa'nın takvimi her [bas, bit) toplantıyı kabul ediyor; her eklemeden sonra aynı anda süren toplantı sayısının o ana kadarki en yüksek değeri (k-kat rezervasyon) isteniyor. İstek sayısı birkaç yüz, koordinatlar 10^9'a kadar. Nasıl çözersin? Çözümü anlat.",
+      "vurgu": [
+        "en yüksek değeri"
+      ],
+      "beklenen": "Koordinatlar büyük olduğundan yalnızca uç noktaları anahtar yapan bir olay sözlüğü tut: başlangıçta +1, bitişte -1. Her eklemeden sonra anahtarları sırala, çalışan toplamı yürüt ve en büyüğünü yanıt olarak ver. Daha hızlısı için dinamik segment ağacı (aralığa +1, en büyüğü sorgula) kullanılır; ağaç yalnızca dokunulan düğümleri açar.",
+      "steps": [
+        "Olay sözlüğü: başlangıç +1, bitiş -1",
+        "Anahtarları sırala, çalışan toplamı yürüt",
+        "En büyüğü yanıt olarak ver"
+      ],
+      "complexity": "Sözlükle her istek O(n log n); dinamik segment ağacıyla O(log C)",
+      "hint": "Koordinat sıkıştırma ya da dinamik düğümler 10^9'luk uzayda bellek tasarrufu sağlar.",
+      "code": [
+        {
+          "kod": "class Takvim:\n    def __init__(self):\n        self.d = {}",
+          "md": "**Olay sözlüğü:** koordinatlar çok büyük olduğundan yalnızca uç noktalar tutulur."
+        },
+        {
+          "kod": "    def ekle(self, s, e):\n        self.d[s] = self.d.get(s, 0) + 1\n        self.d[e] = self.d.get(e, 0) - 1",
+          "md": "**Olay ekle:** başlangıçta eşzamanlı toplantı sayısı 1 artar, bitişte (yarı açık aralık) 1 azalır."
+        },
+        {
+          "kod": "        t = en = 0\n        for x in sorted(self.d):\n            t += self.d[x]\n            en = max(en, t)\n        return en",
+          "md": "**Süpür:** noktalar sıralı gezilir, çalışan toplam o noktadan sonraki eşzamanlı sayıdır; en büyüğü döner."
+        }
+      ]
+    },
+    {
+      "key": "e6-cakisan-etkinlik",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal'in iki etkinliği 'SS:DD' biçiminde kapalı aralıklarla veriliyor: [bas, bit] ve uçlar dahil. Örneğin 01:00-02:00 ile 02:00-03:00 etkinlikleri 02:00'de ortak bir an paylaşır. İki etkinliğin çakışıp çakışmadığını anlamak için hangi kontrol doğru?",
+      "vurgu": [
+        "uçlar dahil"
+      ],
+      "choices": [
+        "İkisinden biri diğerinin bitişinden sonra başlamıyorsa çakışır: a.bas <= b.bit ve b.bas <= a.bit",
+        "Başlangıç saatleri eşitse çakışır, farklıysa çakışmaz; bitiş saatlerine bakılmaz",
+        "Yalnızca saat kısımlarını karşılaştır, aynı saatte biten ve başlayanları ayırt etmek için dakikaya bakma",
+        "Etkinlik sürelerini topla; toplam ikisini kapsayan aralığın uzunluğundan büyükse çakışır"
+      ],
+      "why": [
+        "Başlangıçları farklı etkinlikler de çakışabilir, biri diğerinin içinde kalabilir",
+        "Dakikaları yok saymak aynı saat içindeki ayrık etkinlikleri de çakışıyor gösterir",
+        "Uç uca değen etkinlikler kapalı aralıkta çakışır; toplam uzunluk koşulu bunları kaçırır"
+      ],
+      "steps": [
+        "Her iki yönde bitiş ve başlangıcı karşılaştır",
+        "Uç değerler eşit olsa da çakışma say",
+        "Dizgi karşılaştırması yeterlidir"
+      ],
+      "complexity": "O(1) zaman, O(1) alan",
+      "hint": "Çakışmayı bulmak yerine çakışmamanın iki durumunu dışarıda bırak.",
+      "code": [
+        {
+          "kod": "def cakisir(a, b):\n    ilk = a[0] <= b[1]",
+          "md": "**Birinci koşul:** a, b bittikten sonra başlamıyorsa (başlangıç <= bitiş) çakışmaya engel bir ayrılık yoktur. 'SS:DD' biçimi dizgi olarak sıralanabilir."
+        },
+        {
+          "kod": "    ikinci = b[0] <= a[1]",
+          "md": "**İkinci koşul:** aynısı ters yönde; ikisi birlikte doğruysa aralıklar kesişir."
+        },
+        {
+          "kod": "    return ilk and ikinci",
+          "md": "**Birleştir:** kapalı aralıklar olduğundan eşitlik de çakışmadır, bu yüzden `<=` kullanılır."
+        }
+      ]
+    },
+    {
+      "key": "e6-bos-gun",
+      "difficulty": "kolay",
+      "kind": "acik-uclu",
+      "stem": "Furkan'ın şirketinde çalışma günleri 1'den gun'e kadar numaralı. Toplantılar [bas, bit] kapalı gün aralıkları olarak veriliyor ve birbiriyle üst üste binebiliyor. Hiç toplantı olmayan kaç gün olduğunu nasıl bulursun? gun 10^9'a, toplantı sayısı 10^5'e çıkabiliyor. Çözümü anlat.",
+      "vurgu": [
+        "Hiç toplantı olmayan"
+      ],
+      "beklenen": "Toplantıları başlangıca göre sırala ve kapsanan son günü (son) tut. Yeni toplantı son + 1'den ileride başlıyorsa aradaki bas - son - 1 gün boştur; sonra son'u max(son, bit) yap. Döngüden sonra gun - son kadar gün sonda boş kalır. Günleri tek tek işaretlemek 10^9'da mümkün değildir.",
+      "steps": [
+        "Başlangıca göre sırala",
+        "Kapsanan son günü tut, aradaki boşluğu topla",
+        "Sondaki boş günleri ekle"
+      ],
+      "complexity": "O(n log n) zaman, O(1) ek alan",
+      "hint": "Birleştirme mantığıyla aralıkların arasındaki boşlukları say.",
+      "code": [
+        {
+          "kod": "def bos(gun, t):\n    t = sorted(t)\n    son, bosg = 0, 0",
+          "md": "**Hazırlık:** `son` toplantıyla kapsanmış son gündür, başta hiçbir gün kapsanmamış (0)."
+        },
+        {
+          "kod": "    for b, e in t:\n        if b > son + 1:\n            bosg += b - son - 1",
+          "md": "**Boşluk:** toplantı son + 1'den sonra başlıyorsa aradaki günler boştur."
+        },
+        {
+          "kod": "        son = max(son, e)\n    return bosg + max(0, gun - son)",
+          "md": "**Kapsananı ilerlet:** aralıklar iç içe olabilir, bu yüzden `max` kullanılır; sondaki günler de eklenir."
+        }
+      ]
+    },
+    {
+      "key": "e6-kadane",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan'ın günlük kâr/zarar listesinde negatif sayılar da var (n = 10^6). Ardışık günlerden oluşan boş olmayan bir dönemin toplamını en büyük yapmak istiyor. Hangi yaklaşım doğru ve yeterince hızlıdır?",
+      "vurgu": [
+        "boş olmayan"
+      ],
+      "choices": [
+        "Tek geçişte her günde yeni dönem başlat ya da öncekini uzat; hangisi büyükse onu tut",
+        "Tüm pozitif günlerin toplamını yaz; negatif günler dönemi böldüğü için hesaba girmez",
+        "En büyük günden başla ve komşu günler toplamı artırdığı sürece iki yana genişlet",
+        "Önek toplamlarını çıkar ve her dönem için başlangıç ile bitişi deneyerek en büyük farkı bul"
+      ],
+      "why": [
+        "Negatif günler araya girse bile dönemi uzatmak, sonraki büyük kazançlar yüzünden daha iyi olabilir",
+        "Komşu gün toplamı artırmıyorsa bile iki gün ötedeki büyük bir kazanç döneme değer katabilir",
+        "Tüm başlangıç ve bitiş çiftlerini denemek O(n²) maliyetlidir, 10^6'da yetişmez"
+      ],
+      "steps": [
+        "Her günde iki seçenek: yeni dönem ya da uzat",
+        "Büyük olanı sakla",
+        "En iyi toplamı güncelle"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "hint": "Önceki toplam negatifse yeni başlamak her zaman daha iyi.",
+      "code": [
+        {
+          "kod": "def en_iyi(a):\n    cur = en = a[0]",
+          "md": "**Hazırlık:** `cur`, bugünde biten en iyi dönemin toplamı; `en` şimdiye kadarki en iyisi. Dönem boş olamayacağı için ikisi ilk elemanla başlar."
+        },
+        {
+          "kod": "    for x in a[1:]:\n        cur = max(x, cur + x)",
+          "md": "**Başlat ya da uzat:** önceki dönem pozitif katkı veriyorsa uzatılır; yoksa bugün yeni bir dönemin başıdır."
+        },
+        {
+          "kod": "        en = max(en, cur)\n    return en",
+          "md": "**En iyiyi güncelle:** en iyi dönem herhangi bir günde bitebilir."
+        }
+      ],
+      "devam": "e6-hedef-toplam-ayri"
+    },
+    {
+      "key": "e6-hedef-toplam-ayri",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Önceki soruda alt dizi toplamlarını inceledik. Şimdi Ali Kemal'in tamsayı dizisi (negatifler de var) ve bir hedef t var. Toplamı tam t olan, birbiriyle çakışmayan alt dizilerden en çok kaçını seçebilir? Dizi uzunluğu 10^5'e kadar. Hangi yaklaşım doğru?",
+      "vurgu": [
+        "çakışmayan alt dizilerden"
+      ],
+      "choices": [
+        "Önek toplamlarını kümede tut; önek - t kümedeyse say ve kümeyi sıfırla",
+        "İki işaretçili pencere kullan; toplam t'yi aşınca sol imleci ilerlet, tam t olunca sayacı artır ve devam et",
+        "Toplamı t olan tüm alt dizileri say; çakışsalar bile hepsini sayıya katarak yanıtı bul",
+        "Dizinin toplamı t olan en uzun alt dizisini bul ve onu tek parça sayarak yanıtı bir yaz"
+      ],
+      "why": [
+        "Negatif sayılar olduğunda pencere toplamı monoton değildir; sol imleci ilerletmek doğru adayları atlar",
+        "Çakışan alt diziler birlikte seçilemez; hepsini saymak üst sınırı şişirir",
+        "Bir uzun alt dizi, içinde birden çok kısa uygun alt dizi barındırabilir; tek parça saymak sayıyı düşürür"
+      ],
+      "steps": [
+        "Önek toplamlarını kümede tut",
+        "Önek - t kümedeyse en erken biten alt diziyi bul",
+        "Kümeyi sıfırla ve bu noktadan sonrasına bak"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "Erken biten alt diziyi seçmek, sonrakilere en çok yer bırakır.",
+      "code": [
+        {
+          "kod": "def say(a, t):\n    gor, top, s = {0}, 0, 0",
+          "md": "**Hazırlık:** `gor`, geçerli bölümün önek toplamlarıdır (boş önek 0 dahil); `top` çalışan toplam, `s` sayaçtır."
+        },
+        {
+          "kod": "    for x in a:\n        top += x\n        if top - t in gor:",
+          "md": "**Hedef toplamlı alt dizi:** bir önceki önek toplamı top - t ise arada toplamı tam t olan bir alt dizi vardır."
+        },
+        {
+          "kod": "            s += 1\n            gor, top = {0}, 0",
+          "md": "**Say ve sıfırla:** alt dizi seçilen en erken bitişte alınır; sonrakilerle çakışmasın diye küme ve toplam sıfırlanır."
+        },
+        {
+          "kod": "        else:\n            gor.add(top)\n    return s",
+          "md": "**Aksi halde önek ekle:** toplam sonraki karşılaştırmalar için kümeye girer."
+        }
+      ]
+    },
+    {
+      "key": "e6-kirik-hesap",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes'in hesap makinesinde ekranda x sayısı var ve iki düğme: biri sayıyı 2 ile çarpar, diğeri 1 çıkarır. Ekrandaki sayıyı y yapmak için gereken en az basış sayısı isteniyor (x, y ≤ 10^9). Hangi yaklaşımı seçersin?",
+      "vurgu": [
+        "en az basış sayısı"
+      ],
+      "choices": [
+        "Hedeften geriye git: çiftse böl, tekse 1 ekle; y ≤ x olunca x - y ekle",
+        "x'ten ileri git, hedefi aşana dek hep 2 ile çarp, sonra aşılan miktar kadar 1 çıkar ve say",
+        "Hedeften geriye git: y tekse 1 çıkar, çiftse ikiye böl ve x'e inene kadar işlemleri say",
+        "Her adımda hedefe en yakın sonucu veren düğmeye bas ve hedefe ulaşana dek devam et"
+      ],
+      "why": [
+        "Önce çarpıp sonra çıkarmak her zaman en kısa yol değildir; x = 5, y = 8 için 5 - 1 = 4, 4 * 2 = 8 daha kısadır",
+        "Geriye giderken çıkarma düğmesinin tersi 1 eklemektir; 1 çıkarmak ulaşılamayan sayılara götürür",
+        "Hedefe en yakın düğme seçimi yerel iyidir ama kısa yolu kaçırabilir"
+      ],
+      "steps": [
+        "Hedeften geriye git",
+        "Çiftse ikiye böl, tekse 1 ekle",
+        "x'in altına inince kalan farkı ekle"
+      ],
+      "complexity": "O(log y) zaman, O(1) alan",
+      "hint": "Geri giderken çarpma bölme olur, çıkarma toplama olur; ve tek sayıyı çiftleştirmek zorunludur.",
+      "code": [
+        {
+          "kod": "def islem(x, y):\n    s = 0",
+          "md": "**Hazırlık:** `s` basış sayısıdır; hedeften x'e doğru ters işlemlerle gideceğiz."
+        },
+        {
+          "kod": "    while y > x:\n        y = y + 1 if y % 2 else y // 2\n        s += 1",
+          "md": "**Ters işlem:** çarpmanın tersi ikiye bölmektir ve yalnızca çift sayıda yapılır; tek sayıyı önce 1 ekleyerek çifte çeviririz (çıkarmanın tersi)."
+        },
+        {
+          "kod": "    return s + x - y",
+          "md": "**Kalan fark:** y x'in altına ya da eşitine inince geriye yalnızca x - y kez 1 çıkarmak kalır."
+        }
+      ]
+    },
+    {
+      "key": "e6-ip-renk",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit'in ipine dizilmiş renkli balonlar var: renkler bir dizgi olarak veriliyor ve süre[i], i. balonu çıkarmak için gereken saniye. İpte yan yana iki balon aynı renkte olmasın istiyor. Balonlar çıkarılınca komşular birleşir. Toplam süreyi en aza indirmek için hangi yaklaşım doğru?",
+      "vurgu": [
+        "yan yana iki balon"
+      ],
+      "choices": [
+        "Ardışık aynı renkli grupta en pahalıyı bırak, grubun geri kalanının sürelerini topla",
+        "Ardışık aynı renkli grupta en ucuzu bırak, geri kalanını çıkarıp sürelerini topla",
+        "Her gruptan yalnızca ilk balonu bırak, diğerlerini sırayla çıkar ve sürelerini topla",
+        "Her aynı renkli grupta tam bir balon çıkar ve en pahalı balonun süresini toplama ekle"
+      ],
+      "why": [
+        "En ucuzu bırakmak, çıkarılan balonların toplam süresini gereksiz artırır",
+        "İlk balonu bırakmak, grubun süreleri arasındaki farkı kullanmaz; pahalı bir balon çıkarılabilir",
+        "Bir balon çıkarmak büyük grupta komşuluk sorununu çözmez; grup uzunsa birden fazla balon çıkarılmalı"
+      ],
+      "steps": [
+        "Aynı renkli ardışık grupları bul",
+        "Grupta en pahalıyı bırak",
+        "Diğerlerinin süresini topla"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "hint": "Her grupta tam bir balon kalmalıdır; kalacak olan en pahalı olandır.",
+      "code": [
+        {
+          "kod": "def sure(c, t):\n    top = en = 0",
+          "md": "**Hazırlık:** `en`, mevcut aynı renkli grupta şimdiye dek görülen en pahalı sürenin değeridir; `top` toplam süredir."
+        },
+        {
+          "kod": "    for i in range(len(c)):\n        if i > 0 and c[i] == c[i - 1]:",
+          "md": "**Aynı renk:** komşu balon aynı renkteyse grup sürüyor demektir."
+        },
+        {
+          "kod": "            top += min(en, t[i])\n            en = max(en, t[i])",
+          "md": "**Ucuzu çıkar:** gruptaki iki süreden küçüğü çıkarılır, büyüğü bırakılır; böylece grupta sonunda en pahalı kalır."
+        },
+        {
+          "kod": "        else:\n            en = t[i]\n    return top",
+          "md": "**Yeni grup:** renk değişince grubun en pahalısı bu balondur."
+        }
+      ]
+    },
+    {
+      "key": "e6-esit-hafta",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan'ın n projesi var; i. projede m[i] iş bulunuyor. Her hafta tam bir projeden bir iş yapılıyor ve art arda iki hafta aynı projeden iş yapılamıyor. Kural bozulduğunda çalışma durur. Furkan'ın çalışabileceği en çok hafta sayısı kaçtır, nasıl bulursun?",
+      "vurgu": [
+        "en çok hafta sayısı"
+      ],
+      "choices": [
+        "M > T - M + 1 ise 2 * (T - M) + 1 hafta; değilse tüm T hafta çalışılır",
+        "Tüm işler yapılabilir; her zaman toplam T kadar hafta çalışılır",
+        "Her büyük proje arasına bir başka proje girer: 2 * (T - M) hafta yaz",
+        "Projeleri sırayla bitir ve proje değişince bir hafta dinlen, çalışılan haftaları say ve topla"
+      ],
+      "why": [
+        "En büyük proje diğerlerinin toplamından çok büyükse araya girecek iş yetmez ve bazı işler yapılamaz",
+        "Büyük proje bittikten sonra son bir iş daha yapılabilir; bu yaklaşım o haftayı saymaz",
+        "Dinlenmek zorunlu değil; aynı projeden art arda iş yapılmamasını başka projeyi araya koyarak sağlarız"
+      ],
+      "steps": [
+        "Toplamı ve en büyük projeyi bul",
+        "En büyük proje, diğerlerinin toplamı + 1'i aşıyorsa sınırlıdır",
+        "Aşmıyorsa tümü yapılabilir"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "hint": "En büyük proje araya girecek diğer işlerden fazlaysa fazla işler boşa gider.",
+      "code": [
+        {
+          "kod": "def hafta(m):\n    top, en = sum(m), max(m)",
+          "md": "**Hazırlık:** toplam iş ve en büyük projenin iş sayısı hesaplanır."
+        },
+        {
+          "kod": "    diger = top - en",
+          "md": "**Diğer projeler:** en büyük projenin işlerini ayırabilecek iş sayısıdır."
+        },
+        {
+          "kod": "    if en > diger + 1:\n        return 2 * diger + 1\n    return top",
+          "md": "**Karar:** en büyük proje diğerlerinin işlerinden en az iki fazlaysa yalnızca diğer * 2 + 1 hafta çalışılır (büyük, diğer, büyük, ...); yoksa tüm işler uygun sıralanabilir."
+        }
+      ]
+    },
+    {
+      "key": "e6-buyuk-yap",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal'in dizisinin elemanlarını yeniden sıralıyor (permütasyon). Yeni dizide yeni[i] > eski[i] olan konumların sayısına 'büyüklük' diyor. Elde edilebilecek en büyük büyüklük isteniyor (n = 10^5). Hangi yaklaşım doğru?",
+      "vurgu": [
+        "en büyük büyüklük"
+      ],
+      "choices": [
+        "Sırala; iki imleçle her elemana, kendisinden büyük en küçük kopyayı eşle",
+        "Diziyi azalan sırala ve ters çevirip eski dizi ile konum konum karşılaştır",
+        "Her elemanı dizideki en büyük elemanla eşleştir, kalanlarda da aynı kuralı tekrarla",
+        "Tekil değer sayısını say ve 1 çıkar; her tekil değer bir üstündekini geçer"
+      ],
+      "why": [
+        "Konum konum karşılaştırma eşleşmeleri seçmez, rastgele bir dizilişi ölçer",
+        "En büyükle her şeyi eşlemek kalan büyük değerleri küçük elemanlara harcatır",
+        "Tekrarlı değerler olduğunda sayı yanlış çıkar; [1, 1, 2, 2] için iki eşleşme vardır, tekil sayıdan 1 çıkınca 1 kalır"
+      ],
+      "steps": [
+        "Diziyi sırala",
+        "Her eleman için bir büyüğü bul",
+        "İmleçleri birlikte ilerlet"
+      ],
+      "complexity": "O(n log n) zaman, O(1) ek alan",
+      "hint": "Her eleman için ondan büyük en küçük adayı seçmek büyükleri sonraki elemanlara bırakır.",
+      "code": [
+        {
+          "kod": "def buyuk(a):\n    a = sorted(a)\n    j = 0",
+          "md": "**Hazırlık:** sıralı dizi hem 'eski' hem 'yeni' rolünü oynar; `j` henüz geçilmemiş en küçük eski elemanın konumudur."
+        },
+        {
+          "kod": "    for x in a:\n        if x > a[j]:",
+          "md": "**Eşleşme:** x, `a[j]`'den büyükse x'i bu eskinin yerine koyabiliriz."
+        },
+        {
+          "kod": "            j += 1\n    return j",
+          "md": "**İlerle:** eşleşen eskiyi geç; kaç kez eşleştiğimiz cevaptır. Küçükten büyüğe gitmek her yeni elemanı en küçük eskiye bağlar."
+        }
+      ]
+    },
+    {
+      "key": "e6-bulusma-saati",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan ile Sabit'in müsait oldukları zaman dilimleri ayrı listelerde: her liste kendi içinde birbirinden ayrık [bas, bit] dilimlerden oluşuyor. Ortak olarak d dakikalık bir toplantı için başlangıcı en erken olan ortak dilimi bulacaklar. Her listede 10^5 dilim olabilir. Hangi yaklaşım doğru?",
+      "vurgu": [
+        "başlangıcı en erken"
+      ],
+      "choices": [
+        "Sırala; iki imleçle kesişimi bul, uzunluk ≥ d ise [bas, bas + d] ver, erken biteni ilerlet",
+        "Her iki listenin tüm dilim çiftlerini dene ve uygun kesişimler arasında başlangıcı en erken olanı seç",
+        "Bitişi geç olan dilimi ilerlet; kesişim d'den kısa kaldığında her iki imleci birden ilerlet",
+        "İki listeyi tek listede birleştir, başlangıca göre sırala ve yalnızca ardışık dilim çiftlerinin kesişimine bak, ilk uygun çifti ver"
+      ],
+      "why": [
+        "Tüm çiftleri denemek O(n * m)'dir, 10^5'te yetişmez",
+        "Geç biten dilimi ilerletmek, hâlâ kesişebilecek dilimleri atlar",
+        "Birleşik listede ardışık olmayan dilimler de kesişebilir; yalnızca ardışık çiftlere bakmak onları kaçırır"
+      ],
+      "steps": [
+        "Her iki listeyi sırala",
+        "Kesişimin uzunluğuna bak",
+        "Erken biten dilimi ilerlet"
+      ],
+      "complexity": "O(n log n + m log m) zaman, O(1) ek alan",
+      "hint": "Erken biten dilimin başka dilimle kesişme şansı bitmiştir.",
+      "code": [
+        {
+          "kod": "def bulus(a, b, d):\n    a, b = sorted(a), sorted(b)\n    i = j = 0",
+          "md": "**Hazırlık:** iki liste sıralanır ve her listede bir imleç tutulur."
+        },
+        {
+          "kod": "    while i < len(a) and j < len(b):\n        bas = max(a[i][0], b[j][0])\n        bit = min(a[i][1], b[j][1])",
+          "md": "**Kesişim:** ortak dilim, başlangıçların büyüğünden bitişlerin küçüğüne kadardır."
+        },
+        {
+          "kod": "        if bit - bas >= d:\n            return [bas, bas + d]",
+          "md": "**Yeterince uzun:** kesişim en az d ise ortak toplantı bu dilimin başında yapılır; en erken başlangıç dilimler sıralı olduğu için ilk bulunandır."
+        },
+        {
+          "kod": "        if a[i][1] < b[j][1]:\n            i += 1\n        else:\n            j += 1\n    return []",
+          "md": "**Erken biteni at:** bitişi erken olan dilim bundan sonra başka bir dilimle kesişemez."
+        }
+      ]
+    },
+    {
+      "key": "e6-akis-araliklari",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Mustafa Enes'in veri akışında tamsayılar tek tek geliyor. İstediği an, şimdiye kadar gelen sayıların ardışık gruplar halindeki ayrık [başlangıç, bitiş] aralıkları sıralı olarak verilsin. Sayı eklemeyi ve aralıkları sorgulamayı nasıl tasarlarsın? Çözümü anlat.",
+      "vurgu": [
+        "ardışık gruplar halindeki"
+      ],
+      "beklenen": "Aralıkları başlangıca göre sıralı bir listede tut. Yeni x için ikili aramayla ilk başlangıcı x'ten küçük olmayan konumu bul; hemen soldaki aralık x'i kapsıyorsa ya da sağdaki aralık x ile başlıyorsa bir şey yapma. Soldaki aralığın bitişi x - 1 ve sağdakinin başlangıcı x + 1 ise ikisini birleştir; yalnız biri uyuyorsa onu uzat; hiçbiri uymuyorsa [x, x] ekle.",
+      "steps": [
+        "Aralıkları sıralı listede tut",
+        "İkili aramayla komşuları bul",
+        "Uygun komşularla birleştir ya da yeni aralık ekle"
+      ],
+      "complexity": "Ekleme O(log n) arama + liste kaydırma, sorgu O(n)",
+      "hint": "Komşuluğu x ± 1 ile karşılaştır; x'in kendisi zaten kapsanmış olabilir.",
+      "code": [
+        {
+          "kod": "from bisect import bisect_left\nclass Akis:\n    def __init__(self):\n        self.a = []",
+          "md": "**Yapı:** ayrık aralıklar [bas, bit] listeleri halinde başlangıca göre sıralı tutulur."
+        },
+        {
+          "kod": "    def ekle(self, x):\n        i = bisect_left(self.a, [x])\n        sol = self.a[i - 1] if i > 0 else None\n        sag = self.a[i] if i < len(self.a) else None",
+          "md": "**Komşuları bul:** ikili arama x'in hemen solundaki ve sağındaki aralığı verir."
+        },
+        {
+          "kod": "        if sol and sol[1] >= x:\n            return\n        if sag and sag[0] == x:\n            return",
+          "md": "**Zaten kapsanmış:** x bir aralığın içindeyse ya da başlangıcıysa değişiklik gerekmez."
+        },
+        {
+          "kod": "        bs = sol is not None and sol[1] == x - 1\n        bg = sag is not None and sag[0] == x + 1\n        if bs and bg:\n            sol[1] = sag[1]\n            del self.a[i]\n        elif bs:\n            sol[1] = x\n        elif bg:\n            sag[0] = x\n        else:\n            self.a.insert(i, [x, x])",
+          "md": "**Birleştir ya da ekle:** x iki aralığı birbirine bağlıyorsa ikisi tek aralık olur; yalnız bir komşuya bitişikse o uzar; yoksa yeni bir [x, x] aralığı eklenir."
+        },
+        {
+          "kod": "    def aralik(self):\n        return [list(p) for p in self.a]",
+          "md": "**Sorgu:** liste zaten sıralı ve ayrık olduğundan olduğu gibi (kopyalanarak) döner."
+        }
+      ]
+    },
+    {
+      "key": "e6-iki-dizgi-birlestir",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Ali Kemal'in iki dizgisi a ve b var. Boş bir sonuç dizgisine, her adımda a'nın ya da b'nin ilk harfini silip sonucun sonuna ekleyerek ikisini de bitirmek istiyor; sözlük sırasına göre mümkün olan en büyük sonucu arıyor. Hangi harfi hangi kuralla seçersin? Çözümü anlat.",
+      "vurgu": [
+        "en büyük sonucu"
+      ],
+      "beklenen": "Her adımda a ve b'nin kalan sonekleri karşılaştırılır; sözlük sırasında büyük olan sonekten ilk harf alınır. Yalnızca ilk harfe bakmak eşitlikte yetersizdir; aynı harfle başlayan sonekler arasında kalan kısım belirleyicidir. Biri boşalınca diğeri olduğu gibi eklenir (boş dizgi her dizgiden küçüktür, kural bunu otomatik kapsar).",
+      "steps": [
+        "Her adımda iki soneki karşılaştır",
+        "Büyük sonekin ilk harfini al",
+        "Biri bitince diğerini ekle"
+      ],
+      "complexity": "O((n + m)²) zaman (dilimleme), sonek dizisiyle O(n + m)",
+      "hint": "İlk harflerin eşit olduğu durumda tüm sonekleri karşılaştır.",
+      "code": [
+        {
+          "kod": "def birlestir(a, b):\n    s = ''",
+          "md": "**Sonuç:** harfler sırayla buraya eklenir."
+        },
+        {
+          "kod": "    while a or b:\n        if a > b:",
+          "md": "**Sonekleri karşılaştır:** `a > b` kalan soneklerin tamamını sözlük sırasına göre kıyaslar; boş dizgi her dizgiden küçük olduğundan biri bitince diğeri otomatik seçilir."
+        },
+        {
+          "kod": "            s += a[0]\n            a = a[1:]\n        else:\n            s += b[0]\n            b = b[1:]\n    return s",
+          "md": "**Büyükten al:** büyük sonekin ilk harfi, sonuca eklenecek en büyük harfi (eşitlikte uzun vadede en büyük devamı) verir."
+        }
+      ]
+    },
+    {
+      "key": "e6-rakam-ekle",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Sabit'in elinde bir tamsayının dizgi hali n (başında '-' olabilir) ve bir x rakamı (1-9) var. x'i n'in rakamları arasında istediği bir yere (işaretten sonra herhangi bir konuma) ekleyerek elde edilebilecek en büyük tamsayıyı arıyor. Pozitif ve negatif sayılar için ekleme kuralı nedir? Çözümü anlat.",
+      "vurgu": [
+        "en büyük tamsayıyı"
+      ],
+      "beklenen": "Pozitif sayıda x'i, kendisinden küçük ilk rakamın önüne ekle (büyük rakam basamak değerini en çok artıran yere gider); hiç küçük rakam yoksa sona ekle. Negatif sayıda sayı küçüldükçe değer büyür, bu yüzden x'i kendisinden büyük ilk rakamın önüne ekle; yoksa sona ekle. Tek geçişte karar verilir.",
+      "steps": [
+        "İşarete bak",
+        "Pozitifte ilk küçük rakamın önüne ekle",
+        "Negatifte ilk büyük rakamın önüne ekle, yoksa sona ekle"
+      ],
+      "complexity": "O(|n|) zaman, O(|n|) alan",
+      "hint": "Negatifte büyük değer için mutlak değeri küçültmek gerekir.",
+      "code": [
+        {
+          "kod": "def ekle(n, x):\n    x = str(x)",
+          "md": "**Hazırlık:** rakam dizgi olarak karşılaştırılır; tek haneli rakamlarda dizgi sırası sayı sırasıyla aynıdır."
+        },
+        {
+          "kod": "    if n[0] == '-':\n        for i in range(1, len(n)):\n            if x < n[i]:\n                return n[:i] + x + n[i:]\n        return n + x",
+          "md": "**Negatif:** mutlak değeri küçültmek sayıyı büyütür; x, kendisinden büyük ilk rakamın önüne konur."
+        },
+        {
+          "kod": "    for i in range(len(n)):\n        if x > n[i]:\n            return n[:i] + x + n[i:]\n    return n + x",
+          "md": "**Pozitif:** x, kendisinden küçük ilk rakamın önüne konur, böylece daha yüksek basamağa yerleşir; yoksa sona eklenir."
+        }
+      ]
+    },
+    {
+      "key": "e6-siluet",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan'ın şehrinde dikdörtgen biçimli binalar (sol, sağ, yükseklik) üçlüleriyle veriliyor ve binalar üst üste binebiliyor. Şehrin silüetini, yükseklik değiştiği noktaların (x, yükseklik) listesi olarak vermek istiyor. Koordinatlar 10^9'a kadar çıkabiliyor. Hangi yaklaşım doğru?",
+      "vurgu": [
+        "silüetini"
+      ],
+      "choices": [
+        "Her binanın sol ve sağ kenarını olay yap, x'e göre sırala; aktif yükseklikleri max-yığında tut ve tepe değişince nokta ekle",
+        "Binaları yüksekliğe göre azalan sırala ve her binayı yalnızca kendi aralığında kalan, daha alçak olanları kapatacak biçimde işaretle",
+        "Binaları sola göre sırala, aralıkları birleştir ve her birleşik aralığın en yüksek binasının yüksekliğini yaz",
+        "Her tam sayı x koordinatı için tüm binalara bak, kapsayanların en yükseğini yaz ve değişen noktaları topla"
+      ],
+      "why": [
+        "Alçak binaların kapatılması iç içe geçen ve kısmen örtüşen binalarda silüetin basamaklarını doğru üretmez",
+        "Birleşik aralığın en yüksek binası, içindeki basamak değişimlerini göstermez",
+        "10^9 koordinat ve çok sayıda bina için her x'e tüm binalara bakmak imkânsızdır"
+      ],
+      "steps": [
+        "Kenar olaylarını sırala",
+        "Aktif yükseklikleri yığında tut",
+        "Tepe değişirse nokta ekle"
+      ],
+      "complexity": "O(n log n) zaman, O(n) alan",
+      "hint": "Aynı x'te başlangıçlar yükseklikle büyükten, bitişler en sona sıralanır; biten yükseklikler tembel silinir.",
+      "code": [
+        {
+          "kod": "from heapq import heappush, heappop\ndef siluet(b):\n    olay = sorted([(l, -h, r) for l, r, h in b] + [(r, 0, 0) for l, r, h in b])",
+          "md": "**Olaylar:** her bina bir başlangıç (x, -yükseklik, sağ) ve bir bitiş (x, 0, 0) olayı üretir; eksi yükseklik aynı x'te yüksek başlangıçları öne alır."
+        },
+        {
+          "kod": "    hp = [(0, float('inf'))]\n    sonuc = [[0, 0]]",
+          "md": "**Aktif küme:** yığın (-yükseklik, sağ kenar) tutar; yer seviyesi sonsuza kadar duran sahte bir bina olarak başlar."
+        },
+        {
+          "kod": "    for x, h, r in olay:\n        while hp[0][1] <= x:\n            heappop(hp)",
+          "md": "**Tembel silme:** sağ kenarı geçilmiş binalar yalnızca tepede göründüklerinde atılır; ortadakiler zararsızdır."
+        },
+        {
+          "kod": "        if h:\n            heappush(hp, (h, r))\n        if sonuc[-1][1] != -hp[0][0]:\n            sonuc.append([x, -hp[0][0]])\n    return sonuc[1:]",
+          "md": "**Tepe değişimi:** başlangıçta bina yığına girer; en yüksek aktif yükseklik değişmişse bu x'te yeni bir silüet noktası vardır."
+        }
+      ]
+    },
+    {
+      "key": "e6-dar-aralik-liste",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal'in k tane artan sırada tamsayı listesi var. Her listeden en az bir eleman içeren ve olabildiğince dar olan [a, b] aralığını arıyor; iki aralıktan darı küçük b - a olandır, eşitlikte a küçük olan tercih edilir. Toplam eleman sayısı 3 * 10^5. Hangi yaklaşım doğru?",
+      "vurgu": [
+        "en az bir eleman"
+      ],
+      "choices": [
+        "Her listenin ilkini min-yığına koy, en büyüğü tut; en küçüğü çıkarıp listesinin sonrakini ekle",
+        "Tüm elemanları tek listede birleştir, sırala ve en küçük ile en büyük elemanı aralığın uçları yap, daraltmaya çalışma",
+        "Her listenin ortancasını al ve bu ortancaların en küçüğü ile en büyüğünü aralığın uçları yap",
+        "Her listeden en küçük elemanı al ve bunların en küçüğü ile en büyüğünü aralık olarak yaz"
+      ],
+      "why": [
+        "Tüm elemanların aralığı her listeyi kapsar ama dar olmak zorunda değildir; çok daha dar bir aralık olabilir",
+        "Ortancalar listelerin başında ya da sonunda bulunan daha dar aralıkları kaçırır",
+        "Yalnızca ilk elemanlar, listelerin sonraki elemanlarıyla kurulabilecek daha dar aralığı dışarıda bırakır"
+      ],
+      "steps": [
+        "Her listeden bir temsilci seç",
+        "Aralığın alt ucu en küçük temsilci olsun",
+        "En küçüğü o listenin sonraki elemanıyla değiştir"
+      ],
+      "complexity": "O(N log k) zaman, O(k) alan",
+      "hint": "Aralığı daraltmanın tek yolu alt ucu (en küçüğü) ilerletmektir.",
+      "code": [
+        {
+          "kod": "from heapq import heapify, heappush, heappop\ndef dar(L):\n    y = [(l[0], i, 0) for i, l in enumerate(L)]\n    heapify(y)",
+          "md": "**Temsilciler:** her listeden ilk eleman min-yığına (değer, liste, konum) olarak girer."
+        },
+        {
+          "kod": "    mx = max(l[0] for l in L)\n    en = [y[0][0], mx]",
+          "md": "**İlk aralık:** temsilcilerin en büyüğü üst uç, en küçüğü alt uçtur; bu geçerli bir aralıktır."
+        },
+        {
+          "kod": "    while True:\n        v, i, j = heappop(y)\n        if mx - v < en[1] - en[0]:\n            en = [v, mx]",
+          "md": "**Dar mı:** yığının en küçüğü aralığın alt ucudur; yeni aralık daha darsa saklanır (katı `<` eşitlikte küçük a'yı korur)."
+        },
+        {
+          "kod": "        if j + 1 == len(L[i]):\n            break\n        x = L[i][j + 1]\n        mx = max(mx, x)\n        heappush(y, (x, i, j + 1))\n    return en",
+          "md": "**İlerle:** alt ucu yükseltmenin tek yolu o listenin sonraki elemanını almaktır; liste biterse aralık artık her listeden eleman içeremez ve döngü durur."
+        }
+      ]
+    },
+    {
+      "key": "e6-mutlu-dizgi",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit, a tane 'a', b tane 'b' ve c tane 'c' harfinden (hepsini kullanmak zorunda değil) bir dizgi kuruyor; dizgide 'aaa', 'bbb' ya da 'ccc' bulunmamalı. Kurulabilecek en uzun dizgiyi bulmak için hangi yaklaşım doğru?",
+      "vurgu": [
+        "en uzun dizgiyi"
+      ],
+      "choices": [
+        "Kalan en çok harfi ekle; son ikisi oysa sıradakini al, hiçbiri olmazsa dur",
+        "a, b, c harflerini sırayla döngüde ekle ve bir harf tükenince sıradakilerle devam et",
+        "En çok kalan harfi bitene kadar ekle, ardından diğer iki harfi sırayla yaz",
+        "En az kalan harfi başa koy ve en çok kalan iki harfi ikişer ikişer dizerek dizgiyi uzat, sonra bitir"
+      ],
+      "why": [
+        "Sırayla ekleme, farklı harf sayılarında kalan büyük bir yığını eşleştiremez ve erken durur",
+        "En çok olan harfi arka arkaya eklemek 'aaa' gibi yasak üçlüler üretir",
+        "İkişerli dizmek en az kalan harfi bir kez başa koyar; geri kalan düzen, sınırı zorlayan harfi tüketmez"
+      ],
+      "steps": [
+        "Her adımda harfleri kalan sayıya göre sırala",
+        "Yasak üçlü oluşmayan en çok harfi ekle",
+        "Hiçbiri eklenemezse bitir"
+      ],
+      "complexity": "O(a + b + c) zaman, O(1) alan",
+      "hint": "Sıkı sınırlı harfi mümkün olduğunca erken tüket, ama yan yana iki taneden fazla yazma.",
+      "code": [
+        {
+          "kod": "def mutlu(a, b, c):\n    sayac = [[a, 'a'], [b, 'b'], [c, 'c']]\n    s = ''",
+          "md": "**Hazırlık:** her harfin kalan sayısı ve harfi bir listede tutulur; sonuç `s`'de büyür."
+        },
+        {
+          "kod": "    while True:\n        sayac.sort(reverse=True)\n        ok = False",
+          "md": "**En çok kalanı öne al:** her adımda büyükten küçüğe sıralanır."
+        },
+        {
+          "kod": "        for x in sayac:\n            if x[0] > 0 and not s.endswith(x[1] * 2):\n                s += x[1]\n                x[0] -= 1\n                ok = True\n                break",
+          "md": "**Yasak olmayan en çok harf:** son iki harf aynı olan harf atlanır, bir sonraki en çok kalan harf seçilir."
+        },
+        {
+          "kod": "        if not ok:\n            return s",
+          "md": "**Bitiş:** hiçbir harf eklenemiyorsa dizgi mümkün olan en uzun halindedir."
+        }
+      ]
+    },
+    {
+      "key": "e6-dizi-yerine",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes'in pozitif tamsayı dizisinde bir işlem, bir elemanı toplamı o eleman olan iki pozitif tamsayıyla değiştirmektir (ör. 9 yerine 3 ve 6). Diziyi azalmayan sırada yapmak için gereken en az işlem sayısı isteniyor; eleman sayısı 10^5, değerler 10^9'a kadar. Hangi yaklaşım doğru?",
+      "vurgu": [
+        "en az işlem sayısı"
+      ],
+      "choices": [
+        "Sağdan sola git; sınırı aşanı ceil(x / sınır) parçaya böl, k - 1 say, sınırı x // k yap",
+        "Soldan sağa git; büyük elemanı ikiye böl, ortaya çıkan her parçayı sağ komşusuyla karşılaştırarak devam et ve say",
+        "Her büyük elemanı bir kerede 1'lere böl, böylece dizi kesin sıralı hale gelir ve işlem sayısı olur",
+        "Yalnızca komşu çiftleri soldan sağa düzelt; çift sıralıysa bir şey yapma, değilse soldakini ikiye böl"
+      ],
+      "why": [
+        "Soldan sağa gidince sağdaki elemanlar henüz belli olmadığı için bölme sayısı gereksiz artabilir",
+        "1'lere bölmek işlem sayısını aşırı büyütür, hedef sıralamak değil en az işlemdir",
+        "Yalnızca komşu çiftleri düzeltmek bölünen parçaların da sağa uyması gerektiğini göz ardı eder"
+      ],
+      "steps": [
+        "Sağdan sola git, son eleman sınır olsun",
+        "Eleman sınırdan büyükse en az parçaya böl",
+        "Yeni sınır, en küçük parçanın değeri olsun"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "hint": "Sağdan sola gidip en küçük parçayı mümkün olduğunca büyük tutmak soldaki elemanlara yer açar.",
+      "code": [
+        {
+          "kod": "def say(a):\n    s = 0\n    sinir = a[-1]",
+          "md": "**Hazırlık:** `sinir`, soldaki elemanların aşamayacağı üst sınırdır; son eleman değişmez."
+        },
+        {
+          "kod": "    for x in reversed(a[:-1]):\n        if x > sinir:",
+          "md": "**Sağdan sola:** sağdaki değerler belli olduğundan her eleman için sınır nettir; sınırı aşan eleman bölünmelidir."
+        },
+        {
+          "kod": "            k = -(-x // sinir)\n            s += k - 1\n            sinir = x // k",
+          "md": "**En az parça:** k = ceil(x / sınır) parça yeter; k - 1 işlem yapılır ve en küçük parçanın değeri x // k, soldaki elemanlar için sınırı mümkün olduğunca yüksek tutar."
+        },
+        {
+          "kod": "        else:\n            sinir = x\n    return s",
+          "md": "**Sınırı aşmıyorsa:** eleman bölünmez ve yeni sınır olur."
+        }
+      ]
+    },
+    {
+      "key": "e6-k-aralik-harf",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Furkan'ın küçük harflerden oluşan bir dizgisi ve bir k sayısı var. Dizgiyi yeniden dizerek aynı iki harfin arasında en az k - 1 başka harf kalacak biçimde (yani aynı harflerin indeks farkı en az k) bir düzen kurmak istiyor. Mümkünse bir düzen, değilse boş dizgi verecek. Çözümü anlat.",
+      "vurgu": [
+        "en az k"
+      ],
+      "beklenen": "Açgözlü yığın: harf sıklıklarını max-yığında tut. Her adımda en sık kalan harfi al, çıktıya ekle ve kalan sayısını azaltıp bekleme kuyruğuna koy. Kuyruk k uzunluğuna ulaşınca baştaki harf, kalanı varsa yığına geri döner (aynı harf k adım sonra yeniden kullanılabilir). Yığın boşalmasına rağmen çıktı kısa kalırsa düzen yoktur.",
+      "steps": [
+        "Sıklıkları max-yığında tut",
+        "En sık harfi al, bekleme kuyruğuna koy",
+        "Kuyruk dolunca baştakini yığına geri koy"
+      ],
+      "complexity": "O(n log 26) zaman, O(26) alan",
+      "hint": "En sık harfi mümkün olduğunca erken yerleştirmek, sonraki ayrılıklara yer bırakır.",
+      "code": [
+        {
+          "kod": "from collections import Counter, deque\nfrom heapq import heapify, heappush, heappop\ndef duzen(s, k):\n    if k <= 1:\n        return s",
+          "md": "**Kolay durum:** k <= 1 ise herhangi bir dizilim geçerlidir."
+        },
+        {
+          "kod": "    y = [(-n, c) for c, n in Counter(s).items()]\n    heapify(y)\n    bek, cikti = deque(), []",
+          "md": "**Yapılar:** yığın en çok kalan harfi verir; `bek`, henüz yeniden kullanılamayan harfleri tutar."
+        },
+        {
+          "kod": "    while y:\n        n, c = heappop(y)\n        cikti.append(c)\n        bek.append((n + 1, c))",
+          "md": "**Yerleştir:** en sık harf yazılır ve kalan sayısı bir azalarak beklemeye alınır."
+        },
+        {
+          "kod": "        if len(bek) >= k:\n            m, d = bek.popleft()\n            if m < 0:\n                heappush(y, (m, d))\n    return ''.join(cikti) if len(cikti) == len(s) else ''",
+          "md": "**Geri bırak:** harf k adım beklediyse ve kalanı varsa yeniden aday olur; çıktı tam uzunlukta değilse düzen kurulamamıştır."
+        }
+      ]
+    },
+    {
+      "key": "e6-gorev-ata",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Mustafa'nın n görevi (zorluk g[i]) ve m işçisi (güç w[j]) var. Her işçi en çok bir göreve atanır ve gücü görevin zorluğundan küçük olmamalıdır. Ayrıca p tane güç hapı var: hap, bir işçinin gücünü s artırır ve her işçi en çok bir hap alabilir. Tamamlanabilecek en çok görev sayısını nasıl bulursun? Çözümü anlat.",
+      "vurgu": [
+        "en çok görev sayısını"
+      ],
+      "beklenen": "Cevaba ikili arama yap: k görev yapılabiliyorsa k - 1 de yapılabilir. k'yı denemek için en kolay k görev ve en güçlü k işçi yeter. İşçileri zayıftan güçlüye gez; gücü w + s'i aşmayan görevleri deque'a ekle. Deque'un en kolay görevi hapsız yapılabiliyorsa onu ver; yapılamıyorsa hap kullan (hap yoksa başarısız) ve hapla yapılabilen en zor görevi ver. Karmaşıklık O(n log n).",
+      "steps": [
+        "Cevaba ikili arama yap",
+        "En kolay k görev ile en güçlü k işçiyi al",
+        "İşçileri zayıftan güçlüye deque ile eşleştir"
+      ],
+      "complexity": "O((n + m) log(n + m)) zaman, O(n) alan",
+      "hint": "Hapı yalnızca zorunluysa harca ve harcarken yapılabilen en zor görevi ver.",
+      "code": [
+        {
+          "kod": "from collections import deque\ndef say(g, w, p, s):\n    g, w = sorted(g), sorted(w)",
+          "md": "**Hazırlık:** görevler ve işçiler sıralanır."
+        },
+        {
+          "kod": "    def uygun(k):\n        hap, d, t = p, deque(), 0\n        for x in w[len(w) - k:]:",
+          "md": "**Deneme:** k görev için en güçlü k işçi zayıftan güçlüye sırayla gezilir."
+        },
+        {
+          "kod": "            while t < k and g[t] <= x + s:\n                d.append(g[t])\n                t += 1\n            if not d:\n                return False",
+          "md": "**Aday görevler:** en kolay k görevden, işçinin hapla bile yapabileceği tüm görevler deque'e girer; hiçbiri yoksa k yapılamaz."
+        },
+        {
+          "kod": "            if d[0] <= x:\n                d.popleft()\n            elif hap > 0:\n                hap -= 1\n                d.pop()\n            else:\n                return False\n        return True",
+          "md": "**Ata:** hapsız yapabiliyorsa en kolay görev verilir; yoksa hap harcanır ve hapla yapılabilen en zor görev alınır."
+        },
+        {
+          "kod": "    lo, hi = 0, min(len(g), len(w))\n    while lo < hi:\n        orta = (lo + hi + 1) // 2\n        if uygun(orta):\n            lo = orta\n        else:\n            hi = orta - 1\n    return lo",
+          "md": "**İkili arama:** uygunluk k büyüdükçe bozulur, bu yüzden en büyük uygun k bulunur."
+        }
+      ]
+    }
+  ]
+}

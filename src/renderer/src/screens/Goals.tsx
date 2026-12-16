@@ -5,7 +5,8 @@ import { GoalPick } from '@renderer/components/GoalPick'
 import { Skeleton } from '@renderer/components/Skeleton'
 import { lang, t } from '@renderer/i18n'
 import { goalToast, saveGoal } from '@renderer/goal'
-import { askNotify, canNotify, forget, remind } from '@renderer/remind'
+import { askNotify, canNotify, forget, goalTimes, remind } from '@renderer/remind'
+import { cleanTimes, MAX_TIMES } from '@shared/saat'
 import { useApp } from '@renderer/store/app'
 
 const INFO = [
@@ -112,6 +113,63 @@ function GoalRow({ m, index }: { m: ModuleSummary; index: number }): React.JSX.E
   )
 }
 
+function GoalTimes(): React.JSX.Element {
+  useApp((s) => s.settings?.goalTimes)
+  const times = goalTimes()
+  const save = async (next: string[]): Promise<void> => {
+    const app = useApp.getState()
+    await app.saveSettings({ goalTimes: cleanTimes(next) })
+  }
+  const spare = (): string => {
+    for (let h = 8; h < 24; h++) {
+      const x = `${String(h).padStart(2, '0')}:00`
+      if (!times.includes(x)) return x
+    }
+    return '12:00'
+  }
+  return (
+    <fieldset className="ql-goal-times">
+      <legend className="tk-label">{t('goals.times')}</legend>
+      <p className="tk-hint">{t('goals.timesHelp', { max: MAX_TIMES })}</p>
+      <ul className="ql-goal-time-list">
+        {times.map((time, i) => (
+          <li key={time} className="ql-goal-time">
+            <input
+              type="time"
+              className="tk-input tk-mono"
+              aria-label={t('goals.timeLabel', { n: i + 1 })}
+              defaultValue={time}
+              onBlur={(e) => {
+                const v = e.currentTarget.value
+                if (v && v !== time) void save(times.map((x) => (x === time ? v : x)))
+              }}
+            />
+            {times.length > 1 && (
+              <button
+                type="button"
+                className="tk-btn tk-btn-ghost ql-btn-sm"
+                aria-label={t('goals.timeRemove', { time })}
+                onClick={() => void save(times.filter((x) => x !== time))}
+              >
+                {t('goals.timeDrop')}
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+      {times.length < MAX_TIMES && (
+        <button
+          type="button"
+          className="tk-btn tk-btn-ghost ql-btn-sm"
+          onClick={() => void save([...times, spare()])}
+        >
+          {t('goals.timeAdd')}
+        </button>
+      )}
+    </fieldset>
+  )
+}
+
 export function Goals(): React.JSX.Element {
   const modules = useApp((s) => s.modules)
   const loadModules = useApp((s) => s.loadModules)
@@ -193,6 +251,7 @@ export function Goals(): React.JSX.Element {
               {t('goals.notifyOff')}
             </button>
           )}
+          {canNotify() && <GoalTimes />}
         </div>
       )}
 

@@ -1,5 +1,6 @@
 import type { GoalSetting, ModuleGoal, Settings } from '@shared/ipc'
 import { z } from 'zod'
+import { DEFAULT_TIMES, MAX_TIMES, TIME_RE } from '@shared/saat'
 
 export const DEFAULT_SETTINGS: Settings = {
   dayStartHour: 4,
@@ -17,6 +18,7 @@ export const DEFAULT_SETTINGS: Settings = {
   defaults: [],
   goals: {},
   goalNotify: false,
+  goalTimes: DEFAULT_TIMES,
   theme: 'Teknesyum',
   order: {},
   catalogs: []
@@ -46,6 +48,7 @@ export const SettingsPatch = z
       })
     ),
     goalNotify: z.boolean(),
+    goalTimes: z.array(z.string().regex(TIME_RE)).max(MAX_TIMES),
     theme: z.string().min(1).max(40),
     order: z.record(z.string(), z.array(z.string()).max(5000)),
     catalogs: z

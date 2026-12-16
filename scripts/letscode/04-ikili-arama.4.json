@@ -1,0 +1,990 @@
+{
+  "questions": [
+    {
+      "key": "e4-agac-kesme",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan'ın ormanında ağaçların boyları verilmiş. Bir testereyi h yüksekliğine ayarlayınca h'den uzun ağaçların h'nin üstündeki kısmı kesilip alınıyor. Sabit'in en az m metre odun alması gerekiyor. Testere yüksekliği en fazla ne olabilir? Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "en fazla"
+      ],
+      "choices": [
+        "Yükseklikte ikili arama; aday için kesilen odun toplamı m'ye yetiyorsa yüksekliği artırırım",
+        "Ağaçların ortalama boyunu hesaplayıp onu testere yüksekliği olarak alırım, odun toplamına bakmam",
+        "Yüksekliği en uzun ağaçtan başlayıp birer azaltarak yetecek ilk değeri ararım",
+        "Ağaçları sıralayıp en kısa ağacın boyunu yükseklik alırım, hiçbir şey kesilmez"
+      ],
+      "why": [
+        "Ortalama kesilen miktarın m olacağını hiçbir şekilde garanti etmez.",
+        "Çalışır ama boylar büyükse çok adım atar; yükseklik arttıkça odun azaldığı için ikili arama mümkündür.",
+        "Bu yükseklikte hiçbir şey kesilmeyebilir."
+      ],
+      "steps": [
+        "Yükseklik arttıkça alınan odun azalır",
+        "Aday h için sum(max(0, boy - h))",
+        "Yeterliyse h büyütülür"
+      ],
+      "complexity": "O(n log H) zaman, O(1) alan",
+      "hint": "Kesilen odun yükseklik arttıkça azalır; tekdüzelik buradan gelir.",
+      "code": [
+        {
+          "kod": "def agac(a, m):\n    lo, hi = 0, max(a)",
+          "md": "**Aralık:** testere yüksekliği 0 ile en uzun ağaç boyu arasındadır."
+        },
+        {
+          "kod": "    while lo < hi:\n        h = (lo + hi + 1) // 2",
+          "md": "**Döngü:** en büyük uygun yüksekliği ararken ortayı yukarı yuvarla."
+        },
+        {
+          "kod": "        if sum(max(0, x - h) for x in a) >= m:\n            lo = h\n        else:\n            hi = h - 1\n    return lo",
+          "md": "**Kontrol:** h'nin üstünde kalan parçaların toplamı gereken odundan az olmamalı."
+        }
+      ]
+    },
+    {
+      "key": "e4-kare-esik",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes'in negatif olmayan sayılardan oluşan bir tablosu var. Ali Kemal içindeki kare alt tablolardan, hücre toplamı verilen eşiği aşmayanların en büyük kenar uzunluğunu soruyor. Tablo büyük. Hangi yaklaşım uygundur?",
+      "vurgu": [
+        "kare alt tablolardan"
+      ],
+      "choices": [
+        "2B önek toplam tablosu kurarım; kenar uzunluğunda ikili arama, her kareyi sabit sürede denetlerim",
+        "Her olası kareyi hücre hücre toplayarak tek tek denerim, önek toplamı kullanmam",
+        "Kenarı 1'den başlayıp ilk başarısızlıkta durarak artırırım, toplamları her seferinde yeniden hesaplarım",
+        "Yalnızca köşegen hücrelerin toplamına bakıp kare toplamının buna eşit olduğunu varsayarım"
+      ],
+      "why": [
+        "Her karenin toplamı yeniden hesaplanır; en kötü durumda çok yavaştır.",
+        "Toplamlar yeniden hesaplanırsa her deneme pahalıdır; önek toplamı kullanılmıyor.",
+        "Karenin içeriği köşegenden fazlasıdır; yanlış toplam verir."
+      ],
+      "steps": [
+        "Önek toplamı p kur",
+        "Kenar büyüdükçe en küçük kare toplamı ancak artar",
+        "Aday kenar için tüm konumlarda dört köşe formülü",
+        "Varsa kenarı büyüt"
+      ],
+      "complexity": "O(mn + min(m,n) mn) zaman, O(mn) alan",
+      "hint": "Negatif değer olsaydı tekdüzelik bozulur ve ikili arama yanlış sonuç verirdi.",
+      "code": [
+        {
+          "kod": "def kare(m, e):\n    r, c = len(m), len(m[0])\n    p = [[0] * (c + 1) for _ in range(r + 1)]\n    for i in range(r):\n        for j in range(c):\n            p[i + 1][j + 1] = m[i][j] + p[i][j + 1] + p[i + 1][j] - p[i][j]",
+          "md": "**Önek toplamı:** her hücreye kadar olan dikdörtgen toplamı bir kez hesaplanır, sonra herhangi bir kare dört okumayla bulunur."
+        },
+        {
+          "kod": "    def var(k):\n        for i in range(k, r + 1):\n            for j in range(k, c + 1):\n                if p[i][j] - p[i - k][j] - p[i][j - k] + p[i - k][j - k] <= e:\n                    return True\n        return False",
+          "md": "**Kenar denetimi:** k kenarlı herhangi bir karenin toplamı eşiği aşmıyorsa k mümkündür."
+        },
+        {
+          "kod": "    lo, hi = 0, min(r, c)\n    while lo < hi:\n        k = (lo + hi + 1) // 2\n        if var(k):\n            lo = k\n        else:\n            hi = k - 1\n    return lo",
+          "md": "**Kenar araması:** değerler negatif olmadığından kenar büyüdükçe karenin toplamı azalmaz, bu yüzden uygunluk tekdüze."
+        }
+      ]
+    },
+    {
+      "key": "e4-sag-aralik",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan'ın toplantı aralıklarında her aralığın başlangıcı farklı. Sabit, her aralık için bitişinden önce başlamayan, yani başlangıcı bu bitişe eşit ya da sonra olan aralıklar arasında başlangıcı en küçük olanın indeksini soruyor; yoksa -1. Hangi yaklaşım uygundur?",
+      "vurgu": [
+        "başlangıcı en küçük"
+      ],
+      "choices": [
+        "Başlangıçları indeksleriyle sıralar, her bitiş için ikili aramayla ilk uygun başlangıcı bulurum",
+        "Her aralık için diğer tüm aralıkları baştan sona gezip koşulu sağlayanlar arasından başlangıcı en küçük olanı seçerim",
+        "Aralıkları bitişe göre sıralayıp her aralığın hemen yanındaki komşuyu cevap olarak alırım",
+        "Aralıkları uzunluklarına göre sıralayıp bir sonraki uzun aralığın indeksini döndürürüm"
+      ],
+      "why": [
+        "Doğru sonuç verir ama ikinci dereceden süre alır.",
+        "Bitişe göre komşu, aranan başlangıç ilişkisiyle uyuşmaz.",
+        "Uzunluk bu eşleşmeyle ilgisizdir."
+      ],
+      "steps": [
+        "(başlangıç, indeks) çiftlerini sırala",
+        "Bitiş değeri için alt sınır ara",
+        "Konum dizi dışındaysa -1"
+      ],
+      "complexity": "O(n log n) zaman, O(n) alan",
+      "hint": "Bir aralık kendi başlangıcı bitişine eşit değilse kendini döndürmez; aralıklar boş uzunluklu değilse sorun çıkmaz.",
+      "code": [
+        {
+          "kod": "def sag(a):\n    s = sorted((x[0], i) for i, x in enumerate(a))\n    sonuc = []",
+          "md": "**Sıralama:** orijinal indeks kaybolmasın diye başlangıçlar indeksle birlikte sıralanır."
+        },
+        {
+          "kod": "    for _, e in a:\n        lo, hi = 0, len(s)\n        while lo < hi:\n            m = (lo + hi) // 2\n            if s[m][0] < e:\n                lo = m + 1\n            else:\n                hi = m",
+          "md": "**Arama:** her bitiş için başlangıcı ona eşit ya da büyük ilk aralığı bul."
+        },
+        {
+          "kod": "        sonuc.append(s[lo][1] if lo < len(s) else -1)\n    return sonuc",
+          "md": "**Sonuç:** konum diziyi aşarsa böyle aralık yoktur."
+        }
+      ]
+    },
+    {
+      "key": "e4-bilgisayar-sure",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan'ın elinde n bilgisayar ve farklı kapasitede pilleri var. Her bilgisayara aynı anda bir pil takılır, piller dakikanın içinde tamsayı anlarda serbestçe başka bilgisayara geçirilebilir ve yeniden şarj edilmez. Ali Kemal n bilgisayarı aynı anda en fazla kaç dakika çalıştırabilir? Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "aynı anda en fazla kaç dakika"
+      ],
+      "choices": [
+        "Süre T'de ikili arama; her pilin katkısı en çok T'dir, toplam n*T'ye yetiyorsa T mümkündür",
+        "Pilleri sıralayıp en büyük n pilin en küçüğünü alırım, küçük pillerin katkısını yok sayarım",
+        "Toplam pil kapasitesini n'e bölüp aşağı yuvarlarım, tek pilin T ile sınırlı katkısını görmem",
+        "Her bilgisayara sırayla bir pil verip biten pilleri kuyruğa alır, boştaki bilgisayara yenisini takarım"
+      ],
+      "why": [
+        "Piller paylaşılabildiği için küçük pillerin de katkısı vardır; bu fikir onları yok sayar.",
+        "Tek pil bir bilgisayarda aynı anda iki yerde olamayacağı için bazı pillerin katkısı T ile sınırlıdır; sade bölüm bunu görmez.",
+        "Sıralı verme, pil paylaşımının en iyi dağılımını bulmayı garanti etmez."
+      ],
+      "steps": [
+        "Pilin katkısı en çok T",
+        "Toplam min(pil, T) >= n*T ise T yeterli",
+        "Süre arttıkça kontrol bozulabilir (tekdüze)",
+        "Üst sınır = toplam / n"
+      ],
+      "complexity": "O(m log S) zaman, O(1) alan",
+      "hint": "min(pil, T) kısıtı olmadan toplam hesabı fazla iyimser sonuç verir.",
+      "code": [
+        {
+          "kod": "def sure(n, p):\n    lo, hi = 0, sum(p) // n",
+          "md": "**Aralık:** süre en çok toplam pilin bilgisayar sayısına bölümü kadar olabilir."
+        },
+        {
+          "kod": "    while lo < hi:\n        t = (lo + hi + 1) // 2",
+          "md": "**Döngü:** en büyük uygun süreyi ararken ortayı yukarı yuvarla."
+        },
+        {
+          "kod": "        if sum(min(b, t) for b in p) >= n * t:\n            lo = t\n        else:\n            hi = t - 1\n    return lo",
+          "md": "**Kontrol:** bir pil T dakikadan fazlasını aynı anda kullanamaz, bu yüzden katkısı min(pil, T) ile sınırlanır."
+        }
+      ]
+    },
+    {
+      "key": "e4-yolculuk-sure",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa'nın otobüs firmasında her otobüs bir turu farklı sürede tamamlıyor ve bir tur biter bitmez hemen yenisine başlıyor. Furkan toplamda en az T tur yapılması için gereken en kısa süreyi soruyor. Hangi yaklaşım uygun?",
+      "vurgu": [
+        "en az T tur"
+      ],
+      "choices": [
+        "Süre için ikili arama; aday sürede toplam tur sayısı T'ye yetiyorsa süreyi küçültürüm",
+        "Tüm otobüslerin tur sürelerini toplayıp T'ye bölerim, paralel çalışmayı hesaba katmam",
+        "En yavaş otobüsün tur süresine göre T turu hesaplayıp diğer otobüsleri yok sayarım",
+        "En hızlı otobüsün tur süresini T ile çarpıp bunu en kısa süre olarak döndürürüm, ötekileri katmam"
+      ],
+      "why": [
+        "Otobüsler aynı anda çalıştığı için toplam süre toplamla değil, paralel hesapla bulunur.",
+        "Diğer otobüslerin katkısını yok sayar.",
+        "Diğer otobüslerin yardımını hesaba katmaz, çok iyimser olmayan ama gereğinden büyük bir sonuç verir."
+      ],
+      "steps": [
+        "Süre arttıkça toplam tur sayısı artar",
+        "Aday süre için sum(süre // tur_süresi)",
+        "T'ye ulaşıyorsa hi=orta"
+      ],
+      "complexity": "O(n log(min*T)) zaman, O(1) alan",
+      "hint": "Aynı fikir cevap uzayında aramanın en yalın örneğidir.",
+      "code": [
+        {
+          "kod": "def sure(a, t):\n    lo, hi = 1, min(a) * t",
+          "md": "**Aralık:** en hızlı otobüs tek başına T tur yaparsa bu süre üst sınırdır."
+        },
+        {
+          "kod": "    while lo < hi:\n        m = (lo + hi) // 2",
+          "md": "**Döngü:** en küçük yeterli süreyi aradığımız için uygunluk bulununca üst sınır orta olur."
+        },
+        {
+          "kod": "        if sum(m // x for x in a) >= t:\n            hi = m\n        else:\n            lo = m + 1\n    return lo",
+          "md": "**Kontrol:** her otobüs aday sürede kaç tam tur bitirir, toplanır."
+        }
+      ],
+      "devam": "e4-hiz-gec-kalmadan"
+    },
+    {
+      "key": "e4-hiz-gec-kalmadan",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Önceki sorunun ters yüzü: Ali Kemal'in tren yolculuğunda art arda hatlar var ve her hat bir önceki bittikten sonra, ancak saat başında kalkabiliyor (son hat hariç, varış tam saatte olmak zorunda değil). Tüm hatların mesafeleri ve toplam izin verilen saat veriliyor. Tüm trenler aynı tamsayı hızda gidecek. Zamanında varmak için gereken en küçük hız nedir, imkânsızsa -1? Nasıl çözersin?",
+      "vurgu": [
+        "saat başında"
+      ],
+      "choices": [
+        "Hız için ikili arama; son hat dışında süreleri yukarı yuvarlayıp toplarım, hat sayısı-1 süreyi aşarsa -1",
+        "Toplam mesafeyi izin verilen saate bölüp bulunan değeri hız olarak alır, bekleme saatlerini hesaba katmam",
+        "Hızı 1'den başlayıp üst sınır koymadan artırarak izinli süreye sığan ilk hızı ararım",
+        "Her hat için ayrı hız seçip bulunan hızların en küçüğünü tüm yolculuğun hızı olarak alırım"
+      ],
+      "why": [
+        "Bekleme saatleri hesaba katılmaz, çok küçük hız verir.",
+        "Hız üst sınırı belirsiz olduğundan sonsuz döngü riski vardır; ayrıca bu ikili aramanın kazandırdığı hızı kaybeder.",
+        "Soru tek ortak hız istiyor."
+      ],
+      "steps": [
+        "Hız arttıkça toplam süre azalır",
+        "Son hat dışında tavan al",
+        "Hat sayısı - 1 >= saat ise -1"
+      ],
+      "complexity": "O(n log V) zaman, O(1) alan",
+      "hint": "Son hattı yuvarlamak yaygın bir hatadır.",
+      "code": [
+        {
+          "kod": "def hiz(d, saat):\n    if saat <= len(d) - 1:\n        return -1\n    lo, hi = 1, 10 ** 7",
+          "md": "**Ön kontrol:** son hat dışındaki her hat en az bir saat bekletir; bu bile izni aşıyorsa hiçbir hız yetmez."
+        },
+        {
+          "kod": "    while lo < hi:\n        v = (lo + hi) // 2",
+          "md": "**Döngü:** en küçük yeterli hız aranıyor."
+        },
+        {
+          "kod": "        t = sum(-(-x // v) for x in d[:-1]) + d[-1] / v\n        if t <= saat:\n            hi = v\n        else:\n            lo = v + 1\n    return lo",
+          "md": "**Süre:** ara hatlar saate yuvarlanır, son hat gerçek süredir."
+        }
+      ]
+    },
+    {
+      "key": "e4-carpim-tablosu-kinci",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit'in m satırlı n sütunlu çarpım tablosunda i. satır j. sütundaki sayı i*j. Serkan tablo hücreleri küçükten büyüğe dizildiğinde k'ıncı sayının ne olacağını soruyor. Tablo çok büyük olduğu için hücreleri üretmek yasak. Nasıl çözersin?",
+      "vurgu": [
+        "hücreleri üretmek yasak"
+      ],
+      "choices": [
+        "Sayı aralığında ikili arama; x için satır başına min(x // satır, n) hücre sayıp k'ya bakarım",
+        "Tablonun tüm m*n hücresini bir listeye yazıp sıralar, k'ıncı elemanı listeden doğrudan okurum",
+        "Her satırın k'ıncı hücresini alıp bunların en küçüğünü genel k'ıncı olarak seçerim",
+        "Sol üst köşeden başlayıp satır ve sütun boyunca toplam k hücre sayarak ilerlerim"
+      ],
+      "why": [
+        "Hücre üretmek yasak ve bellek de yetmez.",
+        "Satırın k'ıncı hücresi genel sıralamadaki k'ıncıyı vermez.",
+        "Sol üstten sayarak ilerlemek satır ve sütun komşuluğuna göre tek bir sıra tanımlamaz."
+      ],
+      "steps": [
+        "Cevap 1 ile m*n arasında",
+        "Satır i'de x'ten küçük eşit sayı min(x // i, n)",
+        "Toplam >= k ise hi = x"
+      ],
+      "complexity": "O(m log(mn)) zaman, O(1) alan",
+      "hint": "Bulunan x tabloda gerçekten vardır; en küçük yeterli değeri aradığımız için.",
+      "code": [
+        {
+          "kod": "def kinci(m, n, k):\n    lo, hi = 1, m * n",
+          "md": "**Aralık:** tabloda bulunabilecek en küçük sayı 1, en büyüğü m*n'dir."
+        },
+        {
+          "kod": "    while lo < hi:\n        x = (lo + hi) // 2",
+          "md": "**Döngü:** indeks değil sayı değeri üzerinde daralıyoruz."
+        },
+        {
+          "kod": "        if sum(min(x // i, n) for i in range(1, m + 1)) >= k:\n            hi = x\n        else:\n            lo = x + 1\n    return lo",
+          "md": "**Sayım:** i. satırda x'e eşit ya da küçük hücre sayısı en çok x // i, sütun sayısını aşamaz."
+        }
+      ],
+      "devam": "e4-kesir-kinci"
+    },
+    {
+      "key": "e4-kesir-kinci",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Önceki sorudaki sayma fikrini hatırla. Mustafa Enes'in sıralı listesi 1 ve asal sayılardan oluşuyor. Listeden küçük sayı büyük sayıya bölünerek elde edilen tüm kesirler (a[i] / a[j], i < j) arasında k'ıncı en küçüğü [pay, payda] olarak istiyor. Tüm kesirleri üretmek istemiyor. Nasıl çözersin?",
+      "vurgu": [
+        "k'ıncı en küçüğü"
+      ],
+      "choices": [
+        "Kesir değerinde (0-1) ikili arama; adaydan küçük kesirleri iki işaretçiyle sayıp k'ya bakarım",
+        "Tüm kesirleri hesaplayıp sıralar, k'ıncısını doğrudan listeden okurum, n² kesir üretirim",
+        "Her payın en küçük kesrini alıp bunların arasından k'ıncıyı seçerim, diğer kesirlere bakmam",
+        "Listenin ilk k elemanını pay, sonraki elemanı payda yapıp kesir olarak döndürürüm, sıralamaya bakmam"
+      ],
+      "why": [
+        "Kesir sayısı n² mertebesinde; amaç bunu üretmemek.",
+        "Her pay için sadece en küçük kesir tüm sıralamayı temsil etmez.",
+        "Eleman sırası kesir sırasıyla uyuşmaz."
+      ],
+      "steps": [
+        "Aralık [0, 1], orta = kesir eşiği",
+        "Her payda için payı eşiği geçmeyen sayıları say",
+        "Görülen en büyük kesri sakla",
+        "Sayı = k ise döndür"
+      ],
+      "complexity": "O(n log(1/eps)) zaman, O(1) alan",
+      "hint": "Kesirler farklı olduğu için sayı bir noktada tam k olur; eşitlikleri ayrıca düşünme.",
+      "code": [
+        {
+          "kod": "def kesir(a, k):\n    n = len(a)\n    lo, hi = 0.0, 1.0\n    while True:\n        m = (lo + hi) / 2\n        say, pay, payda, j = 0, 0, 1, 1",
+          "md": "**Eşik aralığı:** her kesir 0 ile 1 arasında, bu yüzden eşik bu aralıkta aranır."
+        },
+        {
+          "kod": "        for i in range(n - 1):\n            j = max(j, i + 1)\n            while j < n and a[i] > m * a[j]:\n                j += 1\n            if j == n:\n                break\n            say += n - j",
+          "md": "**Sayım:** pay büyüdükçe eşiği aşmayan paydalar sağa kayar, bu yüzden j geri dönmez."
+        },
+        {
+          "kod": "            if pay * a[j] < a[i] * payda:\n                pay, payda = a[i], a[j]\n        if say == k:\n            return [pay, payda]\n        if say < k:\n            lo = m\n        else:\n            hi = m",
+          "md": "**En büyük kesir:** eşiğin altındaki en büyük kesir sayı k'ya eşit olduğunda cevaptır."
+        }
+      ]
+    },
+    {
+      "key": "e4-sinirli-dizi-deger",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan, uzunluğu n olan pozitif tamsayılı bir dizi kuracak: komşu elemanlar en çok 1 farklı olacak, toplam verilen sınırı aşmayacak ve belli bir indeksteki eleman olabildiğince büyük olacak. Ali Kemal o indeksteki en büyük değeri soruyor. Nasıl yaklaşırsın?",
+      "vurgu": [
+        "o indeksteki en büyük değeri"
+      ],
+      "choices": [
+        "Değerde ikili arama; v için iki yana 1'e azalan en küçük toplamlı diziyi kurup sınıra bakarım",
+        "Sınırı n'e bölüp sonucu hedef indekse yazar, komşu fark kuralını denetlemem",
+        "Her elemanı 1 yapıp hedef indeksi toplamdan kalan değerle doldururum, komşu farkına bakmam",
+        "Önce tüm diziyi sınırın yarısıyla doldurur, sonra hedef indeksi artırırım ve toplamı denetlerim"
+      ],
+      "why": [
+        "Komşu fark kuralını çiğner, düz dağılım geçerli bir dizi vermez.",
+        "Komşu fark kısıtı bu değeri 1'den çok farklı yapamaz; sonuç geçersiz diziye gider.",
+        "Rastgele bir doldurma kısıtlara uymaz."
+      ],
+      "steps": [
+        "Hedef değer büyüdükçe en küçük toplam artar",
+        "Her yan için aritmetik dizi toplamı, 1'e ulaşılınca kalan 1'ler",
+        "v + sol + sağ <= sınır ise v uygun"
+      ],
+      "complexity": "O(log S) zaman, O(1) alan",
+      "hint": "Toplam, eleman sayısından küçükse bile her elemanın en az 1 olduğu kabulüyle çözüm tutarlıdır.",
+      "code": [
+        {
+          "kod": "def sinir(n, idx, toplam):\n    def yan(L, v):\n        if v - 1 >= L:\n            return L * (2 * v - L - 1) // 2\n        return (v - 1) * v // 2 + (L - (v - 1))",
+          "md": "**Yan toplamı:** hedeften uzaklaştıkça değer 1 azalır, 1'e inince 1'lerle sürer; en küçük toplam budur."
+        },
+        {
+          "kod": "    def gerek(v):\n        return v + yan(idx, v) + yan(n - idx - 1, v)",
+          "md": "**Gereken toplam:** hedef değer v ise iki yan toplamı ve v birlikte en küçük dizi toplamını verir."
+        },
+        {
+          "kod": "    lo, hi = 1, toplam\n    while lo < hi:\n        m = (lo + hi + 1) // 2\n        if gerek(m) <= toplam:\n            lo = m\n        else:\n            hi = m - 1\n    return lo",
+          "md": "**Arama:** toplam v ile arttığı için en büyük uygun v aranır."
+        }
+      ]
+    },
+    {
+      "key": "e4-iki-toplam-sirali",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit'in sıralı sayı listesinde toplamı hedefe eşit olan iki farklı sayının (1 tabanlı) konumlarını istiyor Mustafa. Çözümün tek bir çifti verdiği garantili. İkili aramayla çözmek istiyor. Nasıl yaparsın?",
+      "vurgu": [
+        "toplamı hedefe eşit"
+      ],
+      "choices": [
+        "Her eleman için hedeften farkını, kendisinden sonraki kısımda ikili aramayla ararım",
+        "Her elemanı listenin tamamında ikili aramayla ararım, kendi konumunu da aday sayarım",
+        "Listeyi iki yarıya bölüp yarı toplamlarını kıyaslayarak hedefe yaklaşan yarıyı seçerim",
+        "Tüm sayıları toplayıp hedeften çıkarır, kalan değeri ikili aramayla ararım"
+      ],
+      "why": [
+        "Elemanın kendisini eşleştirme hatası yapabilir; iki farklı sayı gerekir.",
+        "Yarı toplamlarının hedefle ilişkisi yoktur.",
+        "Bu bir çift bulmak için hiçbir bilgi vermez."
+      ],
+      "steps": [
+        "Her i için eş değeri hedef - a[i]",
+        "Arama aralığı i+1 ... son",
+        "Bulunursa konumları +1 ile döndür"
+      ],
+      "complexity": "O(n log n) zaman, O(1) alan",
+      "hint": "İki işaretçi O(n) ile çözer; ikili arama alternatif bir yol.",
+      "code": [
+        {
+          "kod": "def iki(a, h):\n    for i in range(len(a)):\n        k = h - a[i]",
+          "md": "**Döngü:** her elemanı sırayla ilk sayı olarak dene."
+        },
+        {
+          "kod": "        lo, hi = i + 1, len(a) - 1",
+          "md": "**Aralık:** aramayı yalnızca sağ tarafta yapmak aynı elemanı iki kez saymayı engeller."
+        },
+        {
+          "kod": "        while lo <= hi:\n            m = (lo + hi) // 2\n            if a[m] == k:\n                return [i + 1, m + 1]\n            if a[m] < k:\n                lo = m + 1\n            else:\n                hi = m - 1\n    return []",
+          "md": "**Arama:** tamamlayıcı değeri ikili aramayla bulur, 1 tabanlı konumları döndürür."
+        }
+      ]
+    },
+    {
+      "key": "e4-isitici",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan'ın sokağında evlerin ve ısıtıcıların konumları doğru üzerinde veriliyor. Her ısıtıcı aynı yarıçapta ısıtıyor. Ali Kemal tüm evleri ısıtacak en küçük yarıçapı arıyor. Hangi yöntem uygun?",
+      "vurgu": [
+        "en küçük yarıçapı"
+      ],
+      "choices": [
+        "Isıtıcıları sıralar, her evin en yakın ısıtıcısını ikili aramayla bulur, en büyük mesafeyi alırım",
+        "Her ev için tüm ısıtıcılara bakıp mesafelerin ortalamasını alır, en büyük ortalamayı yarıçap yaparım",
+        "Evleri sıralayıp ilk ve son ev arasındaki mesafeyi ikiye bölerek yarıçap alırım",
+        "En soldaki ısıtıcı ile en sağdaki ev arasındaki mesafeyi doğrudan yarıçap olarak alırım"
+      ],
+      "why": [
+        "Ortalama mesafe en uzak evin ısınmasını garanti etmez.",
+        "Aradaki evler farklı ısıtıcılara yakın olabilir; bu hesap onları görmez.",
+        "Isıtıcıların yerleşimini yok sayar."
+      ],
+      "steps": [
+        "Isıtıcıları sırala",
+        "Ev için alt sınır konumu: sağdaki ve soldaki komşu",
+        "En yakının mesafesi, hepsinin en büyüğü"
+      ],
+      "complexity": "O((n + m) log m) zaman",
+      "hint": "Evin tam üstünde ısıtıcı varsa mesafe sıfırdır; ikinci aday hesabı bunu da kapsar.",
+      "code": [
+        {
+          "kod": "def yaricap(ev, isi):\n    isi = sorted(isi)\n    r = 0\n    for e in ev:",
+          "md": "**Sıralama:** ısıtıcılar sıralı olunca bir ev için yalnızca iki aday kalır."
+        },
+        {
+          "kod": "        lo, hi = 0, len(isi)\n        while lo < hi:\n            m = (lo + hi) // 2\n            if isi[m] < e:\n                lo = m + 1\n            else:\n                hi = m",
+          "md": "**Konum:** evden küçük olmayan ilk ısıtıcı bulunur."
+        },
+        {
+          "kod": "        d = float('inf')\n        if lo < len(isi):\n            d = isi[lo] - e\n        if lo > 0:\n            d = min(d, e - isi[lo - 1])\n        r = max(r, d)\n    return r",
+          "md": "**En yakın:** konumdaki ve bir önceki ısıtıcıdan yakın olanın mesafesi alınır, en uzak ev yarıçapı belirler."
+        }
+      ]
+    },
+    {
+      "key": "e4-uzak-cift",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa'nın iki dizisi de büyükten küçüğe sıralı (azalan, eşitlik olabilir). Serkan i <= j koşuluyla a[i] <= b[j] olan çiftlerin en büyük j - i farkını soruyor; hiç çift yoksa 0. Diziler uzun. Hangi yaklaşım çalışır?",
+      "vurgu": [
+        "en büyük j - i"
+      ],
+      "choices": [
+        "Her i için b'de a[i]'den küçük olmayan en sağdaki konumu ikili aramayla bulup en büyük farkı alırım",
+        "Tüm (i, j) çiftlerini iç içe iki döngüyle deneyip koşulu sağlayanların en büyük farkını seçip döndürürüm",
+        "Her i için b'de a[i]'ye eşit olan ilk konumu ikili aramayla bulup farkı hesaplarım",
+        "İki diziyi birleştirip sıralar, aynı değerli elemanların konum farkına bakarım"
+      ],
+      "why": [
+        "Çalışır ama ikinci dereceden sürer.",
+        "Eşit değil, büyük ya da eşit olan en sağdaki konum aranmalı; eşitlik yeterli aday vermez.",
+        "Birleştirme, i ve j'nin hangi diziden geldiğini ve aralarındaki konum farkını yok eder."
+      ],
+      "steps": [
+        "b azalan, bu yüzden uygun j'ler başta toplanır",
+        "Her i için b'de son uygun j'yi bul",
+        "Farkın en büyüğünü sakla"
+      ],
+      "complexity": "O(n log m) zaman, O(1) alan",
+      "hint": "Aralığın sol ucunu i yapmak i <= j koşulunu otomatik sağlar.",
+      "code": [
+        {
+          "kod": "def uzak(a, b):\n    en = 0\n    for i, x in enumerate(a):\n        lo, hi = i, len(b) - 1\n        if lo > hi:\n            break",
+          "md": "**Döngü:** her a[i] için en uzak uygun j aranır."
+        },
+        {
+          "kod": "        sonuc = -1\n        while lo <= hi:\n            m = (lo + hi) // 2\n            if b[m] >= x:\n                sonuc = m\n                lo = m + 1\n            else:\n                hi = m - 1",
+          "md": "**Arama:** b azalan olduğundan b[j] >= x olan j'ler başta toplanır; en sağdakini bulmak için bulunca sağa bakılır."
+        },
+        {
+          "kod": "        if sonuc >= 0:\n            en = max(en, sonuc - i)\n    return en",
+          "md": "**Güncelleme:** uygun bir j bulunduysa fark en büyükle kıyaslanır."
+        }
+      ]
+    },
+    {
+      "key": "e4-iki-dizi-kinci",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal'in iki sıralı dizisi var ve birleştirmeden, birleşik dizideki k'ıncı küçük elemanı istiyor (1 tabanlı). Maliyet logaritmik olmalı. Önceki medyan fikrini genelleştirerek hangi yaklaşımı seçersin?",
+      "vurgu": [
+        "k'ıncı küçük"
+      ],
+      "choices": [
+        "Kısa dizide sol parça boyunu ikili aramayla ararım, ikincide k'dan kalanı alıp çapraz kıyaslarım",
+        "İki dizinin ilk k elemanını tek listede birleştirip sıralar, k'ıncı elemanı doğrudan listeden okurum",
+        "Her dizinin k/2'inci elemanını alıp küçük olanı döndürür, diğer diziyi bir daha yoklamam",
+        "İki dizide ayrı ayrı k'ıncıyı bulup küçüğünü seçer, birleşik sıralamayı hesaba katmam"
+      ],
+      "why": [
+        "Doğrusal ya da n log n iş yapar, logaritmik hedef kaçar.",
+        "Yalnızca tek bir adımdır; sonuç genel olarak doğru elemanı vermez.",
+        "Her dizinin k'ıncısı birleşik sıralamanın k'ıncısı değildir."
+      ],
+      "steps": [
+        "Kısa dizi a, i kesme noktası aralığı [max(0, k-m), min(k, n)]",
+        "j = k - i",
+        "aSol <= bSağ ve bSol <= aSağ ise cevap max(aSol, bSol)",
+        "Değilse i'yi kaydır"
+      ],
+      "complexity": "O(log min(k, n)) zaman, O(1) alan",
+      "hint": "Medyan, bu fonksiyonun k = (n+m)/2 özel durumudur.",
+      "code": [
+        {
+          "kod": "def kinci(a, b, k):\n    if len(a) > len(b):\n        a, b = b, a\n    n, m = len(a), len(b)\n    lo, hi = max(0, k - m), min(k, n)",
+          "md": "**Hazırlık:** kısa dizide arama yapmak adımları azaltır; i değeri iki sınırla kısıtlıdır."
+        },
+        {
+          "kod": "    while lo <= hi:\n        i = (lo + hi) // 2\n        j = k - i\n        al = a[i - 1] if i > 0 else float('-inf')\n        ar = a[i] if i < n else float('inf')\n        bl = b[j - 1] if j > 0 else float('-inf')\n        br = b[j] if j < m else float('inf')",
+          "md": "**Kesme noktası:** a'dan i, b'den k - i eleman sol parçaya alınır; uç değerlerde sonsuz bekçiler kullanılır."
+        },
+        {
+          "kod": "        if al <= br and bl <= ar:\n            return max(al, bl)\n        if al > br:\n            hi = i - 1\n        else:\n            lo = i + 1",
+          "md": "**Çapraz kıyas:** sol parçaların en büyükleri sağ parçaların en küçüklerini aşmıyorsa k'ıncı eleman sol parçanın en büyüğüdür."
+        }
+      ]
+    },
+    {
+      "key": "e4-secim-sonucu",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan'ın seçim sonuçları kayıtlarında her oyun hangi zamanda kime verildiği biliniyor (zamanlar artan). Sabit herhangi bir t anında önde olan adayı soruyor; eşitlikte en son oy alan önde sayılıyor. Çok sayıda sorgu gelecek. Nasıl tasarlarsın?",
+      "vurgu": [
+        "herhangi bir t anında"
+      ],
+      "choices": [
+        "Her oydan sonraki lideri listede saklar, sorguda t'den büyük olmayan son oyu ikili aramayla bulurum",
+        "Her sorguda oyları baştan t anına kadar yeniden sayıp en çok oyu alanı lider seçerim, geçmişi saklamam",
+        "Yalnızca en son liderin kimliğini saklar, her sorguda onu cevap olarak döndürürüm",
+        "Tüm oyların sayısını anahtar yapıp sözlüğe yazar, sorguda sözlükten okurum"
+      ],
+      "why": [
+        "Her sorgu doğrusal sürer, sorgu çoksa yavaş kalır.",
+        "Geçmiş zamanlardaki sorulara cevap veremez.",
+        "Zamana göre arama gerekir, sözlükte zaman bilgisi kaybolur."
+      ],
+      "steps": [
+        "Önhesap: oy başına lider listesi",
+        "Sorgu: zaman için üst sınır eksi bir",
+        "Liderlik eşitliğinde son oy"
+      ],
+      "complexity": "Hazırlık O(n), sorgu O(log n)",
+      "hint": "İlk oydan önceki zaman sorgusu verilmeyecek; verilirse ayrıca ele al.",
+      "code": [
+        {
+          "kod": "import bisect",
+          "md": "**Kütüphane:** zaman dizisinde ikili arama için bisect kullanılır."
+        },
+        {
+          "kod": "class Secim:\n    def __init__(self, kisi, zaman):\n        self.z = zaman\n        self.lider = []\n        sayac = {}\n        en, enc = -1, 0\n        for k in kisi:\n            sayac[k] = sayac.get(k, 0) + 1\n            if sayac[k] >= enc:\n                en, enc = k, sayac[k]\n            self.lider.append(en)",
+          "md": "**Önhesap:** her oydan sonraki lider bir kez hesaplanır, eşitlikte yeni oy alan öne geçer."
+        },
+        {
+          "kod": "    def sorgu(self, t):\n        return self.lider[bisect.bisect_right(self.z, t) - 1]",
+          "md": "**Sorgu:** t'ye eşit ya da önceki son oy ikili aramayla bulunur ve o andaki lider döner."
+        }
+      ]
+    },
+    {
+      "key": "e4-yumurta-dusurme",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes k yumurtayla n katlı binada yumurtanın kırılmaya başladığı en düşük katı bulmak istiyor; kırılmayan yumurta tekrar kullanılabilir. En kötü durumda en az kaç atış gerekir? Klasik tablo çözümü O(kn) maliyetli ve n çok büyük. Hangi yaklaşım daha hızlı?",
+      "vurgu": [
+        "kötü durumda en az kaç atış"
+      ],
+      "choices": [
+        "Atış sayısı m'de ikili arama; C(m,1)+...+C(m,k) değeri n'e ulaşıyorsa m yeterlidir",
+        "Her katı baştan sona sırayla denerim, kırılmayı bulana kadar tek yumurta harcarım",
+        "n'i k'ya bölüp sonucu atış sayısı alırım, yumurtaların yeniden kullanılmasına bakmam",
+        "Bina yüksekliğinin ortasından atıp kırılmazsa aynı yarıyı, kırılırsa diğerini hep aynı biçimde tararım"
+      ],
+      "why": [
+        "Yumurta kırılmayan sürece doğrusal sayım hep n atış harcar.",
+        "Yumurtaların birden fazla kullanılabilmesini ve bölünebilir stratejiyi hesaba katmaz.",
+        "Yalnızca bir yumurta kalınca en kötü durum doğrusaldır; k>1 için bölme yeterli olmaz."
+      ],
+      "steps": [
+        "f(m,k) = f(m-1,k-1) + f(m-1,k) + 1",
+        "Kapalı biçim: kombinasyon toplamı",
+        "Toplam n'e ulaşan en küçük m"
+      ],
+      "complexity": "O(k log n) zaman, O(1) alan",
+      "hint": "Kombinasyonu artımlı hesaplamak çarpımda kayan nokta yerine tam sayı bölmesi kullanır.",
+      "code": [
+        {
+          "kod": "def dusur(k, n):\n    def kat(m):\n        s, t = 0, 1\n        for i in range(1, k + 1):\n            t = t * (m - i + 1) // i\n            s += t\n            if s >= n:\n                break\n        return s",
+          "md": "**Kat sayısı:** m atış ve k yumurtayla ayırt edilebilen kat sayısı, kombinasyonların toplamıdır."
+        },
+        {
+          "kod": "    lo, hi = 1, n",
+          "md": "**Aralık:** en çok n atış yeter (tek yumurtayla doğrusal tarama)."
+        },
+        {
+          "kod": "    while lo < hi:\n        m = (lo + hi) // 2\n        if kat(m) >= n:\n            hi = m\n        else:\n            lo = m + 1\n    return lo",
+          "md": "**Arama:** atış sayısı arttıkça ayırt edilen kat artar, en küçük yeterli atış aranır."
+        }
+      ]
+    },
+    {
+      "key": "e4-ortalama-alt-dizi",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal'in sayı dizisinde uzunluğu en az k olan ardışık alt dizilerin en büyük ortalamasını arıyor; cevap kayan noktalı, 1e-5 hassasiyet yeterli. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "uzunluğu en az k"
+      ],
+      "choices": [
+        "Ortalamada kayan noktalı ikili arama; m'yi çıkarıp önek toplamlarıyla uygun alt dizi ararım",
+        "Tüm alt dizilerin ortalamasını tek tek hesaplayıp uzunluğu en az k olanların en büyüğünü seçerim",
+        "En büyük k elemanın ortalamasını alıp bunu cevap olarak döndürürüm, ardışıklığa bakmam",
+        "Dizinin tamamının ortalamasını alıp bunu en büyük ortalama olarak döndürürüm"
+      ],
+      "why": [
+        "Doğru ama ikinci dereceden sürer, uzun dizilerde yavaştır.",
+        "Ardışıklık şartını yok sayar.",
+        "Daha yüksek ortalamalı kısa alt dizileri kaçırır."
+      ],
+      "steps": [
+        "Ortalama m mümkünse x - m toplamlı alt dizi >= 0",
+        "Önek toplamı ve min prefix ile uzunluk >= k kontrolü",
+        "Mümkünse m büyüt, değilse küçült"
+      ],
+      "complexity": "O(n log(R/eps)) zaman, O(n) alan",
+      "hint": "Uzunluk kısıtı yüzünden Kadane burada doğrudan çalışmaz.",
+      "code": [
+        {
+          "kod": "def ort(a, k):\n    lo, hi = min(a), max(a)\n    for _ in range(60):\n        m = (lo + hi) / 2",
+          "md": "**Aralık:** ortalama dizinin en küçük ve en büyük elemanı arasındadır."
+        },
+        {
+          "kod": "        p = [0.0]\n        for x in a:\n            p.append(p[-1] + x - m)",
+          "md": "**Önek toplamı:** her elemandan m çıkarıldığında ortalaması m'den büyük olan alt dizi toplamı sıfırdan büyük olur."
+        },
+        {
+          "kod": "        mn = float('inf')\n        ok = False\n        for j in range(k, len(p)):\n            mn = min(mn, p[j - k])\n            if p[j] - mn >= 0:\n                ok = True\n                break\n        if ok:\n            lo = m\n        else:\n            hi = m\n    return lo",
+          "md": "**Kontrol:** uzunluğu en az k olan bir alt dizi için p[j] - p[i] >= 0 olacak bir i aranır; en küçük önceki önek tutulur."
+        }
+      ]
+    },
+    {
+      "key": "e4-bos-satirli-sozluk",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan'ın sıralı kelime listesi arasında boş metinler serpiştirilmiş. Mustafa bir kelimenin konumunu ikili aramayla bulmak istiyor ama ortadaki hücre boş çıkarsa karşılaştırma yapamıyor. Ne yapar?",
+      "vurgu": [
+        "boş metinler"
+      ],
+      "choices": [
+        "Ortadaki hücre boşsa aralıkta ortaya en yakın dolu hücreyi iki yana ararım, onunla karşılaştırırım",
+        "Ortadaki boş hücreyi soldaki ilk kelimeye eşitleyip karşılaştırmayı onunla yapar, ardından hep sola giderim",
+        "Boş hücreleri baştan silip yeni liste kurar, orijinal indeks bilgisini kaybetmeyi göze alırım",
+        "Boş hücre gelirse aramayı bitirip kelime listede yok derim, kalan aralığa bakmam"
+      ],
+      "why": [
+        "Hep sola gitmek aranan sağdaysa bulunamaz hale getirir.",
+        "Silme sonrası indeks artık orijinal konumu göstermez; ayrıca ek maliyettir.",
+        "Boş hücre kelimenin yokluğunu göstermez."
+      ],
+      "steps": [
+        "Ortadaki boşsa iki yöne ilerle",
+        "Aralık sınırlarını aşma",
+        "Boş olmayan bulununca ona göre karşılaştır",
+        "Aralıkta hiç yoksa -1"
+      ],
+      "complexity": "Ortalama O(log n), en kötü O(n) zaman",
+      "hint": "Aralığın tamamı boşsa -1 dön; yoksa sonsuz döngüye girersin.",
+      "code": [
+        {
+          "kod": "def ara(a, h):\n    lo, hi = 0, len(a) - 1\n    while lo <= hi:\n        m = (lo + hi) // 2",
+          "md": "**Orta hücre:** her adımda orta hesaplanır; hücre boş değilse klasik arama gibi devam edilir."
+        },
+        {
+          "kod": "        if a[m] == \"\":\n            sol, sag = m - 1, m + 1\n            while True:\n                if sol < lo and sag > hi:\n                    return -1\n                if sag <= hi and a[sag] != \"\":\n                    m = sag\n                    break\n                if sol >= lo and a[sol] != \"\":\n                    m = sol\n                    break\n                sol -= 1\n                sag += 1",
+          "md": "**Boş hücre:** aralık içinde ortaya en yakın dolu hücre iki yöne aynı anda açılarak aranır."
+        },
+        {
+          "kod": "        if a[m] == h:\n            return m\n        if a[m] < h:\n            lo = m + 1\n        else:\n            hi = m - 1\n    return -1",
+          "md": "**Karşılaştırma:** dolu hücre bulunduktan sonra standart daraltma uygulanır."
+        }
+      ]
+    },
+    {
+      "key": "e4-sihirli-sayi",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan'ın sayma oyununda yalnızca a'ya ya da b'ye bölünebilen sayılar sihirli sayılıyor. Sabit, küçükten büyüğe dizilmiş sihirli sayılardan n'incisini istiyor; n çok büyük, sonuç 1e9+7'ye göre isteniyor. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "n'incisini"
+      ],
+      "choices": [
+        "Değerde ikili arama; x'e kadar adet x//a + x//b - x//ekok(a,b), n'e ulaşan en küçük x cevaptır",
+        "Sayıları 1'den başlayıp sırayla gezer, a ya da b'ye bölünenleri sayarak n'incisine ulaşmaya çalışırım",
+        "n'i a ve b'nin toplamına bölüp sonucu çarpar, ekok'u hesaba katmadan cevap veririm",
+        "Her iki sayının katlarını bir listeye yazıp sıralar, n'inci elemanı doğrudan okurum"
+      ],
+      "why": [
+        "n büyükken zaman aşar.",
+        "Bu formül çakışan katları ve düzensiz dizilimi hesaba katmaz.",
+        "Bellek ve zaman dayanmaz, n çok büyük."
+      ],
+      "steps": [
+        "Adet fonksiyonu: x//a + x//b - x//ekok",
+        "Alt sınır min(a,b), üst sınır n*min(a,b)",
+        "Adet >= n ise hi = x"
+      ],
+      "complexity": "O(log(n * min(a,b))) zaman",
+      "hint": "Mod alma ikili aramadan sonra yapılmalı, önce değil.",
+      "code": [
+        {
+          "kod": "import math\n\ndef sihirli(n, a, b):\n    l = a * b // math.gcd(a, b)",
+          "md": "**Ekok:** hem a'ya hem b'ye bölünenler iki kez sayılacağı için çıkarılması gerekir."
+        },
+        {
+          "kod": "    lo, hi = min(a, b), n * min(a, b)",
+          "md": "**Aralık:** cevap en küçük bölenin n katından büyük olamaz."
+        },
+        {
+          "kod": "    while lo < hi:\n        m = (lo + hi) // 2\n        if m // a + m // b - m // l >= n:\n            hi = m\n        else:\n            lo = m + 1\n    return lo % (10 ** 9 + 7)",
+          "md": "**Sayım:** x'e kadar sihirli sayı adedi içerme-dışlamayla bulunur ve n'e ulaşan en küçük x aranır."
+        }
+      ]
+    },
+    {
+      "key": "e4-fark-k-cifti",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes'in listesinde tekrarlı sayılar var ve pozitif bir k verilmiş. Ali Kemal farkı tam k olan farklı sayı çiftlerinin kaç tane olduğunu soruyor. Sayıları sıralayarak çözmek istiyor. Hangi yaklaşım temiz?",
+      "vurgu": [
+        "farkı tam k"
+      ],
+      "choices": [
+        "Tekrarları eleyip sıralar, her x için x+k değerini sonraki kısımda ikili aramayla ararım",
+        "Her elemanı diğer tüm elemanlarla iç içe döngüyle karşılaştırıp farkı k olan çiftleri sayarım",
+        "Yalnızca komşu elemanların farkına bakıp farkı k olanları çift sayarım",
+        "Listenin en büyük ve en küçük elemanının farkını k ile karşılaştırıp çift sayısını buna göre veririm"
+      ],
+      "why": [
+        "İkinci dereceden sürer.",
+        "Fark k olan çift komşu olmayabilir.",
+        "İki uç eleman diğer çiftler hakkında bilgi vermez."
+      ],
+      "steps": [
+        "Küme ile tekrarları ele",
+        "Sıralı listede x+k ara",
+        "Bulunanları topla"
+      ],
+      "complexity": "O(n log n) zaman, O(n) alan",
+      "hint": "k = 0 durumu ayrı ele alınır; çünkü küme aynı değeri bir kez tutar.",
+      "code": [
+        {
+          "kod": "def cift(a, k):\n    a = sorted(set(a))\n    say = 0",
+          "md": "**Hazırlık:** tekrarlı sayılar aynı çifti birden çok kez sayacağı için küme alınıp sıralanır."
+        },
+        {
+          "kod": "    for i, x in enumerate(a):\n        lo, hi = i + 1, len(a) - 1\n        while lo <= hi:\n            m = (lo + hi) // 2\n            if a[m] == x + k:\n                say += 1\n                break\n            if a[m] < x + k:\n                lo = m + 1\n            else:\n                hi = m - 1",
+          "md": "**Arama:** her x için karşılığı olan x+k ikili aramayla bulunur."
+        },
+        {
+          "kod": "    return say",
+          "md": "**Sonuç:** bulunan çift sayısı döndürülür."
+        }
+      ]
+    },
+    {
+      "key": "e4-cift-farki-enkucuk",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit'in sayı dizisinden p tane ayrık çift seçilecek (bir eleman en çok bir çiftte). Serkan çiftlerin farklarının en büyüğünün mümkün olduğunca küçük olmasını istiyor. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "farklarının en büyüğünün"
+      ],
+      "choices": [
+        "Sıralayıp fark sınırında ikili arama; soldan komşuları açgözlü eşleştirip kaç çift olduğuna bakarım",
+        "Rastgele çiftler seçip en büyük farkı bulur, bunu birçok kez yineleyip bulunan en küçük farkı cevap alırım",
+        "En büyük ve en küçük elemanları eşleştirip kalan elemanlarla aynı işlemi sürdürürüm",
+        "Dizinin ilk 2p elemanını sırayla çiftleyip bulunan en büyük farkı cevap alırım"
+      ],
+      "why": [
+        "Rastgele seçim en iyi sonucu garanti etmez.",
+        "Uç elemanlar arasındaki fark en büyük olduğu için bu en kötü seçimdir.",
+        "Elemanların sıralı olmaması eşleşmeyi bozar ve başka elemanlar daha uygun olabilir."
+      ],
+      "steps": [
+        "Sırala",
+        "Sınır d için komşu fark <= d ise eşleştir, iki ilerle",
+        "Çift sayısı >= p ise d yeterli"
+      ],
+      "complexity": "O(n log n + n log D) zaman",
+      "hint": "p sıfırsa sonuç sıfırdır; başlangıç aralığı bunu zaten verir.",
+      "code": [
+        {
+          "kod": "def cift_fark(a, p):\n    a = sorted(a)\n    lo, hi = 0, a[-1] - a[0]\n    while lo < hi:\n        d = (lo + hi) // 2\n        say = i = 0",
+          "md": "**Sıralama:** küçük farklı çiftler sıralı dizide komşu olur, bu yüzden eşleştirme komşu elemanlar arasında yapılır."
+        },
+        {
+          "kod": "        while i < len(a) - 1:\n            if a[i + 1] - a[i] <= d:\n                say += 1\n                i += 2\n            else:\n                i += 1",
+          "md": "**Açgözlü eşleşme:** komşu fark sınır içindeyse çift kur ve iki eleman birden tüket."
+        },
+        {
+          "kod": "        if say >= p:\n            hi = d\n        else:\n            lo = d + 1\n    return lo",
+          "md": "**Daraltma:** yeterli çift kurulabiliyorsa sınır küçülebilir."
+        }
+      ]
+    },
+    {
+      "key": "e4-tam-bolme",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Ali Kemal'in elinde bölme, çarpma ve mod işleçleri yok; iki tamsayının bölümünü sıfıra doğru yuvarlayarak bulmak istiyor Mustafa. Hangi yaklaşımı izlersin ve işaretleri nasıl yönetirsin?",
+      "vurgu": [
+        "sıfıra doğru yuvarlayarak"
+      ],
+      "beklenen": "İşareti ayrı tut, mutlak değerlerle çalış. Bölen b'yi en büyük kuvvetten başlayarak 2^k ile kaydır: kaydırılmış bölen kalan bölünenden küçük ya da eşitse çıkar ve bölüme 2^k ekle. Bu, bölümü ikili basamak basamak kuran bir ikili arama gibidir ve O(log n) adımdır. Sonucu işaretle çarp.",
+      "steps": [
+        "İşareti hesapla, mutlak değer al",
+        "k'yı 31'den 0'a düşür",
+        "b << k <= a ise a'dan çıkar, bölüme 1 << k ekle",
+        "İşaretle sonucu döndür"
+      ],
+      "complexity": "O(log n) zaman, O(1) alan",
+      "hint": "Bölen sıfır olmayacak; taşma sınırlarını soru belirler.",
+      "code": [
+        {
+          "kod": "def bol(a, b):\n    isaret = -1 if (a < 0) != (b < 0) else 1\n    a, b = abs(a), abs(b)\n    q = 0",
+          "md": "**İşaret:** sonuç işareti iki sayının işaretlerinin farklı olmasına bağlıdır, geri kalan iş mutlak değerlerle yapılır."
+        },
+        {
+          "kod": "    for k in range(31, -1, -1):\n        if (b << k) <= a:\n            a -= b << k\n            q += 1 << k",
+          "md": "**Basamak basamak kurma:** en büyük kaydırmadan başlayarak bölenin 2^k katı kalana sığıyorsa bölüme eklenir."
+        },
+        {
+          "kod": "    return isaret * q",
+          "md": "**Sonuç:** kalan atılır, bu yüzden sıfıra doğru yuvarlama kendiliğinden olur."
+        }
+      ]
+    },
+    {
+      "key": "e4-tepe-matris",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Furkan'ın n x m boyutlu tablosunda komşu hücreler (üst, alt, sol, sağ) farklı değerli ve tablonun dışı çok düşük sayılıyor. Serkan herhangi bir tepe hücresini (dört komşusundan büyük) O(m log n) sürede bulmak istiyor. Hangi yöntemi kullanırsın?",
+      "vurgu": [
+        "dört komşusundan büyük"
+      ],
+      "beklenen": "Satırlar üzerinde ikili arama: orta satırdaki en büyük değerli sütunu bul. Üstündeki ya da altındaki komşu daha büyükse o yöne git (daha büyük komşunun olduğu yarıda mutlaka bir tepe bulunur). İkisi de küçükse bulunan hücre tepedir.",
+      "steps": [
+        "Orta satırın en büyüğünü bul",
+        "Üst ve alt komşuyu kıyasla",
+        "Daha büyük komşunun olduğu yarıya geç",
+        "İkisi de küçükse tepe"
+      ],
+      "complexity": "O(m log n) zaman, O(1) alan",
+      "hint": "Değerler negatif olabiliyorsa dışarıyı -sonsuz al.",
+      "code": [
+        {
+          "kod": "def tepe(M):\n    lo, hi = 0, len(M) - 1\n    while lo <= hi:\n        m = (lo + hi) // 2\n        j = max(range(len(M[m])), key=lambda c: M[m][c])",
+          "md": "**Orta satır:** tablo satırlarına ikili arama uygulanır, her adımda orta satırın en büyük hücresi aday olur."
+        },
+        {
+          "kod": "        yukari = M[m - 1][j] if m > 0 else -1\n        asagi = M[m + 1][j] if m < len(M) - 1 else -1",
+          "md": "**Komşular:** tablo dışı çok düşük kabul edilir, uçlarda -1 kullanılır."
+        },
+        {
+          "kod": "        if M[m][j] >= yukari and M[m][j] >= asagi:\n            return [m, j]\n        if yukari > M[m][j]:\n            hi = m - 1\n        else:\n            lo = m + 1",
+          "md": "**Karar:** aday iki komşudan da büyükse tepe, değilse büyük komşu tarafında kesin bir tepe vardır."
+        }
+      ]
+    },
+    {
+      "key": "e4-sozluk-onek",
+      "difficulty": "kolay",
+      "kind": "acik-uclu",
+      "stem": "Mustafa Enes'in alfabetik sıralı kelime listesinde verilen bir önekle başlayan ilk kelimenin konumu isteniyor, yoksa -1. Liste çok uzun. Nasıl çözersin?",
+      "vurgu": [
+        "önekle başlayan ilk kelimenin"
+      ],
+      "beklenen": "Öneki bir kelimeymiş gibi düşün ve alt sınır ikili araması yap: önekten küçük olmayan ilk kelimeyi bul. O konumdaki kelime öneke başlıyorsa konum cevaptır; başlamıyorsa -1.",
+      "steps": [
+        "Önek için alt sınır ara",
+        "Konum dizi içindeyse kelimeye bak",
+        "Önekle başlıyorsa konumu döndür"
+      ],
+      "complexity": "O(L log n) zaman, O(1) alan (L önek uzunluğu)",
+      "hint": "Sıralı listede önekle başlayanlar bitişik bir blok oluşturur.",
+      "code": [
+        {
+          "kod": "def onek(a, p):\n    lo, hi = 0, len(a)",
+          "md": "**Alt sınır:** önek, kendisiyle başlayan tüm kelimelerden küçük ya da eşittir, bu yüzden ilk aday alt sınırdır."
+        },
+        {
+          "kod": "    while lo < hi:\n        m = (lo + hi) // 2\n        if a[m] < p:\n            lo = m + 1\n        else:\n            hi = m",
+          "md": "**Döngü:** aralık daralana kadar orta kelime önekle kıyaslanır."
+        },
+        {
+          "kod": "    return lo if lo < len(a) and a[lo].startswith(p) else -1",
+          "md": "**Doğrulama:** alt sınırdaki kelime gerçekten önekle başlıyor mu bakılır."
+        }
+      ]
+    },
+    {
+      "key": "e4-sirali-kareler",
+      "difficulty": "kolay",
+      "kind": "acik-uclu",
+      "stem": "Sabit'in sıralı tamsayı dizisinde negatifler de var. Ali Kemal her sayının karesini alıp sonucu sıralı döndürmek istiyor; yeniden sıralama yapmak yerine sıralılıktan faydalanmak istiyor. İkili aramayı nerede kullanırsın?",
+      "vurgu": [
+        "negatifler de var"
+      ],
+      "beklenen": "İkili aramayla ilk negatif olmayan elemanın konumunu bul. Bu konumun solu mutlak değeri azalan negatifler, sağı artan pozitiflerdir. İki işaretçiyle (biri sola, biri sağa) iki taraftan küçük kareyi seçerek birleştir.",
+      "steps": [
+        "İlk negatif olmayan konumu bul",
+        "Sol işaretçi bir solda, sağ işaretçi bu konumda başlasın",
+        "Karesi küçük olanı sonuca ekle",
+        "Biri bitince diğerini tüket"
+      ],
+      "complexity": "O(n) zaman, O(n) alan (arama O(log n))",
+      "hint": "İşaretçiler birbirinden uzaklaşan iki sıralı akış gibi çalışır.",
+      "code": [
+        {
+          "kod": "def kareler(a):\n    lo, hi = 0, len(a)\n    while lo < hi:\n        m = (lo + hi) // 2\n        if a[m] < 0:\n            lo = m + 1\n        else:\n            hi = m",
+          "md": "**Bölme noktası:** ilk negatif olmayan eleman negatifleri ve pozitifleri ayıran konumdur."
+        },
+        {
+          "kod": "    sag, sol = lo, lo - 1\n    s = []",
+          "md": "**İşaretçiler:** bölme noktasının sağı artan, solu mutlak değeri azalan kısımdır."
+        },
+        {
+          "kod": "    while sol >= 0 or sag < len(a):\n        if sag >= len(a) or (sol >= 0 and a[sol] * a[sol] < a[sag] * a[sag]):\n            s.append(a[sol] ** 2)\n            sol -= 1\n        else:\n            s.append(a[sag] ** 2)\n            sag += 1\n    return s",
+          "md": "**Birleştirme:** iki taraftan karesi küçük olan alınır, böylece sonuç sıralı kalır."
+        }
+      ]
+    },
+    {
+      "key": "e4-ucgen-say",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Furkan'ın çubuk listesinde uzunlukları verilen üç çubuğun bir üçgen oluşturduğu (her iki kenarın toplamı üçüncüden büyük) kaç üçlü olduğunu soruyor Serkan. Tüm üçlüleri denemek yerine nasıl daha iyi bir çözüm kurarsın?",
+      "vurgu": [
+        "her iki kenarın toplamı"
+      ],
+      "beklenen": "Diziyi sırala. En küçük iki kenar a[i], a[j] için üçüncü kenar a[k] sıralıda sağda; koşul yalnızca a[k] < a[i] + a[j] olması yeterlidir. Bu koşulu sağlayan en sağdaki k'yı ikili aramayla bul ve j'den sonraki geçerli k sayısını topla.",
+      "steps": [
+        "Sırala",
+        "(i, j) çifti için hedef = a[i] + a[j]",
+        "Hedeften küçük son konumu ikili aramayla bul",
+        "Aradaki k sayısını ekle"
+      ],
+      "complexity": "O(n² log n) zaman, O(1) alan",
+      "hint": "Sıfır uzunluklu çubuk hiçbir üçgene katılamaz; ikili arama bunu kendiliğinden eler.",
+      "code": [
+        {
+          "kod": "def ucgen(a):\n    a = sorted(a)\n    n = len(a)\n    say = 0\n    for i in range(n - 2):\n        for j in range(i + 1, n - 1):\n            hedef = a[i] + a[j]",
+          "md": "**Sıralama:** sıralı dizide yalnızca en büyük kenar koşulu ihlal edebilir, bu yüzden tek eşitsizlik yeterlidir."
+        },
+        {
+          "kod": "            lo, hi = j + 1, n\n            while lo < hi:\n                m = (lo + hi) // 2\n                if a[m] < hedef:\n                    lo = m + 1\n                else:\n                    hi = m",
+          "md": "**Arama:** hedefe eşit ya da büyük ilk üçüncü kenarın konumu bulunur."
+        },
+        {
+          "kod": "            say += lo - j - 1\n    return say",
+          "md": "**Sayım:** j'den sonra hedeften küçük kalan tüm kenarlar geçerlidir."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1097 @@
+{
+  "questions": [
+    {
+      "key": "e5-ikili-saat",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa'nın kol saatinde 4 LED saati (0-11), 6 LED dakikayı (0-59) ikili olarak gösteriyor. Şu an tam k LED yanıyor; Mustafa bu durumda saatin gösterebileceği tüm zamanları listelemek istiyor. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "tam k LED"
+      ],
+      "choices": [
+        "10 LED arasından k tanesini seçen tüm kombinasyonları üretirim; saat 11'i ya da dakika 59'u aşanları eleyip kalanları biçimlendiririm",
+        "10 LED'in sıralı dizilişlerini üretirim; yanan LED'lerin sırası da farklı bir zaman anlamına geldiği için her sıralamayı ayrı yazarım",
+        "Yanan k LED'i yalnızca dakika tarafına dağıtırım; saat LED'lerinin hepsi sönük kabul edilir, böylece geçersiz saat değeri oluşmaz",
+        "Her LED için yanık-sönük kararını bağımsız verir, 2^10 durumun hepsini yazar, k sınırını hiç denetlemeden listeyi olduğu gibi döndürürüm"
+      ],
+      "why": [
+        "Aynı LED kümesi farklı sırayla seçilse de ekranda aynı zamanı gösterir; sıra burada anlam taşımaz.",
+        "Saat LED'leri de yanabilir; bu kabul saatli zamanların tümünü dışarıda bırakır.",
+        "Yanan LED sayısı k ile sınırlı olduğundan 2^10 durumun çoğu geçerli cevap değildir; sınır denetlenmezse yanlış zamanlar listelenir."
+      ],
+      "steps": [
+        "Her LED'e bir bit numarası ver",
+        "Başlangıç indeksini ilerleterek k LED seç (kombinasyon)",
+        "Seçim bitince saat ve dakikayı bit kaydırmayla ayır",
+        "Geçerli aralıktaysa biçimlendirip listeye ekle"
+      ],
+      "complexity": "O(C(10, k)) zaman",
+      "hint": "Sıra önemsizse permütasyon değil kombinasyon üret: seçimde başlangıç indeksini ilerlet.",
+      "code": [
+        {
+          "kod": "def ikili_saat(k):\n    sonuc = []\n\n    def sec(basla, kalan, deger):",
+          "md": "**Hazırlık:** `deger` yanan LED'leri bit maskesi olarak taşır; `basla` aynı kümenin farklı sırayla tekrar üretilmesini önler."
+        },
+        {
+          "kod": "        if kalan == 0:\n            saat, dakika = deger >> 6, deger & 63",
+          "md": "**Seçim bitti:** üst 4 bit saati, alt 6 bit dakikayı verir; iki alan tek maskede durduğu için ayırma bit kaydırmayla yapılır."
+        },
+        {
+          "kod": "            if saat < 12 and dakika < 60:\n                sonuc.append(f\"{saat}:{dakika:02d}\")\n            return",
+          "md": "**Geçerlilik:** 4 bit 12-15 arasını, 6 bit 60-63 arasını da kodlayabilir; bu değerler saatte görünmediği için elenir."
+        },
+        {
+          "kod": "        for led in range(basla, 10):\n            sec(led + 1, kalan - 1, deger | (1 << led))\n\n    sec(0, k, 0)\n    return sorted(sonuc)",
+          "md": "**Kombinasyon dalı:** her adımda yalnızca sağdaki LED'ler denenir; böylece her küme tam bir kez üretilir."
+        }
+      ]
+    },
+    {
+      "key": "e5-mutlu-dizge",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan yalnızca a, b, c harflerini kullanarak n uzunluğunda, yan yana iki aynı harf içermeyen dizgeler üretiyor. Bunları sözlük sırasına dizdiğinde k. dizgeyi istiyor (k çok büyükse boş dizge döner). Hiçbir gereksiz dal açmadan ve k'ya ulaşınca durarak çözmek için hangisini yaparsın?",
+      "vurgu": [
+        "gereksiz dal açmadan"
+      ],
+      "choices": [
+        "Harfleri a, b, c sırasıyla denerim; bir önceki harfle aynı olan dalı hiç açmam; k. tamamlanan dizgede aramayı bırakırım",
+        "3^n dizgenin hepsini üretir, yan yana aynı harf olanları sonradan süzer, kalanları sıralayıp k-1. indekse bakarım; böylece sıralama garanti olur",
+        "Dizgeleri harf sırasını karıştırarak üretirim; aradığım sayıya ulaşınca durur ve o ana kadar bulduğum son dizgeyi döndürürüm",
+        "Yalnızca ilk konumun harfini k'ya göre seçerim; kalan konumları her zaman 'a' ile doldurarak geçerli ve sıralı bir dizge elde ederim"
+      ],
+      "why": [
+        "Geçersiz dizgeleri sonradan elemek doğru sonuç verir ama 3^n dalın çoğu boşuna açılmış olur.",
+        "Karışık sırada üretince bulunan k. dizge sözlük sırasındaki k. dizge olmaz.",
+        "Hep 'a' ile doldurmak yan yana aynı harf kuralını bozar ve sıralamayı da yansıtmaz."
+      ],
+      "steps": [
+        "Harfleri alfabe sırasıyla dene",
+        "Önceki harfle aynıysa dalı açma",
+        "Uzunluk n olunca sayacı artır",
+        "Sayaç k olunca sonucu kaydet ve aramayı durdur"
+      ],
+      "complexity": "O(n · k) zaman (en çok k dizge tamamlanır)",
+      "hint": "Sözlük sırası, dalları alfabe sırasıyla açınca kendiliğinden gelir; sıralamaya gerek kalmaz.",
+      "code": [
+        {
+          "kod": "def mutlu_dizge(n, k):\n    sayac = 0\n    sonuc = \"\"\n    yol = []\n\n    def git():\n        nonlocal sayac, sonuc",
+          "md": "**Hazırlık:** `sayac` tamamlanan dizgeleri sayar; k. dizgeye varınca `sonuc` dolar ve diğer dallar durur."
+        },
+        {
+          "kod": "        if sonuc:\n            return",
+          "md": "**Erken çıkış:** cevap bulunduktan sonra kalan dalların açılması boşa iştir."
+        },
+        {
+          "kod": "        if len(yol) == n:\n            sayac += 1\n            if sayac == k:\n                sonuc = \"\".join(yol)\n            return",
+          "md": "**Taban durum:** tam uzunluğa ulaşan her dizge sıradaki tamamlanmış dizgedir; sıra k olunca kaydedilir."
+        },
+        {
+          "kod": "        for h in \"abc\":\n            if yol and yol[-1] == h:\n                continue\n            yol.append(h)\n            git()\n            yol.pop()\n\n    git()\n    return sonuc",
+          "md": "**Dallanma:** alfabe sırası sözlük sırasını verir; önceki harfle aynı seçenek hiç açılmaz."
+        }
+      ]
+    },
+    {
+      "key": "e5-sirali-sesli",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit a, e, i, o, u harflerinden n uzunluğunda, harfleri alfabe sırasına göre azalmayan (ör. \"aei\", \"aaa\", \"eeu\") tüm dizgeleri üretmek istiyor. Aynı dizgenin iki kez çıkmaması ve gereksiz dal açılmaması için her adımda ne yapmalı?",
+      "vurgu": [
+        "azalmayan"
+      ],
+      "choices": [
+        "Her konumda yalnızca bir önceki harften küçük olmayan harfleri denerim; çağrıya o harfin indeksini başlangıç olarak aktarırım",
+        "Her konumda beş harfin hepsini denerim; dizge tamamlanınca azalmayan olup olmadığına bakıp olmayanı atarım, yinelenenleri kümeyle ayıklarım",
+        "Beş harfin permütasyonlarını üretirim; her permütasyonun ilk n harfini alıp sıralayarak sonucu listeye yazarım",
+        "Yalnızca aynı harfi n kez tekrarlayan dizgeleri ve alfabenin ilk n harfini sırayla alan dizgeyi üretirim; ara değerler gereksizdir"
+      ],
+      "why": [
+        "Sonda süzmek doğru kümeyi verir, ancak 5^n dalın büyük kısmı boşuna açılmış olur.",
+        "Permütasyonlar harfleri tekrarlayamaz; \"aab\" gibi dizgeler hiç üretilmez.",
+        "Bu iki desen tüm azalmayan dizgelerin çok küçük bir bölümüdür; \"aeu\" gibi dizgeler kaçar."
+      ],
+      "steps": [
+        "Dizgeyi soldan sağa kur",
+        "Aday harfler önceki harften başlar",
+        "Çağrıya seçilen harfin indeksini aktar",
+        "Uzunluk n olunca dizgeyi kaydet"
+      ],
+      "complexity": "O(C(n + 4, 4) · n) zaman",
+      "hint": "Aynı indeksi aktarmak tekrarı serbest bırakır; bir sonrakini aktarmak ise tekrarı yasaklar.",
+      "code": [
+        {
+          "kod": "def sirali_sesli(n):\n    sesli = \"aeiou\"\n    sonuc = []\n\n    def git(basla, yol):",
+          "md": "**Hazırlık:** `basla` hangi harften itibaren seçilebileceğini söyler; böylece dizge hiçbir zaman azalmaz."
+        },
+        {
+          "kod": "        if len(yol) == n:\n            sonuc.append(\"\".join(yol))\n            return",
+          "md": "**Taban durum:** uzunluk n olunca dizge tamdır ve kaydedilir."
+        },
+        {
+          "kod": "        for i in range(basla, 5):\n            yol.append(sesli[i])\n            git(i, yol)\n            yol.pop()",
+          "md": "**Dallanma:** çağrıya `i` verilir (i + 1 değil); çünkü aynı harf art arda gelebilir."
+        },
+        {
+          "kod": "    git(0, [])\n    return sonuc",
+          "md": "**Başlat:** ilk konumda beş harfin hepsi serbesttir."
+        }
+      ]
+    },
+    {
+      "key": "e5-sozluk-sirali-sayilar",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal 1'den n'ye kadar sayıları sözlük sırasıyla (1, 10, 11, ..., 19, 2, 20, ...) listelemek istiyor. Sayıları metne çevirip sıralamadan, doğrudan bu sırada üreten bir yol arıyor. Hangisi doğrudur?",
+      "vurgu": [
+        "sıralamadan"
+      ],
+      "choices": [
+        "1-9 ile başlayıp her sayıya sağdan 0-9 rakamı ekleyerek derinlik öncelikli gezerim; sayı n'yi aşınca o dalı keserim",
+        "Sayıları basamak sayısına göre gruplar, her grubu artan sırada tutar ve grupları kısadan uzuna art arda yazarım; bu sözlük sırasını verir",
+        "Genişlik öncelikli giderim: önce tüm tek basamaklıları, sonra her birinin çocuklarını katman katman kuyruğa alırım",
+        "1'den n'ye kadar sayıyı artan sırada üretir, her sayıyı kendinden önceki sayıların sözlük sırasına göre uygun yere ekleyerek listeyi korurum"
+      ],
+      "why": [
+        "Gruplama sayısal sırayı verir; 2 sayısı 10'dan önce çıkardı.",
+        "Katman sırası da \"1, 2, 3, ..., 10\" gibi sayısal bir diziliş doğurur; 10'dan sonra 2 gelemez.",
+        "Her ekleme listede yer aramayı gerektirir; üstelik sözlük karşılaştırması yine metin sıralamasına dayanır."
+      ],
+      "steps": [
+        "Önek ağacını düşün: 1 → 10..19 → 100..199",
+        "1-9 kökleriyle başla",
+        "Sayı n'yi aşarsa dur",
+        "Aksi hâlde sayıyı yaz ve çocuklarına in"
+      ],
+      "complexity": "O(n) zaman, O(log n) yığın alanı",
+      "hint": "Sözlük sırası bir önek ağacının önce-derinlik gezintisidir.",
+      "code": [
+        {
+          "kod": "def sozluk_sirali(n):\n    sonuc = []\n\n    def git(x):",
+          "md": "**Hazırlık:** `git(x)` x sayısını ve altındaki önek ağacını gezer."
+        },
+        {
+          "kod": "        if x > n:\n            return\n        sonuc.append(x)",
+          "md": "**Kesme ve yazma:** n'yi aşan sayıdan altına inmenin anlamı yoktur; aşmıyorsa sayı sırası geldiği için yazılır."
+        },
+        {
+          "kod": "        for c in range(10):\n            git(x * 10 + c)",
+          "md": "**Çocuklar:** sağa 0-9 eklemek sözlük sırasında x'in hemen ardından gelen sayıları verir."
+        },
+        {
+          "kod": "    for d in range(1, 10):\n        git(d)\n    return sonuc",
+          "md": "**Kökler:** sayılar sıfırla başlamadığı için kökler 1-9'dur."
+        }
+      ],
+      "devam": "e5-sozluk-kinci"
+    },
+    {
+      "key": "e5-sozluk-kinci",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal şimdi sıralı listeyi baştan üretmeden, 1..n arasındaki sayıların sözlük sırasında k. olanını doğrudan bulmak istiyor (n çok büyük, k de büyük olabilir). Hangi yaklaşımı seçersin?",
+      "vurgu": [
+        "doğrudan bulmak"
+      ],
+      "choices": [
+        "Önek 1'den başlarım; alt ağaçtaki sayı adedini hesaplar, k adetten büyükse alt ağacı atlar, değilse bir seviye inerim",
+        "Sözlük sırasındaki ilk k sayıyı derinlik öncelikli gezintiyle üretir, sonuncusunu döndürürüm; k büyük olsa bile bellek yeterlidir",
+        "k'yı n'nin basamak sayısına bölüp bölümü ilk rakam, kalanı ikinci rakam yaparım; kalanlar için aynı bölme işlemini sürdürürüm",
+        "Sayıları metne çevirip bir yığına koyar, k. en küçüğü yığından çıkarırım; yığının bellek maliyeti kabul edilebilir"
+      ],
+      "why": [
+        "Gezinti ile k adım atmak k kadar işlem demektir; k ~ n olduğunda atlama yapılmadığı için yavaştır.",
+        "Sözlük sırası taban dönüşümü gibi düzenli değildir; 1'in altında 10, 11, ... 19, 100... gibi düzensiz sayıda sayı vardır.",
+        "Yığın bellek ve zamanı n'ye bağlar; atlamayı hiç kullanmaz."
+      ],
+      "steps": [
+        "Önek 1'den başla, k'yı bir azalt",
+        "Önekle başlayan sayıların adedini düzeylere göre say (sağ sınırı n + 1 ile kes)",
+        "Adet ≤ k ise önekin kardeşine geç ve k'dan adedi çıkar",
+        "Aksi hâlde önek × 10 ile aşağı in ve k'yı bir azalt"
+      ],
+      "complexity": "O(log² n) zaman, O(1) alan",
+      "hint": "Alt ağaç adedi: her seviyede min(n + 1, sağ) − sol toplamı.",
+      "code": [
+        {
+          "kod": "def sozluk_k(n, k):\n    onek = 1\n    k -= 1",
+          "md": "**Başlangıç:** ilk sayı 1'dir; k bir azaltılarak 'kaç sayı daha ilerleyeceğim' sayısı elde edilir."
+        },
+        {
+          "kod": "    while k > 0:\n        adet, sol, sag = 0, onek, onek + 1",
+          "md": "**Alt ağaç sayımı:** `sol`..`sag` aralığı önekin her seviyede kapsadığı sayıları temsil eder."
+        },
+        {
+          "kod": "        while sol <= n:\n            adet += min(n + 1, sag) - sol\n            sol *= 10\n            sag *= 10",
+          "md": "**Adet:** seviye seviye aralık uzunluğu eklenir; `min(n + 1, sag)` n'yi aşan sayıları dışarıda bırakır."
+        },
+        {
+          "kod": "        if adet <= k:\n            k -= adet\n            onek += 1\n        else:\n            k -= 1\n            onek *= 10\n    return onek",
+          "md": "**Atla ya da in:** k alt ağaçtan büyükse ağaç tümüyle atlanır; değilse bir basamak aşağı inilir ve önekin kendisi sayılmış olur."
+        }
+      ]
+    },
+    {
+      "key": "e5-izgara-tum-yollar",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit r satır, c sütunluk bir ızgarada sol üstten sağ alta yalnızca sağa ya da aşağıya giderek ulaşıyor. Tüm farklı yolları \"DDRR\" gibi hamle dizgeleri olarak listelemek istiyor. Hangisi doğrudur?",
+      "vurgu": [
+        "Tüm farklı yolları"
+      ],
+      "choices": [
+        "Kalan aşağı ve sağ hamle sayısını tutar, hakkı kalan yönü denerim; ikisi de sıfırlanınca dizgeyi kaydederim",
+        "Her hücreden dört yöne de giderim, ziyaret işareti tutarım; hedefe varınca yolu kaydederim, böylece daha fazla yol bulunur",
+        "Bir DP tablosu doldururum; tablonun sağ alt hücresindeki sayı yolların kendisini de listeler",
+        "Önce tüm aşağı hamleleri, sonra tüm sağ hamleleri yazarım; diğer yollar bu yolun simetrisinden elde edilir"
+      ],
+      "why": [
+        "Dört yön ve ziyaret işareti sağa-aşağı kuralını bozar; yol sayısı çok artar ve cevap değişir.",
+        "DP tablosu yolların sayısını verir; her yolun kendisini listelemez.",
+        "Simetri yalnızca tek bir ek yol üretir; diğer birçok yol eksik kalır."
+      ],
+      "steps": [
+        "Her yol (r−1) aşağı ve (c−1) sağ hamle dizisidir",
+        "Hakkı kalan hamleyi ekle, özyinele, geri al",
+        "İki hak da bitince dizgeyi kaydet"
+      ],
+      "complexity": "O(C(r + c − 2, r − 1) · (r + c)) zaman",
+      "hint": "Yolun uzunluğu sabit: r + c − 2 hamle; sorun yalnızca hangisinin hangi sırada geleceğidir.",
+      "code": [
+        {
+          "kod": "def tum_yollar(r, c):\n    sonuc = []\n\n    def git(asagi, saga, yol):",
+          "md": "**Hazırlık:** `asagi` ve `saga` kalan hamle haklarıdır; ızgara sınırları ayrıca denetlenmez."
+        },
+        {
+          "kod": "        if asagi == 0 and saga == 0:\n            sonuc.append(\"\".join(yol))\n            return",
+          "md": "**Taban durum:** hak kalmadıysa hedefe varılmıştır."
+        },
+        {
+          "kod": "        if asagi:\n            yol.append(\"D\")\n            git(asagi - 1, saga, yol)\n            yol.pop()",
+          "md": "**Aşağı dalı:** hak varsa aşağı hamlesi eklenir, dönüşte geri alınır."
+        },
+        {
+          "kod": "        if saga:\n            yol.append(\"R\")\n            git(asagi, saga - 1, yol)\n            yol.pop()\n\n    git(r - 1, c - 1, [])\n    return sonuc",
+          "md": "**Sağ dalı:** aynı mantık sağ için tekrarlanır; çağrı hamle haklarıyla başlatılır."
+        }
+      ]
+    },
+    {
+      "key": "e5-oyuncu-tahmin",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes ve arkadaşı bir sayı dizisinin iki ucundan sırayla birer sayı alıyor; sıra Mustafa Enes'te. İkisi de elinden gelenin en iyisini oynuyor ve toplamı büyük olan kazanıyor. Dizi [1, 5, 2] gibi olabilir. Mustafa Enes'in kazanıp kazanamayacağına nasıl karar verirsin?",
+      "vurgu": [
+        "elinden gelenin en iyisini"
+      ],
+      "choices": [
+        "Her durumda iki uçtan birini alıp rakibin en iyi cevabını düşünerek puan farkını döndürürüm; fark sıfırdan küçük değilse kazanırım",
+        "Her turda iki uçtan büyük olanı alırım; iki oyuncunun toplamını karşılaştırırım, çünkü o an en çok kazandıran hamle her zaman en iyisidir",
+        "Dizinin toplamını hesaplarım; ilk oyuncu toplamın yarısından fazlasını toplayabilecek bir alt küme bulursa kazanır, sıranın önemi yoktur",
+        "Binlerce rastgele oyun oynatır, birinci oyuncunun kazandığı oyun oranına bakarım; yarıdan fazlaysa kazanır diyebilirim"
+      ],
+      "why": [
+        "[1, 5, 2] dizisinde ilk hamlede 2 almak rakibe 5'i bırakır; yerel olarak büyük olan alma, bütün oyunda en iyi sonucu vermeyebilir.",
+        "Sıra önemlidir: alınan uçlar yeni uçları açar, rakip bunları engelleyebilir; alt küme toplamı bunu hesaba katmaz.",
+        "Simülasyon sezgi verir ama kesin karar vermez; sınırda bir oyun çıktığında yanlış sonuç doğurur."
+      ],
+      "steps": [
+        "Durum: dizinin kalan aralığı [i, j]",
+        "Seçenekler: sol uç ya da sağ uç",
+        "Değer: aldığım sayı − rakibin ilerideki farkı",
+        "Başlangıç farkı ≥ 0 ise ilk oyuncu kazanır"
+      ],
+      "complexity": "O(n²) zaman ve alan (önbellekli)",
+      "hint": "Rakibin en iyi oynadığını varsaymak, farkı eksi işaretle taşımak demektir.",
+      "code": [
+        {
+          "kod": "from functools import lru_cache\n\ndef birinci_kazanir(a):\n    @lru_cache(None)\n    def fark(i, j):",
+          "md": "**Durum:** `fark(i, j)` kalan aralıkta sırası gelen oyuncunun elde edebileceği en iyi puan farkıdır; aynı aralık tekrar sorulduğu için önbellek kullanılır."
+        },
+        {
+          "kod": "        if i > j:\n            return 0",
+          "md": "**Taban durum:** aralık boşsa fark sıfırdır."
+        },
+        {
+          "kod": "        return max(a[i] - fark(i + 1, j), a[j] - fark(i, j - 1))\n\n    return fark(0, len(a) - 1) >= 0",
+          "md": "**Geçiş:** bir ucu alınca kazanç eklenir, rakibin ilerideki farkı çıkarılır; fark sıfır ya da pozitifse birinci oyuncu kazanır (eşitlikte o kazanır)."
+        }
+      ]
+    },
+    {
+      "key": "e5-farkli-ikili",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan'ın elinde birbirinden farklı n tane n bitlik ikili dizge var. Listede bulunmayan n bitlik bir dizge üretmek istiyor; n küçük olsa da üstel bir arama yapmak istemiyor. Hangisi her girdide çalışır?",
+      "vurgu": [
+        "üstel bir arama"
+      ],
+      "choices": [
+        "i. dizgenin i. bitini ters çeviririm; sonuç her dizgeden en az bir konumda ayrılır ve O(n) sürer",
+        "Tüm 2^n ikili dizgeyi sırayla üretir, listede olmayan ilkini bulduğumda durur ve onu döndürürüm; bulunan dizge ancak bu şekilde garanti edilir",
+        "İlk dizgenin bütün bitlerini ters çevirir ve sonucu döndürürüm; ters dizge listede olmaz",
+        "Listedeki dizgeleri sayıya çevirip toplarım; toplamın ikili gösterimini n bite tamamlayıp döndürürüm"
+      ],
+      "why": [
+        "Bu yöntem doğru sonuç verir ama üstel arama gerektirir; soru bundan kaçınmayı istiyor.",
+        "Ters dizge listedeki başka bir dizge olabilir; yalnızca ilk dizgeden ayrılması yeterli değildir.",
+        "Toplamın ikili hâli listede olabilir; üstelik n bite sığmayabilir."
+      ],
+      "steps": [
+        "i. dizge için i. bitine bak",
+        "Biti ters çevir ve sonuca ekle",
+        "Sonuç i. dizgeden i. konumda ayrılır",
+        "n dizge için n bit yeter"
+      ],
+      "complexity": "O(n) zaman",
+      "hint": "Köşegen yöntemi: her dizgeden farklı olması için dizgeye bir konum ayır.",
+      "code": [
+        {
+          "kod": "def farkli_ikili(liste):\n    n = len(liste)\n    sonuc = []",
+          "md": "**Hazırlık:** n dizge ve n bit olduğu için her dizgeye kendi indeksiyle bir bit ayrılır."
+        },
+        {
+          "kod": "    for i in range(n):\n        bit = liste[i][i]",
+          "md": "**Köşegen:** i. dizgenin i. biti okunur; sonuç bu dizgeden tam bu konumda ayrılacaktır."
+        },
+        {
+          "kod": "        sonuc.append(\"1\" if bit == \"0\" else \"0\")\n    return \"\".join(sonuc)",
+          "md": "**Ters çevir:** biti çevirmek sonucu i. dizgeden ayırır; n bit her n dizge için yeter."
+        }
+      ]
+    },
+    {
+      "key": "e5-tum-ikili-agaclar",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan 1'den n'ye kadar n farklı değerle kurulabilecek tüm farklı ikili arama ağaçlarını listelemek istiyor (n küçük, örneğin n = 3 için 5 ağaç). Hangi yaklaşım her ağacı tam bir kez üretir?",
+      "vurgu": [
+        "tüm farklı ikili arama ağaçlarını"
+      ],
+      "choices": [
+        "Her değeri sırayla kök seçer, sol ve sağ aralıkların ağaç listelerini özyinelemeyle alıp her ikiliyi köke bağlarım",
+        "1..n'nin tüm permütasyonlarını sırayla boş bir ağaca ekleyerek ağaç kurarım ve her permütasyon için çıkan ağacı listeye yazarım",
+        "Yalnızca her aralığın ortasındaki değeri kök yaparım; böylece ağaçlar dengeli olur ve aynı ağaç iki kez çıkmaz",
+        "Catalan sayısı formülüyle ağaç sayısını hesaplar, o kadar rastgele ağaç kurar, aynıları kümeyle ayıklarım"
+      ],
+      "why": [
+        "Farklı permütasyonlar çoğu zaman aynı ağacı verir (ör. 2,1,3 ve 2,3,1); sonuç kopya doludur.",
+        "Ortadaki değeri sürekli kök seçmek yalnızca tek bir dengeli ağaç üretir; diğer şekiller kaçar.",
+        "Rastgele üretim tüm ağaçları bulacağını garanti etmez; sayı bilinse bile eksik kalabilir."
+      ],
+      "steps": [
+        "Aralık [lo, hi] için her k değerini kök dene",
+        "Sol aralık [lo, k−1], sağ aralık [k+1, hi]",
+        "Boş aralık tek bir 'boş ağaç' sayılır",
+        "Sol ve sağ listelerin her ikilisini köke bağla"
+      ],
+      "complexity": "O(Catalan(n) · n) zaman ve alan",
+      "hint": "Boş aralık için boş liste değil, 'tek boş ağaç' içeren liste döndür; yoksa çarpım boş kalır.",
+      "code": [
+        {
+          "kod": "def tum_bst(n):\n    def kur(lo, hi):\n        if lo > hi:\n            return [None]",
+          "md": "**Boş aralık:** tek elemanlı `[None]` döner; böylece çocuğu olmayan düğüm için çarpım boşalmaz."
+        },
+        {
+          "kod": "        sonuc = []\n        for k in range(lo, hi + 1):",
+          "md": "**Kök seçimi:** aralıktaki her değer sırayla kök olur; BST kuralı gereği küçükler sola, büyükler sağa gider."
+        },
+        {
+          "kod": "            for sol in kur(lo, k - 1):\n                for sag in kur(k + 1, hi):\n                    sonuc.append((k, sol, sag))\n        return sonuc",
+          "md": "**Çarpım:** sol ve sağ alt ağaç listelerinin her ikilisi köke bağlanır; her ağaç tek bir kök ve alt ağaç ikilisinden doğduğu için yinelenmez."
+        },
+        {
+          "kod": "    return kur(1, n) if n else []",
+          "md": "**Başlat:** n sıfırsa listelenecek ağaç yoktur; aksi hâlde tüm aralıkla başlanır."
+        }
+      ]
+    },
+    {
+      "key": "e5-brace-genislet",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes bir dizgedeki süslü parantez gruplarını açmak istiyor: \"{a,b}c{d,e}\" dizgesi \"acd\", \"ace\", \"bcd\", \"bce\" dizgelerine açılmalı. Gruplar iç içe değil; dizge sözlük sırasıyla döndürülecek. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "süslü parantez gruplarını"
+      ],
+      "choices": [
+        "Dizgeyi seçenek gruplarına ayırırım (süslü grup = seçenek listesi, harf = tek seçenek); her gruptan seçenek seçip özyinelerim, sonda sıralarım",
+        "Dizgedeki ilk süslü gruptan yalnızca ilk seçeneği alıp kalan dizgeyi aynı kuralla genişletirim; diğer seçenekler sonradan gelen çağrılarda eklenir",
+        "Dizgedeki tüm harfleri permütasyonla dizer, süslü parantez kuralına uymayan dizgeleri sonda süzerim; geri kalanlar cevaptır",
+        "Her süslü grubu ayrı ayrı genişletir, çıkan listeleri alt alta yazar, gruplar arasında seçim yapmadan birleştiririm"
+      ],
+      "why": [
+        "İlk seçenekle devam etmek diğer seçenekleri hiç üretmez; çarpım oluşmaz.",
+        "Permütasyonlar harfleri yeniden dizer; parantez kuralının gerektirdiği sırayı bile koruyamaz ve çok fazla dalı boşa açar.",
+        "Gruplar bağımsız seçilir ve sonuçlar çarpım olarak birleşir; alt alta yazmak yalnızca toplam verir."
+      ],
+      "steps": [
+        "Dizgeyi gruplara ayır",
+        "Her grubun seçeneklerini sırala",
+        "Gruplar boyunca özyinele, her grupta bir seçenek ekle",
+        "Sonucu sıralayıp döndür"
+      ],
+      "complexity": "O(∏ gruptaki seçenek sayısı) zaman",
+      "hint": "Bu çarpımın büyüklüğü çıktının büyüklüğüdür; hiçbir yöntem daha hızlı olamaz.",
+      "code": [
+        {
+          "kod": "def genislet(s):\n    gruplar, i = [], 0\n    while i < len(s):",
+          "md": "**Ayrıştırma:** dizge soldan sağa taranır; her adımda ya süslü bir grup ya da tek harf okunur."
+        },
+        {
+          "kod": "        if s[i] == \"{\":\n            j = s.index(\"}\", i)\n            gruplar.append(sorted(s[i + 1:j].split(\",\")))\n            i = j + 1",
+          "md": "**Süslü grup:** kapanış parantezine kadar olan parçalar seçenek listesi olur; sıralı tutulur ki sonuç sözlük sırasına yakın üretilsin."
+        },
+        {
+          "kod": "        else:\n            gruplar.append([s[i]])\n            i += 1\n    sonuc = []",
+          "md": "**Düz harf:** tek seçenekli bir grup olarak eklenir; böylece her konum aynı biçimde işlenir."
+        },
+        {
+          "kod": "    def git(k, yol):\n        if k == len(gruplar):\n            sonuc.append(\"\".join(yol))\n            return",
+          "md": "**Taban durum:** tüm gruplar için seçim yapıldıysa dizge hazırdır."
+        },
+        {
+          "kod": "        for parca in gruplar[k]:\n            yol.append(parca)\n            git(k + 1, yol)\n            yol.pop()\n\n    git(0, [])\n    return sorted(sonuc)",
+          "md": "**Dallanma:** her seçenek sırayla denenir; seçenek uzunlukları farklı olabileceğinden sonuç sonda sıralanır."
+        }
+      ]
+    },
+    {
+      "key": "e5-palindrom-permutasyon",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit en çok 16 harflik bir dizgenin harflerini yeniden dizerek elde edilebilecek tüm farklı palindromları listelemek istiyor (ör. \"aabb\" için \"abba\" ve \"baab\"). Hangi yaklaşım hem doğru hem verimlidir?",
+      "vurgu": [
+        "farklı palindromları"
+      ],
+      "choices": [
+        "Harfleri sayar, tek sayılı harf birden fazlaysa boş döner; yoksa yarıyı sayaçla dizer, ortaya tek harfi koyup yansıtırım",
+        "Tüm permütasyonları (kopyalar dahil) üretir, her birine palindrom mu diye bakar, bulunanları kümeye atarak yinelenenleri ayıklarım",
+        "Harfleri sıralar, bir kez ters kopyasıyla birleştirip tek palindromu döndürürüm; cevabın tek olması yeterlidir",
+        "Dizgenin ilk yarısını sabit tutar, ikinci yarısını yalnızca permüte ederim; ilk yarının yansıması ikinci yarıyla örtüşürse kaydederim"
+      ],
+      "why": [
+        "Bu yaklaşım doğru kümeyi verir ama 16! dalı gezmek pratik değildir; palindrom kuralı yarıya indirmeyi sağlar.",
+        "Tek bir palindrom bütün farklı palindromları temsil etmez.",
+        "İlk yarı sabit kalınca farklı palindromların çoğu hiç denenmez."
+      ],
+      "steps": [
+        "Harfleri say, tek sayılı harf sayısını kontrol et",
+        "Her harfin yarısını sayaçta tut",
+        "Yarım dizgeyi sayaç azaltarak üret",
+        "Ortadaki tek harfi ve ters yarıyı ekle"
+      ],
+      "complexity": "O((n/2)! / ∏(c_i/2)!) zaman",
+      "hint": "Tekrarlı harflerde 'kullanıldı' dizisi yerine sayaç tut; aynı harfi aynı konumda iki kez denemezsin.",
+      "code": [
+        {
+          "kod": "from collections import Counter\n\ndef palindrom_perm(s):\n    sayac = Counter(s)\n    tekler = [h for h, c in sayac.items() if c % 2]\n    if len(tekler) > 1:\n        return []",
+          "md": "**Olabilirlik:** en fazla bir harf tek sayıda geçebilir; aksi hâlde palindrom kurulamaz."
+        },
+        {
+          "kod": "    orta = tekler[0] if tekler else \"\"\n    yarim = {h: c // 2 for h, c in sayac.items()}\n    uzun = len(s) // 2\n    sonuc, yol = [], []",
+          "md": "**Yarım sayaç:** her harfin yarısı sol parçada kullanılacak; ortada kalan tek harf ayrı tutulur."
+        },
+        {
+          "kod": "    def git():\n        if len(yol) == uzun:\n            sol = \"\".join(yol)\n            sonuc.append(sol + orta + sol[::-1])\n            return",
+          "md": "**Taban durum:** sol yarı bitince ortadaki harf ve yansıma eklenerek palindrom tamamlanır."
+        },
+        {
+          "kod": "        for h in yarim:\n            if yarim[h] == 0:\n                continue\n            yarim[h] -= 1\n            yol.append(h)\n            git()\n            yol.pop()\n            yarim[h] += 1\n\n    git()\n    return sonuc",
+          "md": "**Sayaçlı dallanma:** harf kalmadıysa atlanır; anahtar başına yalnızca bir kez denendiği için aynı dizilim iki kez üretilmez."
+        }
+      ]
+    },
+    {
+      "key": "e5-en-buyuk-takas",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal bir sayının rakamlarından en çok k tanesini birbirleriyle yer değiştirebiliyor (her takas iki rakam seçer). Elde edebileceği en büyük sayıyı bulmak istiyor; sayı en çok 7 rakamlı, k küçük. Hangi yaklaşım güvenlidir?",
+      "vurgu": [
+        "en çok k"
+      ],
+      "choices": [
+        "i < j çiftlerini takas eder, hakkı azaltıp özyinelerim; (sayı, kalan hak) durumlarını kümede tutar, en iyi sonucu güncellerim",
+        "Her adımda en büyük rakamı en öne takaslarım ve bunu k kez tekrarlarım; tek bir çalışma yeterlidir, geri dönmeye gerek kalmaz ve sonuç hemen bulunur",
+        "Rakamları azalan sırada dizip döndürürüm; k yalnızca takas sınırı olduğundan sonucu etkilemez",
+        "Yalnızca yan yana duran iki rakamı, soldaki sağdakinden küçükse takas ederim; bu iyileştirme sonuna kadar sürdürülür"
+      ],
+      "why": [
+        "En büyüğü öne almak her zaman iyi değildir; tekrarlı rakamlarda hangi kopyanın seçildiği sonucu değiştirir.",
+        "k küçükken azalan sıralama çoğu zaman ulaşılamaz; k sınırı sonucu doğrudan belirler.",
+        "Yan yana takaslar tek takasla ulaşılacak sonucu çok daha fazla adıma yayar ve hakkı erken tüketir."
+      ],
+      "steps": [
+        "Başlangıç sayısını en iyi sonuç say",
+        "Hak varsa tüm (i, j) takaslarını dene",
+        "Her sonucu yeni durum olarak özyinele",
+        "(sayı, hak) tekrarını kümeyle ele"
+      ],
+      "complexity": "O((n²)^k) zaman (önbellekle çok daha az)",
+      "hint": "Aynı sayıya farklı takas dizileriyle ulaşılabilir; durumu kümede tutmazsan aynı iş tekrar edilir.",
+      "code": [
+        {
+          "kod": "def en_buyuk_takas(s, k):\n    en = s\n    goruldu = set()\n\n    def git(cur, hak):\n        nonlocal en",
+          "md": "**Hazırlık:** `en` şimdiye kadarki en iyi dizgeyi, `goruldu` bakılmış (sayı, hak) durumlarını tutar."
+        },
+        {
+          "kod": "        if cur > en:\n            en = cur\n        if hak == 0 or (cur, hak) in goruldu:\n            return\n        goruldu.add((cur, hak))",
+          "md": "**Güncelle ve kes:** aynı uzunlukta dizgelerde metin karşılaştırması sayı karşılaştırmasıyla aynıdır; hak bittiyse ya da durum görüldüyse dönülür."
+        },
+        {
+          "kod": "        n = len(cur)\n        for i in range(n):\n            for j in range(i + 1, n):",
+          "md": "**Takas adayları:** her rakam çifti denenir; k küçük olduğu için dal sayısı yönetilebilir."
+        },
+        {
+          "kod": "                if cur[j] > cur[i]:\n                    sonraki = cur[:i] + cur[j] + cur[i + 1:j] + cur[i] + cur[j + 1:]\n                    git(sonraki, hak - 1)\n\n    git(s, k)\n    return en",
+          "md": "**Yalnızca yükselten takaslar:** daha küçüğü öne alan takas sayıyı bozar; bu dallar cevabı iyileştirmediği için açılmaz."
+        }
+      ]
+    },
+    {
+      "key": "e5-ayrik-altdizi",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan bir dizgenin farklı alt dizilerini (karakterleri sırasını bozmadan, atlayarak seçilen parçalar) listelemek istiyor; dizgede tekrar eden harfler olabilir (ör. \"aab\" için a, aa, aab, ab, b). Aynı alt diziyi iki kez üretmeden nasıl ilerlersin?",
+      "vurgu": [
+        "farklı alt dizilerini"
+      ],
+      "choices": [
+        "Mevcut konumdan sonraki harfleri sırayla denerim; aynı düzeyde aynı harfi bir kez seçer, seçilen konumdan sonrasını ararım",
+        "Her konum için al ya da alma dalı açar, çıkan tüm alt dizileri bir kümeye atarak kopyaları en sonda ayıklarım; her dal sonuna dek açılır",
+        "Harfleri önce sıralar ve tüm alt kümelerini üretirim; böylece tekrarlar yan yana gelir ve kolayca atlanır",
+        "Her harfin yalnızca ilk geçtiği yeri ele alırım; sonraki geçişleri tüm dizi boyunca yok sayarım"
+      ],
+      "why": [
+        "Küme ile ayıklamak doğru cevabı verir ama aynı alt dizinin üretildiği dalların hepsi açılır.",
+        "Sıralamak harflerin dizgedeki sırasını bozar; alt dizi kavramı kaybolur.",
+        "Sonraki geçişleri tümüyle yok saymak, aynı harfle başlayan farklı devamları (ör. \"aa\") kaçırır."
+      ],
+      "steps": [
+        "Başlangıç konumundan itibaren her konumu tara",
+        "Aynı düzeyde görülen harfi atla",
+        "Seçilen harfi ekle, yolu kaydet",
+        "i + 1 ile özyinele, geri al"
+      ],
+      "complexity": "O(2^n · n) zaman (farklı alt dizi sayısı ile sınırlı)",
+      "hint": "Aynı düzeyde aynı harfin ilk geçişi yeter: ilk geçiş sonrası konumlar diğerinin üst kümesidir.",
+      "code": [
+        {
+          "kod": "def ayrik_altdiziler(s):\n    sonuc = []\n\n    def git(basla, yol):\n        gorulen = set()",
+          "md": "**Düzey kümesi:** `gorulen` yalnızca bu çağrıda hangi harflerin denendiğini tutar; ileri çağrılara taşınmaz."
+        },
+        {
+          "kod": "        for i in range(basla, len(s)):\n            if s[i] in gorulen:\n                continue\n            gorulen.add(s[i])",
+          "md": "**Tekrar atlama:** aynı harfin ikinci geçişi, ilk geçişin açtığı dalların bir alt kümesini üretir; açılması gereksizdir."
+        },
+        {
+          "kod": "            yol.append(s[i])\n            sonuc.append(\"\".join(yol))\n            git(i + 1, yol)\n            yol.pop()\n\n    git(0, [])\n    return sonuc",
+          "md": "**Ekle, kaydet, ilerle:** her yol zaten bir alt dizidir; seçilen konumdan sonrası aranır ve geri alınır."
+        }
+      ]
+    },
+    {
+      "key": "e5-sihirli-kare",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit 1'den 9'a kadar sayıları 3×3 bir tahtaya birer kez yerleştirerek her satır, sütun ve iki köşegenin toplamının 15 olduğu kaç düzen olduğunu geri izlemeyle sayıyor. 9! = 362880 yerleşimi tamamlayıp en sonda denetlemek istemiyor. Dalları en erken kesen düzen hangisidir?",
+      "vurgu": [
+        "en erken"
+      ],
+      "choices": [
+        "Hücreleri sırayla doldururum; her satırın son hücresini 15 − (ilk iki hücre) olarak hesaplar, kullanılmamışsa ve 1-9 arasındaysa yerleştiririm",
+        "Hücreleri sırayla doldurur, tahtanın tamamı dolunca tüm satır, sütun ve köşegen toplamlarını bir arada denetlerim",
+        "Yalnızca kullanılan rakamın yinelenmediğini her adımda denetlerim; toplam koşullarını hiç denetlemem, çünkü bu koşullar sonuçla kendiliğinden sağlanır",
+        "İlk hücreye 1'i sabitler, diğer hücreleri sırayla doldururum; böylece dönüş ve yansımalar üretilmez"
+      ],
+      "why": [
+        "Sonda denetlemek doğru ama en geç keser; 9!'in tamamı gezilir.",
+        "Toplam koşulları kendiliğinden sağlanmaz; sadece yineleme kontrolü çok sayıda yanlış yerleşimi bırakır.",
+        "1'i sabitlemek çözümlerin bir bölümünü (ilk hücresi 1 olmayanları) yok eder."
+      ],
+      "steps": [
+        "Satır son hücresi toplamdan hesaplanır",
+        "Aday 1-9 aralığında ve kullanılmamışsa devam et",
+        "Tahta dolunca köşegen ve ilk iki sütunu denetle",
+        "Başarılı olanları say"
+      ],
+      "complexity": "Yaklaşık 9·8·7·6·5·3·2 civarı gezinti, 9!'den çok az",
+      "hint": "Bir kısıt, bir hücreyi tek değere indirirse o hücre için döngü yerine hesaplama yap.",
+      "code": [
+        {
+          "kod": "def sihirli_kare_say():\n    kullanilan = [False] * 10\n    kare = [0] * 9\n    sayi = 0\n\n    def git(p):\n        nonlocal sayi",
+          "md": "**Hazırlık:** `kullanilan` rakam tekrarını, `kare` düz tutulan 3×3 tahtayı temsil eder."
+        },
+        {
+          "kod": "        if p == 9:\n            if kare[0] + kare[4] + kare[8] == 15 and kare[2] + kare[4] + kare[6] == 15:\n                if kare[0] + kare[3] + kare[6] == 15 and kare[1] + kare[4] + kare[7] == 15:\n                    sayi += 1\n            return",
+          "md": "**Tahta dolunca:** satırlar zaten 15; köşegenler ve ilk iki sütun denetlenir, üçüncü sütun toplamdan kendiliğinden 15 olur."
+        },
+        {
+          "kod": "        if p % 3 == 2:\n            adaylar = [15 - kare[p - 1] - kare[p - 2]]\n        else:\n            adaylar = range(1, 10)",
+          "md": "**Satır sonu:** son hücrenin tek aday değeri vardır; döngü yerine doğrudan hesaplanır."
+        },
+        {
+          "kod": "        for d in adaylar:\n            if 1 <= d <= 9 and not kullanilan[d]:\n                kullanilan[d] = True\n                kare[p] = d\n                git(p + 1)\n                kullanilan[d] = False\n\n    git(0)\n    return sayi",
+          "md": "**Yerleştir ve geri al:** aday geçerliyse kullanılır, ilerlenir, sonra bırakılır."
+        }
+      ]
+    },
+    {
+      "key": "e5-piramit-gecis",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes bir blok piramidi kuruyor: alt sıra bir dizge, üst sıradaki her blok altındaki iki bitişik bloğa dayanıyor ve her (sol, sağ, üst) harf üçlüsü yalnızca izin listesinde varsa kullanılabiliyor. Alt sıradan tek bloğa kadar piramidin kurulup kurulamayacağına nasıl karar verirsin?",
+      "vurgu": [
+        "izin listesinde"
+      ],
+      "choices": [
+        "Her çift için izinli üst harfleri sözlükten alıp üst sırayı bu seçeneklerle soldan sağa kurarım; çıkmazda geri döner, tek harfe inene dek sürerim",
+        "Her çift için izin listesinin yalnızca ilk eşleşen üst harfini alırım; seçim tek olduğu için geri dönmeye gerek kalmaz",
+        "İzin listesindeki üçlü sayısını sayar, alt sıra uzunluğundan büyük ya da eşitse piramidin kurulabileceğini söylerim",
+        "Üst sıranın tüm olası harf dizilimlerini önce üretir, her dizilimin izinli olup olmadığını sonda denetlerim; böylece çıkmaz sokaklar sonradan kolayca ayıklanır"
+      ],
+      "why": [
+        "Bir çift için birden çok üst harf izinli olabilir; ilkini seçmek doğru piramidi kaçırabilir.",
+        "Üçlü sayısı hangi çiftlerin hangi harflerle eşleştiğini söylemez; sayı yeterli olsa da kurulamayabilir.",
+        "Sonda denetim doğru olur ama olası harf dizilimlerinin tamamı üretilir; izinli çiftlerle kurmak çok daha az dal açar."
+      ],
+      "steps": [
+        "İzin sözlüğü: (sol, sağ) → üst harfler",
+        "Bir sıradan bir üst sıra kur",
+        "Her çiftte izinli üst harfleri sırayla dene",
+        "Sıra tek harfe inince başarılı say; çıkmazda geri dön"
+      ],
+      "complexity": "O(b^(n²)) üst sınır; önbellekle çok daha az (b = çift başına seçenek)",
+      "hint": "Aynı alt sıra tekrar karşılaşılabilir; sıra dizgesini anahtar yapıp sonuçları önbelleğe al.",
+      "code": [
+        {
+          "kod": "from collections import defaultdict\n\ndef piramit(alt, izinli):\n    ust = defaultdict(list)\n    for u in izinli:\n        ust[u[:2]].append(u[2])\n    gecmis = {}",
+          "md": "**Sözlük:** her bitişik çiftin hangi üst harflere izin verdiği baştan hazırlanır; arama sırasında liste taranmaz."
+        },
+        {
+          "kod": "    def uret(satir, i, yol):\n        if i == len(satir) - 1:\n            return kur(\"\".join(yol))",
+          "md": "**Üst sıra tamam:** son çifte de bir üst harf seçildiyse bir üst sıra tamdır; sıradaki sıra aynı kuralla kurulmaya çalışılır."
+        },
+        {
+          "kod": "        for h in ust[satir[i:i + 2]]:\n            yol.append(h)\n            if uret(satir, i + 1, yol):\n                return True\n            yol.pop()\n        return False",
+          "md": "**Çift için seçenekler:** her izinli harf denenir; çıkmaz olursa geri alınıp bir sonraki harf denenir."
+        },
+        {
+          "kod": "    def kur(satir):\n        if len(satir) == 1:\n            return True\n        if satir not in gecmis:\n            gecmis[satir] = uret(satir, 0, [])\n        return gecmis[satir]\n\n    return kur(alt)",
+          "md": "**Önbellek ve başlangıç:** tek harfli sıra kurulmuş piramittir; aynı sıra ikinci kez gelirse sonuç tekrar hesaplanmaz."
+        }
+      ]
+    },
+    {
+      "key": "e5-uyum-puani",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan'ın s öğrencisi ve s mentoru var (s ≤ 8). Her öğrenci ile mentor aynı sorulara ikili cevaplar vermiş; bir çiftin uyumu aynı cevap sayısıdır. Her öğrenci tam bir mentorla eşleşecek. Toplam uyumu en büyük yapan eşleştirmeyi nasıl ararsın?",
+      "vurgu": [
+        "en büyük yapan eşleştirmeyi"
+      ],
+      "choices": [
+        "Öğrencileri sırayla gezer, her biri için boş mentorlardan birini dener, uyumu toplayıp en büyüğünü tutarım; kullanılanları maskede işaretlerim",
+        "Her öğrenciyi kendisiyle en uyumlu mentora atarım; iki öğrenci aynı mentoru isterse ikisinden birini bir sonraki en uyumlu mentora kaydırırım ve tek geçişle bitirim",
+        "Öğrencileri ve mentorları ayrı ayrı toplam uyumlarına göre sıralar, sıradaki öğrenciyle sıradaki mentoru eşleştiririm",
+        "Önce en düşük uyumlu öğrenci-mentor çiftini eler, kalan çiftlerde aynı kuralı sürdürürüm; son kalan eşleştirme cevaptır"
+      ],
+      "why": [
+        "Çakışmada seçimi ertelemek, ilk seçimin sonradan kötü çıkıp çıkmadığını denetlemez; açgözlü kalır.",
+        "Toplam uyuma göre sıralamak çiftin birbirine uygunluğunu hesaba katmaz.",
+        "En düşüğü eleme kuralı optimal olduğunu garanti etmez; küçük bir çift büyük bir toplamın parçası olabilir."
+      ],
+      "steps": [
+        "Uyum tablosunu önceden hesapla",
+        "Öğrenci i için boş mentorlardan birini dene",
+        "Toplamı güncelle, mentoru işaretle",
+        "Tüm öğrenciler bitince en iyi sonucu ayarla"
+      ],
+      "complexity": "O(s!) zaman (s ≤ 8 için yeterli); bit maskeli DP ile O(s² · 2^s)",
+      "hint": "Küçük s için tüm eşleştirmeleri denemek yeter; s büyürse maske üzerinden DP gerekir.",
+      "code": [
+        {
+          "kod": "def uyum_puani(ogr, men):\n    s = len(ogr)\n    puan = [[sum(a == b for a, b in zip(o, m)) for m in men] for o in ogr]\n    en = 0",
+          "md": "**Uyum tablosu:** her öğrenci-mentor çiftinin aynı cevap sayısı bir kez hesaplanır; arama sırasında tekrar sayılmaz."
+        },
+        {
+          "kod": "    def git(i, maske, toplam):\n        nonlocal en\n        if i == s:\n            en = max(en, toplam)\n            return",
+          "md": "**Taban durum:** tüm öğrenciler eşleştiyse toplam, şimdiye kadarki en iyiyle karşılaştırılır."
+        },
+        {
+          "kod": "        for j in range(s):\n            if not maske >> j & 1:\n                git(i + 1, maske | 1 << j, toplam + puan[i][j])",
+          "md": "**Mentor seçimi:** maskede işaretli olmayan her mentor denenir; maske değişkeni özyineleme dönüşünde kendiliğinden eski hâline gelir."
+        },
+        {
+          "kod": "    git(0, 0, 0)\n    return en",
+          "md": "**Başlat:** hiçbir mentor kullanılmamış ve toplam sıfırdır."
+        }
+      ],
+      "devam": "e5-is-yuku"
+    },
+    {
+      "key": "e5-is-yuku",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal bu kez n işi k işçiye dağıtıyor; her iş tam bir işçiye gidecek ve işçinin yükü kendisine verilen işlerin sürelerinin toplamı. En yüklü işçinin yükü mümkün olduğunca küçük olmalı (n ≤ 12). Hangi yaklaşım doğru ve yeterince hızlıdır?",
+      "vurgu": [
+        "En yüklü işçinin yükü"
+      ],
+      "choices": [
+        "İşleri büyükten küçüğe dizer, her işi bir işçiye koyarım; yük en iyi değeri aşarsa dalı keser, aynı yükteki işçileri bir kez denerim",
+        "İşleri sırayla o an en az yüklü işçiye veririm; bu kural her seferinde en yüklü işçinin yükünü en aza indirir ve geri dönmeye gerek bırakmaz",
+        "İşlerin toplamını k'ya bölüp yukarı yuvarlarım; bulunan değer her zaman ulaşılabilir en küçük en büyük yüktür",
+        "İşleri eşit sayıda gruba bölüp her gruba bir işçi atarım; böylece iş sayısı dengelenir ve yükler birbirine yakın olur"
+      ],
+      "why": [
+        "En az yüklüye vermek iyi bir sezgisel ama optimal olmayabilir; ilk kararlar sonradan kötü çıkabilir.",
+        "Toplamın bölümü alt sınırdır; işlerin süreleri parçalanamadığından çoğu zaman ulaşılamaz.",
+        "Eşit sayıda iş eşit yük demek değildir; süreler farklıdır."
+      ],
+      "steps": [
+        "İşleri büyükten küçüğe sırala",
+        "Her işi bir işçiye koy, yükü güncelle",
+        "Yük en iyi değere eşit ya da büyükse dalı kes",
+        "Aynı yükteki işçiyi bir kez dene"
+      ],
+      "complexity": "O(k^n) en kötü durum; budamayla çok daha hızlı",
+      "hint": "Büyük işleri önce yerleştirmek erken budama sağlar; simetriyi kırmak için aynı yükü tekrar denememek yeter.",
+      "code": [
+        {
+          "kod": "def is_yuku(isler, k):\n    isler = sorted(isler, reverse=True)\n    yuk = [0] * k\n    en = [sum(isler) + 1]",
+          "md": "**Hazırlık:** büyük işler önce gelir; `en` şimdiye kadarki en iyi azami yükün üst sınırıyla başlar."
+        },
+        {
+          "kod": "    def git(i):\n        if i == len(isler):\n            en[0] = min(en[0], max(yuk))\n            return",
+          "md": "**Taban durum:** tüm işler dağıldıysa en yüklü işçinin yükü cevap adayıdır."
+        },
+        {
+          "kod": "        gorulen = set()\n        for w in range(k):\n            if yuk[w] in gorulen or yuk[w] + isler[i] >= en[0]:\n                continue",
+          "md": "**Budama:** aynı yükü taşıyan işçiler birbirinin aynısıdır; eşleştirmeyi yeni en iyiyi geçmeyecekse de dal açılmaz."
+        },
+        {
+          "kod": "            gorulen.add(yuk[w])\n            yuk[w] += isler[i]\n            git(i + 1)\n            yuk[w] -= isler[i]\n\n    git(0)\n    return en[0]",
+          "md": "**Yerleştir ve geri al:** işçiye iş eklenir, ilerlenir, sonra yük eski hâline döner."
+        }
+      ]
+    },
+    {
+      "key": "e5-hamilton-dongu",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan yönsüz bir grafta her düğüme tam bir kez uğrayıp başlangıca dönen turların (Hamilton döngüsü) sayısını bulmak istiyor; döndürülmüş ya da ters yöne yazılmış aynı tur tek sayılacak (3 ≤ n ≤ 12). Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "tek sayılacak"
+      ],
+      "choices": [
+        "Başlangıcı 0'a sabitleyip kalan düğümleri gezerim; hepsi gezilince son düğümden 0'a kenar varsa sayar, sonucu ikiye bölerim",
+        "Her düğümü başlangıç alıp ayrı ayrı sayar, çıkan toplamı olduğu gibi döndürürüm; dönüşler zaten aynı sayılır ve ters yönler de birleşir",
+        "Tam grafiktekini (n − 1)! ile çarpar, eksik kenar sayısını çıkarırım; grafın yapısını ayrıca gezmem",
+        "Her düğümün derecesinin en az iki olduğunu denetlerim; bu koşul sağlanıyorsa tur bir tane vardır"
+      ],
+      "why": [
+        "Her düğüm başlangıç alınırsa aynı tur n kez (ve iki yönle) sayılır; ham toplam yanlıştır.",
+        "Eksik kenarların etkisi bu şekilde çıkarılamaz; hangi turların bozulduğu graf yapısına bağlıdır.",
+        "Derece koşulu gerekli ama yeterli değildir ve turların sayısını vermez."
+      ],
+      "steps": [
+        "Başlangıcı sabitle: 0",
+        "Ziyaret edilmemiş komşuya git",
+        "n düğüm gezildiyse son düğümden 0'a kenar var mı bak",
+        "Sonucu 2'ye böl (yön farkı)"
+      ],
+      "complexity": "O((n − 1)!) zaman en kötü durum",
+      "hint": "Başlangıcı sabitlemek dönüşleri, ikiye bölmek ise ters yön kopyalarını eler.",
+      "code": [
+        {
+          "kod": "def hamilton_dongu(n, kenar):\n    komsu = [[False] * n for _ in range(n)]\n    for a, b in kenar:\n        komsu[a][b] = komsu[b][a] = True",
+          "md": "**Komşuluk tablosu:** kenar sorguları sabit sürede yapılabilsin diye matris kurulur."
+        },
+        {
+          "kod": "    gezildi = [False] * n\n    gezildi[0] = True\n    sayi = 0",
+          "md": "**Başlangıç:** tur 0 numaralı düğümden başlar; dönüşler bu sabitleme ile bir kez sayılır."
+        },
+        {
+          "kod": "    def git(son, adet):\n        nonlocal sayi\n        if adet == n:\n            if komsu[son][0]:\n                sayi += 1\n            return",
+          "md": "**Kapanış:** tüm düğümler gezildiyse tur ancak son düğümden başlangıca kenar varsa tamamdır."
+        },
+        {
+          "kod": "        for v in range(n):\n            if not gezildi[v] and komsu[son][v]:\n                gezildi[v] = True\n                git(v, adet + 1)\n                gezildi[v] = False\n\n    git(0, 1)\n    return sayi // 2",
+          "md": "**Dallanma ve yön:** ziyaret işareti konup kaldırılır; her tur iki yönde sayıldığından sonuç ikiye bölünür."
+        }
+      ],
+      "devam": "e5-sapkalar"
+    },
+    {
+      "key": "e5-sapkalar",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Mustafa Enes'in grubunda en çok 10 kişi var ve 40 farklı şapka türü bulunuyor (her türden bir tane). Her kişi yalnızca sevdiği şapkaları giyebiliyor ve hiç iki kişi aynı şapkayı giyemiyor. Herkesin bir şapka giydiği kaç farklı dağıtım olduğunu (mod 10^9 + 7) nasıl bulursun? Ana hattı anlat.",
+      "vurgu": [
+        "en çok 10 kişi"
+      ],
+      "beklenen": "Beklenen cevap: Bit maskesi ile dinamik programlama. Şapkalar üzerinden ilerlerim (40 tane), maske hangi kişilerin şapka aldığını tutar. Her şapka için onu atamamak ya da onu seven ve henüz şapkasız bir kişiye vermek iki seçenektir. Sonuç tüm bitlerin dolu olduğu maskedeki sayıdır; 40 · 2^10 · 10 işlemdir. Kişiler üzerinden giden geri izleme 40^10 gibi büyüktür.",
+      "steps": [
+        "Şapkadan kişi listesine ters çevir",
+        "dp[maske]: o kişilere şapka verildi",
+        "Her şapka için maskeleri güncelle",
+        "Şapkayı seven ve maskede olmayan kişiye ver",
+        "Tüm kişilerin dolu olduğu maskeyi döndür"
+      ],
+      "complexity": "O(40 · 2^n · n) zaman, O(2^n) alan",
+      "hint": "Seçim sırasını kişi yerine şapkaya çevirmek 40^10 yerine 40 · 2^10 duruma indirir.",
+      "code": [
+        {
+          "kod": "def sapka_say(sevilen):\n    M = 10**9 + 7\n    n = len(sevilen)\n    sahip = [[] for _ in range(41)]\n    for kisi, liste in enumerate(sevilen):\n        for s in liste:\n            sahip[s].append(kisi)",
+          "md": "**Ters çevirme:** her şapkayı seven kişiler listelenir; böylece döngü şapkalar üzerinden çalışır (40 tane), kişi sayısı üzerinden değil."
+        },
+        {
+          "kod": "    dp = [0] * (1 << n)\n    dp[0] = 1",
+          "md": "**Durum:** `dp[maske]` maskedeki kişilere şapka verilmiş dağıtımların sayısıdır; başta kimse şapkalı değil."
+        },
+        {
+          "kod": "    for s in range(1, 41):\n        yeni = dp[:]",
+          "md": "**Şapka şapka ilerleme:** her şapka bir kez değerlendirilir; `yeni` kopya, 'bu şapkayı verme' seçeneğini de taşır."
+        },
+        {
+          "kod": "        for maske in range(1 << n):\n            if dp[maske]:\n                for kisi in sahip[s]:\n                    if not maske >> kisi & 1:\n                        yeni[maske | 1 << kisi] = (yeni[maske | 1 << kisi] + dp[maske]) % M\n        dp = yeni",
+          "md": "**Verme geçişi:** şapkayı seven ve henüz şapkasız her kişi için maske güncellenir; aynı şapka tek kişiye gider."
+        },
+        {
+          "kod": "    return dp[-1]",
+          "md": "**Cevap:** tüm bitlerin dolu olduğu maske, herkesin şapka giydiği dağıtım sayısını verir."
+        }
+      ]
+    },
+    {
+      "key": "e5-cikartma",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Serkan'ın elinde birkaç tür çıkartma kâğıdı var; her türden istediği kadar kullanabiliyor. Her kâğıttan harfleri kesip istediği harfleri alabiliyor. Hedef bir kelimeyi oluşturmak için en az kaç kâğıt gerektiğini (olanaksızsa -1) nasıl bulursun? Ana hattı anlat.",
+      "vurgu": [
+        "en az kaç kâğıt"
+      ],
+      "beklenen": "Beklenen cevap: Hedefte kalan harfleri durum sayarak özyineli arama yaparım. Kalan hedefin ilk harfini içeren kâğıtları denerim (diğerleri bu harfi karşılamaz, dallanmayı azaltır); kâğıdın harflerini kalan hedeften düşer, kalan için aynı fonksiyonu çağırırım. Kalan hedefi sıralı dizge olarak önbelleğe alırım; boş hedef 0 kâğıttır, hiç kâğıt işe yaramıyorsa -1.",
+      "steps": [
+        "Kalan hedefi durum al",
+        "İlk harfi taşıyan kâğıtları dene",
+        "Kâğıttaki harfleri kalandan çıkar",
+        "Kalan için özyinele, 1 + sonucu al",
+        "Kalan hedefi önbellekle"
+      ],
+      "complexity": "O(durum sayısı · kâğıt sayısı · harf) zaman; durum sayısı en çok 2^|hedef|",
+      "hint": "Kalan hedefin ilk harfini zorunlu kılmak aynı kümeyi farklı sıralarla denemeyi engeller.",
+      "code": [
+        {
+          "kod": "from collections import Counter\nfrom functools import lru_cache\n\ndef cikartma(kartlar, hedef):\n    sayac = [Counter(k) for k in kartlar]",
+          "md": "**Hazırlık:** her kâğıdın harf sayıları bir kez çıkarılır; sonraki işlemlerde tekrar hesaplanmaz."
+        },
+        {
+          "kod": "    @lru_cache(None)\n    def git(kalan):\n        if not kalan:\n            return 0\n        ilk = kalan[0]\n        en = float(\"inf\")",
+          "md": "**Durum ve taban:** `kalan` sıralı harf dizgesidir; boşsa kâğıt gerekmez. İlk harf zorunlu seçim noktasıdır."
+        },
+        {
+          "kod": "        for c in sayac:\n            if ilk not in c:\n                continue\n            yeni = list(kalan)",
+          "md": "**Aday kâğıt:** yalnızca ilk harfi içeren kâğıtlar denenir; aksi hâlde ilerleme olmaz ve aynı küme farklı sırayla tekrar denenir."
+        },
+        {
+          "kod": "            for h, say in c.items():\n                for _ in range(say):\n                    if h in yeni:\n                        yeni.remove(h)\n            en = min(en, 1 + git(\"\".join(yeni)))\n        return en",
+          "md": "**Kes ve ilerle:** kâğıdın harfleri kalandan düşülür (sıra korunur); kalan için en iyi sonuç 1 artırılarak alınır."
+        },
+        {
+          "kod": "    sonuc = git(\"\".join(sorted(hedef)))\n    return -1 if sonuc == float(\"inf\") else sonuc",
+          "md": "**Başlat:** hedef sıralanarak başlanır; sonsuz dönerse hiçbir kâğıt işe yaramamıştır."
+        }
+      ],
+      "devam": "e5-kampanya-sepeti"
+    },
+    {
+      "key": "e5-kampanya-sepeti",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Ali Kemal şimdi bir markette alışveriş yapıyor: n ürünün tekil fiyatı var, ayrıca bazıları ürünleri paket hâlinde ucuza veren kampanyalar (hangi üründen kaçar tane + paket fiyatı) bulunuyor. İhtiyaç listesinde her üründen tam istenen adet alınacak; kampanyalar istenenden fazla ürün vermemeli. En düşük toplam fiyatı nasıl bulursun? Ana hattı anlat.",
+      "vurgu": [
+        "tam istenen adet"
+      ],
+      "beklenen": "Beklenen cevap: Durum kalan ihtiyaç vektörüdür. Başlangıç çözümü her ürünü tekil fiyatla almaktır; sonra her kampanyayı dener, ihtiyaçtan fazlasını vermiyorsa ihtiyaç vektöründen düşer, kampanya fiyatı + kalan vektörün en ucuz maliyetini hesaplarım. Aynı kalan vektörü tekrar çözmemek için sonuçları önbellekte tutarım.",
+      "steps": [
+        "Durum: kalan ihtiyaç vektörü",
+        "Taban: hepsini tekil fiyatla al",
+        "Her kampanyayı dene, fazla ürün veriyorsa atla",
+        "Kampanya fiyatı + kalan durumun maliyeti",
+        "Durum önbelleği"
+      ],
+      "complexity": "O(durum sayısı · kampanya sayısı · n) zaman",
+      "hint": "Kalan ihtiyacı demetle (tuple) tutmak durumu önbelleğe anahtar yapar.",
+      "code": [
+        {
+          "kod": "from functools import lru_cache\n\ndef sepet(fiyat, paketler, ihtiyac):\n    n = len(fiyat)\n\n    @lru_cache(None)\n    def git(kalan):",
+          "md": "**Durum:** `kalan` hâlâ alınacak adetlerdir; demet olduğu için önbelleğe uygundur."
+        },
+        {
+          "kod": "        en = sum(a * b for a, b in zip(kalan, fiyat))",
+          "md": "**Tekil taban:** kampanya hiç kullanılmazsa maliyet adet × fiyat toplamıdır; bu üst sınır başlar."
+        },
+        {
+          "kod": "        for p in paketler:\n            yeni = tuple(k - x for k, x in zip(kalan, p[:n]))\n            if min(yeni) < 0:\n                continue",
+          "md": "**Geçerli kampanya:** kampanya kalan ihtiyaçtan fazla ürün veriyorsa atlanır; aksi hâlde istenenden fazlası alınmış olur."
+        },
+        {
+          "kod": "            en = min(en, p[n] + git(yeni))\n        return en\n\n    return git(tuple(ihtiyac))",
+          "md": "**Kampanya geçişi:** paket fiyatı artı kalan ihtiyacın en ucuz maliyeti; en küçüğü tutulur."
+        }
+      ]
+    },
+    {
+      "key": "e5-en-az-ekip",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Sabit bir proje için en çok 16 beceri gerekiyor; elinde en çok 60 kişi var ve her kişi bu becerilerden bir kısmına sahip. Projedeki tüm becerileri kapsayan, en az kişiden oluşan ekibi nasıl seçersin? Ana hattı anlat.",
+      "vurgu": [
+        "en az kişiden oluşan"
+      ],
+      "beklenen": "Beklenen cevap: Becerileri bit maskesiyle gösteririm (16 bit). dp[maske] o becerileri kapsayan en küçük ekip olur. Kişileri sırayla gezer, her kişinin maskesini mevcut tüm durumlarla birleştirir ve birleşik maskede daha küçük bir ekip kuruluyorsa güncellerim. Sonuç tüm bitlerin dolu olduğu maskedeki ekiptir; 60 · 2^16 işlem yeterlidir.",
+      "steps": [
+        "Becerilere bit numarası ver",
+        "Her kişiyi maskeye çevir",
+        "dp[maske] = en küçük ekip",
+        "Her kişi için mevcut durumları birleştir ve güncelle",
+        "Tam maskeyi döndür"
+      ],
+      "complexity": "O(kişi · 2^beceri) zaman, O(2^beceri) alan",
+      "hint": "Kişi kişi ilerlemek, kişi alt kümeleri yerine beceri alt kümelerini durum yapar: 2^60 yerine 2^16.",
+      "code": [
+        {
+          "kod": "def en_az_ekip(gerekli, kisiler):\n    indeks = {b: i for i, b in enumerate(gerekli)}\n    tam = (1 << len(gerekli)) - 1\n    dp = {0: []}",
+          "md": "**Durum tablosu:** anahtar kapsanan beceri maskesi, değer o maskeyi kapsayan en küçük ekiptir; başta boş ekip boş maskeyi kapsar."
+        },
+        {
+          "kod": "    for k, beceriler in enumerate(kisiler):\n        m = 0\n        for b in beceriler:\n            if b in indeks:\n                m |= 1 << indeks[b]",
+          "md": "**Kişinin maskesi:** yalnızca projede gereken beceriler sayılır, diğerleri yok sayılır."
+        },
+        {
+          "kod": "        for eski, takim in list(dp.items()):\n            yeni = eski | m",
+          "md": "**Birleştirme:** mevcut her durumun kopyası üzerinden gidilir ki aynı kişi iki kez eklenmesin."
+        },
+        {
+          "kod": "            if yeni not in dp or len(dp[yeni]) > len(takim) + 1:\n                dp[yeni] = takim + [k]\n    return dp[tam]",
+          "md": "**Güncelleme:** yeni maske daha önce kapsanmamışsa ya da daha küçük bir ekiple kapsanıyorsa durum yenilenir; sonunda tam maskenin ekibi cevaptır."
+        }
+      ]
+    },
+    {
+      "key": "e5-kasa-sifresi",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Furkan bir kasanın şifresini deniyor: şifre n basamaklı, her basamak 0..k−1 arası. Kasa her basamak girildiğinde son n basamağa bakıyor, yani girilen dizinin ardışık her n'lisi bir şifre denemesi sayılıyor. Tüm k^n şifreyi en az basamakla denemek için girilecek en kısa dizgeyi nasıl bulursun? Ana hattı anlat.",
+      "vurgu": [
+        "en kısa dizgeyi"
+      ],
+      "beklenen": "Beklenen cevap: Düğümler (n−1) basamaklı önekler, kenarlar n basamaklı şifrelerdir; her şifre bir kenardır. Tüm kenarları bir kez geçen bir yol (Euler) arıyorum. Derinlik öncelikli giderken henüz kullanılmamış kenara geçer, özyinelemeden dönerken ekleyeceğim basamağı sonuca yazarım, sonda başlangıç önekini eklerim. Sonuç k^n + n − 1 uzunlukta olur.",
+      "steps": [
+        "Düğüm: (n−1) basamaklı önek; kenar: n basamaklı şifre",
+        "Kullanılmamış kenarlarla DFS yap",
+        "Dönüşte basamağı sonuca ekle",
+        "Başlangıç önekini sona ekle"
+      ],
+      "complexity": "O(k^n) zaman ve alan",
+      "hint": "Kenarı kullanmadan önce kümeye alıp sonra özyinele; her kenar tek kez geçilmeli.",
+      "code": [
+        {
+          "kod": "def kasa(n, k):\n    goruldu = set()\n    sonuc = []\n\n    def git(dugum):",
+          "md": "**Hazırlık:** `goruldu` kullanılmış şifre kenarlarını tutar; `dugum` son n−1 basamaktır."
+        },
+        {
+          "kod": "        for x in map(str, range(k)):\n            kenar = dugum + x",
+          "md": "**Kenar adayı:** düğüme bir basamak eklemek n basamaklı bir şifre kenarı verir."
+        },
+        {
+          "kod": "            if kenar not in goruldu:\n                goruldu.add(kenar)\n                git(kenar[1:])\n                sonuc.append(x)",
+          "md": "**Kenarı kullan:** kenar işaretlenir, yeni düğüme geçilir ve dönüşte basamak yazılır; yazım sırası yolun tersidir ama dizi yine tüm şifreleri kapsar."
+        },
+        {
+          "kod": "    git(\"0\" * (n - 1))\n    return \"\".join(sonuc) + \"0\" * (n - 1)",
+          "md": "**Başlat ve bitir:** başlangıç öneki sıfırlardan oluşur ve sona eklenir; ilk n−1 basamak da bir şifrenin parçası sayılır."
+        }
+      ]
+    },
+    {
+      "key": "e5-robot-temizlik",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Mustafa Enes bir oda temizleme robotu yazıyor. Oda bir ızgara ama haritası bilinmiyor: robot yalnızca bulunduğu hücreyi temizleyebilir (clean), bakış yönünde ilerleyebilir (move, engel varsa False döner), sağa dönebilir (turnRight). Robotun odadaki ulaşabildiği tüm hücreleri temizlemesini nasıl sağlarsın? Ana hattı anlat.",
+      "vurgu": [
+        "haritası bilinmiyor"
+      ],
+      "beklenen": "Beklenen cevap: Başlangıç hücresini (0, 0) kabul edip göreli koordinatlarda derinlik öncelikli giderim. Hücreyi temizler, ziyaret kümesine alırım; dört yönü sırayla (sağa dönerek) denerim, ziyaret edilmemiş ve ilerlenebilen komşuya geçerim. Alt gezintiden dönerken robotu fiziksel olarak geri getiririm: 180 derece dön, ilerle, 180 derece dön. Böylece geri izleme robotun gerçek konumuyla da uyumlu kalır.",
+      "steps": [
+        "Göreli koordinat ve ziyaret kümesi",
+        "Hücreyi temizle",
+        "Dört yönü sırayla dene, ilerlenebiliyorsa özyinele",
+        "Dönüşte robotu fiziksel olarak geri getir",
+        "Bir sonraki yön için sağa dön"
+      ],
+      "complexity": "O(hücre sayısı) zaman, O(hücre) alan",
+      "hint": "Özyineleme yığını robotun gerçek hareketini geri almaz; geri adımı elle yazmalısın.",
+      "code": [
+        {
+          "kod": "def temizle(robot):\n    goruldu = set()\n    yonler = [(-1, 0), (0, 1), (1, 0), (0, -1)]",
+          "md": "**Hazırlık:** yön sırası robotun sağa dönüş sırasıyla aynıdır (yukarı, sağ, aşağı, sol)."
+        },
+        {
+          "kod": "    def geri():\n        robot.turnRight()\n        robot.turnRight()\n        robot.move()\n        robot.turnRight()\n        robot.turnRight()",
+          "md": "**Fiziksel geri alma:** ters yöne dönüp bir adım gelir, sonra yön eski hâline çevrilir; yığın dönüşü robotu kendiliğinden geri getirmez."
+        },
+        {
+          "kod": "    def git(x, y, d):\n        goruldu.add((x, y))\n        robot.clean()",
+          "md": "**Ziyaret ve temizlik:** hücre işaretlenir ve temizlenir; koordinatlar göreli tutulur."
+        },
+        {
+          "kod": "        for i in range(4):\n            yon = (d + i) % 4\n            nx, ny = x + yonler[yon][0], y + yonler[yon][1]",
+          "md": "**Dört yön:** robot her turda bir kez sağa döndüğü için gerçek yön `d + i` ile örtüşür."
+        },
+        {
+          "kod": "            if (nx, ny) not in goruldu and robot.move():\n                git(nx, ny, yon)\n                geri()\n            robot.turnRight()\n\n    git(0, 0, 0)",
+          "md": "**İlerle ve geri dön:** ziyaret edilmemiş ve engelsiz komşuya geçilir; alt gezinti bitince robot geri getirilir ve sağa dönülür."
+        }
+      ]
+    },
+    {
+      "key": "e5-sifre-tahmini",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Sabit gizli bir 6 harfli kelimeyi bulmaya çalışıyor; elinde aday kelimeler listesi var (gizli kelime bu listede). Bir tahmin yaptığında hakem, tahminle gizli kelimenin kaç konumda aynı harfi taşıdığını söylüyor. En çok 10 tahminde kelimeyi bulması gerekiyor. Tahminleri nasıl seçersin? Ana hattı anlat.",
+      "vurgu": [
+        "En çok 10 tahminde"
+      ],
+      "beklenen": "Beklenen cevap: Her adımda tutarlı adayları tutarım. Aday listesinden bir kelimeyi tahmin ederim; hakemin verdiği eşleşme sayısıyla her adayın tahminle eşleşme sayısını karşılaştırır, uyuşmayanları elerim. Tahmini seçerken en kötü durumda en çok aday bırakan kovayı en küçük yapan kelimeyi (minimax) seçerim; bu, kalan aday sayısını hızla düşürür.",
+      "steps": [
+        "Tüm adaylar başlangıçta olası",
+        "Her aday için, diğer adaylarla eşleşme sayısı kovalarını say",
+        "En büyük kovası en küçük olan adayı tahmin et",
+        "Hakemin sonucuna uymayan adayları ele",
+        "Tek aday ya da 6 eşleşme gelene kadar tekrarla"
+      ],
+      "complexity": "O(tahmin sayısı · aday²) zaman",
+      "hint": "Rastgele tahmin yerine en kötü durumu en iyileştiren tahmin, 10 hakkı güvenceye alır.",
+      "code": [
+        {
+          "kod": "def tahmin(adaylar, master):\n    def ortak(a, b):\n        return sum(x == y for x, y in zip(a, b))\n\n    kalan = list(adaylar)",
+          "md": "**Eşleşme ölçüsü:** iki kelimenin aynı konumdaki ortak harf sayısı hakemin cevabıyla aynı ölçüdür."
+        },
+        {
+          "kod": "    while kalan:\n        en, secim = len(kalan) + 1, kalan[0]",
+          "md": "**Döngü:** tutarlı aday kaldıkça tahmin yapılır; `en` en küçük en büyük kova boyutunu izler."
+        },
+        {
+          "kod": "        for a in kalan:\n            kovalar = [0] * 7\n            for b in kalan:\n                kovalar[ortak(a, b)] += 1\n            if max(kovalar) < en:\n                en, secim = max(kovalar), a",
+          "md": "**En iyi tahmin:** her aday için diğerlerinin hakemden alacağı olası cevapları kovalar; en kötü kovası en küçük olan seçilir."
+        },
+        {
+          "kod": "        sonuc = master.guess(secim)\n        if sonuc == 6:\n            return secim\n        kalan = [w for w in kalan if ortak(secim, w) == sonuc]",
+          "md": "**Ele:** hakem 6 derse kelime bulunmuştur; değilse yalnızca aynı eşleşme sayısını veren adaylar tutarlıdır, gerisi atılır."
+        }
+      ]
+    }
+  ]
+}

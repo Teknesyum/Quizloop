@@ -1,0 +1,443 @@
+{
+  "chapter": "İkili Arama",
+  "concept": "ikili-arama",
+  "tell": "İkili arama, aday aralığını her adımda yarıya indirir; bunun için bir koşulun aralık boyunca önce hep yanlış sonra hep doğru olması (monotonluk) yeter.\n\n- **Sıralı dizide arama**: ortadaki elemana bakıp bir yarıyı ele.\n- **Sınır bulma**: eşit değerlerde ilk ya da son konumu bulmak için eşitlikte durma, aralığı daralt.\n- **Cevap uzayında arama**: dizi yoksa bile, cevaba göre 'uygun mu?' sorusu monotonsa cevap aralığını ikiye bölerek ara.\n- Aralığın kapalı mı yarı açık mı olduğuna karar ver; döngü koşulu ve güncellemeler buna uysun.\n- Her adım aralığı gerçekten küçültmeli, yoksa döngü sonsuza gider.",
+  "questions": [
+    {
+      "key": "kitap-rafi",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan'ın kütüphanesinde kitaplar numarasına göre artan sırayla dizili. Bir numaralı kitabın rafta olup olmadığını en az adımda öğrenmek istiyor. Hangi yaklaşım uygun?",
+      "vurgu": [
+        "artan sırayla"
+      ],
+      "choices": [
+        "Ortadaki kitaba bak; aranan küçükse sol yarıyı, büyükse sağ yarıyı ele",
+        "Baştan başlayıp raftaki kitapları sırayla gez, aranan numarayı bulana ya da kitaplar bitene kadar devam et",
+        "Rastgele bir kitap seç, yanlışsa yine rastgele başka bir kitap seçerek devam et",
+        "Kitapları önce azalan sıraya çevirip raftan baştan sona sırayla ara"
+      ],
+      "why": [
+        "Sıralılığı kullanmaz; en kötü durumda tüm kitaplara bakar.",
+        "Rastgele seçim bir garanti vermez; aynı kitap tekrar gelebilir.",
+        "Tersine çevirmek sorunu çözmez ve fazladan iş yaratır."
+      ],
+      "steps": [
+        "Aralığın ortasını bul",
+        "Ortadaki değeri hedefle karşılaştır",
+        "Yanlış yarıyı ele",
+        "Aralık boşalınca bulunamadı de"
+      ],
+      "complexity": "O(log n) zaman, O(1) alan",
+      "hint": "Her karşılaştırma adayların yarısını eler.",
+      "code": [
+        {
+          "kod": "def kitap_ara(a, x):\n    l, r = 0, len(a) - 1",
+          "md": "**Sınırlar:** Arama aralığı tüm raf; `l` ve `r` iki ucu kapalı aralık olarak tutar."
+        },
+        {
+          "kod": "    while l <= r:\n        m = (l + r) // 2\n        if a[m] == x:\n            return m",
+          "md": "**Ortaya bak:** Aralık boşalana kadar sürer; `<=` tek kitaplık aralığı da dener. Ortadaki kitap aranansa konumu hemen döner."
+        },
+        {
+          "kod": "        if a[m] < x:\n            l = m + 1\n        else:\n            r = m - 1",
+          "md": "**Yarıyı at:** Ortadaki küçükse aranan sağdadır, değilse soldadır; `m ± 1` ile ortanın kendisi de atılır ki aralık hep daralsın."
+        },
+        {
+          "kod": "    return -1",
+          "md": "**Bulunamadı:** Aralık boşaldıysa kitap rafta yoktur, `-1` döner."
+        }
+      ]
+    },
+    {
+      "key": "kac-adim",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan bir milyon kaydı olan sıralı bir listede ikili arama yapıyor. En kötü durumda yaklaşık kaç karşılaştırma yapar ve karmaşıklık nedir?",
+      "vurgu": [
+        "bir milyon"
+      ],
+      "choices": [
+        "Yaklaşık 20; O(log n)",
+        "Yaklaşık 1000; O(√n)",
+        "Yaklaşık 500 bin; O(n)",
+        "Yaklaşık 1 milyon; O(n log n)"
+      ],
+      "why": [
+        "İkili arama her adımda yarıya indiği için karekök kadar adım gerekmez.",
+        "Doğrusal arama bu kadar adım atar; ikili arama atmaz.",
+        "Sıralama içermeyen bir aramada n log n çıkmaz."
+      ],
+      "steps": [
+        "Aralık her adımda yarıya iner",
+        "Kaç kez ikiye bölününce 1'e inilir diye say",
+        "Bu sayı log2(n)'dir"
+      ],
+      "complexity": "O(log n) zaman, O(1) alan",
+      "hint": "2 üzeri 20, yaklaşık bir milyondur.",
+      "code": [
+        {
+          "kod": "def adim_say(n):\n    say = 0",
+          "md": "**Başlangıç:** Sayaç sıfırdan başlar; her adım aralığı yarıya indirir."
+        },
+        {
+          "kod": "    while n > 0:\n        n //= 2\n        say += 1",
+          "md": "**Yarılama:** `n` her turda ikiye bölünür ve sayaç artar; döngü `n` sıfıra inene kadar sürer."
+        },
+        {
+          "kod": "    return say",
+          "md": "**Sonuç:** Tur sayısı yaklaşık log₂ n olduğundan ikili aramanın adım sayısı bu kadardır."
+        }
+      ]
+    },
+    {
+      "key": "tek-eleman-hatasi",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit, kapalı aralık [l, r] üzerinde ikili arama yazdı: l = 0, r = n - 1 ve döngü `while l < r`. Tek elemanlı bir listede aranan değer o elemanın kendisi olduğu hâlde fonksiyon bulamadığını söylüyor. Hata nedir?",
+      "vurgu": [
+        "Tek elemanlı"
+      ],
+      "choices": [
+        "Kapalı aralıkta l == r iken tek aday kalır; koşul l <= r olmalı",
+        "Ortanca hesabı yukarı yuvarlanmalı, yani (l + r + 1) // 2 alınmalı",
+        "r başlangıçta n olmalı ki son indeks de aralığa girsin",
+        "Liste aramadan önce yeniden sıralanmalı ki ortanca doğru seçilsin"
+      ],
+      "why": [
+        "Yuvarlama yönü bu hatayı açıklamaz; tek elemanda ortanca zaten o elemandır.",
+        "Kapalı aralıkta r = n sınır dışına taşar.",
+        "Tek eleman zaten sıralıdır; sorun sıralama değil."
+      ],
+      "steps": [
+        "l = 0, r = n - 1 ile kapalı aralık kur",
+        "Aday sayısı bir olunca da bak",
+        "Bu yüzden koşul l <= r",
+        "Güncellemeler m ± 1"
+      ],
+      "complexity": "O(log n) zaman, O(1) alan",
+      "hint": "Kapalı aralıkta l ve r aynı konumu işaret edebilir.",
+      "code": [
+        {
+          "kod": "def var_mi(a, x):\n    l, r = 0, len(a) - 1",
+          "md": "**Sınırlar:** Aralık dizinin tamamıdır; tek elemanlı dizide `l == r` olduğu için `<=` gerekir."
+        },
+        {
+          "kod": "    while l <= r:\n        m = (l + r) // 2\n        if a[m] == x:\n            return True",
+          "md": "**Ortaya bak:** `l <= r` iken aralıkta en az bir eleman vardır, tek eleman da denenir. Ortadaki aranansa `True` döner."
+        },
+        {
+          "kod": "        if a[m] < x:\n            l = m + 1\n        else:\n            r = m - 1",
+          "md": "**Yarıyı at:** Küçükse sağ yarıya, büyükse sol yarıya geçilir; `<` kullansaydık tek elemanlı aralığı hiç denemeyecektik."
+        },
+        {
+          "kod": "    return False",
+          "md": "**Bulunamadı:** Aralık boşaldıysa eleman yoktur, `False` döner."
+        }
+      ]
+    },
+    {
+      "key": "ilk-gecis",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal'in doğum yıllarına göre sıralı listesinde aynı yıl birkaç kez yer alıyor. Aranan yılın listede ilk geçtiği konumu bulması gerekiyor. Eşleşme bulunduğunda ne yapılmalı?",
+      "vurgu": [
+        "ilk geçtiği konumu"
+      ],
+      "choices": [
+        "Konumu kaydet, sol yarıda aramaya devam et",
+        "Bulduğun ilk eşleşmeyi hemen döndür ve aramayı bitir",
+        "Eşleşmeden sağa doğru tek tek ilerleyip değerin bittiği sınırı bul",
+        "Eşleşme görünce aramayı bırakıp listeyi baştan doğrusal tara"
+      ],
+      "why": [
+        "Eşit değerler birden fazla olduğundan orta konum ilk geçiş olmayabilir.",
+        "Tekrar çoksa doğrusal ilerleme O(n)'ye çıkar ve ikili aramanın kazancı kalmaz.",
+        "Doğrusal arama logaritmik hedefi bozar."
+      ],
+      "steps": [
+        "Eşitlikte konumu aday olarak sakla",
+        "Sağ sınırı m - 1 yap",
+        "Aralık bitince aday cevaptır",
+        "Hiç eşleşme olmadıysa -1"
+      ],
+      "complexity": "O(log n) zaman, O(1) alan",
+      "hint": "Eşitlik, 'daha soldaki de eşit olabilir' demektir.",
+      "devam": "kac-kez-geciyor",
+      "code": [
+        {
+          "kod": "def ilk_konum(a, x):\n    l, r, sonuc = 0, len(a) - 1, -1",
+          "md": "**Sonucu sakla:** Bulunan konum `sonuc`'ta tutulur çünkü bulduktan sonra da aramaya devam edeceğiz."
+        },
+        {
+          "kod": "    while l <= r:\n        m = (l + r) // 2\n        if a[m] == x:\n            sonuc = m\n            r = m - 1",
+          "md": "**Bulunca durma:** Eşleşme bulunduğunda kaydedilir ve `r` sola çekilir; böylece daha öndeki aynı değer varsa o bulunur."
+        },
+        {
+          "kod": "        elif a[m] < x:\n            l = m + 1\n        else:\n            r = m - 1",
+          "md": "**Yarıyı at:** Küçükse sağa, büyükse sola gidilir."
+        },
+        {
+          "kod": "    return sonuc",
+          "md": "**Sonuç:** Hiç bulunmadıysa `-1`, bulunduysa en soldaki konum döner."
+        }
+      ]
+    },
+    {
+      "key": "kac-kez-geciyor",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Önceki soruda tekrarlı sıralı listede bir değerin ilk konumunu logaritmik sürede bulmuştun. Mustafa aynı listede değerin kaç kez geçtiğini de logaritmik sürede öğrenmek istiyor. Ne yaparsın?",
+      "vurgu": [
+        "kaç kez geçtiğini"
+      ],
+      "choices": [
+        "x'in ilk konumu ile x'ten büyük ilk elemanın konumunu bul, farkı al",
+        "İlk konumu ikili aramayla bulduktan sonra x bitene kadar eleman eleman sayarak ilerle",
+        "Listeyi baştan sona tek geçişte gezip x'e eşit olanları say",
+        "Listeyi ikiye böl, her yarıyı ayrı ayrı yeniden sıralayıp x'leri say"
+      ],
+      "why": [
+        "Tekrar sayısı arttıkça doğrusal süreye çıkar.",
+        "Doğrusal geçiş logaritmik sınırı aşar.",
+        "Liste zaten sıralı; yeniden sıralama gereksiz ve yavaştır."
+      ],
+      "steps": [
+        "Alt sınır: x'ten küçük olmayan ilk konum",
+        "x + 1 için de aynı alt sınırı bul",
+        "İkisinin farkı sayıdır",
+        "Biri bulunamasa bile fonksiyon uç değeri döndürür"
+      ],
+      "complexity": "O(log n) zaman, O(1) alan",
+      "hint": "Aranan değer yokken de alt sınır sonucu anlamlıdır.",
+      "code": [
+        {
+          "kod": "def say(a, x):\n    def sinir(h):\n        l, r = 0, len(a)",
+          "md": "**Alt sınır fonksiyonu:** `sinir(h)`, `h`'den küçük kaç eleman olduğunu bulur; sağ uç `len(a)` alınır, çünkü cevap dizinin sonu da olabilir."
+        },
+        {
+          "kod": "        while l < r:\n            m = (l + r) // 2\n            if a[m] < h:\n                l = m + 1\n            else:\n                r = m",
+          "md": "**Yarı açık arama:** `l < r` iken ortanın değeri `h`'den küçükse sol sınır ilerler, değilse sağ sınır ortaya çekilir; böylece ilk uygun konum bulunur."
+        },
+        {
+          "kod": "        return l",
+          "md": "**Konumu dön:** Biten aralıkta `l`, `h`'den küçük eleman sayısıdır."
+        },
+        {
+          "kod": "    return sinir(x + 1) - sinir(x)",
+          "md": "**Fark:** `x`'ten küçük ve `x+1`'den küçük eleman sayılarının farkı `x`'in kaç kez geçtiğini verir; iki log aramasıyla O(log n) kalır."
+        }
+      ]
+    },
+    {
+      "key": "koli-hizi",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan'ın deposunda yığınlar halinde koliler var; yığın i için p[i] koli. Bir günde yalnızca tek yığınla çalışılıyor ve günde en çok k koli taşınıyor (yığın bitmediyse kalan ertesi gün devam eder). Toplam h gün içinde bitirmek için en küçük günlük k kaçtır? Ana hat nedir?",
+      "vurgu": [
+        "en küçük günlük k"
+      ],
+      "choices": [
+        "k üzerinde ikili arama; her k için gün sayısını hesaplayıp h ile karşılaştır",
+        "k'yı 1'den başlayıp birer birer artır, gün sayısı h'yi aşmayan ilk değerde dur ve onu döndür",
+        "Yığınları sıralayıp en büyük yığının boyutunu günlük hız olarak ver",
+        "Toplam koli sayısını h'ye bölüp sonucu yukarı yuvarla ve günlük hız say"
+      ],
+      "why": [
+        "Doğrusal deneme çok sayıda k denemesi gerektirir; uygunluğun monotonluğundan yararlanmaz.",
+        "En büyük yığın tek başına cevabı vermez; hem alt hem üst sınırlar yanlış olur.",
+        "Yığınlar bölünemediği için günlere kesirli dağıtım yapılamaz; formül küçük çıkar."
+      ],
+      "steps": [
+        "Aralık: 1 ile en büyük yığın",
+        "Orta k için gün sayısını topla",
+        "Gün sayısı h'yi aşmıyorsa üst sınırı küçült",
+        "Aşıyorsa alt sınırı büyüt"
+      ],
+      "complexity": "O(n log M) zaman, O(1) alan",
+      "hint": "k büyüdükçe gün sayısı azalır; bu, aramayı mümkün kılar.",
+      "code": [
+        {
+          "kod": "def en_kucuk_hiz(p, h):\n    l, r = 1, max(p)",
+          "md": "**Cevap aralığı:** Cevap hız, 1 ile en büyük yığın arasında olabilir; en büyük yığından hızlı olmanın faydası yoktur."
+        },
+        {
+          "kod": "    while l < r:\n        m = (l + r) // 2",
+          "md": "**Hız üzerinde ikili arama:** Dizi değil, olası hızlar aranır; her seçimde orta hız denenir."
+        },
+        {
+          "kod": "        if sum((x + m - 1) // m for x in p) <= h:\n            r = m\n        else:\n            l = m + 1",
+          "md": "**Yetiyor mu:** Toplam saat `h`'yi aşmıyorsa bu hız yeter, daha yavaşı da aranır; yetmiyorsa hız artırılır. Tavan bölme `(x + m - 1) // m` ile yapılır."
+        },
+        {
+          "kod": "    return l",
+          "md": "**Sonuç:** Yetebilen en küçük hız döner."
+        }
+      ]
+    },
+    {
+      "key": "dondurulmus-vagon",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan'ın artan sıralı vagon numaraları dairesel hatta bir noktadan döndürülmüş (ör. 4 5 6 7 0 1 2). Numaraları tekrarsız. Aranan numaranın konumunu logaritmik sürede bulmak için kritik adım hangisi?",
+      "vurgu": [
+        "bir noktadan döndürülmüş"
+      ],
+      "choices": [
+        "Ortanın hangi yarısı sıralı diye bak; aranan o yarının sınırlarındaysa orada ara",
+        "Önce diziyi baştan sona yeniden sırala, sonra sıralanmış dizide ikili arama yaparak konumu ara",
+        "Dönme noktasını doğrusal tarayarak bulup iki sıralı parçada ayrı ayrı ikili arama yap",
+        "Yalnızca ortadaki değeri hedefle karşılaştırıp küçükse sol, büyükse sağ yarıyı ele"
+      ],
+      "why": [
+        "Sıralama n log n tutar ve logaritmik hedefi bozar.",
+        "Doğrusal tarama logaritmik sınırı aşar.",
+        "Yalnızca orta değeriyle karşılaştırmak dönme yüzünden hangi yarının doğru olduğunu söylemez."
+      ],
+      "steps": [
+        "m'yi bul; eşitse bitti",
+        "a[l] <= a[m] ise sol yarı sıralıdır",
+        "Hedef sol yarının aralığındaysa sağı ele, değilse soldan vazgeç",
+        "Aksi durumda sağ yarı için aynısı"
+      ],
+      "complexity": "O(log n) zaman, O(1) alan",
+      "hint": "İki yarıdan en az biri her zaman sıralıdır.",
+      "code": [
+        {
+          "kod": "def dondurulmus_ara(a, x):\n    l, r = 0, len(a) - 1",
+          "md": "**Sınırlar:** Aralık dizinin tamamıdır."
+        },
+        {
+          "kod": "    while l <= r:\n        m = (l + r) // 2\n        if a[m] == x:\n            return m",
+          "md": "**Ortaya bak:** Ortadaki aranansa konumu hemen döner."
+        },
+        {
+          "kod": "        if a[l] <= a[m]:\n            if a[l] <= x < a[m]:\n                r = m - 1\n            else:\n                l = m + 1",
+          "md": "**Sol yarı sıralıysa:** `a[l] <= a[m]` ise sol yarı düzenlidir; aranan o yarının sınırları içindeyse sola, değilse sağa gidilir."
+        },
+        {
+          "kod": "        else:\n            if a[m] < x <= a[r]:\n                l = m + 1\n            else:\n                r = m - 1",
+          "md": "**Sağ yarı sıralıysa:** Aksi halde sağ yarı düzenlidir ve aynı kontrol aynadan uygulanır; dönüş noktası hangi yarıda olursa olsun bir yarı hep sıralı kalır."
+        },
+        {
+          "kod": "    return -1",
+          "md": "**Bulunamadı:** Aralık boşaldıysa vagon yoktur."
+        }
+      ]
+    },
+    {
+      "key": "karekok-dongusu",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit negatif olmayan bir x'in tamsayı karekökünü (karesi x'i aşmayan en büyük sayıyı) ikili aramayla buluyor:\n```\nl, r = 0, x\nwhile l < r:\n    m = (l + r) // 2\n    if m*m <= x: l = m\n    else: r = m - 1\n```\nx = 1 girdisinde program sonsuza dek dönüyor. Neden ve nasıl düzeltilir?",
+      "vurgu": [
+        "l = m"
+      ],
+      "choices": [
+        "l = m aralığı küçültmüyor; orta yukarı yuvarlanmalı: (l + r + 1) // 2",
+        "Döngü koşulu l <= r olmalı ki tek kalan aday da denensin",
+        "r = x + 1 ile başlanmalı ki üst sınır karekökü kesin kapsasın",
+        "m*m yerine m+m karşılaştırılmalı, böylece çarpma taşması ve takılma birlikte önlenir"
+      ],
+      "why": [
+        "Koşulu değiştirmek ilerleme sorununu çözmez; yine l = m takılı kalır.",
+        "Üst sınırı büyütmek takılmayı değiştirmez.",
+        "m+m karekökle ilgisiz bir işlemdir."
+      ],
+      "steps": [
+        "l = m yapılan dalda orta aşağı yuvarlanırsa l ilerlemeyebilir",
+        "Yukarı yuvarlanmış orta her durumda ilerletir",
+        "r = m - 1 dalı zaten küçültür",
+        "Döngü l == r iken biter ve cevap l'dir"
+      ],
+      "complexity": "O(log x) zaman, O(1) alan",
+      "hint": "Aralık iki elemana inince ortanın hangi tarafa yuvarlandığı belirleyicidir.",
+      "code": [
+        {
+          "kod": "def tam_karekok(x):\n    l, r = 0, x",
+          "md": "**Sınırlar:** Cevap 0 ile `x` arasındadır; aranan, karesi `x`'i aşmayan en büyük sayıdır."
+        },
+        {
+          "kod": "    while l < r:\n        m = (l + r + 1) // 2",
+          "md": "**Üst orta:** `(l + r + 1) // 2` üst yarıya yuvarlar; aksi halde `l = m` yazınca aralık hiç daralmayıp sonsuz döngü olurdu."
+        },
+        {
+          "kod": "        if m * m <= x:\n            l = m\n        else:\n            r = m - 1",
+          "md": "**Karar:** Kare `x`'i aşmıyorsa `m` aday olarak saklanır ve `l = m`, aşıyorsa `m` fazla büyüktür ve `r = m - 1` olur."
+        },
+        {
+          "kod": "    return l",
+          "md": "**Sonuç:** Aralık tek sayıya inince `l` tam karekökün tabanıdır."
+        }
+      ]
+    },
+    {
+      "key": "iki-listenin-ortancasi",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Mustafa Enes'in sıralı iki listesi var. Listeleri birleştirmeden, ortak sıralamadaki ortanca değeri logaritmik sürede bulmak istiyor. Yaklaşımını anlat.",
+      "beklenen": "Kısa liste üzerinde ikili arama ile bölme noktası ara. Kısa listeden i, uzundan j = yarım - i eleman sol tarafa alınır. Sol tarafın en büyüğü sağ tarafın en küçüğünden büyük değilse bölme doğrudur; değilse i'yi kaydır. Ortancayı sol max ve sağ min'den çıkar. Süre kısa listenin logaritmasıdır.",
+      "steps": [
+        "Kısa listeyi seç",
+        "i'yi ikili aramayla ayarla, j'yi buna bağla",
+        "Çapraz koşulu kontrol et: sol uç <= karşı sağ uç",
+        "Bölme tutunca ortancayı ucu değerlerden hesapla"
+      ],
+      "complexity": "O(log min(n, m)) zaman, O(1) alan",
+      "code": [
+        {
+          "kod": "def ortanca(a, b):\n    if len(a) > len(b):\n        a, b = b, a\n    n, m = len(a), len(b)\n    yarim = (n + m + 1) // 2\n    l, r = 0, n",
+          "md": "**Kısa listeyi seç:** Ayrım noktası kısa listede aranır, böylece arama O(log min(n, m)) olur; `yarim` iki listeden alınacak toplam sol eleman sayısıdır."
+        },
+        {
+          "kod": "    while l <= r:\n        i = (l + r) // 2\n        j = yarim - i",
+          "md": "**Ayrım noktası:** `i`, `a`'dan alınan sol elemanları; `j` de tamamlayıcı olarak `b`'den alınanları belirler."
+        },
+        {
+          "kod": "        al = a[i - 1] if i > 0 else float('-inf')\n        ar = a[i] if i < n else float('inf')\n        bl = b[j - 1] if j > 0 else float('-inf')\n        br = b[j] if j < m else float('inf')",
+          "md": "**Kenar değerleri:** Her listenin ayrımdan hemen önce ve sonra gelen elemanları alınır; liste sınırı aşılırsa ±sonsuz konur ki karşılaştırma hata vermesin."
+        },
+        {
+          "kod": "        if al <= br and bl <= ar:\n            if (n + m) % 2:\n                return max(al, bl)\n            return (max(al, bl) + min(ar, br)) / 2",
+          "md": "**Doğru bölünme:** Sol yarının en büyüğü sağ yarının en küçüğünü aşmıyorsa bölünme doğrudur; toplam tekse sol yarının en büyüğü, çiftse iki ortanın ortalaması döner."
+        },
+        {
+          "kod": "        if al > br:\n            r = i - 1\n        else:\n            l = i + 1",
+          "md": "**Ayrımı kaydır:** `a`'nın sol parçası fazla büyükse `i` küçültülür, değilse büyütülür."
+        }
+      ]
+    },
+    {
+      "key": "dag-zirvesi",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Mustafa'nın yürüyüş yolunda yükseklik ölçümleri önce artıp sonra azalıyor ve hiçbir iki ölçüm eşit değil. En yüksek noktanın konumunu logaritmik sürede nasıl bulursun?",
+      "beklenen": "Ortadaki ölçümü bir sağındakiyle karşılaştır. Sağındaki daha yüksekse zirve sağda (sol sınırı m + 1 yap), değilse zirve m dahil solda (sağ sınırı m yap). Sınırlar buluşunca zirve oradadır.",
+      "steps": [
+        "l = 0, r = n - 1",
+        "a[m] < a[m + 1] ise l = m + 1",
+        "Aksi hâlde r = m",
+        "l == r iken zirve"
+      ],
+      "complexity": "O(log n) zaman, O(1) alan",
+      "code": [
+        {
+          "kod": "def zirve(a):\n    l, r = 0, len(a) - 1",
+          "md": "**Sınırlar:** Zirve dizinin içinde bir yerdedir; aralık tüm dizidir."
+        },
+        {
+          "kod": "    while l < r:\n        m = (l + r) // 2",
+          "md": "**Ortayı seç:** `l < r` iken ortanın sağ komşusuyla karşılaştırılacak, bu yüzden `m + 1` her zaman geçerlidir."
+        },
+        {
+          "kod": "        if a[m] < a[m + 1]:\n            l = m + 1\n        else:\n            r = m",
+          "md": "**Yokuş yönü:** Ortadan sağa çıkılıyorsa zirve sağdadır (`l = m + 1`); inişteyse ortanın kendisi de zirve olabilir (`r = m`)."
+        },
+        {
+          "kod": "    return l",
+          "md": "**Sonuç:** Aralık tek elemana inince `l` zirvenin konumudur."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1037 @@
+{
+  "questions": [
+    {
+      "key": "e2-hamilton-yol-sayisi",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa'nın şehir haritasında 16 kavşak ve tek yönlü yollar var. Her kavşağa tam bir kez uğrayan, istenen kavşakta başlayıp istenen kavşakta biten kaç farklı rota olduğunu bulmak istiyor. Hangi yaklaşım uygulanabilir sürede doğru sayıyı verir?",
+      "vurgu": [
+        "tam bir kez uğrayan",
+        "kaç farklı rota"
+      ],
+      "choices": [
+        "dp[maske][son]: maskedeki kavşaklar gezildi, rota son'da bitiyor; yeni kavşak ekleyerek topla",
+        "Maskeyi saklamadan her kavşaktan başlayan bir geri izleme yap, ziyaret işaretlerini dönüşte geri al",
+        "Her kavşak için yalnızca dp[kavşak] tut ve kavşağa gelen rotaların sayılarını toplayarak ilerle",
+        "Kavşakları topolojik sıraya göre dizip yol sayılarını sıradaki kavşaklara aktararak ilerle"
+      ],
+      "why": [
+        "Aynı kümeye farklı sırayla varan rotalar tekrar tekrar gezilir, iş 16! mertebesine çıkar",
+        "Hangi kavşakların gezildiği bilinmeyince aynı kavşağa ikinci kez uğrayan rotalar da sayılır",
+        "Yönlü grafta döngü olabilir, geçerli bir topolojik sıra bulunmayabilir"
+      ],
+      "steps": [
+        "Her kavşağı tek başına bir rota olarak başlat",
+        "Rotayı yeni bir kavşakla uzat: maske | (1 << y), sayıları topla",
+        "Maskeler sayısal olarak yalnızca büyüdüğü için artan sırayla işle",
+        "Tam maskede biten rotaların toplamı cevap"
+      ],
+      "complexity": "O(2^n * n²) zaman, O(2^n * n) alan",
+      "hint": "Başlangıç tek bitli maskelerle yapılır; tam bir başlangıç noktasına bağlanmak gerekmez.",
+      "code": [
+        {
+          "kod": "def hamilton_say(n, kenar):\n    gec = [[] for _ in range(n)]\n    for a, b in kenar:\n        gec[a].append(b)\n    dp = [[0] * n for _ in range(1 << n)]",
+          "md": "**Durum:** dp[maske][son], maskedeki kavşakları gezip son kavşakta biten rota sayısıdır; komşu listesi geçişleri hızlandırır."
+        },
+        {
+          "kod": "    for i in range(n):\n        dp[1 << i][i] = 1",
+          "md": "**Tohum:** rota her yerden başlayabildiği için her kavşak tek başına bir rotadır; n tane başlangıç vardır."
+        },
+        {
+          "kod": "    for m in range(1 << n):\n        for son in range(n):\n            if dp[m][son] == 0:\n                continue\n            for y in gec[son]:\n                if not m >> y & 1:\n                    dp[m | 1 << y][y] += dp[m][son]",
+          "md": "**Geçiş:** yeni maske eskisinden sayısal olarak büyük olduğu için maskeleri artan sırada gezmek yeter; ziyaret edilmemiş komşuya uzatılır."
+        },
+        {
+          "kod": "    return sum(dp[(1 << n) - 1])",
+          "md": "**Toplama:** tam maskede hangi kavşakta bittiği önemsiz olduğundan son kavşaklar toplanır."
+        }
+      ]
+    },
+    {
+      "key": "e2-tum-dugum-bfs",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan'ın robotu 12 odalı bir binada çalışıyor. Koridorlar çift yönlüdür ve her koridor aynı sürede geçilir. Robot her odayı en az bir kez gezmeli; istediği odadan başlayabilir, odalara ve koridorlara tekrar girebilir. En az kaç koridor geçmesi gerekir?",
+      "vurgu": [
+        "en az bir kez",
+        "tekrar girebilir"
+      ],
+      "choices": [
+        "Durum (oda, gezilen maske); tüm odalardan çok kaynaklı BFS yap",
+        "Her oda için ayrı bir Dijkstra çalıştırıp odalar arası bulunan en kısa uzaklıkları topla",
+        "Tek bir odadan derinlik öncelikli arama yapıp ilk bulunan tam gezintinin uzunluğunu al",
+        "Her adımda en yakın gezilmemiş odaya gitmeyi, tüm odalar bitene kadar tekrarla"
+      ],
+      "why": [
+        "Ortak koridorlar iki kez sayılır, ziyaret sırası da belirsizdir",
+        "DFS bulduğu ilk yolu verir, en kısa olduğunu garanti etmez",
+        "Yakına gitmek toplam gezintiyi kısaltmayabilir, tekrar gezilen odalar yanıltır"
+      ],
+      "steps": [
+        "Durum çiftini (oda, maske) olarak tanımla",
+        "Tüm odaları aynı anda 0 uzaklıkla kuyruğa koy",
+        "Komşuya geçerken maskeye komşunun bitini ekle",
+        "Maske tam olan ilk durumun uzaklığı cevap"
+      ],
+      "complexity": "O(2^n * (n + E)) zaman, O(2^n * n) alan",
+      "hint": "Tekrar gezmeye izin olduğu için sıralama (Hamilton yolu) sorusu değil, durum uzayında en kısa yol sorusudur.",
+      "code": [
+        {
+          "kod": "from collections import deque\n\ndef tum_gez(gec):\n    n = len(gec)\n    tam = (1 << n) - 1\n    sira = deque((i, 1 << i) for i in range(n))\n    adim = {(i, 1 << i): 0 for i in range(n)}",
+          "md": "**Çok kaynaklı başlangıç:** her oda başlangıç olabileceği için n durumun hepsi 0 uzaklıkla kuyruğa girer."
+        },
+        {
+          "kod": "    while sira:\n        u, m = sira.popleft()\n        if m == tam:\n            return adim[(u, m)]",
+          "md": "**Çıkış:** BFS durumları uzaklık sırasıyla işler, tam maskeli ilk durum en kısa gezintidir."
+        },
+        {
+          "kod": "        for v in gec[u]:\n            y = (v, m | 1 << v)\n            if y not in adim:\n                adim[y] = adim[(u, m)] + 1\n                sira.append(y)\n    return -1",
+          "md": "**Geçiş:** ziyaret kaydı maskeyi de içerir; böylece aynı odaya farklı gezilmiş kümeyle dönmek yeni durum sayılır."
+        }
+      ],
+      "devam": "e2-bfs-durum-sayisi"
+    },
+    {
+      "key": "e2-bfs-durum-sayisi",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Önceki soruda durumu (oda, gezilen odalar maskesi) yaptık. Furkan şimdi üç şeyi soruyor: bu durum uzayında en çok kaç durum vardır, neden Dijkstra yerine BFS yeterlidir ve ziyaret kaydına maskeyi katmasak ne bozulur?",
+      "vurgu": [
+        "en çok kaç durum",
+        "ziyaret kaydına maskeyi"
+      ],
+      "beklenen": "n oda için en çok n * 2^n durum vardır. Her geçiş aynı süreyi (1 koridor) aldığı için tüm kenar ağırlıkları eşittir; BFS durumları uzaklık sırasıyla işler, Dijkstra'ya gerek kalmaz. Ziyaret kaydı yalnızca oda olsaydı, aynı odaya daha önce başka kümeyle gelinmiş diye yeni bir gezinti reddedilirdi; oysa maskesi farklı iki durum farklı durumdur ve cevap atlanırdı.",
+      "steps": [
+        "Durum sayısı odalar x maskeler: n * 2^n",
+        "Kenar ağırlıkları eşit, BFS uzaklık sırasını kendiliğinden korur",
+        "Ziyaret kaydı (oda, maske) çiftiyle tutulur",
+        "Toplam iş durum sayısı x ortalama komşu sayısı"
+      ],
+      "complexity": "O(2^n * (n + E)) zaman, O(2^n * n) alan",
+      "code": [
+        {
+          "kod": "from collections import deque\n\ndef durum_say(gec):\n    n = len(gec)\n    baslangic = [(i, 1 << i) for i in range(n)]\n    gorulen = set(baslangic)\n    sira = deque(baslangic)",
+          "md": "**Başlangıç:** her oda tek bitli maskeyle başladığı için n durum baştan görülmüş sayılır."
+        },
+        {
+          "kod": "    while sira:\n        u, m = sira.popleft()\n        for v in gec[u]:\n            y = (v, m | 1 << v)\n            if y not in gorulen:\n                gorulen.add(y)\n                sira.append(y)",
+          "md": "**Genişleme:** aynı çifte ikinci kez girilmez; her durum en çok bir kez kuyruğa girdiği için iş durum sayısıyla sınırlıdır."
+        },
+        {
+          "kod": "    return len(gorulen)",
+          "md": "**Sayım:** erişilen durum sayısı n * 2^n üst sınırının altında kalır, çünkü bağlantısız maskeler hiç oluşmaz."
+        }
+      ]
+    },
+    {
+      "key": "e2-esit-alt-kume",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit'in elinde 16 çubuk var. Hiçbirini kırmadan hepsini k gruba öyle bölmek istiyor ki her grubun uzunluk toplamı birbirine eşit olsun. Hangi çözüm kurulur?",
+      "vurgu": [
+        "Hiçbirini kırmadan",
+        "toplamı birbirine eşit"
+      ],
+      "choices": [
+        "dp[maske]: maskedeki çubuklarla son grubun doluluğu; çubuk sığıyorsa ekle, grup dolunca sıfırla",
+        "Çubukları sırayla ele alıp her birini o an en az dolu olan gruba yerleştir, sonunda dengeyi kontrol et",
+        "Toplam uzunluk k'ya tam bölünüyorsa ve en uzun çubuk hedefi aşmıyorsa hemen bölünebilir de",
+        "Çubukları sıralayıp diziyi ardışık parçalara ayır ve parçaların toplamlarının eşit olup olmadığına bak"
+      ],
+      "why": [
+        "Eşit toplam tam sığmayı ister, en az doluya koymak uygun bir bölünmeyi kaçırabilir",
+        "Bölünebilme gerekli bir koşuldur ama çubuklar parçalanamadığı için tek başına yetmez",
+        "Gruplar ardışık olmak zorunda değildir, ardışık kesim geçerli bölünmeleri atlar"
+      ],
+      "steps": [
+        "Toplam k'ya bölünmüyorsa ya da en uzun çubuk hedefi aşıyorsa hemen hayır",
+        "Hedef = toplam / k; dp[maske] son grubun doluluğu (mod hedef)",
+        "Sığan her çubuk için dp[maske | bit] = (dolu + uzunluk) % hedef",
+        "Tam maske ulaşılabilirse evet"
+      ],
+      "complexity": "O(2^n * n) zaman, O(2^n) alan",
+      "code": [
+        {
+          "kod": "def bolunur_mu(a, k):\n    toplam = sum(a)\n    if toplam % k or max(a) > toplam // k:\n        return False\n    hedef = toplam // k\n    n = len(a)",
+          "md": "**Eleme:** toplam k'ya bölünmüyorsa ya da bir çubuk hedefi aşıyorsa hiçbir bölünme olamaz; hedef grup uzunluğu bellidir."
+        },
+        {
+          "kod": "    dp = [-1] * (1 << n)\n    dp[0] = 0",
+          "md": "**Durum:** dp[maske] maskedeki çubukların doldurduğu son grubun doluluğudur; -1 ulaşılamaz demektir."
+        },
+        {
+          "kod": "    for m in range(1 << n):\n        if dp[m] < 0:\n            continue\n        for i in range(n):\n            if not m >> i & 1 and dp[m] + a[i] <= hedef:\n                dp[m | 1 << i] = (dp[m] + a[i]) % hedef",
+          "md": "**Geçiş:** çubuk son grubu aşmadan sığıyorsa eklenir; grup tam dolunca mod sıfırlar ve yeni grup başlar."
+        },
+        {
+          "kod": "    return dp[-1] == 0",
+          "md": "**Sonuç:** tam maskeye ulaşılmışsa (-1 değilse) ve son grup da tam doluysa doluluk 0'dır."
+        }
+      ]
+    },
+    {
+      "key": "e2-uyumluluk-skoru",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes'in mentorluk programında n öğrenci ve n mentor var (n en çok 8). Hepsi aynı m evet-hayır sorusunu yanıtladı. Bir çiftin uyumu, aynı cevabı verdikleri soru sayısıdır. Her mentor tam bir öğrenciyle eşleşecek ve toplam uyum en yüksek olmalı. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "aynı cevabı verdikleri",
+        "toplam uyum en yüksek"
+      ],
+      "choices": [
+        "dp[maske]: maskedeki mentorlar ilk (bit sayısı) öğrenciye verildiğinde en yüksek toplam uyum",
+        "Öğrencileri sırayla ele alıp her birine o an en uyumlu olan boş mentoru ver, kimseyi değiştirme",
+        "Tüm öğrenci-mentor çiftlerinin puanlarını büyükten küçüğe sırala ve en büyük n puanı topla",
+        "Öğrencilerin ve mentorların cevap vektörlerini bit düzeyinde birleştirip sonucu topla"
+      ],
+      "why": [
+        "Bir öğrencinin en iyisi sonraki öğrenci için de en iyi olabilir, sıralı seçim toplamı düşürür",
+        "Aynı öğrenci ya da mentor birden fazla puanda yer alabilir, birebir eşleşme bozulur",
+        "Bit düzeyinde birleştirme çift bazındaki uyumu vermez"
+      ],
+      "steps": [
+        "Her öğrenci-mentor çifti için puanı hesapla",
+        "Sıradaki öğrenciyi maskedeki bit sayısından bul",
+        "Kullanılmamış her mentor için dp[maske | bit] = max(...)",
+        "Tam maske değeri cevap"
+      ],
+      "complexity": "O(2^n * n + n² * m) zaman, O(2^n) alan",
+      "code": [
+        {
+          "kod": "def uyum(ogr, men):\n    n = len(ogr)\n    puan = [[sum(x == y for x, y in zip(o, m)) for m in men] for o in ogr]\n    dp = [0] * (1 << n)",
+          "md": "**Puanlar:** çift uyumları bir kez hesaplanır; DP içinde yalnızca tablodan okunur."
+        },
+        {
+          "kod": "    for m in range(1 << n):\n        o = bin(m).count(\"1\")\n        if o == n:\n            continue",
+          "md": "**Sıradaki öğrenci:** maskedeki bit sayısı kadar öğrenci eşleşmiştir, bu yüzden öğrenci numarası ayrı bir boyut gerektirmez."
+        },
+        {
+          "kod": "        for j in range(n):\n            if not m >> j & 1:\n                y = m | 1 << j\n                dp[y] = max(dp[y], dp[m] + puan[o][j])\n    return dp[-1]",
+          "md": "**Geçiş:** boş her mentor denenir, en iyi toplam saklanır; tam maske tüm eşleşmenin sonucudur."
+        }
+      ]
+    },
+    {
+      "key": "e2-en-az-yetenek-takimi",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal'in projesi için 12 yetenek gerekiyor. 60 adayın her biri bu yeteneklerin bir kısmını biliyor. Gerekli yeteneklerin hepsini kapsayan en küçük takımı seçmek istiyor. Hangi çözüm uygulanabilir ve doğrudur?",
+      "vurgu": [
+        "hepsini kapsayan",
+        "en küçük takımı"
+      ],
+      "choices": [
+        "dp[maske]: maskedeki yetenekleri kapsayan en küçük takım; her aday maskeye VEYA ile eklenir",
+        "Her adımda henüz kapsanmamış en çok yeteneği getiren adayı takıma ekle, hepsi kapsanınca dur",
+        "Aday sayısı üzerinden tüm alt kümeleri (2^60) dene, kapsayanların en küçüğünü seç",
+        "Gerekli her yetenek için o yeteneği bilen ilk adayı bul ve takıma ekle, tekrarları at"
+      ],
+      "why": [
+        "Açgözlü kapsama yaklaşık sonuç verir, en küçük takımı garanti etmez",
+        "Aday sayısı üzerinden küme kurmak sınırı aşar, yetenek sayısı üzerinden durum kurmak gerekir",
+        "Bir aday birçok yetenek bilebilir, yetenek başına ayrı aday seçmek takımı gereksiz şişirir"
+      ],
+      "steps": [
+        "Her adayın bildiği yetenekleri maskeye çevir",
+        "dp[0] boş takım, diğer maskeler henüz yok",
+        "Her maske ve aday için yeni maskeyi daha küçük takımla güncelle",
+        "dp[tam maske] cevap"
+      ],
+      "complexity": "O(2^m * p) zaman, O(2^m) alan (m yetenek, p aday)",
+      "code": [
+        {
+          "kod": "def en_kucuk_takim(gerekli, kisiler):\n    idx = {y: i for i, y in enumerate(gerekli)}\n    maskeler = [sum(1 << idx[y] for y in set(k) if y in idx) for k in kisiler]\n    tam = (1 << len(gerekli)) - 1",
+          "md": "**Maskeleme:** her adayın yetenek kümesi bir tamsayıya çevrilir; gerekli olmayan yetenekler yok sayılır."
+        },
+        {
+          "kod": "    dp = [None] * (tam + 1)\n    dp[0] = []",
+          "md": "**Durum:** dp[maske] o yetenekleri kapsayan en küçük takımın aday numaralarıdır; None henüz kapsanamamış demektir."
+        },
+        {
+          "kod": "    for m in range(tam + 1):\n        if dp[m] is None:\n            continue\n        for p, k in enumerate(maskeler):\n            y = m | k\n            if dp[y] is None or len(dp[y]) > len(dp[m]) + 1:\n                dp[y] = dp[m] + [p]",
+          "md": "**Geçiş:** aday eklenince maske büyür ya da aynı kalır; daha küçük takım bulunursa dp[y] değişir."
+        },
+        {
+          "kod": "    return dp[tam]",
+          "md": "**Sonuç:** tam maskeye ulaşan en küçük takım döndürülür."
+        }
+      ]
+    },
+    {
+      "key": "e2-bolme-alt-kume",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Mustafa'nın 15 görevi var. Görevlerin her alt kümesi için, o kümenin tek seferde birlikte yapılması halinde oluşan maliyet cost[maske] olarak biliniyor. Görevleri ayrık gruplara bölüp toplam maliyeti en aza indirmek istiyor. DP'yi nasıl kurarsın ve hangi döngüyle gezersin?",
+      "vurgu": [
+        "ayrık gruplara bölüp",
+        "toplam maliyeti"
+      ],
+      "beklenen": "dp[maske] = maskedeki görevleri gruplara bölmenin en düşük toplam maliyeti. Her maske için alt kümeleri alt = (alt - 1) & maske ile gez: dp[maske] = min(dp[maske ^ alt] + cost[alt]). Her görevin üç durumu (maskede yok, maskede var ama alt kümede yok, alt kümede var) olduğundan toplam iş 3^n kadardır; n = 15 için yaklaşık 14 milyon.",
+      "steps": [
+        "Durum: hangi görevlerin gruplandığı (maske)",
+        "Son grubu seç: maskenin boş olmayan bir alt kümesi",
+        "Kalan görevlerin dp değeri ile alt kümenin maliyetini topla",
+        "Alt kümeleri (alt - 1) & maske ile gez"
+      ],
+      "complexity": "O(3^n) zaman, O(2^n) alan",
+      "code": [
+        {
+          "kod": "def en_ucuz_bolme(n, maliyet):\n    sonsuz = float(\"inf\")\n    dp = [sonsuz] * (1 << n)\n    dp[0] = 0",
+          "md": "**Durum:** dp[maske] maskedeki görevleri gruplayan en ucuz toplamdır; boş küme sıfıra mal olur."
+        },
+        {
+          "kod": "    for m in range(1, 1 << n):\n        alt = m",
+          "md": "**Her maske:** son grup olarak maskenin bir alt kümesi seçilecektir; gezinme maskenin kendisinden başlar."
+        },
+        {
+          "kod": "        while alt:\n            dp[m] = min(dp[m], dp[m ^ alt] + maliyet[alt])\n            alt = (alt - 1) & m",
+          "md": "**Alt küme gezinmesi:** (alt - 1) & m yalnızca maskenin gerçek alt kümelerini sırayla üretir; boş küme koşuluyla dışarıda bırakılır."
+        },
+        {
+          "kod": "    return dp[-1]",
+          "md": "**Sonuç:** tüm görevlerin bulunduğu maske cevaptır."
+        }
+      ]
+    },
+    {
+      "key": "e2-sos-alt-kume-toplam",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan'ın ürünlerinin her biri 20 özellikten bir kümeye sahip ve bir değeri var. Her M maskesi için, özellik kümesi M'nin alt kümesi olan tüm ürünlerin değer toplamı isteniyor. Her M için ürünleri tek tek taramak çok yavaş kalıyor. Ne yapılmalı?",
+      "vurgu": [
+        "alt kümesi olan",
+        "çok yavaş"
+      ],
+      "choices": [
+        "Her bit için f[m] += f[m ^ (1 << b)] uygula (m'de b açıksa); O(n * 2^n)",
+        "Her maske için alt kümeleri (alt - 1) & m kalıbıyla tek tek gezip değerleri topla",
+        "Maskeleri sayısal sırayla gezip önceki maskenin değerini ekle: f[m] += f[m - 1]",
+        "Her ürün için tüm 2^n maskeyi tarayıp ürünün o maskenin alt kümesi olup olmadığına bak"
+      ],
+      "why": [
+        "Doğru sonuç verir ama 3^20 işlem gerektirir, süre sınırını aşar",
+        "Sayısal olarak ardışık maskeler alt küme ilişkisi taşımaz",
+        "Ürün sayısı kadar tam tarama yapılır, ürün sayısı büyüdükçe sınır aşılır"
+      ],
+      "steps": [
+        "Her ürünün değerini kendi maskesinin hücresine ekle",
+        "Bitleri tek tek sırayla işle",
+        "Biti açık maskeye, o biti kapalı hâlinin değerini ekle",
+        "Tablo her maske için alt küme toplamlarını verir"
+      ],
+      "complexity": "O(n * 2^n) zaman, O(2^n) alan",
+      "code": [
+        {
+          "kod": "def alt_kume_toplam(n, deger):\n    f = deger[:]",
+          "md": "**Başlangıç:** f[m] önce yalnızca kendi maskesindeki ürünlerin değeridir; giriş dizisi bozulmasın diye kopyalanır."
+        },
+        {
+          "kod": "    for b in range(n):\n        for m in range(1 << n):\n            if m >> b & 1:\n                f[m] += f[m ^ (1 << b)]",
+          "md": "**Bit bit toplama:** b. bit işlendikten sonra f[m], yalnızca ilk b bitinde m'den farklı olabilen alt kümeleri kapsar; sonunda tüm alt kümeler birikmiştir."
+        },
+        {
+          "kod": "    return f",
+          "md": "**Sonuç:** f[m], özellik kümesi m'nin alt kümesi olan ürünlerin toplam değeridir."
+        }
+      ]
+    },
+    {
+      "key": "e2-rakam-tekrar",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan'ın şifre kontrol aracı, 1 ile N arasındaki sayılardan rakamlarından en az biri tekrar edenleri sayacak. N, 10^9 mertebesinde. Sayıları tek tek denemek mümkün değil. Hangi yaklaşım uygulanır?",
+      "vurgu": [
+        "en az biri tekrar edenleri",
+        "10^9 mertebesinde"
+      ],
+      "choices": [
+        "Tekrarsızları rakam DP'siyle say (konum, maske, yapışıklık), N'den çıkar",
+        "1'den N'ye kadar her sayıyı metne çevirip rakam kümesinin boyunu metnin uzunluğuyla karşılaştır",
+        "N'nin rakamlarına bakıp tekrarlı sayıların oranını tahmin et ve N ile çarpıp yuvarla",
+        "Rakam tekrarı için basamak sayısına bağlı kombinasyon formülü kur, N'nin rakamlarını yok say"
+      ],
+      "why": [
+        "N dokuz basamaklı olabileceğinden tek tek tarama süre sınırını aşar",
+        "Oran tahmini kesin bir sayım vermez",
+        "Üst sınır N'nin rakamlarına bağlıdır, sınırsız formül fazla sayar"
+      ],
+      "steps": [
+        "Tümleyeni say: rakamları hep farklı olan sayılar",
+        "Sayıyı yüksek basamaktan kur, kullanılan rakamları maskede tut",
+        "Sınıra yapışık olmayan ve başlamamış (öndeki sıfır) durumları ayrı işle",
+        "Cevap N - tekrarsızların sayısı"
+      ],
+      "complexity": "O(basamak * 2^10 * 10) zaman",
+      "code": [
+        {
+          "kod": "from functools import lru_cache\n\ndef tekrarli_say(n):\n    s = str(n)",
+          "md": "**Hazırlık:** sınır olan sayının rakamları dizilir; basamak basamak ilerlenecektir."
+        },
+        {
+          "kod": "    @lru_cache(None)\n    def git(i, maske, sik, basladi):\n        if i == len(s):\n            return 1 if basladi else 0\n        ust = int(s[i]) if sik else 9\n        t = 0",
+          "md": "**Durum:** konum, kullanılan rakamlar maskesi, sınıra yapışıklık ve sayının başlayıp başlamadığı; sınıra yapışıkken rakam en çok N'nin rakamı kadar olabilir."
+        },
+        {
+          "kod": "        for r in range(ust + 1):\n            if not basladi and r == 0:\n                t += git(i + 1, 0, sik and r == ust, False)\n            elif not maske >> r & 1:\n                t += git(i + 1, maske | 1 << r, sik and r == ust, True)\n        return t",
+          "md": "**Geçiş:** öndeki sıfırlar rakam sayılmaz; başlamış bir sayıda kullanılmış rakam seçilemez, bu yüzden yalnızca tekrarsızlar sayılır."
+        },
+        {
+          "kod": "    return n - git(0, 0, True, False)",
+          "md": "**Tümleyen:** 1..N içindeki tüm sayılardan tekrarsızları çıkarınca tekrarlılar kalır."
+        }
+      ],
+      "devam": "e2-rakam-toplam-aralik"
+    },
+    {
+      "key": "e2-rakam-toplam-aralik",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Sabit, [L, R] aralığında (R en çok 10^18) rakamları toplamı tam olarak S olan kaç sayı bulunduğunu soruyor. Aralığın iki ucu da değişken olduğuna göre DP'yi nasıl kurarsın?",
+      "vurgu": [
+        "[L, R] aralığında",
+        "tam olarak S"
+      ],
+      "beklenen": "Tek ucu sınırlayan bir sayım fonksiyonu yaz: f(N) = 0..N içinde rakam toplamı S olanların sayısı. Cevap f(R) - f(L - 1). f için rakam DP: durum (konum, kalan toplam, üst sınıra yapışık mı); sınıra yapışıkken rakam en çok N'nin rakamı olabilir. Öndeki sıfırlar toplamı değiştirmediği için ayrıca izlenmez.",
+      "steps": [
+        "Aralığı iki uçlu saymak yerine f(R) - f(L - 1) farkına çevir",
+        "Durum: konum, kalan toplam, sınıra yapışıklık",
+        "Kalan toplam negatife düşerse dalı kes",
+        "Önbellek ile her durum bir kez hesaplanır"
+      ],
+      "complexity": "O(basamak * S * 10) zaman",
+      "code": [
+        {
+          "kod": "from functools import lru_cache\n\ndef say_kadar(n, s):\n    if n < 0:\n        return 0\n    d = str(n)",
+          "md": "**Tek uçlu fonksiyon:** yalnızca üst sınır N verilir; negatif sınırda sayacak sayı yoktur."
+        },
+        {
+          "kod": "    @lru_cache(None)\n    def git(i, kalan, sik):\n        if kalan < 0:\n            return 0\n        if i == len(d):\n            return 1 if kalan == 0 else 0",
+          "md": "**Taban:** toplam aşıldıysa dal kesilir; tüm rakamlar yerleşince kalan tam sıfırsa bir sayı bulunmuş olur."
+        },
+        {
+          "kod": "        ust = int(d[i]) if sik else 9\n        return sum(git(i + 1, kalan - r, sik and r == ust) for r in range(ust + 1))\n\n    return git(0, s, True)",
+          "md": "**Geçiş:** her rakamda kalan toplam azalır; yapışıklık yalnızca sınır rakamına eşit seçimde sürer."
+        },
+        {
+          "kod": "def aralik(l, r, s):\n    return say_kadar(r, s) - say_kadar(l - 1, s)",
+          "md": "**Fark hilesi:** iki uçlu soru, iki tek uçlu sorunun farkıdır; DP'nin aralığı bilmesine gerek kalmaz."
+        }
+      ]
+    },
+    {
+      "key": "e2-kamera-agac",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes'in sitesinde koridorlar bir ikili ağaç biçiminde. Bir düğüme kamera konursa o düğümü ve ona bitişik düğümleri (ebeveyn, çocuklar) izler. Tüm düğümler izlenmeli ve kamera sayısı en az olmalı. Hangi yaklaşım doğru ve yeterlidir?",
+      "vurgu": [
+        "Tüm düğümler izlenmeli",
+        "kamera sayısı en az"
+      ],
+      "choices": [
+        "Düğümde üç durum tut: kameralı, kamerasız ama izlenen, izlenmeyen; çocuklardan birleştir",
+        "Her yaprağın kendisine kamera koy, sonra yukarı çıkarak izlenmeyen düğümleri tamamla",
+        "Yalnızca kameralı ya da kamerasız diye iki durumlu bir DP kur ve kamerasızları izlenmiş say",
+        "Kökten başlayarak her ikinci seviyedeki tüm düğümlere kamera yerleştir, yaprakları kontrol et"
+      ],
+      "why": [
+        "Yapraktaki kamera tek komşuyu izler, ebeveyne koymak çok daha fazlasını kapsar",
+        "Kamerasız ama izlenen düğüm ile izlenmeyen düğüm ayırt edilemez",
+        "Ağacın şekline bağlıdır, dengesiz ağaçlarda fazla ya da eksik kamera çıkar"
+      ],
+      "steps": [
+        "Boş çocuğa kamera koyulamaz ama izlenmiş sayılır",
+        "A: düğümde kamera; B: kamerasız ama izleniyor; C: kamerasız ve izlenmiyor",
+        "C için iki çocuk da B olmalı; B için en az bir çocuk A olmalı",
+        "Kök A ya da B durumunda bitmeli, ikisinin küçüğü cevap"
+      ],
+      "complexity": "O(n) zaman, O(yükseklik) alan",
+      "code": [
+        {
+          "kod": "def kamera(kok):\n    sonsuz = float(\"inf\")",
+          "md": "**Düğüm biçimi:** düğüm (sol, sag) çiftidir, boş çocuk None'dır; imkânsız durum için sonsuz kullanılır."
+        },
+        {
+          "kod": "    def git(d):\n        if d is None:\n            return sonsuz, 0, 0\n        sa, sb, sc = git(d[0])\n        ta, tb, tc = git(d[1])",
+          "md": "**Boş çocuk:** boş çocukta kamera olamaz (A sonsuz) ama bir şey beklemez ve izlenmiş sayılır (B ve C sıfır)."
+        },
+        {
+          "kod": "        a = 1 + min(sa, sb, sc) + min(ta, tb, tc)\n        c = sb + tb\n        b = min(sa + min(ta, tb), ta + min(sa, sb))\n        return a, b, c",
+          "md": "**Üç durum:** kameralıda çocuklar serbesttir; izlenmeyende çocuklar kendi başına izlenmiş olmalı; B'de en az bir çocuk kameralı olmalı."
+        },
+        {
+          "kod": "    a, b, c = git(kok)\n    return min(a, b)",
+          "md": "**Kök:** kökün üstünde kimse olmadığı için izlenmeyen durum (C) kabul edilmez."
+        }
+      ]
+    },
+    {
+      "key": "e2-agac-capi",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal bir ikili ağaçta birbirine en uzak iki düğüm arasındaki yolun uzunluğunu (kenar sayısı) bulmak istiyor. Yol köke uğramak zorunda değil. En verimli çözüm hangisidir?",
+      "vurgu": [
+        "en uzak iki düğüm",
+        "köke uğramak zorunda değil"
+      ],
+      "choices": [
+        "İki alt ağaç yüksekliğini topla, en büyüğü güncelle; yüksekliği döndür",
+        "Yalnızca kökten en derin yaprağa giden yolun uzunluğunu hesapla ve bunu çap olarak ver",
+        "Ağaçtaki her düğüm çifti arasındaki uzaklığı ayrı ayrı hesapla ve en büyüğünü al",
+        "Her düğümde sol alt ağaç yüksekliğinden sağ alt ağaç yüksekliğini çıkarıp farkı topla"
+      ],
+      "why": [
+        "En uzun yol bir alt ağacın içinde kalabilir, köke uğramayabilir",
+        "Doğru sonuç verir ama düğüm çifti sayısı kadar iş yapar, ağaç büyüdükçe yavaşlar",
+        "Bu fark dengesizliği ölçer, yol uzunluğunu vermez"
+      ],
+      "steps": [
+        "Boş düğümün yüksekliği 0",
+        "Düğümde sol yükseklik + sağ yükseklik = o düğümden geçen en uzun yol",
+        "Genel en büyük değeri güncelle",
+        "Yüksekliği 1 + büyük taraf olarak üst düğüme döndür"
+      ],
+      "complexity": "O(n) zaman, O(yükseklik) alan",
+      "code": [
+        {
+          "kod": "def capi(kok):\n    en = 0",
+          "md": "**Genel en iyi:** yol bir düğümde \"kırıldığı\" için cevap fonksiyonun dönüşünde değil dışarıda tutulur."
+        },
+        {
+          "kod": "    def yuk(d):\n        nonlocal en\n        if d is None:\n            return 0\n        s, t = yuk(d[0]), yuk(d[1])",
+          "md": "**Alt ağaçlar:** iki çocuğun yüksekliği önce alınır; boş çocuk 0 verir."
+        },
+        {
+          "kod": "        en = max(en, s + t)\n        return 1 + max(s, t)\n\n    yuk(kok)\n    return en",
+          "md": "**Güncelleme:** s + t bu düğümden geçen en uzun yoldur; yukarıya yalnızca tek kol (1 + büyüğü) gidebilir."
+        }
+      ]
+    },
+    {
+      "key": "e2-domino-tromino",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa, 2 satır ve n sütunluk bir zemini 2x1 domino ve L biçimli tromino karolarla (döndürülebilir) boşluk bırakmadan döşeyecek. Karolar bol miktarda var. Kaç farklı döşeme olduğunu (mod 10^9+7) hesaplamak için hangi yaklaşım kurulur?",
+      "vurgu": [
+        "2 satır ve n sütunluk",
+        "Kaç farklı döşeme"
+      ],
+      "choices": [
+        "Son parçaya göre ayır (dikey, çift yatay, L zincirleri): f[n] = 2 * f[n-1] + f[n-3]",
+        "Yalnızca domino durumunun bağıntısını kullan: f[n] = f[n-1] + f[n-2], trominolar sonucu etkilemez",
+        "Kullanılacak tromino sayısını seç ve her dağılım için kombinasyon sayılarını topla",
+        "Hücreleri sırayla gezip her biri için olası karo seçeneklerini deneyen bir geri izleme yaz"
+      ],
+      "why": [
+        "Bu bağıntı yalnızca dominolar için geçerlidir, L zincirli kapanışlar eksik kalır",
+        "Karoların yerleşimi birbirine bağlıdır, bağımsız kombinasyon geçersiz ya da tekrarlı döşeme üretir",
+        "Her hücre için seçenek denemek üstel iş yükü doğurur, büyük n için uygulanamaz"
+      ],
+      "steps": [
+        "Küçük n değerlerini elle say: f(0)=1, f(1)=1, f(2)=2",
+        "Son sütunun nasıl kapandığına göre durumları ayır",
+        "Uzayan L zincirlerinin iki yönü bağıntıya 2 * f[n-1] ve f[n-3] olarak girer",
+        "Her adımda mod al"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "code": [
+        {
+          "kod": "def dosemeler(n):\n    M = 10 ** 9 + 7\n    if n < 3:\n        return [1, 1, 2][n]",
+          "md": "**Küçük durumlar:** boş zemin 1, tek sütun 1, iki sütun 2 döşemeye sahiptir; bağıntı üç önceki değere baktığı için bunlar baştan verilir."
+        },
+        {
+          "kod": "    f = [1, 1, 2] + [0] * (n - 2)",
+          "md": "**Tablo:** f[i], i sütunluk zeminin döşeme sayısıdır."
+        },
+        {
+          "kod": "    for i in range(3, n + 1):\n        f[i] = (2 * f[i - 1] + f[i - 3]) % M\n    return f[n]",
+          "md": "**Bağıntı:** önceki sütunu iki farklı kapanış (dikey domino, iki yatay) ve uzayan L zincirleri doğurur; sonuç her adımda modlanır."
+        }
+      ]
+    },
+    {
+      "key": "e2-sinav-ogrenci",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan'ın sınıfında m satır ve n sütunluk bir koltuk düzeni var, bazı koltuklar bozuk. Bir öğrenci solundaki, sağındaki ve çaprazlardaki önünde ve arkasındaki (sol-üst, sağ-üst, sol-alt, sağ-alt) koltuğa bakıp kopya çekebilir. Kimse kopya çekemeyecek biçimde en çok kaç öğrenci oturtulabilir?",
+      "vurgu": [
+        "kopya çekebilir",
+        "en çok kaç öğrenci"
+      ],
+      "choices": [
+        "Satır satır dp[maske]; bitişik, bozuk ve çapraz çakışma olmamalı",
+        "Her satıra, diğer satırlara bakmadan, tek başına yerleştirilebilecek en çok öğrenciyi yerleştir",
+        "Koltukları dama tahtası gibi iki renge boya ve daha çok sağlam koltuk içeren rengi doldur",
+        "Durum olarak önceki tüm satırların maskelerini birlikte tut ve her satır için yeniden kontrol et"
+      ],
+      "why": [
+        "Çapraz bağ satırları birbirine bağlar, bir satırda çok oturmak sonrakini kısıtlar",
+        "Bozuk koltuklar ve çapraz yasak olduğunda desen en iyi çözümü vermez",
+        "Yalnızca bitişik satırlar etkileşir, tüm geçmişi tutmak durum sayısını gereksiz şişirir"
+      ],
+      "steps": [
+        "Her satırda ekilebilir koltukları bir maskeyle işaretle",
+        "Satır maskesi: k & (k >> 1) == 0 ve bozuk koltuk içermemeli",
+        "Önceki satır p ile çakışma: k & (p >> 1) ve k & (p << 1) sıfır olmalı",
+        "Son satırlarda en büyük değer cevap"
+      ],
+      "complexity": "O(m * 4^n) zaman, O(2^n) alan",
+      "code": [
+        {
+          "kod": "def en_cok_ogrenci(sinif):\n    m, n = len(sinif), len(sinif[0])\n    uygun = []\n    for r in range(m):\n        b = 0\n        for c in range(n):\n            if sinif[r][c] == \".\":\n                b |= 1 << c\n        uygun.append(b)",
+          "md": "**Koltuk maskesi:** her satırın kullanılabilir koltukları bir tamsayıya çevrilir; \"#\" bozuk koltuktur."
+        },
+        {
+          "kod": "    dp = {0: 0}\n    for r in range(m):\n        yeni = {}",
+          "md": "**Önceki satır:** dp, önceki satırın maskesinden o satıra kadarki en iyi öğrenci sayısına gider; başlangıçta boş bir satır vardır."
+        },
+        {
+          "kod": "        for k in range(1 << n):\n            if k & ~uygun[r] or k & (k >> 1):\n                continue",
+          "md": "**Satır içi kural:** bozuk koltuğa oturulamaz ve yan yana iki öğrenci olamaz."
+        },
+        {
+          "kod": "            en = -1\n            for p, v in dp.items():\n                if k & (p >> 1) == 0 and k & (p << 1) == 0:\n                    en = max(en, v)\n            if en >= 0:\n                yeni[k] = en + bin(k).count(\"1\")\n        dp = yeni\n    return max(dp.values())",
+          "md": "**Çapraz kural:** önceki satırın maskesi bir bit kaydırılarak çapraz komşularla çakışma denenir; uygun önceki satırlardan en iyisi alınır."
+        }
+      ]
+    },
+    {
+      "key": "e2-sovalye-olasilik",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan, n x n satranç tahtasında bir atı bir hücreye koydu. At her adımda 8 hamleden birini eşit olasılıkla seçer; tahta dışına çıkan hamleler de seçilebilir ve çıkan at bir daha dönmez. k hamle sonunda atın hâlâ tahtada olma olasılığı isteniyor. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "8 hamleden birini",
+        "hâlâ tahtada"
+      ],
+      "choices": [
+        "Hücre olasılık tablosu tut; her adımda 1/8 ile çarpıp tahta içine aktar",
+        "8^k hamle dizisinin tamamını üret, tahtada kalanların sayısını toplam dizi sayısına böl",
+        "Atın tahta merkezine uzaklığına bakıp tahtada kalma olasılığını doğrusal bir oranla hesapla",
+        "Yalnızca son hamlenin tahtada kalma olasılığını bul ve onu 1/8'in k. kuvvetiyle çarp"
+      ],
+      "why": [
+        "k büyüdükçe dizi sayısı üstel artar, sayım yapılamaz",
+        "At L biçiminde ilerler, uzaklık oranı gerçek olasılığı vermez",
+        "Önceki hamlelerde tahtadan çıkma olasılığı hesaba katılmamış olur"
+      ],
+      "steps": [
+        "Başlangıç hücresinde olasılık 1",
+        "Her adım için yeni bir tablo hazırla",
+        "Tahta içindeki hedef hücreye olasılığın 1/8'ini ekle",
+        "k adım sonra tablo toplamı cevap"
+      ],
+      "complexity": "O(k * n² * 8) zaman, O(n²) alan",
+      "code": [
+        {
+          "kod": "def at_olasilik(n, k, r, c):\n    hamle = [(1, 2), (2, 1), (-1, 2), (-2, 1), (1, -2), (2, -1), (-1, -2), (-2, -1)]\n    dp = [[0.0] * n for _ in range(n)]\n    dp[r][c] = 1.0",
+          "md": "**Başlangıç:** at tek bir hücrede olasılık 1 ile başlar; hamle listesi 8 L hareketidir."
+        },
+        {
+          "kod": "    for _ in range(k):\n        yeni = [[0.0] * n for _ in range(n)]",
+          "md": "**Adım:** her hamlede olasılıklar yeni bir tabloya taşınır; eski tablo aynı adımda bozulmaz."
+        },
+        {
+          "kod": "        for i in range(n):\n            for j in range(n):\n                if dp[i][j]:\n                    for a, b in hamle:\n                        x, y = i + a, j + b\n                        if 0 <= x < n and 0 <= y < n:\n                            yeni[x][y] += dp[i][j] / 8\n        dp = yeni",
+          "md": "**Aktarım:** tahta dışına çıkan hamleler hiçbir hücreye eklenmez, olasılık kaybolur; bu kayıp tahtadan çıkış olasılığıdır."
+        },
+        {
+          "kod": "    return sum(map(sum, dp))",
+          "md": "**Sonuç:** kalan olasılıkların toplamı atın tahtada kalma olasılığıdır."
+        }
+      ]
+    },
+    {
+      "key": "e2-yazi-tura-beklenen",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Sabit hilesiz bir madeni parayı, art arda iki yazı gelene kadar atıyor. Beklenen atış sayısı kaçtır? Durumları ve denklemleri kurarak anlat; sonra art arda k yazı için genelle.",
+      "vurgu": [
+        "art arda iki yazı",
+        "Beklenen atış sayısı"
+      ],
+      "beklenen": "Durumu \"şu an art arda kaç yazı var\" diye tanımla. İki yazı için: E0 = 1 + 0,5 * E1 + 0,5 * E0 ve E1 = 1 + 0,5 * 0 + 0,5 * E0; çözümle E0 = 6. Genelde k-1 yazıdan k yazıya geçişte bir atış yapılır, yarı olasılıkla biter, yarı olasılıkla baştan başlanır: E_k = E_{k-1} + 1 + E_k / 2, yani E_k = 2 * E_{k-1} + 2 ve E_k = 2^(k+1) - 2.",
+      "steps": [
+        "Durum: o ana kadarki art arda yazı sayısı",
+        "Her durumda bir atış maliyeti ve iki eşit olasılıklı geçiş",
+        "Tura gelince baştan başlama denklemde E'nin kendisini içerir",
+        "Denklemi E için çöz, genelleme için ardışık yineleme kur"
+      ],
+      "complexity": "O(k) zaman, O(1) alan",
+      "code": [
+        {
+          "kod": "def beklenen(k):\n    e = 0",
+          "md": "**Taban:** hiç yazı beklenmiyorsa (k = 0) beklenen atış sıfırdır."
+        },
+        {
+          "kod": "    for _ in range(k):\n        e = 2 * e + 2",
+          "md": "**Yineleme:** k-1 yazıdan k yazıya, bir atış ve yarı olasılıkla baştan başlama denkleminden E_k = 2 * E_{k-1} + 2 çıkar."
+        },
+        {
+          "kod": "    return e",
+          "md": "**Sonuç:** k ardışık yazı için beklenen atış sayısı."
+        }
+      ]
+    },
+    {
+      "key": "e2-kisitli-altdizi-kuyruk",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes'in puan dizisinde seçtiği elemanlardan ardışık ikisinin indeks farkı en çok k olmalı. Boş olmayan böyle bir seçimin en büyük toplamı isteniyor; negatif puanlar var. Dizi 10^5 uzunlukta ve k de büyük. Hangi çözüm yeterince hızlıdır?",
+      "vurgu": [
+        "indeks farkı en çok k",
+        "k de büyük"
+      ],
+      "choices": [
+        "dp[i] = a[i] + max(0, son k dp'nin en iyisi); azalan çift uçlu kuyruk",
+        "Her i için son k elemanın hepsini tek tek tarayarak dp değerlerinin en büyüğünü bul",
+        "Yalnızca pozitif puanlı elemanları seç, hepsinin toplamını cevap olarak ver",
+        "Uzunluğu k olan kayan pencerelerin toplamlarını hesaplayıp en büyüğünü cevap olarak ver"
+      ],
+      "why": [
+        "O(n * k) işlem n ve k büyükken yavaş kalır",
+        "Negatifler indeks farkı sınırını aşmamak için zorunlu olabilir, atlamak imkânsız olabilir",
+        "Seçilen elemanlar pencerede ardışık değil, geçmişteki en iyi dp değerine bağlıdır"
+      ],
+      "steps": [
+        "dp[i]: i. elemanda biten en iyi seçim",
+        "Kuyruğun başı pencerenin dışına çıkınca at",
+        "Kuyruk başındaki dp değeri 0'dan küçükse hiç ekleme",
+        "Yeni dp değerinden küçük kuyruk sonlarını at, indeksi ekle"
+      ],
+      "complexity": "O(n) zaman, O(k) alan",
+      "code": [
+        {
+          "kod": "from collections import deque\n\ndef kisitli_toplam(a, k):\n    dp = []\n    kuyruk = deque()",
+          "md": "**Hazırlık:** kuyruk, indeksleri dp değerleri azalacak biçimde tutar; baştaki her zaman pencerenin en iyisidir."
+        },
+        {
+          "kod": "    for i, x in enumerate(a):\n        while kuyruk and kuyruk[0] < i - k:\n            kuyruk.popleft()",
+          "md": "**Pencere:** k uzaklıktan eski indeksler artık seçilemez, baştan atılır."
+        },
+        {
+          "kod": "        onceki = dp[kuyruk[0]] if kuyruk else 0\n        dp.append(x + max(0, onceki))",
+          "md": "**Geçiş:** öncekinin değeri negatifse yeni seçim tek başına başlar; bu yüzden 0 ile sınırlanır."
+        },
+        {
+          "kod": "        while kuyruk and dp[kuyruk[-1]] <= dp[i]:\n            kuyruk.pop()\n        kuyruk.append(i)\n    return max(dp)",
+          "md": "**Monoton kuyruk:** yeni değerden küçük ve daha eski adaylar bir daha en iyi olamaz, sondan atılır."
+        }
+      ],
+      "devam": "e2-kisa-altdizi-k"
+    },
+    {
+      "key": "e2-kisa-altdizi-k",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal'in günlük kâr-zarar listesinde negatif günler de var. Toplamı en az K olan en kısa ardışık gün aralığının uzunluğunu bulmak istiyor. Pencereyi büyütüp küçülten iki işaretçi yöntemi yanlış sonuç veriyor. Ne yapılmalı?",
+      "vurgu": [
+        "Toplamı en az K",
+        "en kısa ardışık"
+      ],
+      "choices": [
+        "Önek toplamlarında monoton çift uçlu kuyruk tut; her bitişte uygun başlangıçları baştan çıkar",
+        "Toplam K'ya ulaşınca pencereyi soldan küçült, K'nın altına inince sağdan büyüt",
+        "Diziyi büyükten küçüğe sırala ve toplam K'yı geçene kadar en büyük elemanları topla",
+        "Her başlangıç noktası için tüm bitişleri tek tek tarayıp toplamı en az K olan en kısa aralığı seç"
+      ],
+      "why": [
+        "Negatif günler toplamı monoton olmaktan çıkarır, küçültmek daha iyi bir aralığı kaçırabilir",
+        "Alt dizi ardışık olmalı, sıralama bitişikliği bozar",
+        "Doğru sonuç verir ama O(n²) iş yapar, dizi uzadıkça yavaşlar"
+      ],
+      "steps": [
+        "Önek toplamlarını hesapla: on[j] - on[i] aralığın toplamı",
+        "Her bitiş j için K'yı sağlayan başlangıçları kuyruğun başından kullan",
+        "Kuyruğa girmeden önce j'den büyük ya da eşit önek değerlerini sondan at",
+        "En küçük j - i cevap"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "code": [
+        {
+          "kod": "from collections import deque\n\ndef en_kisa(a, K):\n    n = len(a)\n    on = [0]\n    for x in a:\n        on.append(on[-1] + x)",
+          "md": "**Önek toplamı:** a[i..j-1] aralığının toplamı on[j] - on[i] olur; böylece aralık sorusu iki sayının farkına döner."
+        },
+        {
+          "kod": "    k = deque()\n    en = n + 1\n    for j in range(n + 1):",
+          "md": "**Kuyruk:** başlangıç adaylarının indeksleri tutulur; her bitiş j için yeni bir sorgu açılır."
+        },
+        {
+          "kod": "        while k and on[j] - on[k[0]] >= K:\n            en = min(en, j - k.popleft())",
+          "md": "**Uygun başlangıç:** baştaki aday K'yı sağlıyorsa kısa mı diye bakılır ve çıkarılır, çünkü ileri bitişlerde daha uzun kalır."
+        },
+        {
+          "kod": "        while k and on[k[-1]] >= on[j]:\n            k.pop()\n        k.append(j)\n    return en if en <= n else -1",
+          "md": "**Monotonluk:** daha büyük ya da eşit önek değeri taşıyan eski adaylar j varken hiç işe yaramaz, atılır."
+        }
+      ]
+    },
+    {
+      "key": "e2-durum-sayisi-hesap",
+      "difficulty": "kolay",
+      "kind": "acik-uclu",
+      "stem": "Mustafa, n = 22 durak için dp[maske][son] tablosu kuracak ve her hücre 4 bayt tutacak. Tablo kaç hücre, kaç megabayt tutar; geçiş sayısı yaklaşık ne kadardır? Bu sayılara bakarak pratik bir sınır ve çözüm önerir misin?",
+      "vurgu": [
+        "n = 22",
+        "kaç megabayt"
+      ],
+      "beklenen": "Hücre sayısı 2^22 * 22 = yaklaşık 92 milyon; 4 bayt ile yaklaşık 350 MB. Her hücreden 22 geçiş denendiği için geçiş sayısı yaklaşık 2 milyar. Bu, Python için fazla; derlenen dillerde bile bellek zorlanır. Pratik sınır n = 20 civarıdır. Çözüm: n'i küçültmek (başlangıcı sabitlemek 1 bit kazandırır), 4 bayt yerine daha dar tür kullanmak ya da durumu tek boyuta indirmek.",
+      "steps": [
+        "Hücre sayısı: 2^n * n",
+        "Bellek: hücre sayısı x 4 bayt",
+        "Geçiş sayısı: hücre sayısı x n",
+        "Sınırı tahmin edip n'i ve türü küçült"
+      ],
+      "complexity": "O(2^n * n²) zaman, O(2^n * n) alan",
+      "code": [
+        {
+          "kod": "def hesapla(n, bayt=4):\n    durum = (1 << n) * n",
+          "md": "**Durum sayısı:** her maske için n olası son düğüm vardır."
+        },
+        {
+          "kod": "    bellek_mb = durum * bayt / 2 ** 20\n    gecis = durum * n",
+          "md": "**Bellek ve geçiş:** bellek bayt sayısını megabayta çevirir; her durumdan en çok n yeni düğüme geçilebilir."
+        },
+        {
+          "kod": "    return durum, round(bellek_mb), gecis",
+          "md": "**Sonuç:** üç büyüklük birlikte döndürülür, sınır kararı bunlara bakılarak verilir."
+        }
+      ]
+    },
+    {
+      "key": "e2-atama-sayma",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan'ın 14 çalışanı ve 14 görevi var; her çalışan yalnızca bazı görevleri yapabiliyor. Her çalışana tam bir görev, her göreve tam bir çalışan düşecek şekilde kaç farklı atama vardır? Hangi çözüm uygundur?",
+      "vurgu": [
+        "tam bir görev",
+        "kaç farklı atama"
+      ],
+      "choices": [
+        "dp[maske]: maskedeki görevler ilk (bit sayısı) çalışana verilmiş atama sayısı; boş uygun göreve geç",
+        "Her çalışanın yapabildiği görev sayısını bul, sonra bu sayıları birbiriyle çarpıp sonucu cevap olarak ver",
+        "Çalışan sayısının faktöriyelini al, izin tablosundaki yasak çiftlerin payını sonda çıkar",
+        "Çalışanlar ve görevler arasında bir en büyük eşleşme bul ve eşleşen çift sayısını yaz"
+      ],
+      "why": [
+        "Aynı görev birden fazla çalışana verilmiş olabilir, çarpım çakışmaları da sayar",
+        "Bu sayı tüm çiftler izinliymiş gibi bir sayım verir, kısıtlar yok sayılır",
+        "Bir eşleşme tek bir atamadır, kaç tane olduğu sorusunu yanıtlamaz"
+      ],
+      "steps": [
+        "Çalışanları sırayla işle, sıra numarası maskedeki bit sayısıdır",
+        "dp[0] = 1 (boş atama)",
+        "Yapabildiği ve boş olan her görev için dp[maske | bit] += dp[maske]",
+        "Tam maskenin değeri cevap"
+      ],
+      "complexity": "O(2^n * n) zaman, O(2^n) alan",
+      "code": [
+        {
+          "kod": "def atama_say(ok):\n    n = len(ok)\n    dp = [0] * (1 << n)\n    dp[0] = 1",
+          "md": "**Durum:** dp[maske] maskedeki görevlerin ilk bit sayısı kadar çalışana dağıtılma sayısıdır; boş atama bir tanedir."
+        },
+        {
+          "kod": "    for m in range(1 << n):\n        if dp[m] == 0:\n            continue\n        i = bin(m).count(\"1\")\n        if i == n:\n            continue",
+          "md": "**Sıradaki çalışan:** i, maskedeki görev sayısı kadar çalışanın işi dağıtıldığını söyler."
+        },
+        {
+          "kod": "        for j in range(n):\n            if ok[i][j] and not m >> j & 1:\n                dp[m | 1 << j] += dp[m]\n    return dp[-1]",
+          "md": "**Sayım:** çalışan yalnızca yapabildiği ve boşta olan göreve gidebilir; aynı maskeye farklı yollar toplanır."
+        }
+      ]
+    },
+    {
+      "key": "e2-tsp-acik-yol",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Furkan'ın kuryesi 15 durağa kargo dağıtacak. Başlangıç durağını kendisi seçebilir ve işi bitirince başlangıca dönmek zorunda değil. En kısa gezinti uzunluğu isteniyor. Dönüşlü ve sabit başlangıçlı Held-Karp çözümünü bu iki fark için nasıl uyarlarsın?",
+      "vurgu": [
+        "Başlangıç durağını kendisi seçebilir",
+        "dönmek zorunda değil"
+      ],
+      "beklenen": "Sabit başlangıç yerine her durak için dp[1 << i][i] = 0 tohumunu aynı anda koy; böylece her durak başlangıç olabilir. Dönüş maliyeti eklenmez: cevap, tam maskedeki tüm son durakların en küçüğü olan min(dp[tam][i]). Geçişler, süre ve bellek sınırı değişmez: O(2^n * n²).",
+      "steps": [
+        "Her durak için tek bitli maskeyle 0 mesafe tohumu koy",
+        "Geçiş: ziyaret edilmemiş durağa geç, mesafeyi ekle",
+        "Tam maskede dönüş mesafesi ekleme",
+        "Cevap tüm son duraklar üzerinden minimum"
+      ],
+      "complexity": "O(2^n * n²) zaman, O(2^n * n) alan",
+      "code": [
+        {
+          "kod": "def acik_yol(d):\n    n = len(d)\n    sonsuz = float(\"inf\")\n    dp = [[sonsuz] * n for _ in range(1 << n)]",
+          "md": "**Durum:** dp[maske][son], maskedeki durakları gezip son durakta bitmiş en kısa yoldur."
+        },
+        {
+          "kod": "    for i in range(n):\n        dp[1 << i][i] = 0",
+          "md": "**Serbest başlangıç:** her durak tek başına 0 uzunluklu bir yoldur; sabit başlangıçta yalnızca biri konurdu."
+        },
+        {
+          "kod": "    for m in range(1 << n):\n        for i in range(n):\n            if dp[m][i] == sonsuz:\n                continue\n            for j in range(n):\n                if not m >> j & 1:\n                    y = m | 1 << j\n                    dp[y][j] = min(dp[y][j], dp[m][i] + d[i][j])",
+          "md": "**Geçiş:** ziyaret edilmemiş her durağa gidilir; maske büyüdüğü için artan sırayla işlemek yeter."
+        },
+        {
+          "kod": "    return min(dp[-1])",
+          "md": "**Sonuç:** dönüş istenmediği için tam maskedeki en iyi son durak doğrudan cevaptır."
+        }
+      ]
+    },
+    {
+      "key": "e2-submask-hata",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit, bir maskenin tüm alt kümelerini gezen şu döngüyü yazdı: alt = maske; while alt >= 0: işle(alt); alt = (alt - 1) & maske. Program hiç bitmiyor. Hata nedir ve nasıl düzeltilir?",
+      "vurgu": [
+        "while alt >= 0",
+        "hiç bitmiyor"
+      ],
+      "choices": [
+        "alt 0 olunca (0 - 1) & maske tekrar maskeyi üretir; koşul alt > 0 olmalı, boş küme ayrıca işlenmeli",
+        "Her adımda (alt - 1) yerine alt >> 1 yazılmalı, böylece bitler tek tek aşağı kayar ve döngü sonunda biter",
+        "Başlangıç değeri maske - 1 olmalı, çünkü maskenin kendisi zaten işlenmiş sayılır",
+        "Maskeyle VE yerine VEYA uygulanmalı, aksi halde alt küme bitleri eksik kalır"
+      ],
+      "why": [
+        "Sağa kaydırma alt küme üretmez, bazı alt kümeler atlanır",
+        "Maskenin kendisi de bir alt kümedir, başlangıçtan çıkarmak onu atlar",
+        "VEYA, maskede olmayan bitleri de içeren sayılar üretir, bunlar alt küme değildir"
+      ],
+      "steps": [
+        "alt sıfıra inince (alt - 1) negatif olur ve maskeyle VE'lenince maskeyi verir",
+        "Döngü koşulunu alt > 0 yap",
+        "Boş kümeyi döngüden sonra ayrıca işle",
+        "Alt küme sayısı 2^(bit sayısı) olmalı, bununla doğrula"
+      ],
+      "complexity": "Her maske için O(2^bit sayısı) zaman",
+      "code": [
+        {
+          "kod": "def alt_kume_say(maske):\n    sayac = 0\n    alt = maske",
+          "md": "**Başlangıç:** gezinme maskenin kendisinden, en büyük alt kümeden başlar."
+        },
+        {
+          "kod": "    while alt > 0:\n        sayac += 1\n        alt = (alt - 1) & maske",
+          "md": "**Düzeltilmiş koşul:** alt > 0 olduğu sürece devam edilir; sıfıra inince döngü biter ve sonsuz tekrar önlenir."
+        },
+        {
+          "kod": "    return sayac + 1",
+          "md": "**Boş küme:** döngü sıfırı işlemediği için tek bir ek alt küme olarak eklenir."
+        }
+      ]
+    },
+    {
+      "key": "e2-zar-toplam",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes n adet adil altı yüzlü zarı birlikte atıyor (n en çok 100). Toplamın tam olarak S gelme olasılığını hesaplamak istiyor. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "adil altı yüzlü",
+        "tam olarak S"
+      ],
+      "choices": [
+        "dp[toplam]: ulaşma olasılığı; her zar için 6 yüzü 1/6 ile aktar",
+        "Toplamı S olan farklı zar yüz kümelerini say ve sonucu 6^n'e bölerek olasılığı hesapla",
+        "Olasılığı S / (6 * n) oranı olarak al, çünkü toplam yüzler üzerinde düzgün dağılır",
+        "Bir zarın beklenen değeri 3,5'i n ile çarp ve sonucu S ile karşılaştırarak olasılığı bul"
+      ],
+      "why": [
+        "Aynı küme farklı sıralarda farklı sayıda sonuç verir, eşit ağırlıkla sayılamaz",
+        "Toplam doğrusal dağılmaz, ortada yığılır",
+        "Beklenen değer bir olasılık dağılımı vermez"
+      ],
+      "steps": [
+        "Başlangıçta toplam 0 olasılığı 1",
+        "Her zar için yeni bir toplam-olasılık tablosu kur",
+        "Her yüz için olasılığı 1/6 ile çarpıp t + y toplamına ekle",
+        "n zar sonra S'nin olasılığını oku"
+      ],
+      "complexity": "O(n * 6n * 6) zaman, O(6n) alan",
+      "code": [
+        {
+          "kod": "def zar_olasilik(n, s):\n    dp = {0: 1.0}",
+          "md": "**Başlangıç:** hiç zar atılmamışken toplam sıfırdır, olasılığı birdir."
+        },
+        {
+          "kod": "    for _ in range(n):\n        yeni = {}\n        for t, p in dp.items():\n            for y in range(1, 7):\n                yeni[t + y] = yeni.get(t + y, 0) + p / 6",
+          "md": "**Zar ekleme:** her mevcut toplam altı yüze eşit olasılıkla yayılır; aynı toplama gelen olasılıklar birikir."
+        },
+        {
+          "kod": "        dp = yeni\n    return dp.get(s, 0.0)",
+          "md": "**Sonuç:** ulaşılamayan toplamlar tabloda yoksa olasılığı sıfırdır."
+        }
+      ]
+    },
+    {
+      "key": "e2-ardisik-bir",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Ali Kemal, 0 ile n arasındaki (n en çok 10^9) sayılardan ikilik yazılımında art arda iki 1 bulunmayanların sayısını soruyor. Bu sayımı hangi DP ile yaparsın?",
+      "vurgu": [
+        "art arda iki 1",
+        "ikilik yazılımında"
+      ],
+      "beklenen": "Sınırın ikilik yazılımı üzerinde rakam DP kur: durum (konum, önceki bit, sınıra yapışık mı). Önceki bit 1 ise yeni bit 1 olamaz; sınıra yapışıkken yeni bit en çok sınırın biti olabilir. Önbellekle durum sayısı 2 * 2 * bit sayısı kadardır (en çok yaklaşık 30 bit); cevap, 0 dahil sayılan tüm uygun sayılardır.",
+      "steps": [
+        "n'yi ikilik yazıp bit bit ilerle",
+        "Durum: konum, önceki bit, yapışıklık",
+        "Önceki ve yeni bit ikisi de 1 ise geçişi yasakla",
+        "Önbellekle durumları bir kez hesapla"
+      ],
+      "complexity": "O(log n) zaman",
+      "code": [
+        {
+          "kod": "from functools import lru_cache\n\ndef ardisiksiz(n):\n    b = bin(n)[2:]",
+          "md": "**Hazırlık:** sınır ikilik yazılır; basamaklar yüksek bitten düşüğe işlenir."
+        },
+        {
+          "kod": "    @lru_cache(None)\n    def git(i, onceki, sik):\n        if i == len(b):\n            return 1\n        ust = int(b[i]) if sik else 1\n        t = 0",
+          "md": "**Durum:** önceki bitin bilgisi, yeni bitin 1 olabilmesi için gereklidir; yapışıkken bit sınırın bitini aşamaz."
+        },
+        {
+          "kod": "        for r in range(ust + 1):\n            if r == 1 and onceki == 1:\n                continue\n            t += git(i + 1, r, sik and r == ust)\n        return t\n\n    return git(0, 0, True)",
+          "md": "**Geçiş:** art arda iki 1 yasaklanır; öndeki sıfırlar bu koşulu etkilemediği için ayrıca izlenmez."
+        }
+      ]
+    },
+    {
+      "key": "e2-zarf-ic-ice",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa'nın elinde (genişlik, yükseklik) ölçülü zarflar var. Bir zarf, diğerinin içine ancak her iki ölçüsü de kesin küçükse girer; zarflar döndürülemez. En uzun iç içe zincirin uzunluğu isteniyor. Hangi çözüm doğrudur?",
+      "vurgu": [
+        "her iki ölçüsü de kesin küçükse",
+        "En uzun iç içe zincir"
+      ],
+      "choices": [
+        "Genişlikte artan, eşitte yükseklikte azalan sırala; yüksekliklerde kesin artan en uzun alt diziyi bul",
+        "Genişliğe göre artan, eşit genişlikte yüksekliğe göre de artan sırala, sonra artan en uzun alt diziyi bul",
+        "Alana göre sırala ve yüksekliklerde en uzun artan alt diziyi bul",
+        "Genişlik ve yükseklik için ayrı en uzun artan alt dizileri bul, kısa olanı al"
+      ],
+      "why": [
+        "Eşit genişlikli zarflar aynı zincirde görünebilir, kesin küçüklük bozulur",
+        "Alanın büyük olması iki ölçünün de büyük olduğunu garanti etmez",
+        "İki ayrı dizinin en uzun zincirleri aynı zarflardan oluşmaz"
+      ],
+      "steps": [
+        "Zarfları genişlikte artan, eşitte yükseklikte azalan sırala",
+        "Genişlik artık kesin artan, yalnızca yüksekliğe bakmak yeter",
+        "Yükseklikler üzerinde kesin artan en uzun alt diziyi ikili aramalı kuyrukla bul",
+        "Kuyruk uzunluğu cevap"
+      ],
+      "complexity": "O(n log n) zaman, O(n) alan",
+      "code": [
+        {
+          "kod": "from bisect import bisect_left\n\ndef zarf(z):\n    z = sorted(z, key=lambda e: (e[0], -e[1]))",
+          "md": "**Sıralama hilesi:** eşit genişlikte yüksekliği azalan dizmek, aynı genişlikli iki zarfın zincire birlikte girmesini engeller."
+        },
+        {
+          "kod": "    kuyruk = []\n    for _, h in z:\n        i = bisect_left(kuyruk, h)",
+          "md": "**Kesin artış:** bisect_left, eşit yüksekliği yerine koyar ve zinciri uzatmaz."
+        },
+        {
+          "kod": "        if i == len(kuyruk):\n            kuyruk.append(h)\n        else:\n            kuyruk[i] = h\n    return len(kuyruk)",
+          "md": "**Kuyruk:** her uzunluk için en küçük son yüksekliği saklar; uzunluğu kuyruk boyu verir."
+        }
+      ]
+    }
+  ]
+}

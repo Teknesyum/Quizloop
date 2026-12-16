@@ -1,0 +1,1081 @@
+{
+  "questions": [
+    {
+      "key": "e4-kirik-basamak",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit'in apartmanında n basamaklı bir merdiven var ve bazı basamaklar kırık olduğundan basılamıyor. Her adımda bir ya da iki basamak çıkabiliyor ama kırık bir basamağa inemez. Zemin kattan tepeye kaç farklı yolla çıkılır? Durum tanımı ve geçiş nedir?",
+      "vurgu": [
+        "bazı basamaklar kırık"
+      ],
+      "choices": [
+        "Kırık basamakta dp = 0 bırakır, diğerlerini dp[i-1] + dp[i-2] ile doldururum",
+        "Kırık basamakları silip kalan basamakları yeniden numaralandırarak aynı kuralı uygularım",
+        "Önce kırıksız merdivenin yol sayısını bulup kırık basamak sayısı kadar yolu çıkarırım",
+        "Tüm yolları üretip kırık basamağa basanları tek tek ayıklayıp sayarım"
+      ],
+      "why": [
+        "Silmek, iki basamaklık atlayışın kırık basamağın üzerinden geçebilmesi bilgisini bozar",
+        "Çıkarılacak yol sayısı kırık basamağa göre farklı şekillerde değişir, basit çıkarma yetmez",
+        "Tüm yolları üretmek üstel zaman alır"
+      ],
+      "steps": [
+        "Kırık basamakları kümeye koy",
+        "Kırık basamağın değeri 0",
+        "Diğerleri için iki önceki basamağın toplamı"
+      ],
+      "complexity": "O(n + kırık sayısı) zaman, O(n) alan",
+      "hint": "Kırık basamağı atlamak serbest; yalnızca üzerine basmak yasak.",
+      "code": [
+        {
+          "kod": "def yollar(n, kirik):\n    yasak = set(kirik)\n    dp = [0] * (n + 1)\n    dp[0] = 1",
+          "md": "**Hazırlık:** kırık basamaklar hızlı üyelik için kümeye alınır; zemin tek yol sayılır."
+        },
+        {
+          "kod": "    for i in range(1, n + 1):\n        if i in yasak:\n            continue",
+          "md": "**Kırık basamak:** oraya basılamadığı için değeri 0 kalır ve hiçbir yol buradan geçmez."
+        },
+        {
+          "kod": "        dp[i] = dp[i - 1] + (dp[i - 2] if i >= 2 else 0)",
+          "md": "**Geçiş:** bir ya da iki basamak geriden gelen yolların toplamı; ilk basamakta i-2 olmadığı için kontrol edilir."
+        },
+        {
+          "kod": "    return dp[n]",
+          "md": "**Sonuç:** tepeye varışın yol sayısı."
+        }
+      ]
+    },
+    {
+      "key": "e4-memo-az-durum",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan, n sayısını 1'e indirmek istiyor; her adımda ya 1 çıkarıyor ya da n'yi 2'ye veya 3'e bölüyor (bölünüyorsa). n bir milyara kadar çıkabiliyor. 0'dan n'e tüm tabloyu doldurmak mümkün değil. Hangi yaklaşım uygulanabilir?",
+      "vurgu": [
+        "bir milyara kadar"
+      ],
+      "choices": [
+        "Yukarıdan aşağı özyineleyip yalnızca ulaşılan değerleri sözlükte saklarım",
+        "0'dan n'e uzanan 10^9 elemanlı tabloyu baştan sona doldurup cevabı oradan okurum",
+        "Her sayıda önce 3'e, bölünmüyorsa 2'ye bölerek açgözlü ilerleyip adımları sayarım",
+        "Rastgele bir bölme ve çıkarma yolu seçip adımları sayarım, tekrar denemem"
+      ],
+      "why": [
+        "Bu boyutta tablo belleğe sığmaz",
+        "Açgözlü bölme her sayıda en az adımı vermez",
+        "Rastgele bir yol en kısa olmayabilir"
+      ],
+      "steps": [
+        "Yalnızca gerekli alt problemleri hesapla",
+        "Yukarıdan aşağı özyinele ve sonucu sözlükte sakla",
+        "Bölme sonrası kalan çıkarmaları toplu say"
+      ],
+      "complexity": "O(log² n) durum, O(log² n) alan",
+      "hint": "Tablo için bellek yetmiyorsa, erişilebilen durum sayısının az olup olmadığına bak.",
+      "code": [
+        {
+          "kod": "from functools import lru_cache\n\ndef adim(n):\n    @lru_cache(maxsize=None)\n    def f(x):",
+          "md": "**Bellekli özyineleme:** her durum ilk kez hesaplanınca saklanır; tablo tamamı yerine yalnızca erişilen durumlar tutulur."
+        },
+        {
+          "kod": "        if x <= 1:\n            return 0",
+          "md": "**Taban:** 1 ya da 0 için adım gerekmez."
+        },
+        {
+          "kod": "        return 1 + min(f(x // 2) + x % 2, f(x // 3) + x % 3)",
+          "md": "**Geçiş:** bir bölümden önce kalanı çıkarmak gerekir; hangi bölümün seçildiği iki aday olarak denenir. Erişilen durumlar yalnızca log kadardır."
+        },
+        {
+          "kod": "    return f(n)",
+          "md": "**Sonuç:** n için en az adım."
+        }
+      ]
+    },
+    {
+      "key": "e4-kadane-indis",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes, günlük kâr-zarar listesindeki en yüksek bitişik toplamın yalnızca değerini değil, nerede başlayıp nerede bittiğini de bilmek istiyor. Kadane geçişine ek olarak ne yapar?",
+      "vurgu": [
+        "nerede başlayıp nerede bittiğini"
+      ],
+      "choices": [
+        "Yeni alt dizi başlayınca başlangıcı tutar, rekorda başlangıç ve bitişi kaydederim",
+        "Tüm alt dizilerin toplamını iç içe döngüyle hesaplayıp en büyüğünün indekslerini seçerim",
+        "Diziyi sıralayıp ilk ve son elemanın özgün konumlarını geri bulup kullanırım",
+        "Toplam sıfırın altına düşünce diziyi bitirip o ana kadarki sonucu döndürürüm"
+      ],
+      "why": [
+        "Tüm alt dizileri hesaplamak gereksiz yere kareli zaman ister",
+        "Sıralama konum bilgisini bozar",
+        "Toplam negatifken durmak sonraki büyük toplamları kaçırır"
+      ],
+      "steps": [
+        "Mevcut toplam negatifse yeni bir başlangıç yap",
+        "Yeni başlangıcın indeksini bir değişkende tut",
+        "Rekor kırılınca başlangıç ve bitişi kaydet"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "hint": "Başlangıç indeksini yalnızca yeniden başlarken güncelle.",
+      "code": [
+        {
+          "kod": "def en_iyi(a):\n    en = simdi = a[0]\n    bas = sol = sag = 0",
+          "md": "**Değişkenler:** simdi, bu konumda biten toplam; bas, onun başlangıcı; sol ve sag, bulunan en iyi aralık."
+        },
+        {
+          "kod": "    for i in range(1, len(a)):\n        if simdi < 0:\n            simdi, bas = a[i], i\n        else:\n            simdi += a[i]",
+          "md": "**Yeniden başlama:** önceki toplam negatifse yük olur, bu elemanda yeni bir alt dizi başlar ve başlangıç indeksi güncellenir."
+        },
+        {
+          "kod": "        if simdi > en:\n            en, sol, sag = simdi, bas, i",
+          "md": "**Rekor:** yeni en iyi toplam bulununca aralığın iki ucu da kaydedilir."
+        },
+        {
+          "kod": "    return en, sol, sag",
+          "md": "**Sonuç:** toplam ve aralığın uçları."
+        }
+      ],
+      "devam": "e4-mutlak-toplam"
+    },
+    {
+      "key": "e4-uc-ardisik-yok",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan'ın sokağında n dükkân var ve her birinden kupon alabiliyor, ama üç dükkândan art arda kupon alınamıyor (iki ardışık olabilir). Toplam kuponu en yüksek yapmak için geçiş nasıl kurulur?",
+      "vurgu": [
+        "üç dükkândan art arda"
+      ],
+      "choices": [
+        "dp[i] = max(dp[i-1], dp[i-2] + a[i], dp[i-3] + a[i] + a[i-1])",
+        "dp[i] = dp[i-1] + a[i] uygulayıp tüm dükkânlardan sırayla kupon alırım",
+        "dp[i] = max(dp[i-1], dp[i-2] + a[i]), yani bitişik dükkân yasağı gibi",
+        "Sadece tek indeksli dükkânları toplayıp çift indeksli olanları atarım"
+      ],
+      "why": [
+        "Tüm dükkânları almak, üçlü almayı yasaklayan kuralı bozar",
+        "Bu geçiş iki ardışık alıma hiç izin vermez, kuralı gereğinden fazla kısıtlar",
+        "Tek indeksli dükkânlar en iyi seçimi garanti etmez"
+      ],
+      "steps": [
+        "dp[i] = ilk i dükkân arasından en yüksek toplam",
+        "Son dükkânı almamak: dp[i-1]",
+        "Son dükkânı alıp önceki dükkânı almamak veya önceki iki dükkânı alıp ondan öncekini almamak"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "Son iki dükkândan birini bırakmadan üçlü almak yasak; geçişin üç dalı bunu kapsar.",
+      "code": [
+        {
+          "kod": "def en_cok(a):\n    n = len(a)\n    dp = [0] * (n + 1)\n\n    def g(j):\n        return dp[j] if j >= 0 else 0",
+          "md": "**Tablo:** dp[i], ilk i dükkândan en iyi toplam; g, indeksi sıfıra kırpan yardımcıdır."
+        },
+        {
+          "kod": "    for i in range(1, n + 1):\n        dp[i] = dp[i - 1]",
+          "md": "**Almamak:** son dükkânı atlamak her zaman geçerli ilk adaydır."
+        },
+        {
+          "kod": "        dp[i] = max(dp[i], g(i - 2) + a[i - 1])",
+          "md": "**Tek alım:** son dükkânı alıp bir önceki dükkânı atlamak."
+        },
+        {
+          "kod": "        if i >= 2:\n            dp[i] = max(dp[i], g(i - 3) + a[i - 1] + a[i - 2])\n    return dp[n]",
+          "md": "**İkili alım:** son iki dükkânı alıp ondan öncekini atlamak; üçlü alım hiçbir geçişte yer almaz."
+        }
+      ]
+    },
+    {
+      "key": "e4-sirali-silme",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal'in bir sayı listesi var. Listeyi azalmayan (eşitlik serbest) sıraya sokmak için en az kaç eleman silinmeli? Silinenler dışındaki elemanların göreli sırası değişmeyecek. Problemi hangi bilinen probleme indirgersin?",
+      "vurgu": [
+        "azalmayan"
+      ],
+      "choices": [
+        "n eksi en uzun azalmayan alt dizi uzunluğu, yani kalan eleman sayısı",
+        "Dizi sıralanana dek her seferinde en büyük elemanı silip kalanı yeniden kontrol et",
+        "Dizideki tüm inişlerin (a[i] > a[i+1]) sayısını sayıp sonuç diye döndür",
+        "Diziyi sırala ve özgün diziden farklı konumlardaki elemanların sayısını bul"
+      ],
+      "why": [
+        "Her adımda en büyüğü silmek en az silmeyi vermez",
+        "İniş sayısı, silinmesi gereken en az eleman sayısına eşit olmayabilir",
+        "Sıralayıp farklı konumları saymak silme yerine yer değiştirmeyi ölçer"
+      ],
+      "steps": [
+        "Silinmeyen elemanlar azalmayan bir alt dizi oluşturur",
+        "Silmeyi en aza indirmek, bu alt diziyi en uzun yapmaktır",
+        "Cevap n eksi en uzun azalmayan alt dizi uzunluğu"
+      ],
+      "complexity": "O(n²) zaman, O(n) alan",
+      "hint": "Korunacak elemanları değil silinecekleri istediği için sonda n çıkarılır.",
+      "code": [
+        {
+          "kod": "def en_az_silme(a):\n    n = len(a)\n    dp = [1] * n",
+          "md": "**Tablo:** dp[i], i'de biten en uzun azalmayan alt dizinin uzunluğu."
+        },
+        {
+          "kod": "    for i in range(n):\n        for j in range(i):",
+          "md": "**Öncül taraması:** i'den önceki her eleman aday öncüldür."
+        },
+        {
+          "kod": "            if a[j] <= a[i]:\n                dp[i] = max(dp[i], dp[j] + 1)",
+          "md": "**Geçiş:** eşitlik serbest olduğu için <= ile karşılaştırılır."
+        },
+        {
+          "kod": "    return n - max(dp)",
+          "md": "**Sonuç:** korunan en uzun alt dizi dışındaki elemanlar silinir."
+        }
+      ],
+      "devam": "e4-bisect-hata"
+    },
+    {
+      "key": "e4-bisect-hata",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan, azalmayan (eşitlik serbest) en uzun alt dizinin uzunluğunu O(n log n) bulmak için şu kodu yazdı:\n\nuclar = []\nfor x in a:\n    i = bisect_left(uclar, x)\n    if i == len(uclar):\n        uclar.append(x)\n    else:\n        uclar[i] = x\n\n[2, 2, 2] için 1 buluyor, oysa 3 olmalı. Hata nedir?",
+      "vurgu": [
+        "[2, 2, 2] için 1 buluyor"
+      ],
+      "choices": [
+        "bisect_left eşit elemanın üstüne yazar; azalmayan için bisect_right gerekir",
+        "Döngü diziyi sondan başa doğru çalışmalı, böylece eşit elemanlar zincire eklenir",
+        "uclar listesi her turda yeniden sıralanmalı, ardından arama yapılmalı",
+        "append yerine insert kullanılmalı, yeni eleman listenin başına eklenmeli"
+      ],
+      "why": [
+        "Döngü yönü zincirin uzamasıyla ilgili bir değişiklik getirmez",
+        "Liste zaten sıralı kalır, ayrıca sıralamak gerekmez",
+        "insert listenin uzunluğunu da artırır ama sorun arama noktasında"
+      ],
+      "steps": [
+        "Aramanın eşit elemanlara göre davranışına bak",
+        "Eşit eleman zinciri uzatmalı",
+        "Arama fonksiyonunu değiştir"
+      ],
+      "complexity": "O(n log n) zaman, O(n) alan",
+      "hint": "Kesin artan için bisect_left, azalmayan için bisect_right kullanılır.",
+      "code": [
+        {
+          "kod": "from bisect import bisect_right\n\ndef uzunluk(a):\n    uclar = []",
+          "md": "**Uç listesi:** her uzunluk için ulaşılan en küçük son değer tutulur."
+        },
+        {
+          "kod": "    for x in a:\n        i = bisect_right(uclar, x)",
+          "md": "**Doğru arama:** eşit elemanların hemen sağındaki yer bulunur; böylece eşit eleman sona eklenerek zincir uzar."
+        },
+        {
+          "kod": "        if i == len(uclar):\n            uclar.append(x)\n        else:\n            uclar[i] = x",
+          "md": "**Güncelleme:** yer sondaysa uzunluk artar, değilse o uzunluk için daha küçük bir uç yazılır."
+        },
+        {
+          "kod": "    return len(uclar)",
+          "md": "**Sonuç:** liste uzunluğu cevaptır."
+        }
+      ]
+    },
+    {
+      "key": "e4-sinirli-para",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa'nın kasasında 1, 5 ve 10 liralık paralar var ama her türden belirli adet kadar: örneğin 1 liradan 3, 5 liradan 2 adet gibi. Verilen tutarı en az sayıda parayla ödemek istiyor. Adet sınırı olan bu problemde hangi yaklaşım güvenli?",
+      "vurgu": [
+        "her türden belirli adet kadar"
+      ],
+      "choices": [
+        "Adedi 1, 2, 4, ... gruplarına bölüp her grubu 0/1 eşya gibi işlerim",
+        "Sınırsız para tablosunu kurup bir çözümde adet aşıldıysa sonucu atarım",
+        "En büyük paradan başlayıp adet bitene dek alırım, sonra sonrakine geçerim",
+        "Aynı tabloda her para için artan döngüyle yerinde güncelleyip adedi sayarım"
+      ],
+      "why": [
+        "Sınırsız çözümün adetleri aştığı yerde başka bir bileşim daha iyi olabilir; atmak doğru sonucu bulmaz",
+        "Açgözlü seçim bazı para kümelerinde en az sayıyı vermez",
+        "Artan döngü aynı paranın sınırsız kullanılmasına izin verir ve adet sınırını bozar"
+      ],
+      "steps": [
+        "Her para türünün adedini 1, 2, 4, ... ve kalan parçalara böl",
+        "Her parçayı bir kez kullanılabilen 0/1 eşya say",
+        "Tabloyu büyükten küçüğe güncelle"
+      ],
+      "complexity": "O(hedef * para türü * log adet) zaman, O(hedef) alan",
+      "hint": "Parçaların kalan kısmı (min ile) tüm adetlerin tam olarak kapsanmasını sağlar.",
+      "code": [
+        {
+          "kod": "def az_sinirli(paralar, adetler, hedef):\n    esyalar = []\n    for p, c in zip(paralar, adetler):\n        k = 1\n        while c > 0:\n            t = min(k, c)\n            esyalar.append((p * t, t))\n            c -= t\n            k *= 2",
+          "md": "**İkili bölme:** t adet parayı tek eşya sayıp her türün adedini log adet kadar parçaya böler; parçaların alt kümeleri 0..adet aralığındaki her sayıyı verir."
+        },
+        {
+          "kod": "    sonsuz = hedef + 1\n    dp = [0] + [sonsuz] * hedef",
+          "md": "**Tablo:** dp[x], x tutarı verecek en az para sayısıdır; ulaşılamazlar büyük bir değerde başlar."
+        },
+        {
+          "kod": "    for deger, sayi in esyalar:\n        for x in range(hedef, deger - 1, -1):",
+          "md": "**Ters döngü:** her parça yalnızca bir kez kullanılabilsin diye tutar büyükten küçüğe gider."
+        },
+        {
+          "kod": "            dp[x] = min(dp[x], dp[x - deger] + sayi)\n    return dp[hedef] if dp[hedef] <= hedef else -1",
+          "md": "**Geçiş:** parçayı almak değerini düşürür ve para sayısını parça içindeki adet kadar artırır; ulaşılamayan hedef -1 verir."
+        }
+      ]
+    },
+    {
+      "key": "e4-zar-atisi",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit, 1'den 6'ya numaralı bir zarı arka arkaya atarak toplamın tam olarak n olmasını istiyor ve atış sırası önemli. Kaç farklı atış dizisi vardır? n 100000'e kadar çıkabiliyor. Her durumda altı değeri toplamak yerine ne yapılabilir?",
+      "vurgu": [
+        "atış sırası önemli"
+      ],
+      "choices": [
+        "dp[x] son altı değerin toplamıdır; kayan pencere toplamıyla sabit işe iner",
+        "dp[x] = dp[x-1] * 6 hesaplayıp her toplam için altı seçeneği çarpar, ilerlerim",
+        "dp[x] = min(dp[x-1..x-6]) + 1 hesaplayıp tabloyu soldan sağa doldururum",
+        "x'i 6'ya bölüp yukarı yuvarlayarak atış dizisi sayısını bulurum"
+      ],
+      "why": [
+        "Çarpmak her atışın bağımsız olduğu ama toplamın kısıtlı olduğu durumu modellemez",
+        "Min geçişi en az atış sayısını bulur, dizilim sayısını değil",
+        "Bölüm yalnızca atış sayısının alt sınırını verir"
+      ],
+      "steps": [
+        "dp[x] = toplamı x yapan atış dizisi sayısı",
+        "dp[x] son altı değerin toplamıdır",
+        "Kayan pencere toplamını koru"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "Pencereden çıkış indeksi x-6, yeni değerin eklenmesinden sonra hesaplanır.",
+      "code": [
+        {
+          "kod": "def yol(n):\n    dp = [0] * (n + 1)\n    dp[0] = 1\n    pencere = 1",
+          "md": "**Durum:** dp[0] boş diziyi sayar; pencere, dp[x-6..x-1] toplamını taşır."
+        },
+        {
+          "kod": "    for x in range(1, n + 1):\n        dp[x] = pencere",
+          "md": "**Geçiş:** x'e son atışın 1..6 olmasıyla varılır, toplamı hazır pencere verir."
+        },
+        {
+          "kod": "        pencere += dp[x]",
+          "md": "**Pencereye giriş:** yeni değer sonraki hesaplarda penceredir."
+        },
+        {
+          "kod": "        if x - 6 >= 0:\n            pencere -= dp[x - 6]\n    return dp[n]",
+          "md": "**Pencereden çıkış:** altı geriden eski değer kapsama dışında kalır; böylece her adım sabit işle yapılır."
+        }
+      ]
+    },
+    {
+      "key": "e4-gozlem-cifti",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal, i < j olacak şekilde iki seyir noktası seçecek. Bir çiftin puanı değer[i] + değer[j] + i - j (aradaki uzaklık puanı düşürüyor). En yüksek puanı doğrusal sürede nasıl bulursun?",
+      "vurgu": [
+        "i < j olacak şekilde"
+      ],
+      "choices": [
+        "Puanı iki parçaya ayırıp şimdiye dek en iyi değer[i] + i'yi tutarım",
+        "Her çifti iki iç içe döngüyle deneyip puanı hesaplayıp en büyüğünü alırım",
+        "Yalnızca en büyük iki değeri seçip puanlarını toplarım, uzaklığa bakmam",
+        "Birbirine en yakın iki noktayı seçip uzaklık cezasını sıfırlamaya çalışırım"
+      ],
+      "why": [
+        "Tüm çiftler doğru ama kareli zaman gerektirir",
+        "En büyük iki değer aradaki uzaklığı hesaba katmaz",
+        "Yakınlık tek başına en yüksek puanı garanti etmez"
+      ],
+      "steps": [
+        "Puanı iki parçaya ayır: değer[i] + i ve değer[j] - j",
+        "j'ye geldiğinde şimdiye kadarki en iyi değer[i] + i yeterli",
+        "Her adımda bu en iyiyi güncelle"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "hint": "Önce aday puanı hesapla, sonra en iyi birinciyi güncelle; sıra bozulursa i = j olur.",
+      "code": [
+        {
+          "kod": "def en(v):\n    en_a = v[0]\n    sonuc = float('-inf')",
+          "md": "**Durum:** en_a, şimdiye dek görülen en iyi değer[i] + i; sonuç, bulunan en yüksek puan."
+        },
+        {
+          "kod": "    for j in range(1, len(v)):\n        sonuc = max(sonuc, en_a + v[j] - j)",
+          "md": "**Aday:** j'yi ikinci nokta seçince puan, en iyi birinci nokta ile v[j] - j toplamıdır."
+        },
+        {
+          "kod": "        en_a = max(en_a, v[j] + j)\n    return sonuc",
+          "md": "**Güncelleme:** j artık sonraki noktalar için birinci nokta adayıdır."
+        }
+      ]
+    },
+    {
+      "key": "e4-alternatif-toplam",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan bir dizi içinden (sırasını bozmadan) bir alt dizi seçip elemanları sırayla artı, eksi, artı, eksi ... işaretiyle toplayacak ve sonucu en büyük yapmak istiyor. Hangi durumlar yeterli?",
+      "vurgu": [
+        "sırayla artı, eksi, artı, eksi"
+      ],
+      "choices": [
+        "İki durum tutarım: tek = max(tek, cift + x), cift = max(cift, tek - x)",
+        "Dizinin tümünü sırayla alıp alternatif işaretle toplarım, hiçbirini atlamam",
+        "Her ikinci elemanı toplayıp diğerlerini çıkarırım, seçimi sabit tutarım",
+        "En büyük elemanı artı, en küçüğünü eksi alıp yalnızca bu ikisini toplarım"
+      ],
+      "why": [
+        "Tüm diziyi almak her zaman en büyük toplamı vermez",
+        "Sabit konumlu işaret atamak alt dizi seçimini hiç kullanmaz",
+        "İki eleman seçmek en iyi çözümün her zaman iki eleman olduğunu varsayar"
+      ],
+      "steps": [
+        "Seçilen eleman sayısı tek ve çift olan iki durum tut",
+        "Tek durumda yeni eleman artı ile eklenebilir (çiftten gelir)",
+        "Çift durumda yeni eleman eksi ile eklenebilir (tekten gelir)"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "hint": "İki atamayı tek satırda yapmazsan aynı elemanı iki kez kullanırsın.",
+      "code": [
+        {
+          "kod": "def en_iyi(a):\n    tek = cift = 0",
+          "md": "**Durum:** tek, seçilen eleman sayısı tek olan alt dizilerin en iyi alternatif toplamı; cift, çift olanların. Başta hiçbir şey seçilmedi."
+        },
+        {
+          "kod": "    for x in a:",
+          "md": "**Tarama:** her eleman seçilir ya da atlanır."
+        },
+        {
+          "kod": "        tek, cift = max(tek, cift + x), max(cift, tek - x)",
+          "md": "**Geçiş:** çift sayıdan sonra gelen eleman artı olur, tek sayıdan sonra gelen eksi olur; atlamak durumu korur."
+        },
+        {
+          "kod": "    return tek",
+          "md": "**Sonuç:** çift sonlu bir toplam, tek sonluya eksik bir terim ekleyip daha iyi olamaz."
+        }
+      ]
+    },
+    {
+      "key": "e4-iki-adim-yasak",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes bir merdiveni bir ya da iki basamaklık adımlarla çıkıyor ama art arda iki kez iki basamaklık adım atamıyor (yorulmuş). n basamak için kaç farklı adım dizisi vardır? Durum tanımı nedir?",
+      "vurgu": [
+        "art arda iki kez iki basamaklık adım"
+      ],
+      "choices": [
+        "Son adım türüne göre iki durum: iki basamaklık adım yalnızca birden sonra gelir",
+        "dp[i] = dp[i-1] + dp[i-2] kuralını aynen kullanır, her basamağı serbestçe sayarım",
+        "dp[i] = dp[i-1] + dp[i-3] kullanıp üç basamaklık kalıba göre sayarım",
+        "Tüm dizilerin sayısından iki ardışık 2 içeren dizilerin sayısını çıkarırım"
+      ],
+      "why": [
+        "Bu geçiş kısıtı hiç uygulamaz, yasak dizileri de sayar",
+        "Böyle bir geçiş yasak kalıbı doğru modellemez",
+        "Yasak dizileri saymak ayrı bir sayma problemidir ve çıkarma çakışmaları yanlış sayar"
+      ],
+      "steps": [
+        "Son adımın 1 mi 2 mi olduğunu durumda tut",
+        "1 ile biten, her iki durumdan gelir",
+        "2 ile biten yalnızca 1 ile biten (ya da başlangıç) durumdan gelir"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "Başlangıcı 1 sayılan durum olarak koymak ilk adımın 2 olmasına izin verir.",
+      "code": [
+        {
+          "kod": "def say(n):\n    bir = [0] * (n + 1)\n    iki = [0] * (n + 1)\n    bir[0] = 1",
+          "md": "**Durum:** bir[i], son adımı 1 basamak olan; iki[i], son adımı 2 basamak olan dizi sayısı. Başlangıç, 2'nin ardından gelmeyi engellemeyecek şekilde bir[0] = 1 sayılır."
+        },
+        {
+          "kod": "    for i in range(1, n + 1):\n        bir[i] = bir[i - 1] + iki[i - 1]",
+          "md": "**Bir adım:** önceki adım ne olursa olsun 1 basamak eklenebilir."
+        },
+        {
+          "kod": "        if i >= 2:\n            iki[i] = bir[i - 2]",
+          "md": "**İki adım:** önünde 2 olamayacağı için yalnızca 1 ile (ya da başlangıçla) biten durumdan gelinir."
+        },
+        {
+          "kod": "    return bir[n] + iki[n]",
+          "md": "**Sonuç:** iki durumun toplamı."
+        }
+      ]
+    },
+    {
+      "key": "e4-aritmetik-dilim",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan'ın bir sayı dizisinde, en az üç eleman içeren ve ardışık farkları sabit olan (aritmetik) bitişik alt dizilerden kaç tane olduğunu sayması gerekiyor. Dizi çok uzun. Doğrusal bir çözümün durumu nedir?",
+      "vurgu": [
+        "ardışık farkları sabit olan"
+      ],
+      "choices": [
+        "Her konumda biten dilim sayısını tutarım; fark korunursa artırıp toplarım",
+        "En uzun aritmetik alt diziyi bulup uzunluğunun karesini alarak sonucu yazarım",
+        "Her olası alt diziyi ayrı ayrı kontrol ederim, daha hızlısı yok",
+        "Yalnızca ilk üç elemana bakıp farkları aynıysa tüm diziyi sayarım"
+      ],
+      "why": [
+        "Karesi, farklı konumlarda başlayan tüm dilim sayısını vermez",
+        "Tüm alt dizilere bakmak kareli ya da kübik zaman alır; doğrusal bir geçiş mevcut",
+        "İlk üç eleman tüm diziyi temsil etmez"
+      ],
+      "steps": [
+        "dp[i] = i'de biten aritmetik dilim sayısı",
+        "Son üç eleman aritmetikse dp[i] = dp[i-1] + 1, değilse 0",
+        "Hepsini topla"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "hint": "Sayaç, her konumda biten dilimleri taşır, bütün toplamı değil.",
+      "code": [
+        {
+          "kod": "def say(a):\n    simdi = toplam = 0",
+          "md": "**Durum:** simdi, bu konumda biten aritmetik dilimlerin sayısı; toplam, hepsinin toplamı."
+        },
+        {
+          "kod": "    for i in range(2, len(a)):",
+          "md": "**Tarama:** ilk dilim üç elemanla başladığı için iki indeksinden başlanır."
+        },
+        {
+          "kod": "        if a[i] - a[i - 1] == a[i - 1] - a[i - 2]:\n            simdi += 1\n            toplam += simdi",
+          "md": "**Uzayan dilim:** fark korunuyorsa önceki dilimlerin hepsi uzar ve bir yeni üçlü doğar; bu yüzden simdi bir artar."
+        },
+        {
+          "kod": "        else:\n            simdi = 0\n    return toplam",
+          "md": "**Kırılma:** fark bozulursa bu konumda biten dilim kalmaz."
+        }
+      ]
+    },
+    {
+      "key": "e4-devamsizlik",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal'in sınıf yoklamasında her gün P (geldi), L (geç) ya da A (yok) yazıyor. Bir öğrencinin n günlük kaydı, toplam en fazla bir A içeriyor ve art arda üç L içermiyorsa ödüle uygun. Uygun kaç farklı kayıt dizisi vardır (sonuç büyükse 10^9+7 ile mod)? Durum nasıl kurulur?",
+      "vurgu": [
+        "art arda üç L"
+      ],
+      "choices": [
+        "(A adedi, sondaki ardışık L) çiftini tutar, her gün P, A, L ile geçerim",
+        "Tüm 3^n kayıt dizisini üretip kuralı bozanları tek tek filtre ederim, sonra sayarım",
+        "Sonucu 3^n'den, kuralı bozan dizilerin sayısını tek formülle çıkararak bulurum",
+        "Her günü bağımsız sayıp 3'ün n. kuvvetini alırım, kuralları sonradan uygularım"
+      ],
+      "why": [
+        "3^n büyük n için imkânsız",
+        "Kuralı bozanları saymak asıl problemden zor",
+        "Günler kurallar nedeniyle birbirine bağlı, bağımsız sayılamaz"
+      ],
+      "steps": [
+        "Durum: şimdiye dek kaç A ve sonda kaç ardışık L",
+        "Yeni gün için P, A ve L seçeneklerini ayrı ele al",
+        "Her gün durumları yeniden hesapla"
+      ],
+      "complexity": "O(n) zaman, O(1) alan (6 durum)",
+      "hint": "A seçeneği ardışık L serisini de sıfırlar.",
+      "code": [
+        {
+          "kod": "def say(n):\n    mod = 10**9 + 7\n    dp = [[0] * 3 for _ in range(2)]\n    dp[0][0] = 1",
+          "md": "**Durum:** dp[a][l], a adet A kullanılmış ve sonda l ardışık L olan kayıt sayısı; başta boş kayıt var."
+        },
+        {
+          "kod": "    for _ in range(n):\n        yeni = [[0] * 3 for _ in range(2)]\n        for a in range(2):\n            for l in range(3):\n                v = dp[a][l]",
+          "md": "**Gün geçişi:** her günde altı durumun her biri üç seçenekle bir sonrakine taşınır."
+        },
+        {
+          "kod": "                yeni[a][0] = (yeni[a][0] + v) % mod\n                if a == 0:\n                    yeni[1][0] = (yeni[1][0] + v) % mod",
+          "md": "**P ve A:** geldi, ardışık L serisini sıfırlar; yok yazmak A sayısını bire çıkarır (yalnızca henüz A yoksa)."
+        },
+        {
+          "kod": "                if l < 2:\n                    yeni[a][l + 1] = (yeni[a][l + 1] + v) % mod\n        dp = yeni\n    return sum(map(sum, dp)) % mod",
+          "md": "**L:** ardışık L sayısı üçe çıkamayacağı için yalnızca ikiden azsa eklenir; sonda altı durum toplanır."
+        }
+      ]
+    },
+    {
+      "key": "e4-zipla-yedi",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit'in tahtası '0' ve '1' karakterlerinden oluşan bir dizgi; '0' olan karelere basılabiliyor, '1' olanlara basılamıyor. i. kareden j'ye, i+kucuk <= j <= i+buyuk ise ve j basılabilir ise zıplanabiliyor. Başlangıçtan son kareye ulaşılabilir mi? n 100000.",
+      "vurgu": [
+        "basılamıyor"
+      ],
+      "choices": [
+        "Önek toplamıyla j'nin aralığında ulaşılabilir kare var mı sabit sürede sorarım",
+        "Her j için aralıktaki tüm kareleri tek tek tarayıp ulaşılabilir olan var mı bakarım",
+        "Dizgideki '0' sayısını sayıp uzunluğa bölerek ulaşılabilirliğe karar veririm",
+        "Yalnızca en büyük zıplayışları deneyip son kareye ulaşan yol var mı bakarım"
+      ],
+      "why": [
+        "Doğru sonuç verir ama aralık büyükse süre aşılabilir",
+        "'0' sayısı kareler arasındaki erişim kuralını modellemez",
+        "Yalnızca en büyük zıplayışlar küçük aralıklarla gidilebilen yolları kaçırır"
+      ],
+      "steps": [
+        "dp[j] = j'ye ulaşılabilir mi",
+        "Ulaşılabilen kareler için önek toplamı tut",
+        "j için geriye bakılacak aralıktaki ulaşılabilir kare sayısı pozitif mi"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "Aralığı her j için taramak O(n * aralık) olur; önek toplamı bunu sabite indirir.",
+      "code": [
+        {
+          "kod": "def ulasilir(s, kucuk, buyuk):\n    n = len(s)\n    dp = [False] * n\n    dp[0] = True\n    onek = [0] * (n + 1)\n    onek[1] = 1",
+          "md": "**Durum:** dp[j] ulaşılabilirlik; onek, dp'nin önek toplamı. İlk kare başlangıçtır."
+        },
+        {
+          "kod": "    for j in range(1, n):\n        if s[j] == '0':",
+          "md": "**Basılabilirlik:** yalnızca '0' karelere zıplanabilir."
+        },
+        {
+          "kod": "            sol = max(0, j - buyuk)\n            sag = j - kucuk\n            if sag >= 0 and onek[sag + 1] - onek[sol] > 0:\n                dp[j] = True",
+          "md": "**Geriye bakış:** j'ye zıplayabilecek karelerin aralığı [j-buyuk, j-kucuk]; aralıkta ulaşılabilir kare var mı önek toplamıyla sabit sürede sorulur."
+        },
+        {
+          "kod": "        onek[j + 1] = onek[j] + dp[j]\n    return dp[-1]",
+          "md": "**Önek güncelleme:** her karenin sonucu önek toplamına işlenir; son kare cevaptır."
+        }
+      ]
+    },
+    {
+      "key": "e4-musluk",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan'ın 0'dan n'e uzanan düz bir bahçesi ve n+1 musluğu var; i. musluk, [i - r_i, i + r_i] aralığını suluyor. Bahçeyi tümüyle sulamak için açılması gereken en az musluk sayısı nedir (imkânsızsa -1)? Hangi bilinen probleme dönüştürürsün?",
+      "vurgu": [
+        "[i - r_i, i + r_i]"
+      ],
+      "choices": [
+        "En sağ ucu çıkarıp 'en az zıplama' gibi aralık bitince yeni musluk sayarım",
+        "Tüm muslukları açıp kapsananı kontrol eder, sonucu musluk sayısı olarak döndürürüm",
+        "Yarıçapı en büyük musluktan başlayıp komşuları yarıçap sırasıyla eklerim",
+        "Muslukları ortadan başlayarak sırayla açıp bahçe dolana kadar sürdürürüm"
+      ],
+      "why": [
+        "Tüm muslukları açmak en az sayıyı vermez",
+        "En büyük yarıçaplı musluk her zaman en iyi başlangıç değil",
+        "Ortadan başlamak bahçenin uçlarını kapatmayı garanti etmez"
+      ],
+      "steps": [
+        "Her başlangıç için o başlangıçtan ulaşılan en sağ ucu hesapla",
+        "Problemi 'en az zıplama' oyununa çevir",
+        "Aralık bitince yeni musluk say"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "Her başlangıç için en uzak sağ ucu tutmak, açgözlü seçimin doğruluğunu sağlar.",
+      "code": [
+        {
+          "kod": "def musluk(n, r):\n    ileri = [0] * (n + 1)\n    for i, x in enumerate(r):\n        sol = max(0, i - x)\n        ileri[sol] = max(ileri[sol], min(n, i + x))",
+          "md": "**Dönüşüm:** her musluk, sol ucundan sağ ucuna zıplama olarak yazılır; aynı başlangıçta en uzun olan tutulur."
+        },
+        {
+          "kod": "    sayi = bitis = en = 0",
+          "md": "**Değişkenler:** sayaç, mevcut muslukların kapsadığı son nokta ve bir sonraki muslukla ulaşılabilecek en uzak nokta."
+        },
+        {
+          "kod": "    for i in range(n):\n        en = max(en, ileri[i])",
+          "md": "**Tarama:** i noktasına kadar başlayan musluklar arasında en uzağa ulaşan hatırlanır."
+        },
+        {
+          "kod": "        if i == bitis:\n            if en <= i:\n                return -1\n            sayi += 1\n            bitis = en",
+          "md": "**Yeni musluk:** kapsanan son noktaya gelince yeni bir musluk gerekir; ilerleme yoksa bahçe sulanamaz."
+        },
+        {
+          "kod": "    return sayi",
+          "md": "**Sonuç:** harcanan musluk sayısı."
+        }
+      ]
+    },
+    {
+      "key": "e4-fark-d",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal'in bir tam sayı dizisinde, ardışık elemanları arasındaki fark tam olarak d olan en uzun alt dizinin (bitişik olmak zorunda değil) uzunluğunu arıyor. Değerler çok büyük aralıkta (milyarlarca). Hangi durum tanımı çalışır?",
+      "vurgu": [
+        "tam olarak d olan"
+      ],
+      "choices": [
+        "Değeri anahtar yapan sözlükte dp[x] = dp.get(x - d, 0) + 1 hesaplarım",
+        "Değer aralığı kadar uzun bir dizi açıp her değeri kendi indeksine yazarım",
+        "Her çift için farkı kontrol eden iki iç içe döngü yazıp en uzununu seçerim",
+        "Diziyi sıralayıp ardışık komşuların farkına bakarak zinciri sayarım"
+      ],
+      "why": [
+        "Milyarlarca elemanlı bir dizi belleğe sığmaz",
+        "Çift döngü çalışır ama doğrusal çözüm varken yavaştır",
+        "Sıralama özgün sırayı bozar ve alt dizi şartını çiğner"
+      ],
+      "steps": [
+        "Değeri anahtar yapan bir sözlük kullan",
+        "dp[x] = x ile biten en uzun alt dizi",
+        "Yeni x için dp[x] = dp[x - d] + 1"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "Tabloyu değerle indekslemek, değer aralığı büyükse bellek taşırır.",
+      "code": [
+        {
+          "kod": "def uzunluk(a, d):\n    dp = {}\n    en = 0",
+          "md": "**Sözlük:** değer aralığı çok geniş olduğundan dizi yerine değeri anahtar yapan sözlük kullanılır."
+        },
+        {
+          "kod": "    for x in a:\n        dp[x] = dp.get(x - d, 0) + 1",
+          "md": "**Geçiş:** x'ten d eksiği ile biten en uzun zincir varsa uzanır, yoksa 1'den başlar; yinelenen x'te son görülen değerin üzerine yazılır."
+        },
+        {
+          "kod": "        en = max(en, dp[x])\n    return en",
+          "md": "**Sonuç:** her değerde biten zincirlerin en uzunu."
+        }
+      ]
+    },
+    {
+      "key": "e4-mutlak-toplam",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes, bir önceki sorudaki Kadane geçişini bu kez farklı bir amaçla kullanacak: bitişik bir alt dizinin toplamının mutlak değeri en büyük olsun istiyor (negatif yönde büyük de olabilir). Çözümü nasıl uyarlar?",
+      "vurgu": [
+        "mutlak değeri en büyük"
+      ],
+      "choices": [
+        "İki Kadane ile en büyük ve en küçük toplamı tutup mutlakların büyüğünü alırım",
+        "Yalnızca en büyük toplamı bulup mutlak değerini alır, en küçük toplamı hiç aramam",
+        "Tüm elemanların mutlak değerlerini toplayıp bitişik toplam diye veririm",
+        "Diziyi sıralayıp uçlardaki iki elemanın farkını alırım, bitişikliğe bakmam"
+      ],
+      "why": [
+        "En küçük toplam tutulmazsa negatif yöndeki büyük toplam kaçar",
+        "Mutlak değerleri toplamak alt dizinin bitişik toplamını hesaplamaz",
+        "Sıralama bitişiklik şartını bozar"
+      ],
+      "steps": [
+        "Biten en büyük ve en küçük toplamı birlikte tut",
+        "Her adımda ikisini güncelle",
+        "Sonuç iki ucun mutlak değerlerinin büyüğü"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "hint": "En küçük toplam, işareti çevrilmiş bir Kadane'dir; ikisini aynı geçişte yürüt.",
+      "code": [
+        {
+          "kod": "def en_buyuk_mutlak(a):\n    en_b = en_k = 0\n    simdi_b = simdi_k = 0",
+          "md": "**Değişkenler:** biten alt dizi toplamının en büyük ve en küçük değerleri ile onların genel rekorları."
+        },
+        {
+          "kod": "    for x in a:\n        simdi_b = max(0, simdi_b + x)\n        simdi_k = min(0, simdi_k + x)",
+          "md": "**Çift Kadane:** büyük toplam negatife düşünce sıfırlanır, küçük toplam pozitife çıkınca sıfırlanır; boş alt dizi 0 sayıldığı için sonuç yine geçerlidir."
+        },
+        {
+          "kod": "        en_b = max(en_b, simdi_b)\n        en_k = min(en_k, simdi_k)",
+          "md": "**Rekorlar:** her adımda iki uç değer güncellenir."
+        },
+        {
+          "kod": "    return max(en_b, -en_k)",
+          "md": "**Sonuç:** en büyük pozitif toplam ile en küçük negatif toplamın mutlak değerinin büyüğü."
+        }
+      ]
+    },
+    {
+      "key": "e4-ev-yerlesim",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan'ın belediyesi, iki yanında n arsa bulunan bir sokağa ev yerleştirecek. Aynı yandaki iki bitişik arsaya ev yapılamıyor; iki yan birbirinden bağımsız. Boş bırakmak da serbest. Sokağın tamamı için kaç farklı yerleşim vardır (sonuç büyükse 10^9+7 ile mod)?",
+      "vurgu": [
+        "iki yan birbirinden bağımsız"
+      ],
+      "choices": [
+        "Tek yanın Fibonacci benzeri sayısını bulup yanlar bağımsız diye karesini alırım",
+        "Tüm arsaları dolu sayıp iki yan için sonucu iki ile çarpar, boş bırakmayı hesaba katmam",
+        "2^n değerini iki yana uygulayıp çıkan sayıları birbiriyle çarparım",
+        "n'yi ikiye bölüp iki yarıyı ayrı hesaplayıp sonuçları toplarım"
+      ],
+      "why": [
+        "Dolu arsaları bitişik koymak kuralı bozar",
+        "2^n bitişiklik yasağını hiç dikkate almaz",
+        "İki yan çarpılmalı, toplanmamalı; yarı bölme bağımsız yerleşimleri modellemez"
+      ],
+      "steps": [
+        "Tek yan için ardışık ev yasağı sayısını bul",
+        "Bu sayı Fibonacci benzeri bir dizidir",
+        "İki yan bağımsız olduğundan sonucu karesi al"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "hint": "Tek yanın sayısını hesapla, iki yanı çarpmayı sonda yap.",
+      "code": [
+        {
+          "kod": "def yer(n):\n    mod = 10**9 + 7\n    a, b = 1, 2",
+          "md": "**Tek yan:** 0 arsada 1, 1 arsada 2 yerleşim vardır."
+        },
+        {
+          "kod": "    for _ in range(n - 1):\n        a, b = b, (a + b) % mod",
+          "md": "**Geçiş:** son arsa boşsa önceki n-1 arsa serbest, doluysa n-2 arsa serbest; iki sayı toplanır."
+        },
+        {
+          "kod": "    return b * b % mod",
+          "md": "**İki yan:** bağımsız olduklarından yerleşim sayısı karesine eşittir."
+        }
+      ]
+    },
+    {
+      "key": "e4-durum-bitis-tanimi",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal ev soygunu probleminde dp[i] değerini 'i. evi mutlaka soyduğumda ulaşılan en yüksek toplam' olarak tanımlamak istiyor (ilk i ev arasındaki en iyi toplam olarak değil). Bu durum tanımıyla geçiş ve sonuç nasıl olur?",
+      "vurgu": [
+        "mutlaka soyduğumda"
+      ],
+      "choices": [
+        "dp[i] = a[i] + max(dp[i-2], dp[i-3]); sonuç tüm dp'nin maksimumu",
+        "dp[i] = a[i] + dp[i-1] diye kurup ardışık evleri de birlikte soyarım",
+        "Sonuç olarak yalnızca son evin değeri olan dp[n-1] değerini döndürürüm",
+        "dp[i] = max(dp[i-1], dp[i-2]) geçişini kullanıp son değeri alırım"
+      ],
+      "why": [
+        "Bitişik evi soymak yasak kuralı bozar",
+        "Son ev soyulmayabilir, bu yüzden yalnızca dp[n-1] bazı girdilerde eksik kalır",
+        "Bu geçiş 'ilk i ev' tanımına aittir ve 'i. evi soydum' durumunu modellemez"
+      ],
+      "steps": [
+        "i. ev soyuldu: öncesi en az bir ev boşluk bırakmalı",
+        "dp[i] = a[i] + max(dp[i-2], dp[i-3])",
+        "Sonuç: en son iki evden büyüğü değil, tüm dp'nin maksimumu"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "Bu tanım 'ilk i ev' tanımından farklıdır: sonda max almak şart.",
+      "code": [
+        {
+          "kod": "def en(a):\n    n = len(a)\n    dp = a[:]",
+          "md": "**Tablo:** dp[i], i. evi soyduğumuz en iyi toplam; her ev tek başına bir adaydır."
+        },
+        {
+          "kod": "    for i in range(2, n):",
+          "md": "**Başlangıç:** ilk iki evin değeri tek başına en iyi olduğu için döngü ikinci indeksten başlar."
+        },
+        {
+          "kod": "        onceki = dp[i - 2]\n        if i >= 3:\n            onceki = max(onceki, dp[i - 3])\n        dp[i] = a[i] + onceki",
+          "md": "**Geçiş:** en yakın uyumlu önceki soyulan ev i-2 ya da i-3'tür; daha geriden başlamak asla daha iyi olmaz çünkü araya bir ev daha eklenebilir."
+        },
+        {
+          "kod": "    return max(dp)",
+          "md": "**Sonuç:** son ev soyulmak zorunda olmadığı için tüm dp'nin en büyüğü alınır."
+        }
+      ]
+    },
+    {
+      "key": "e4-sesli-diziler",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit, yalnızca a, e, i, o, u harflerinden oluşan ve harflerin sözlük sırasına göre azalmayan (örneğin 'aae' ya da 'eou') n uzunluklu kaç dizi yazılabileceğini sayıyor. Durum ve geçiş nedir?",
+      "vurgu": [
+        "sözlük sırasına göre azalmayan"
+      ],
+      "choices": [
+        "Son harfe göre beş durum tutup yenileri öncekilerin önek toplamıyla kurarım",
+        "5^n değerini doğrudan alırım, çünkü her konumda beş harften biri serbestçe seçilir",
+        "Her harf için n'yi beşe bölüp sonuçları çarparak diziyi sayarım",
+        "Dizileri üretip sıralı olmayanları eleyerek kalanları sayarım"
+      ],
+      "why": [
+        "5^n sıra koşulunu görmezden gelir",
+        "Bölme farklı dizilimleri saymaz",
+        "Üretmek üstel zaman gerektirir"
+      ],
+      "steps": [
+        "Durum: son harfin sırasına göre uzunluk sayıları",
+        "Yeni harf, aynı ya da daha büyük bir sesli olabilir",
+        "Önek toplamıyla güncelle"
+      ],
+      "complexity": "O(5n) zaman, O(1) alan",
+      "hint": "Önek toplamı yerine her durumu ayrı döngüyle toplamak da çalışır, ama gereksiz iş yapar.",
+      "code": [
+        {
+          "kod": "def say(n):\n    dp = [1] * 5",
+          "md": "**Durum:** dp[k], şimdiye kadarki dizilerden son harfi k. sesli olanların sayısı; uzunluk 1'de her harf bir dizi."
+        },
+        {
+          "kod": "    for _ in range(n - 1):",
+          "md": "**Uzatma:** her yeni harfte sayılar yenilenir."
+        },
+        {
+          "kod": "        yeni = []\n        toplam = 0\n        for v in dp:\n            toplam += v\n            yeni.append(toplam)\n        dp = yeni",
+          "md": "**Geçiş:** son harfi k olan yeni diziler, son harfi k'den küçük ya da eşit olan dizilerin toplamından gelir; bu bir önek toplamıdır."
+        },
+        {
+          "kod": "    return sum(dp)",
+          "md": "**Sonuç:** beş durumun toplamı."
+        }
+      ]
+    },
+    {
+      "key": "e4-dag-uzunlugu",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Mustafa'nın yükseklik listesinde bir 'dağ', en az üç eleman uzunluğunda, önce kesin artan sonra kesin azalan bitişik alt dizidir. En uzun dağın uzunluğunu (yoksa 0) nasıl bulursun?",
+      "vurgu": [
+        "en az üç eleman uzunluğunda"
+      ],
+      "beklenen": "Sol-sağ DP: yuk[i] = i'de biten kesin artan seri uzunluğu, ini[i] = i'den başlayan kesin azalan seri uzunluğu. Her iki değeri de pozitif olan i tepedir; dağ uzunluğu yuk[i] + ini[i] + 1. En büyüğü alınır, yoksa 0. İki geçiş ve O(n) zaman, tek geçişli O(1) alanlı bir sayaç çözümü de var.",
+      "steps": [
+        "Her konumda biten yükseliş uzunluğunu hesapla",
+        "Her konumda başlayan iniş uzunluğunu hesapla",
+        "İkisi de pozitifse tepe adayıdır"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "Yalnızca artan ya da yalnızca azalan dizi dağ sayılmaz.",
+      "code": [
+        {
+          "kod": "def dag(a):\n    n = len(a)\n    yuk = [0] * n\n    ini = [0] * n",
+          "md": "**Diziler:** yuk[i], i'de biten kesin artan seri uzunluğu (adım sayısı); ini[i], i'den başlayan kesin azalan seri."
+        },
+        {
+          "kod": "    for i in range(1, n):\n        if a[i] > a[i - 1]:\n            yuk[i] = yuk[i - 1] + 1",
+          "md": "**Yükseliş:** artış sürerse seri uzar, bozulursa 0'dan başlar."
+        },
+        {
+          "kod": "    for i in range(n - 2, -1, -1):\n        if a[i] > a[i + 1]:\n            ini[i] = ini[i + 1] + 1",
+          "md": "**İniş:** diziyi tersten gezip aynı mantıkla iniş serisi hesaplanır."
+        },
+        {
+          "kod": "    en = 0\n    for i in range(n):\n        if yuk[i] and ini[i]:\n            en = max(en, yuk[i] + ini[i] + 1)\n    return en",
+          "md": "**Birleştirme:** hem sol hem sağ kolu olan nokta tepedir; uzunluk iki kol artı tepe."
+        }
+      ]
+    },
+    {
+      "key": "e4-bolunebilir-kume",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Sabit'in elinde farklı pozitif tam sayılardan oluşan bir küme var. Küme içinden öyle en büyük bir alt küme seçmek istiyor ki alt kümedeki her çift sayıdan biri diğerine tam bölünsün. Alt kümenin kendisini de bulmak istiyor. Yaklaşımı anlat.",
+      "vurgu": [
+        "her çift sayıdan biri diğerine tam bölünsün"
+      ],
+      "beklenen": "Sayıları sıralayıp en uzun bölünebilir zinciri bulan LIS benzeri DP: uz[i] = i'de biten en uzun zincir, a[i] % a[j] == 0 ise uz[j] + 1 ile güncellenir ve öncül kaydedilir. Bölünebilirlik geçişli olduğundan zincirin son elemanına bölünmek yeter. En uzun uzunluğun bitişinden öncüller izlenerek alt küme çıkarılır. O(n²).",
+      "steps": [
+        "Sayıları artan sırala",
+        "Bölünebilirlik zincirinde bitişik elemanları kontrol etmek yeter",
+        "Öncül tablosuyla alt kümeyi geri kur"
+      ],
+      "complexity": "O(n²) zaman, O(n) alan",
+      "hint": "Bölünebilirlik geçişlidir (a|b ve b|c ise a|c), bu yüzden sadece zincirdeki komşuya bakmak yeter.",
+      "code": [
+        {
+          "kod": "def en_buyuk(a):\n    a = sorted(a)\n    n = len(a)\n    uz = [1] * n\n    ata = [-1] * n",
+          "md": "**Hazırlık:** sıralı dizide bölünebilirlik zincirdir; uz, i'de biten en uzun zincir, ata, onun öncülü."
+        },
+        {
+          "kod": "    for i in range(n):\n        for j in range(i):\n            if a[i] % a[j] == 0 and uz[j] + 1 > uz[i]:\n                uz[i] = uz[j] + 1\n                ata[i] = j",
+          "md": "**Geçiş:** zincirdeki en büyük elemanın a[j]'ye bölünmesi, aradaki tüm elemanlara geçişliği nedeniyle yeterlidir."
+        },
+        {
+          "kod": "    son = max(range(n), key=lambda i: uz[i]) if n else -1",
+          "md": "**Son eleman:** en uzun zincirin bittiği indeks."
+        },
+        {
+          "kod": "    sonuc = []\n    while son != -1:\n        sonuc.append(a[son])\n        son = ata[son]\n    return sonuc[::-1]",
+          "md": "**Geri kurma:** öncül zinciri izlenir, küçükten büyüğe çevrilir."
+        }
+      ]
+    },
+    {
+      "key": "e4-min-palindrom-kesit",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Furkan bir dizgiyi, her parçası palindrom (düzden ve tersten aynı okunan) olacak şekilde kesmek istiyor. En az kaç kesit gerekir? n 2000'e kadar. Tek boyutlu durum ve geçişi anlat.",
+      "vurgu": [
+        "her parçası palindrom"
+      ],
+      "beklenen": "dp[i] = ilk i harf için en az kesit (dp[0] = -1). Her merkezden (tek ve çift) palindromu genişlet; [sol, sag] palindrom olduğunda dp[sag+1] = min(dp[sag+1], dp[sol] + 1). Merkezler soldan sağa işlendiği için dp[sol] kullanıldığında kesinleşmiştir. Zaman O(n²), alan O(n).",
+      "steps": [
+        "dp[i] = ilk i harf için en az kesit",
+        "Palindrom parçaları merkezden genişleterek bul",
+        "Her bulunan palindrom için dp'yi güncelle"
+      ],
+      "complexity": "O(n²) zaman, O(n) alan",
+      "hint": "Palindrom kontrolü için ayrı 2 boyutlu tablo yerine merkezden genişletme, alanı O(n)'de tutar.",
+      "code": [
+        {
+          "kod": "def kesit(s):\n    n = len(s)\n    dp = [i - 1 for i in range(n + 1)]",
+          "md": "**Tablo:** dp[i], ilk i harf için en az kesit; en kötü durumda her harf ayrı parça olur (i-1 kesit), dp[0] = -1 ilk parçada sayacı sıfırlamak içindir."
+        },
+        {
+          "kod": "    for merkez in range(n):\n        for sol, sag in ((merkez, merkez), (merkez, merkez + 1)):",
+          "md": "**Merkezler:** tek ve çift uzunluklu palindromlar için her merkez iki başlangıçla denenir."
+        },
+        {
+          "kod": "            while sol >= 0 and sag < n and s[sol] == s[sag]:\n                dp[sag + 1] = min(dp[sag + 1], dp[sol] + 1)\n                sol -= 1\n                sag += 1",
+          "md": "**Genişletme:** [sol, sag] palindromsa, öncesindeki dp[sol] değerine bir kesit eklenerek sag+1 harflik önek güncellenir; dp[sol] bu aşamada kesinleşmiş olur."
+        },
+        {
+          "kod": "    return dp[n]",
+          "md": "**Sonuç:** tüm dizgi için en az kesit."
+        }
+      ]
+    },
+    {
+      "key": "e4-iki-ayrik-alt-dizi",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Ali Kemal'in sayı listesinde, uzunlukları sırasıyla L ve M olan ve birbiriyle örtüşmeyen iki bitişik alt dizi seçip toplamlarının toplamını en büyük yapmak istiyor. Alt dizilerin sırası serbest (L uzunluklu olan önce ya da sonra gelebilir). Çözümü anlat.",
+      "vurgu": [
+        "birbiriyle örtüşmeyen"
+      ],
+      "beklenen": "Önek toplamlarıyla pencere toplamı O(1). L penceresinin M penceresinden önce geldiği durumda, i'de biten M penceresinden önce biten L pencerelerinin en iyisini kayan bir değişkende tut ve toplamlarının en iyisini al. Rolleri değiştirip aynı işlemi tekrarla. Zaman O(n).",
+      "steps": [
+        "Önek toplamlarıyla her pencerenin toplamını sabit sürede al",
+        "Bir pencerenin diğerinden önce geldiği durumda önceki en iyi pencereyi tut",
+        "İki sırayı ayrı ayrı dene"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "Her iki sırayı da denemezsen yalnızca bir yönde örtüşmeyen çiftleri görürsün.",
+      "code": [
+        {
+          "kod": "def iki(a, L, M):\n    p = [0]\n    for x in a:\n        p.append(p[-1] + x)",
+          "md": "**Önek toplamları:** herhangi bir bitişik pencerenin toplamı iki önek farkıdır."
+        },
+        {
+          "kod": "    def f(L, M):\n        en_l = sonuc = 0",
+          "md": "**Yardımcı:** L uzunluklu pencerenin M uzunluklu pencereden önce geldiği durumu çözer; en_l şimdiye dek görülen en iyi L penceresi."
+        },
+        {
+          "kod": "        for i in range(L + M, len(p)):\n            en_l = max(en_l, p[i - M] - p[i - M - L])",
+          "md": "**Önceki en iyi:** i'de biten M penceresinden hemen önce biten L pencerelerinin en iyisi güncellenir."
+        },
+        {
+          "kod": "            sonuc = max(sonuc, en_l + p[i] - p[i - M])\n        return sonuc",
+          "md": "**Aday:** en iyi L penceresi ile i'de biten M penceresi birleştirilir."
+        },
+        {
+          "kod": "    return max(f(L, M), f(M, L))",
+          "md": "**Sıra:** diğer sıra, rolleri değiştirerek aynı fonksiyonla denenir."
+        }
+      ]
+    },
+    {
+      "key": "e4-kod-yildiz",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Mustafa'nın gizli mesajında 1'den 26'ya harf kodlaması var, ayrıca '*' karakteri 1'den 9'a kadar herhangi bir rakamın yerine geçebiliyor. Rakam ve yıldızlardan oluşan dizinin kaç farklı biçimde okunabileceğini (10^9+7 ile mod) bulmak için durumu ve geçişin ayrıntılı durumlarını anlat.",
+      "vurgu": [
+        "herhangi bir rakamın yerine"
+      ],
+      "beklenen": "dp[i] = ilk i karakterin okunuş sayısı, dp[0] = 1. Tek karakter: '*' için 9 * dp[i-1], '0' için 0, diğer rakamlarda dp[i-1]. İkili: önceki '*' ve şimdiki '*' ise 15 * dp[i-2]; önceki '*' ve şimdiki rakam ise (0-6 için 2, 7-9 için 1) * dp[i-2]; önceki '1' ise (yıldızda 9, rakamda 1) * dp[i-2]; önceki '2' ise (yıldızda 6, 0-6 rakamda 1, aksi 0) * dp[i-2]. Sonuç mod 10^9+7.",
+      "steps": [
+        "dp[i] = ilk i karakterin okunuş sayısı",
+        "Tek karakter: '*' için 9, '0' için 0, diğerleri için 1",
+        "İkili: önceki karaktere ve şimdikine göre geçerli çift sayısı"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "hint": "Çift sayarken yıldız-yıldız durumu 15'tir (11-19 ve 21-26), 18 değil.",
+      "code": [
+        {
+          "kod": "def cozum(s):\n    mod = 10**9 + 7\n    a = 1\n    b = 9 if s[0] == '*' else (0 if s[0] == '0' else 1)",
+          "md": "**Durum:** a = dp[i-2], b = dp[i-1]; ilk karakterin okunuş sayısı b'ye yazılır."
+        },
+        {
+          "kod": "    for i in range(1, len(s)):\n        c, p = s[i], s[i - 1]\n        yeni = 0\n        if c == '*':\n            yeni += 9 * b\n        elif c != '0':\n            yeni += b",
+          "md": "**Tek karakter:** '*' dokuz farklı harfe gider, '0' tek başına geçersizdir."
+        },
+        {
+          "kod": "        if p == '*':\n            yeni += (15 if c == '*' else (2 if c <= '6' else 1)) * a",
+          "md": "**Önceki yıldız:** 'x*' için 11-19 ve 21-26 olmak üzere 15 çift; rakam varsa 0-6 için iki (1x, 2x), 7-9 için bir (1x) geçerli."
+        },
+        {
+          "kod": "        elif p == '1':\n            yeni += (9 if c == '*' else 1) * a\n        elif p == '2':\n            yeni += (6 if c == '*' else (1 if c <= '6' else 0)) * a",
+          "md": "**Önceki 1 ve 2:** '1' her ikinci karakterle, '2' yalnızca 0-6 ile geçerli çift verir; yıldızda sırasıyla 9 ve 6 seçenek."
+        },
+        {
+          "kod": "        a, b = b, yeni % mod\n    return b",
+          "md": "**Kaydırma:** iki önceki durum güncellenir, sonuçta son durum cevaptır."
+        }
+      ]
+    }
+  ]
+}

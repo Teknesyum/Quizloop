@@ -1,0 +1,171 @@
+[
+  {
+    "type": "text",
+    "md": "Graf, düğümlerin ve onları bağlayan kenarların ağıdır; ağaçtan farkı **döngü** olabilmesidir. Bu yüzden her gezi bir **ziyaret edilenler** kaydı tutar ve aynı düğüme ikinci kez girmez."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 1: Ne Zaman Aklına Gelmeli\nProblem metninde şu sinyalleri görürsen graf geziyi düşün:\n- **\"En az aktarma / adım / hamle\"** ve kenarların bedeli eşit → **BFS** (genişlik öncelikli arama); ilk ulaştığın an en kısa yoldur.\n- **\"Kaç grup / ada / bölge\"**, \"birbirine bağlı olanlar\" → DFS (derinlik öncelikli arama) ya da BFS ile **bağlı bileşen** sayma.\n- **Izgara** ve \"yatay/dikey komşu\" → her hücre bir düğüm, dört yön kenar.\n- **\"Önkoşul\", \"önce bunu bitir\", \"bağımlılık sırası\"** → **topolojik sıra**; sıra kurulamıyorsa döngü var.\n- **\"Aynı anda birçok yerden yayılıyor\"** → hepsini başta kuyruğa koyan **çok kaynaklı BFS**.\n- **\"İki gruba böl, çatışanlar ayrı olsun\"** → iki renkle boyama.\n- **\"Her adımda tek harf / tek hamle değişir\"** → kenarlar hazır verilmez; komşular yerinde üretilen **örtük graf**.\n- **Kenarların farklı ücreti var** → BFS yetmez; öncelik kuyruklu en ucuz yol (Dijkstra)."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 2: Temel Fikir\nSerkan'ın ilindeki şehirleri ve otobüs hatlarını düşün:\n- **Komşuluk listesi:** her şehrin yanında, doğrudan gidebildiği şehirlerin listesi. Çoğu soruda doğru gösterim budur.\n- **BFS:** suya atılan taş gibi; önce 1 otobüsle varılanlar, sonra 2 otobüsle varılanlar... Kuyruk bu halkaları sırayla tutar.\n- **DFS:** Furkan bir yoldan gidebildiği yere kadar gider, çıkmaza girince geri döner ve sıradaki sapağı dener.\n- **Ziyaret kaydı:** grafta A → B → A diye dönülebilir. Kayıt tutulmazsa gezi sonsuza kadar döner.\n- **İşaret anı:** BFS'te düğüm **kuyruğa konurken** işaretlenir; böylece aynı düğüm kuyruğa iki kez girmez."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 3: Adım Adım İz\nÖrnek: 5 düğüm, kenarlar 0-1, 0-2, 1-3, 2-3, 3-4. 0'dan 4'e en az kaç adım?"
+  },
+  {
+    "type": "table",
+    "header": [
+      "Adım",
+      "Çıkan düğüm",
+      "Yeni işaretlenenler (uzaklık)",
+      "Kuyruk sonrası",
+      "Karar"
+    ],
+    "rows": [
+      [
+        "Başlangıç",
+        "-",
+        "0 (0)",
+        "[0]",
+        "Kaynak işaretli, uzaklık 0."
+      ],
+      [
+        "1",
+        "0",
+        "1 (1), 2 (1)",
+        "[1, 2]",
+        "0'ın iki komşusu da yeni."
+      ],
+      [
+        "2",
+        "1",
+        "3 (2)",
+        "[2, 3]",
+        "0 zaten işaretli, atlanır."
+      ],
+      [
+        "3",
+        "2",
+        "-",
+        "[3]",
+        "0 ve 3 işaretli; kimse eklenmez."
+      ],
+      [
+        "4",
+        "3",
+        "4 (3)",
+        "[4]",
+        "4 ilk kez görüldü."
+      ],
+      [
+        "5",
+        "4",
+        "-",
+        "[]",
+        "Hedef çıktı: cevap 3."
+      ]
+    ],
+    "caption": "Kuyruktan çıkış sırası uzaklık sırasıdır; bu yüzden ilk ulaşma en kısadır."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 4: Şablon Kod\nKenar listesinden graf kurup BFS ile en kısa adım sayısı:\n```python\nfrom collections import deque\n\ndef en_az_adim(n, kenarlar, bas, hedef):\n    komsu = [[] for _ in range(n)]\n    for a, b in kenarlar:\n        komsu[a].append(b)\n        komsu[b].append(a)\n    uzak = {bas: 0}\n    kuyruk = deque([bas])\n    while kuyruk:\n        d = kuyruk.popleft()\n        if d == hedef:\n            return uzak[d]\n        for k in komsu[d]:\n            if k not in uzak:\n                uzak[k] = uzak[d] + 1\n                kuyruk.append(k)\n    return -1\n```\n- `komsu[a].append(b)` ve tersi → yönsüz grafta kenar **iki yöne** eklenir; yönlüde yalnızca bir yöne.\n- `uzak = {bas: 0}` → hem uzaklık hem **ziyaret kaydı**; sözlükte olan düğüm görülmüştür.\n- `kuyruk.popleft()` → en eski bekleyen önce çıkar; halkalar sırayla işlenir.\n- `if d == hedef` → BFS'te hedef çıktığı an cevap kesindir.\n- `if k not in uzak` → yalnızca yeni düğüm kuyruğa girer; işaret **kuyruğa koyarken** yapılır.\n- `return -1` → kuyruk boşaldı ve hedef görülmedi: ulaşılamaz."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 5: DFS, Izgara ve Boyama\nSinyal: **grup sayısı**, **ada**, **iki takım**. Şablondan farkı: uzaklık değil, **kime ulaşılabildiği** önemli.\n- **Bağlı bileşen:** tüm düğümleri dolaş; görülmemiş bir düğüm bulunca sayacı artır ve o düğümden geziyi başlat. Gezi bütün grubu işaretler.\n```python\ndef bilesen_sayisi(n, komsu):\n    gorulen = set()\n\n    def gez(d):\n        gorulen.add(d)\n        for k in komsu[d]:\n            if k not in gorulen:\n                gez(k)\n\n    sayi = 0\n    for d in range(n):\n        if d not in gorulen:\n            sayi += 1\n            gez(d)\n    return sayi\n```\n- **Izgara (flood fill):** her hücre düğüm; komşular dört yön. Sınırı kontrol et, ziyaret edilen karayı suya çevirerek ayrı küme tutmadan işaretle. Derin ızgarada özyineleme yerine **yığın** güvenlidir.\n```python\ndef boya(izgara, r, c):\n    R, C = len(izgara), len(izgara[0])\n    yigin = [(r, c)]\n    izgara[r][c] = \"0\"\n    while yigin:\n        r, c = yigin.pop()\n        for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):\n            nr, nc = r + dr, c + dc\n            if 0 <= nr < R and 0 <= nc < C and izgara[nr][nc] == \"1\":\n                izgara[nr][nc] = \"0\"\n                yigin.append((nr, nc))\n```\n- **İki renkle boyama:** her düğüme komşusunun tersi renk verilir; aynı renkli iki komşu bulunursa bölme imkânsızdır. Graf parçalı olabilir, bu yüzden **her bileşenden** ayrı başlatılır.\n```python\ndef iki_renkli(n, komsu):\n    renk = {}\n    for bas in range(n):\n        if bas in renk:\n            continue\n        renk[bas] = 0\n        yigin = [bas]\n        while yigin:\n            d = yigin.pop()\n            for k in komsu[d]:\n                if k not in renk:\n                    renk[k] = 1 - renk[d]\n                    yigin.append(k)\n                elif renk[k] == renk[d]:\n                    return False\n    return True\n```"
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 6: Topolojik Sıra, Çok Kaynak ve Ağırlıklı Kenar\nSinyal: **önkoşul**, **eş zamanlı yayılma**, **örtük komşu**, **ücretli kenar**.\n- **Topolojik sıra (giriş derecesi yöntemi):** her düğümün kaç önkoşulu kaldığını say. Sayısı 0 olanlar kuyruğa girer; biri işlenince onu bekleyenlerin sayısı bir düşer. Sıradaki düğüm sayısı toplamdan azsa bir **döngü** vardır, çünkü döngüdekilerin sayısı hiç 0'a inmez.\n```python\nfrom collections import deque\n\ndef topolojik(n, onkosul):\n    sonra = [[] for _ in range(n)]\n    giris = [0] * n\n    for a, b in onkosul:\n        sonra[a].append(b)\n        giris[b] += 1\n    kuyruk = deque(d for d in range(n) if giris[d] == 0)\n    sira = []\n    while kuyruk:\n        d = kuyruk.popleft()\n        sira.append(d)\n        for k in sonra[d]:\n            giris[k] -= 1\n            if giris[k] == 0:\n                kuyruk.append(k)\n    return sira if len(sira) == n else None\n```\n- **Çok kaynaklı BFS:** bütün kaynakları **aynı anda** kuyruğa koy; her halka bir zaman birimidir. Sonda ulaşılmamış hücre kaldıysa yayılma tamamlanamaz.\n```python\nfrom collections import deque\n\ndef yayilma_suresi(izgara):\n    R, C = len(izgara), len(izgara[0])\n    kuyruk = deque((r, c, 0) for r in range(R) for c in range(C) if izgara[r][c] == 2)\n    en = 0\n    while kuyruk:\n        r, c, t = kuyruk.popleft()\n        en = max(en, t)\n        for nr, nc in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):\n            if 0 <= nr < R and 0 <= nc < C and izgara[nr][nc] == 1:\n                izgara[nr][nc] = 2\n                kuyruk.append((nr, nc, t + 1))\n    kalan = any(1 in satir for satir in izgara)\n    return -1 if kalan else en\n```\n- **Örtük graf:** komşular listede verilmez, kuraldan üretilir (ör. tek harf değiştirip sözlükte var mı bak). Üzerinde sıradan BFS çalışır; üretilen komşu bir kez görülünce sözlükten ya da kümeden işaretlenir.\n```python\ndef komsular(kelime, sozluk):\n    for i in range(len(kelime)):\n        for h in \"abcdefghijklmnopqrstuvwxyz\":\n            yeni = kelime[:i] + h + kelime[i + 1:]\n            if yeni != kelime and yeni in sozluk:\n                yield yeni\n```\n- **Ağırlıklı kenar:** BFS az kenarlı yolu bulur, ucuz yolu değil. Negatif olmayan ücretlerde kuyruk yerine **min-heap** ile en ucuz bekleyeni önce aç; eskimiş kayıtları atla.\n```python\nimport heapq\n\ndef en_ucuz(komsu, bas):\n    mesafe = {bas: 0}\n    heap = [(0, bas)]\n    while heap:\n        m, d = heapq.heappop(heap)\n        if m > mesafe[d]:\n            continue\n        for k, w in komsu[d]:\n            if m + w < mesafe.get(k, float(\"inf\")):\n                mesafe[k] = m + w\n                heapq.heappush(heap, (m + w, k))\n    return mesafe\n```"
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 7: Karmaşıklık ve Karşılaştırma\nV düğüm, E kenar sayısı; ızgarada V = R·C:"
+  },
+  {
+    "type": "table",
+    "header": [
+      "Yaklaşım",
+      "Zaman",
+      "Alan",
+      "Ne zaman"
+    ],
+    "rows": [
+      [
+        "BFS (komşuluk listesi)",
+        "O(V + E)",
+        "O(V)",
+        "Eşit bedelli kenarlarda en kısa adım; halka halka yayılma."
+      ],
+      [
+        "DFS (özyineleme / yığın)",
+        "O(V + E)",
+        "O(V)",
+        "Bileşen sayma, ulaşılabilirlik, boyama."
+      ],
+      [
+        "Topolojik sıra (giriş derecesi)",
+        "O(V + E)",
+        "O(V + E)",
+        "Önkoşullu sıralama ve döngü tespiti."
+      ],
+      [
+        "Çok kaynaklı BFS",
+        "O(V + E)",
+        "O(V)",
+        "Birçok yerden aynı anda başlayan yayılma."
+      ],
+      [
+        "Her kaynaktan ayrı BFS",
+        "O(K·(V + E))",
+        "O(V)",
+        "Kaçın; kaynakları tek kuyrukta birleştir."
+      ],
+      [
+        "Komşuluk matrisi ile gezi",
+        "O(V²)",
+        "O(V²)",
+        "Yalnızca çok yoğun ve küçük graflarda."
+      ],
+      [
+        "Dijkstra (min-heap)",
+        "O((V + E) log V)",
+        "O(V + E)",
+        "Negatif olmayan farklı ücretli kenarlar."
+      ]
+    ],
+    "caption": "Komşuluk listesinde her kenar sabit sayıda kez incelenir."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 8: Sık Hatalar\nGraf hataları çoğunlukla ziyaret kaydında çıkar:"
+  },
+  {
+    "type": "hint",
+    "md": "**Ziyaret kaydı yok:** ağaç kodunu grafa taşırsan döngüde sonsuza kadar dönersin. Her gezi bir `set` ya da işaret dizisi ister."
+  },
+  {
+    "type": "hint",
+    "md": "**Geç işaretleme:** BFS'te düğümü kuyruktan **çıkarken** işaretlersen aynı düğüm kuyruğa defalarca girer; konurken işaretle."
+  },
+  {
+    "type": "hint",
+    "md": "**Tek bileşen varsayımı:** graf parçalı olabilir. Sayma, boyama ve topolojik sırada tüm düğümleri dolaşan bir dış döngü olmalı."
+  },
+  {
+    "type": "hint",
+    "md": "**Izgara sınırı:** komşuya bakmadan önce `0 <= nr < R and 0 <= nc < C` kontrolü yapılmalı; negatif indeks Python'da sessizce sondan okur."
+  },
+  {
+    "type": "hint",
+    "md": "**Yanlış araç:** ücretli kenarlarda BFS yanlış cevap verir; yönlü grafta kenarı iki yöne eklemek bağımlılığı bozar."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 9: Mülakatta Nasıl Anlatırsın\n30 saniyelik ana hat kalıbı:\n- **Modelle:** \"Düğümler şunlar, kenarlar şu kurala göre; yönlü mü yönsüz mü, ücretli mi?\"\n- **Araç seç:** \"Eşit bedelli en kısa adım istendiği için BFS\", \"önkoşul olduğu için topolojik sıra\".\n- **Kayıt:** \"Ziyaret edilenleri kuyruğa koyarken işaretlerim; parçalı graf için dış döngü kurarım.\"\n- **Maliyet:** \"Her düğüm ve kenar bir kez: O(V + E).\""
+  }
+]

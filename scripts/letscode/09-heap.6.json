@@ -1,0 +1,996 @@
+{
+  "questions": [
+    {
+      "key": "e6-eleman-esik",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit'in elinde bir sayı dizisi var ve diziden tam k eleman silecek (hangilerini sileceğini kendisi seçiyor). Silmeler bittikten sonra dizide kalan FARKLI değerlerin sayısını en aza indirmek istiyor. Hangi strateji doğrudur?",
+      "vurgu": [
+        "kalan FARKLI değerlerin sayısını"
+      ],
+      "choices": [
+        "Değerlerin sıklığını sayar, sıklıkları min-heap'e koyarım; en küçük sıklıktan başlayarak değerleri tamamen silerim, k yetmeyince dururum",
+        "En sık geçen değerleri önce silerim; çok eleman tek hamlede gittiği için farklı değer sayısı hızla düşer ve k daha verimli kullanılır ve yol boyunca sıklıkları ayrıca saymak gerekmez",
+        "Dizinin ilk k elemanını silerim; hangi elemanların silindiği kalan farklı değer sayısını değiştirmez, yalnızca sayısı önemlidir",
+        "En küçük değerlerden başlayıp değer büyüklüğüne göre silerim; küçük sayılar bitince farklı değer sayısı en hızlı biçimde azalır"
+      ],
+      "why": [
+        "Sık değeri yok etmek çok silme ister; aynı k ile az sıklıklı birkaç değer silinebilir.",
+        "Hangi elemanın silindiği önemlidir; bir değerin tüm kopyaları gitmedikçe farklı değer sayısı düşmez.",
+        "Değerin büyüklüğü sıklığı hakkında bilgi vermez; küçük sayı çok kez geçiyor olabilir."
+      ],
+      "steps": [
+        "Sıklıkları say",
+        "Sıklıkları min-heap'e koy",
+        "En küçük sıklık k'ye sığıyorsa sil ve k'dan düş",
+        "Heap'te kalan sayısı cevaptır"
+      ],
+      "complexity": "O(n log n) zaman, O(n) alan",
+      "code": [
+        {
+          "kod": "import heapq\nfrom collections import Counter\n\ndef kalan_farkli(a, k):\n    h = list(Counter(a).values())\n    heapq.heapify(h)",
+          "md": "**Sıklıklar:** her farklı değerin kopya sayısı heap'e girer; en az kopyalı değer tepededir."
+        },
+        {
+          "kod": "    while h and k >= h[0]:\n        k -= heapq.heappop(h)",
+          "md": "**Silme:** bir değerin tüm kopyaları k'ye sığıyorsa tamamen silinir; k'dan o kadar düşülür."
+        },
+        {
+          "kod": "    return len(h)",
+          "md": "**Sonuç:** silinemeyen değerler heap'te kalır; artan silmeler kalan değerlerin hiçbirini yok etmez."
+        }
+      ]
+    },
+    {
+      "key": "e6-carp-islem",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal'in n pozitif sayılık bir dizisi var. k kez şunu yapacak: dizideki en küçük elemanı (eşitlikte indeksi küçük olanı) seç ve m ile çarp. k işlemden sonraki son diziyi istiyor; n ve k çok büyük. Hangisi doğru çalışır?",
+      "vurgu": [
+        "indeksi küçük olanı"
+      ],
+      "choices": [
+        "(değer, indeks) demetli min-heap kurarım; tepeyi çıkarıp m ile çarparak aynı indeksle geri iterim, sonda diziyi heap'ten yazarım",
+        "Yalnızca değerlerin min-heap'ini kurarım; eşit değerlerde hangi elemanın çarpıldığı sonucu değiştirmez, indeks tutmam",
+        "Her adımda min(dizi) ile eşleşen ilk indeksi dizi taramasıyla bulurum; n ve k büyük olsa da O(n·k) iş kabul edilebilir, üstelik kod da kısa kalır",
+        "Diziyi bir kez sıralayıp ilk k elemanı m ile çarparım; en küçükler çarpımdan sonra da hep aynı sırada kalır"
+      ],
+      "why": [
+        "Eşit değerlerde çarpılacak indeks belirli olduğundan hangisinin çarpıldığı son dizinin konumlarını değiştirir.",
+        "Her adım O(n) olur; n ve k 10^5 mertebesinde iken 10^10 işlem çok yavaştır.",
+        "Çarpılan eleman başkalarını geçebilir; bir sonraki en küçük artık başka biridir."
+      ],
+      "steps": [
+        "(değer, indeks) demetlerini heap'e koy",
+        "Tepeyi çıkar ve m ile çarp",
+        "Aynı indeksle geri it",
+        "Sonda değerleri indekslerine yaz"
+      ],
+      "complexity": "O(n + k log n) zaman, O(n) alan",
+      "code": [
+        {
+          "kod": "import heapq\n\ndef carp(a, k, m):\n    h = [(v, i) for i, v in enumerate(a)]\n    heapq.heapify(h)",
+          "md": "**Heap:** demetin ikinci alanı indeks olduğundan eşit değerlerde küçük indeks önce çıkar."
+        },
+        {
+          "kod": "    for _ in range(k):\n        v, i = h[0]\n        heapq.heapreplace(h, (v * m, i))",
+          "md": "**İşlem:** tepe çıkarılıp çarpılmış hâliyle tek adımda geri konur."
+        },
+        {
+          "kod": "    s = list(a)\n    for v, i in h:\n        s[i] = v\n    return s",
+          "md": "**Sonuç:** heap'te her indeksin güncel değeri durur; dizi yeniden yazılır."
+        }
+      ]
+    },
+    {
+      "key": "e6-yigin-simule",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan'ın elinde yalnızca heapq (öncelik kuyruğu) var ama son giren ilk çıksın (yığın, LIFO) davranışı istiyor: ekle(x) ve cikar() O(log n) olmalı. Nasıl yapar?",
+      "vurgu": [
+        "son giren ilk çıksın"
+      ],
+      "choices": [
+        "Artan bir sayaç tutar ve (−sayaç, x) demetini iterim; en yeni kayıt en küçük anahtara sahip olduğundan tepede durur",
+        "Eklenen değere göre öncelik veririm; büyük değer yeni eklenmiş sayılır ve önce çıkar, böylece sıra tersine döner",
+        "Artan zaman damgasını anahtar yapıp min-heap'e koyarım; en küçük damga en yeni elemanı gösterir ve tepe onu verir",
+        "Heap dizisinin son elemanını çıkarırım; dizinin sonu her zaman en son eklenen elemandır ve silmesi sabit sürede biter"
+      ],
+      "why": [
+        "Değer büyüklüğü eklenme sırası hakkında bilgi vermez; yığın sırası değere değil zamana bağlıdır.",
+        "En küçük damga en ESKİ elemandır; bu kuyruk (FIFO) davranışı verir.",
+        "Sift-up sonrası son eleman başka bir değerle yer değiştirmiş olabilir; ayrıca silmek heap düzenini bozar."
+      ],
+      "steps": [
+        "Her eklemeye artan bir sayaç ver",
+        "Anahtar olarak −sayaç kullan",
+        "Demeti heap'e it",
+        "Çıkarmada tepeyi al"
+      ],
+      "complexity": "O(log n) ekle ve çıkar; O(n) alan",
+      "code": [
+        {
+          "kod": "import heapq\n\nclass Yigin:\n    def __init__(self):\n        self.h = []\n        self.sayac = 0",
+          "md": "**Durum:** sayaç her eklemede artar; heap yalnızca (anahtar, değer) demetlerini tutar."
+        },
+        {
+          "kod": "    def ekle(self, x):\n        self.sayac += 1\n        heapq.heappush(self.h, (-self.sayac, x))",
+          "md": "**Ekle:** negatif sayaç, daha yeni kaydı daha küçük yapar; min-heap bunu tepeye taşır."
+        },
+        {
+          "kod": "    def cikar(self):\n        return heapq.heappop(self.h)[1]",
+          "md": "**Çıkar:** tepe en yeni kayıttır; yalnızca değer döndürülür."
+        }
+      ]
+    },
+    {
+      "key": "e6-heapsort-kararli",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes (öğrenci, not) kayıtlarını nota göre heapsort ile sıralıyor ve aynı nota sahip öğrencilerin başlangıçtaki göreli sırasının korunmasını (kararlılık) istiyor. Heapsort bunu kendiliğinden sağlar mı?",
+      "vurgu": [
+        "kararlılık"
+      ],
+      "choices": [
+        "Sağlamaz; kökü sondaki elemanla değiştirmek eşit anahtarlıların sırasını bozar. Anahtara kayıt sırasını eklerim",
+        "Sağlar; ağaç soldan sağa dolduğu için eşit anahtarlılar soldaki ebeveynden önce çıkar ve ilk sıra korunur",
+        "Min-heap ile çalışınca sağlar; yalnızca max-heap'li sürüm kararsızdır, çünkü yer değiştirmeler sona doğru yapılır",
+        "Sağlar; yer değiştirmeler yalnızca komşu elemanlar arasında olur ve komşular eşitse yer değişmez"
+      ],
+      "why": [
+        "Ağaç konumu, dizideki başlangıç sırasıyla ilişkili değildir; eşitlerin hangisinin önce çıkacağı konuma göre değişir.",
+        "Min ve max-heap'in kararlılık açısından farkı yoktur; ikisinde de uzak elemanlar arasında yer değiştirme olur.",
+        "Heapsort uzak konumlar arasında yer değiştirir (kök ile son eleman); komşu yer değiştirme varsayımı yanlıştır."
+      ],
+      "steps": [
+        "Her kayda başlangıç indeksini ekle",
+        "Anahtar olarak (not, indeks) kullan",
+        "Heap'e koy ve sırayla çıkar",
+        "Çıkış sırası kararlı olur"
+      ],
+      "complexity": "O(n log n) zaman, O(n) alan",
+      "code": [
+        {
+          "kod": "import heapq\n\ndef kararli_sirala(kayitlar, anahtar):\n    h = [(anahtar(r), i) for i, r in enumerate(kayitlar)]",
+          "md": "**Kayıt sırası:** her kayıt anahtarının yanında başlangıç indeksini taşır; eşitlik bu indeksle bozulur."
+        },
+        {
+          "kod": "    heapq.heapify(h)",
+          "md": "**Heap:** (anahtar, indeks) demetleri sözlük sırasıyla karşılaştırılır."
+        },
+        {
+          "kod": "    return [kayitlar[heapq.heappop(h)[1]] for _ in range(len(h))]",
+          "md": "**Çıkış:** eşit anahtarlılar indeks sırasıyla çıktığı için sıralama kararlı olur."
+        }
+      ]
+    },
+    {
+      "key": "e6-bardak",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan'ın üç türden (soğuk, ılık, sıcak) doldurulacak bardakları var ve her türün kalan sayısı biliniyor. Her saniye ya iki FARKLI türden birer bardak ya da tek bir türden bir bardak dolduruyor. Hepsini en kısa sürede doldurmak istiyor. Hangi strateji doğru?",
+      "vurgu": [
+        "iki FARKLI türden"
+      ],
+      "choices": [
+        "Her saniye kalan sayısı en çok olan iki türden birer bardak doldururum (max-heap); biri bitince tek tür kalır",
+        "Her saniye yalnızca tek tür bardak doldururum; iki farklı tür seçmenin getirdiği kazanç küçük olduğu için sade kalmak yeterlidir",
+        "Her saniye kalan sayısı en az olan iki türden birer doldururum; küçük türler hızla biter ve sonraki adımlar basitleşir",
+        "Türleri (0,1), (1,2), (0,2) çiftleriyle döngüsel doldururum; böylece her tür eşit sıklıkta seçilir ve sıra düzenli kalır"
+      ],
+      "why": [
+        "Çiftli doldurma süreyi yaklaşık yarıya indirebilir; tek tür seçimi zamanı gereksiz uzatır.",
+        "En çok kalan tür sona kalırsa o tür tek başına doldurulur ve iki türü birden doldurma fırsatı kaybolur.",
+        "Döngü, kalan sayılara bakmadan çift seçer; biten bir tür çifte girince boş iş ya da fazladan saniye ortaya çıkar."
+      ],
+      "steps": [
+        "Kalan sayıları max-heap'e koy",
+        "En çok kalan iki türü çıkar",
+        "Birer azalt, kalan varsa geri it",
+        "Tek tür kalırsa kalan sayısı kadar saniye ekle"
+      ],
+      "complexity": "O(M log 3) zaman, M toplam bardak sayısı; O(1) alan",
+      "code": [
+        {
+          "kod": "import heapq\n\ndef sure(b):\n    h = [-x for x in b if x]\n    heapq.heapify(h)\n    t = 0",
+          "md": "**Max-heap:** kalan sayılar negatif tutulur; yalnızca sıfırdan büyük türler girer."
+        },
+        {
+          "kod": "    while len(h) >= 2:\n        a = heapq.heappop(h)\n        c = heapq.heappop(h)\n        t += 1",
+          "md": "**Çift:** en çok kalan iki tür birer bardak doldurulur; bu bir saniyedir."
+        },
+        {
+          "kod": "        if a + 1:\n            heapq.heappush(h, a + 1)\n        if c + 1:\n            heapq.heappush(h, c + 1)\n    return t + (-h[0] if h else 0)",
+          "md": "**Kalanlar:** biten tür heap'e dönmez; tek tür kalırsa kalan bardaklar teker teker saniye olur."
+        }
+      ]
+    },
+    {
+      "key": "e6-dizi-yazdir",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal n elemanlı bir min-heap'in dizisini olduğu gibi yazdırdı ve [2, 5, 3, 9, 6, 4, 8] gördü. Bunun sıralı bir çıktı olup olmadığını soruyor. Doğru yorum hangisi?",
+      "vurgu": [
+        "olduğu gibi yazdırdı"
+      ],
+      "choices": [
+        "Sıralı değil; yalnızca ebeveyn ≤ çocuk sağlanır. Sıralı çıktı için kökü sırayla n kez çıkarmak gerekir",
+        "Sıralıdır; min-heap dizisi her zaman artan sıradadır, buradaki 5 ile 3 yalnızca bir yazım karışıklığıdır",
+        "Soldan sağa seviyelere ayrıldığında her seviye kendi içinde artan olduğundan dizi seviye seviye sıralıdır",
+        "Yalnızca iç düğümler sıralıdır; ilk yarı artan sırada, ikinci yarı yapraklar olduğu için karışık olabilir"
+      ],
+      "why": [
+        "Heap dizisi sıralı olmak zorunda değildir; geçerli bir heap'te 5 ve 3 bu sırada durabilir.",
+        "Bu dizide 5 ve 3 aynı seviyededir ve artan değildir; seviye içi sıra heap koşulu değildir.",
+        "İç düğümler de sıralı olmak zorunda değildir; dizinin ilk yarısı [2, 5, 3] artan değildir."
+      ],
+      "steps": [
+        "Yalnızca ebeveyn-çocuk sırası var",
+        "Kardeşler arasında sıra yok",
+        "Sıralı çıktı için kökü tekrar tekrar çıkar",
+        "Bu n çıkarma O(n log n) sürer"
+      ],
+      "complexity": "O(n log n) zaman, O(n) alan",
+      "code": [
+        {
+          "kod": "import heapq\n\ndef sirali_cikti(h):\n    k = list(h)\n    heapq.heapify(k)",
+          "md": "**Kopya:** orijinal heap bozulmasın diye kopyalanır; zaten heap ise heapify doğrusal ve zararsızdır."
+        },
+        {
+          "kod": "    sonuc = []\n    while k:\n        sonuc.append(heapq.heappop(k))",
+          "md": "**Çıkış:** her çıkış kalanların en küçüğünü verdiği için sonuç artan sıradadır."
+        },
+        {
+          "kod": "    return sonuc",
+          "md": "**Sonuç:** orijinal heap dokunulmadan kalır; yalnızca kopya boşaltılır."
+        }
+      ],
+      "devam": "e6-sirali-ekleme"
+    },
+    {
+      "key": "e6-sirali-ekleme",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Az önce Ali Kemal heap dizisinin sıralı olmadığını gördü. Şimdi Serkan 10^6 sayıyı ARTAN sırada, boş bir min-heap'e tek tek ekliyor (her ekleme sona koyup yukarı taşımadan oluşuyor). Toplam yukarı taşıma işi için ne söylenebilir?",
+      "vurgu": [
+        "ARTAN sırada"
+      ],
+      "choices": [
+        "Her yeni sayı ebeveyninden büyük olur, taşıma hemen biter; toplam iş O(n) kalır",
+        "Her ekleme logaritmik olduğundan toplam O(n log n) çıkar; girdinin sırasının hiçbir etkisi yoktur",
+        "Artan sıra en kötü durumdur; her sayı köke kadar tırmanır ve toplam iş O(n log n) olur",
+        "Toplam iş O(n²) olur; her ekleme, önceki elemanların tamamını kaydırmayı gerektirir"
+      ],
+      "why": [
+        "Taşıma adımı yukarıda kalan değerle karşılaştırmaya bağlıdır; sıra, iş miktarını belirleyen etkendir.",
+        "Min-heap'te köke tırmanan, ebeveynlerinden küçük olan elemandır; artan sırada gelenler küçük değildir.",
+        "Heap dizide tutulur ve ekleme sona yapılır; kaydırma gerekmez."
+      ],
+      "steps": [
+        "Eklenen sayı ebeveyninden büyük ya da eşitse taşıma durur",
+        "Artan sıra bu durumu her adımda sağlar",
+        "Azalan sıra en kötü durumdur",
+        "Sonuç O(n) olur"
+      ],
+      "complexity": "O(n) zaman (artan), O(n log n) (azalan); O(n) alan",
+      "code": [
+        {
+          "kod": "def ekle_say(dizi):\n    h = []\n    yer = 0",
+          "md": "**Sayaç:** `yer`, yukarı taşıma sırasında yapılan toplam yer değiştirme sayısıdır."
+        },
+        {
+          "kod": "    for x in dizi:\n        h.append(x)\n        i = len(h) - 1",
+          "md": "**Ekleme:** yeni eleman sona konur ve konumu izlenir."
+        },
+        {
+          "kod": "        while i > 0:\n            p = (i - 1) // 2\n            if h[p] <= h[i]:\n                break\n            h[p], h[i] = h[i], h[p]\n            yer += 1\n            i = p\n    return yer",
+          "md": "**Yukarı taşıma:** ebeveyn küçük ya da eşitse durur; artan girdide bu hep ilk karşılaştırmada olur."
+        }
+      ]
+    },
+    {
+      "key": "e6-karma-yon",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit görevleri (öncelik, süre, ad) biçiminde heapq'ya itiyor. Çıkış sırası şöyle olmalı: önce önceliği KÜÇÜK olan; öncelik eşitse süresi UZUN olan; o da eşitse adı alfabetik önce gelen. Heap anahtarı nasıl kurulur?",
+      "vurgu": [
+        "süresi UZUN olan"
+      ],
+      "choices": [
+        "(öncelik, −süre, ad) demetini iterim; yalnızca ters yönlü sayısal alanı negatifler, dizgiyi olduğu gibi bırakırım",
+        "(öncelik, süre, ad) demetini iterim; süreye göre azalan sıra için çıkan elemanları sonda tersine çeviririm",
+        "(−öncelik, −süre, ad) demetini iterim; sayısal alanların hepsini negatifleyince sıra kendiliğinden doğru olur",
+        "Üç alanı tek dizgede birleştirip (örneğin öncelik, süre ve adı yan yana) dizge olarak iterim; sözlük sırası aynı sonucu verir"
+      ],
+      "why": [
+        "Sonda ters çevirmek öncelik sırasını da tersler; öncelik artan kalmalıdır.",
+        "Önceliği negatiflemek en BÜYÜK önceliği öne alır; kural küçük önceliği istiyor.",
+        "Dizgede 10, 9'dan önce sıralanır; sayılar basamak sayısı farklıyken karşılaştırma hatalı çıkar."
+      ],
+      "steps": [
+        "Her alan için istenen yönü belirle",
+        "Ters yönlü sayısal alanı negatifle",
+        "Demeti heap'e it",
+        "Çıkış demetin sırasıyla gelir"
+      ],
+      "complexity": "O(log n) ekle ve çıkar",
+      "code": [
+        {
+          "kod": "import heapq\n\ndef sirala(gorevler):\n    h = []",
+          "md": "**Heap:** demet karşılaştırması alan alan soldan sağa ilerler."
+        },
+        {
+          "kod": "    for oncelik, sure, ad in gorevler:\n        heapq.heappush(h, (oncelik, -sure, ad))",
+          "md": "**Anahtar:** süre azalan istendiği için negatiflenir; öncelik ve ad olduğu gibi kalır."
+        },
+        {
+          "kod": "    return [(o, -s, a) for o, s, a in (heapq.heappop(h) for _ in range(len(h)))]",
+          "md": "**Çıkış:** negatif süre tekrar pozitife çevrilerek orijinal biçim döndürülür."
+        }
+      ]
+    },
+    {
+      "key": "e6-bisiklet",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes'in kampüsünde n işçi ve m ≥ n bisiklet, ızgara konumlarıyla veriliyor. Her adımda aralarındaki Manhattan uzaklığı en küçük olan (işçi, bisiklet) çifti eşleştiriliyor; eşitlikte işçi indeksi küçük olan, o da eşitse bisiklet indeksi küçük olan seçiliyor. Eşleşenler bir daha kullanılmıyor. Eşleşmeleri nasıl bulursun?",
+      "vurgu": [
+        "en küçük olan (işçi, bisiklet) çifti"
+      ],
+      "choices": [
+        "Tüm (uzaklık, işçi, bisiklet) üçlülerini min-heap'e koyarım; çıkarken işçi ya da bisiklet kullanılmışsa atlar, aksi hâlde eşleştiririm",
+        "Her işçiye sırayla kendisine en yakın boş bisikleti veririm; işçilerin işlem sırası sonucu değiştirmez ve kural yine sağlanır, sonuç hep aynı kalır",
+        "Macar algoritmasıyla toplam uzaklığı en aza indiririm; genel en iyi çözüm bu eşleştirme kuralını da kendiliğinden sağlar",
+        "Bisikletleri uzaklığa göre sıralar, en uzak olandan başlayarak işçilere dağıtırım; yakınlar sona kaldığı için çakışma çıkmaz"
+      ],
+      "why": [
+        "Önce gelen işçi, başkasına çok daha yakın bisikleti alabilir; kural genel en küçük çifti seçer, işçi sırasını değil.",
+        "Toplamı en küçük yapan eşleşme, her adımda en küçük çifti seçen eşleşmeyle aynı olmak zorunda değildir.",
+        "Kural en yakın çifti önce seçer; en uzaktan başlamak bu önceliği tersine çevirir."
+      ],
+      "steps": [
+        "Tüm üçlüleri oluştur",
+        "Min-heap yap",
+        "Çıkan çiftte işçi ya da bisiklet kullanılmışsa atla",
+        "Aksi hâlde eşleştir ve işaretle"
+      ],
+      "complexity": "O(nm log(nm)) zaman, O(nm) alan",
+      "code": [
+        {
+          "kod": "import heapq\n\ndef ata(isciler, bisikletler):\n    h = [(abs(x - u) + abs(y - v), i, j)\n         for i, (x, y) in enumerate(isciler)\n         for j, (u, v) in enumerate(bisikletler)]\n    heapq.heapify(h)",
+          "md": "**Heap:** üçlü (uzaklık, işçi, bisiklet) olduğundan eşitlik kuralı demet sırasıyla kendiliğinden uygulanır."
+        },
+        {
+          "kod": "    sonuc = [-1] * len(isciler)\n    kullanildi = set()",
+          "md": "**Durum:** hangi işçi eşleşti ve hangi bisiklet alındı bilinmelidir."
+        },
+        {
+          "kod": "    while h and len(kullanildi) < len(isciler):\n        d, i, j = heapq.heappop(h)\n        if sonuc[i] == -1 and j not in kullanildi:\n            sonuc[i] = j\n            kullanildi.add(j)\n    return sonuc",
+          "md": "**Eşleştirme:** geçersiz çiftler tembelce atlanır; geçerli ilk çift her zaman kalan çiftlerin en küçüğüdür."
+        }
+      ]
+    },
+    {
+      "key": "e6-ziplama-puan",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan'ın n hücrelik bir oyun şeridi var; her hücrenin (negatif de olabilen) bir puanı var. 0. hücreden başlıyor, her adımda 1 ile k arası ileri atlıyor ve son hücreye varınca başlangıç ve son dahil geçtiği hücrelerin puanını topluyor. En yüksek puan isteniyor; n ve k 10^5 mertebesinde. Hangisi uygun?",
+      "vurgu": [
+        "1 ile k arası ileri"
+      ],
+      "choices": [
+        "dp[i] = puan[i] + önceki k hücrenin en iyi dp'si; (dp, indeks) max-heap'inde pencere dışına kalan tepeleri atarak ilerlerim",
+        "Açgözlü gider, her adımda önümdeki k hücrenin puanı en yüksek olanına atlarım; yerel iyi seçim toplamı da en iyi yapar, üstelik hızlıdır",
+        "dp[i] = puan[i] + dp[i−1] alırım; yalnızca bir önceki hücreden gelmek yeterlidir, atlamak puan kaybettirir",
+        "Her i için önceki k hücrenin dp değerlerini tek tek tarayıp en büyüğünü alırım; n·k büyük olsa da döngü hızlıdır"
+      ],
+      "why": [
+        "Yüksek puanlı bir hücreye atlamak, ardındaki çok negatif hücreleri aşmayı engelleyebilir; yerel seçim toplamı bozar.",
+        "Atlamak negatif hücreleri aşmaya yarar; yalnızca bir önceki hücreden gelmek bu fırsatı yok eder.",
+        "n·k 10^10'a varır; bu kadar tarama sınırı aşar."
+      ],
+      "steps": [
+        "dp[i] = puan[i] + pencere içindeki en iyi dp",
+        "Max-heap'te (dp, indeks) tut",
+        "Penceren dışındaki tepeleri at",
+        "dp[n−1] cevaptır"
+      ],
+      "complexity": "O(n log n) zaman, O(n) alan",
+      "hint": "Tembel silme: pencerenin dışına düşen kayıt, tepeye çıkana kadar heap'te kalabilir.",
+      "code": [
+        {
+          "kod": "import heapq\n\ndef en_iyi(p, k):\n    h = [(-p[0], 0)]\n    dp = p[0]",
+          "md": "**Max-heap:** heapq min-heap olduğundan dp negatiflenir; ilk hücrenin dp'si kendi puanıdır."
+        },
+        {
+          "kod": "    for i in range(1, len(p)):\n        while h[0][1] < i - k:\n            heapq.heappop(h)",
+          "md": "**Pencere:** i'ye en çok k adımda gelinebilir; daha uzaktaki tepeler artık kullanılamaz ve tembelce atılır."
+        },
+        {
+          "kod": "        dp = p[i] - h[0][0]\n        heapq.heappush(h, (-dp, i))\n    return dp",
+          "md": "**Hesap:** penceredeki en iyi dp'ye bu hücrenin puanı eklenir; yeni dp heap'e girer."
+        }
+      ]
+    },
+    {
+      "key": "e6-engelsiz",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan'ın m×n boyutlu bir labirenti var: 0 boş hücre, 1 kırılabilir engel. Sol üstten sağ alta dört yönde yürüyecek ve yolu açmak için en az kaç engel kırması gerektiğini bilmek istiyor. Hangisi doğru?",
+      "vurgu": [
+        "en az kaç engel"
+      ],
+      "choices": [
+        "Hücreler düğüm olur; engelli hücreye girmek 1, boş hücreye girmek 0 maliyetlidir. Dijkstra (ya da 0-1 BFS) çalıştırırım",
+        "Düz BFS ile en az adımlı yolu bulurum; adım sayısı engel sayısını da en aza indirir, ayrı bir maliyete gerek kalmaz, ayrıca hızlıdır",
+        "Derinlik öncelikli aramayla bütün yolları denerim ve en az engelli olanı alırım; yol sayısı büyüse de sonuç doğru olur",
+        "Her engeli ayrı ayrı kaldırıp BFS çalıştırırım; kaldırılan engelin en kısa yolu verdiği durum cevabı oluşturur"
+      ],
+      "why": [
+        "En az adımlı yol çok engelden geçebilir, daha uzun bir yol hiç engel kırmadan gidebilir.",
+        "Yol sayısı üstel büyür; ızgara büyükse aramanın biteceği umulamaz.",
+        "Tek engel kaldırmak yetmeyebilir; cevap birden fazla engel gerektirir ve bu yöntem onu bulamaz."
+      ],
+      "steps": [
+        "Maliyeti hücreye giriş olarak tanımla",
+        "Min-heap ile sınırdan en ucuz hücreyi seç",
+        "Komşuların toplam engel sayısını güncelle",
+        "Hedefe ulaşınca engel sayısı cevaptır"
+      ],
+      "complexity": "O(mn log(mn)) zaman, O(mn) alan",
+      "code": [
+        {
+          "kod": "import heapq\n\ndef en_az_engel(g):\n    m, n = len(g), len(g[0])\n    d = [[float('inf')] * n for _ in range(m)]\n    d[0][0] = g[0][0]\n    h = [(d[0][0], 0, 0)]",
+          "md": "**Hazırlık:** `d`, o hücreye gelmek için kırılan en az engeli tutar; başlangıç hücresi de engel olabilir."
+        },
+        {
+          "kod": "    while h:\n        t, i, j = heapq.heappop(h)\n        if (i, j) == (m - 1, n - 1):\n            return t\n        if t > d[i][j]:\n            continue",
+          "md": "**Çıkarma:** hedef çıkınca değer kesindir; eski kayıtlar atlanır."
+        },
+        {
+          "kod": "        for x, y in ((i + 1, j), (i - 1, j), (i, j + 1), (i, j - 1)):\n            if 0 <= x < m and 0 <= y < n and t + g[x][y] < d[x][y]:\n                d[x][y] = t + g[x][y]\n                heapq.heappush(h, (d[x][y], x, y))",
+          "md": "**Gevşetme:** komşuya girmenin maliyeti hücrenin değeridir (0 ya da 1)."
+        }
+      ]
+    },
+    {
+      "key": "e6-torba",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa'nın sıra sıra dizilmiş w[0..n−1] ağırlıklı misketleri var. Onları k torbaya bölecek: torbalar bitişik parçalardır ve hiçbiri boş olamaz. Bir torbanın maliyeti, içindeki ilk ve son misketin ağırlıkları toplamıdır (tek misketli torbada ağırlık iki kez sayılır). Mustafa bölmelerden elde edilen en yüksek toplam maliyetle en düşük toplam maliyet arasındaki farkı istiyor. Nasıl yaklaşırsın?",
+      "vurgu": [
+        "en yüksek toplam maliyetle en düşük"
+      ],
+      "choices": [
+        "Her bitişik çift için w[i] + w[i+1] kesme değeridir; k−1 kesme seçilir. En büyük k−1 ile en küçük k−1 kesme toplamının farkı cevaptır",
+        "Ağırlıkları sıralar, en büyük k misketi ayrı torbalara koyarım; kalan hepsini son torbaya atar, farkı bu iki yerleşimden bulurum, ayrıca kolaydır",
+        "Torbaları eşit uzunlukta bölerim; kesme yerleri sabit olduğundan en yüksek ve en düşük maliyet aynı çıkar ve fark sıfırdır",
+        "Dinamik programlama O(n·k) tek çözümdür; kesme değerlerini sıralamak torba kuralını bozar ve yanlış sonuç verir"
+      ],
+      "why": [
+        "Torbalar bitişik olmak zorundadır; ağırlığa göre yeniden sıralamak sırayı bozar.",
+        "Farklı bölmeler farklı maliyet verir; kesme yerleri değişince toplam değişir.",
+        "Kesme değerlerini sıralamak yeterlidir; kesmeler birbirinden bağımsız seçilebilir ve DP gerekmez."
+      ],
+      "steps": [
+        "Bitişik çiftlerin toplamını hesapla",
+        "Her bölmeyi k−1 kesme olarak düşün",
+        "En büyük k−1 ve en küçük k−1 kesmeyi bul",
+        "İki toplamın farkını döndür"
+      ],
+      "complexity": "O(n log k) zaman, O(n) alan",
+      "code": [
+        {
+          "kod": "import heapq\n\ndef fark(w, k):\n    kesme = [w[i] + w[i + 1] for i in range(len(w) - 1)]",
+          "md": "**Kesme değeri:** i ile i+1 arasına konan kesme, iki torbanın uç ağırlıklarını (w[i], w[i+1]) maliyete katar."
+        },
+        {
+          "kod": "    en_buyuk = sum(heapq.nlargest(k - 1, kesme))\n    en_kucuk = sum(heapq.nsmallest(k - 1, kesme))",
+          "md": "**Seçim:** her kesme bağımsız seçilir; en büyük k−1 en yüksek, en küçük k−1 en düşük maliyeti verir."
+        },
+        {
+          "kod": "    return en_buyuk - en_kucuk",
+          "md": "**Fark:** w[0] + w[n−1] sabit terimi iki toplamda da vardır, çıkarmada kaybolur."
+        }
+      ]
+    },
+    {
+      "key": "e6-zamanlayici",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal'in olay zamanlayıcısında ekle(zaman, ad) bir olay planlıyor, iptal(no) planlı bir olayı iptal ediyor, sonraki() en erken planlı olayı çıkarıyor; çalışan bir olay yeni olay da planlayabiliyor. Toplam 10^6 işlem var ve hepsi hızlı olmalı. Hangisi uygun?",
+      "vurgu": [
+        "en erken planlı olayı"
+      ],
+      "choices": [
+        "(zaman, sıra no, ad) kayıtlarını min-heap'te tutarım; iptal edilenleri bir kümede işaretler, sonraki() çıkarırken iptalli kayıtları atlarım",
+        "Olayları zamana göre sıralı listede tutarım; eklemede doğru yeri bulup araya sokar, iptalde listeden silerim ve sıra hep korunur",
+        "Yalnızca en yakın olayı bir değişkende tutarım; o çalışınca kalan olaylar arasından sıradakini taramayla bulur ve değişkene yazarım; böylece bellek tasarrufu da sağlanır",
+        "Her olay için ayrı bir sayaç iş parçacığı başlatırım; süresi dolan kendi kendine çalışır ve merkezi bir sıraya gerek kalmaz"
+      ],
+      "why": [
+        "Listenin ortasına eklemek ve silmek elemanları kaydırır; O(n) olur ve 10^6 işlemde yavaşlar.",
+        "Her çıkışta taramak O(n) sürer; toplam O(n²) olur.",
+        "Çok sayıda iş parçacığı kaynak tüketir; eşzamanlı olaylar arasındaki sırayı da garanti edemez."
+      ],
+      "steps": [
+        "Olayları (zaman, sıra no) ile heap'e koy",
+        "İptalleri işaretle, silme",
+        "Çıkarırken iptalli kaydı atla",
+        "Eşit zamanda ekleme sırası korunur"
+      ],
+      "complexity": "O(log n) ekle, çıkar; iptal O(1)",
+      "code": [
+        {
+          "kod": "import heapq\n\nclass Zamanlayici:\n    def __init__(self):\n        self.h = []\n        self.iptal = set()\n        self.no = 0",
+          "md": "**Durum:** heap olayları, küme iptal edilenleri tutar; `no` hem kimlik hem eşit zamanda sıra bozucudur."
+        },
+        {
+          "kod": "    def ekle(self, zaman, ad):\n        self.no += 1\n        heapq.heappush(self.h, (zaman, self.no, ad))\n        return self.no\n\n    def iptal_et(self, no):\n        self.iptal.add(no)",
+          "md": "**Ekle ve iptal:** iptal heap'ten silmez, yalnızca işaretler; silme O(n) olurdu."
+        },
+        {
+          "kod": "    def sonraki(self):\n        while self.h:\n            zaman, no, ad = heapq.heappop(self.h)\n            if no in self.iptal:\n                self.iptal.discard(no)\n                continue\n            return zaman, ad\n        return None",
+          "md": "**Sonraki:** iptalli kayıtlar tepeye gelince atılır; kalan ilk kayıt en erken planlı olaydır."
+        }
+      ]
+    },
+    {
+      "key": "e6-dagitik-sik",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan'ın 8 sunucusunda sayfa tıklama kayıtları var: her sunucu kendi (sayfa, sayaç) tablosunu tutuyor ve aynı sayfa birden fazla sunucuda görünebiliyor. Genel olarak en çok tıklanan 10 sayfayı KESİN doğrulukla bulmak istiyor; ağ bant genişliği kısıtlı. Hangisi uygun?",
+      "vurgu": [
+        "KESİN doğrulukla"
+      ],
+      "choices": [
+        "Sayfaları kimliğinin hash'ine göre sunuculara yeniden dağıtırım; her sayfanın toplamı tek yerde birleşir, yerel top-10'lar sonra birleştirilir",
+        "Her sunucu kendi top-10'unu gönderir, merkez sayaçları toplayıp en büyük 10'u alır; yerel liderler genel lider olduğundan sonuç kesindir ve ağ yükü de azalır",
+        "Her sunucudan top-100 alırım; payı yeterince büyük bırakınca sonuç hep kesin olur ve yeniden dağıtmaya gerek kalmaz",
+        "Her sunucudan rastgele örnek alır, örneklerin sayaçlarını sunucu sayısıyla çarpıp en büyük 10'u seçerim; büyük sayılar yasası yeterlidir"
+      ],
+      "why": [
+        "Bir sayfa her sunucuda 11. sırada olup toplamda birinci olabilir; yerel top-10 onu hiç göndermez.",
+        "Pay ne kadar büyük olsa da kesinlik garantisi yoktur; daha uzun kuyruklarda yine kaçan sayfa çıkabilir.",
+        "Örnekleme tahmin verir; kesin sonuç istenen yerde yanlış sıralama olabilir."
+      ],
+      "steps": [
+        "Sayfayı kimliğiyle bir sunucuya yönlendir",
+        "Her sayfanın tüm sayaçları tek yerde toplanır",
+        "Yerelde top-10 al",
+        "Sonuçları birleştirip tekrar top-10 seç"
+      ],
+      "complexity": "Yerel O(P log 10); iletim O(10·sunucu)",
+      "code": [
+        {
+          "kod": "import heapq\nfrom collections import Counter\n\ndef genel_top(sunucular, k, m):\n    parca = [Counter() for _ in range(m)]",
+          "md": "**Hazırlık:** `m` parça vardır; her sayfa tek bir parçada toplanır."
+        },
+        {
+          "kod": "    for tablo in sunucular:\n        for sayfa, s in tablo.items():\n            parca[sum(map(ord, sayfa)) % m][sayfa] += s",
+          "md": "**Yönlendirme:** sayfa kimliğinden hesaplanan parça, her sunucuda aynı sayfayı aynı yere gönderir."
+        },
+        {
+          "kod": "    adaylar = []\n    for p in parca:\n        adaylar += heapq.nlargest(k, p.items(), key=lambda t: t[1])",
+          "md": "**Yerel liderler:** artık her sayfanın toplamı tek parçada olduğundan yerel top-k, sayfa için kesin sayaçlarla hesaplanır."
+        },
+        {
+          "kod": "    return heapq.nlargest(k, adaylar, key=lambda t: t[1])",
+          "md": "**Birleştirme:** parçaların adayları arasından genel en büyük k seçilir."
+        }
+      ]
+    },
+    {
+      "key": "e6-rakam-toplam",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan'ın n pozitif tam sayılık bir dizisi var. Rakamları toplamı birbirine EŞİT olan iki farklı indeksteki sayıların toplamını en büyük yapan çifti arıyor; böyle çift yoksa −1 istiyor. n = 10^5. Hangisi uygun?",
+      "vurgu": [
+        "toplamı birbirine EŞİT"
+      ],
+      "choices": [
+        "Rakam toplamına göre gruplar, her grupta en büyük iki değeri heap'te tutar, grup toplamlarının en büyüğünü alırım",
+        "Diziyi sıralayıp komşu iki sayıyı toplarım; en büyükler yan yana durur ve rakam toplamlarının eşitliği ayrıca denetlenir, yoksa devam ederim",
+        "Tüm çiftleri tek tek denerim; n² karşılaştırma bu sınırlarda da yeterince hızlıdır, kodu sade tutar ve hata riskini azaltır",
+        "Rakam toplamı en büyük grubu seçip içindeki ilk iki sayıyı toplarım; büyük rakam toplamı büyük sayı demektir"
+      ],
+      "why": [
+        "En büyük iki sayının rakam toplamı eşit olmayabilir; komşu çiftler cevabı kaçırır.",
+        "n = 10^5 için n² çift çok yavaştır.",
+        "Rakam toplamı büyük olan sayı küçük olabilir (99 ile 1000 gibi); grup seçimi ve ilk iki sayı yanlış sonuç verir."
+      ],
+      "steps": [
+        "Her sayının rakam toplamını hesapla",
+        "Gruplara ayır",
+        "Her grupta en büyük iki sayıyı tut",
+        "Çift olan gruplar arasında en büyük toplamı al"
+      ],
+      "complexity": "O(n log n) zaman, O(n) alan",
+      "code": [
+        {
+          "kod": "import heapq\nfrom collections import defaultdict\n\ndef en_buyuk_cift(a):\n    gruplar = defaultdict(list)",
+          "md": "**Gruplar:** her rakam toplamı için en büyük iki değer tutulacak."
+        },
+        {
+          "kod": "    for x in a:\n        g = gruplar[sum(map(int, str(x)))]\n        heapq.heappush(g, x)\n        if len(g) > 2:\n            heapq.heappop(g)",
+          "md": "**Boyutu 2 heap:** üçüncü eleman gelince en küçük atılır; grupta en büyük iki sayı kalır."
+        },
+        {
+          "kod": "    en = -1\n    for g in gruplar.values():\n        if len(g) == 2:\n            en = max(en, sum(g))\n    return en",
+          "md": "**Sonuç:** yalnızca iki elemanlı gruplar çift verir; tek elemanlı grup atlanır."
+        }
+      ]
+    },
+    {
+      "key": "e6-cift-uclu",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes iki uçlu bir öncelik kuyruğu tasarlıyor: ekle(x), enKucukCikar() ve enBuyukCikar(). 10^6 işlem var ve her biri O(log n) olmalı; aynı değerden birden çok olabilir. Hangisi doğru?",
+      "vurgu": [
+        "her biri O(log n)"
+      ],
+      "choices": [
+        "İki heap tutar, elemanlara kimlik veririm; bir uçtan çıkanı silinmiş işaretler, öbür uçta tepeye gelince atarım",
+        "Tek bir min-heap tutarım; en büyük istenince tüm heap'i tarayıp en büyüğü bulur ve silerim; en küçük işlemler logaritmik kalır, kod da sade olur",
+        "Sıralı bir listeye bisect ile eklerim ve iki uçtan silerim; listenin ortasına eklemenin de logaritmik olduğunu varsayarım",
+        "Tek min-heap tutarım; en büyük eleman dizinin son elemanıdır, onu pop ile çıkarırım ve heap düzenini hemen onarırım"
+      ],
+      "why": [
+        "Tarama O(n) sürer; en büyük işlemleri hedefi aşar.",
+        "Liste araya eklemede elemanları kaydırır; yalnızca arama logaritmiktir, ekleme O(n)'dir.",
+        "Min-heap'te en büyük eleman dizinin sonunda olmak zorunda değildir; yalnızca yapraklardan biridir."
+      ],
+      "steps": [
+        "İki heap kur",
+        "Her elemana kimlik ver, ikisine de ekle",
+        "Bir uçtan çıkanı silinmiş işaretle",
+        "Diğer uçta tepeyi alırken silinmişleri at"
+      ],
+      "complexity": "O(log n) amortize her işlem; O(n) alan",
+      "code": [
+        {
+          "kod": "import heapq\n\nclass CiftUclu:\n    def __init__(self):\n        self.mn = []\n        self.mx = []\n        self.canli = set()\n        self.no = 0",
+          "md": "**İki heap:** biri en küçüğe, biri en büyüğe hızlı erişim verir; `canli` hangi kimliklerin hâlâ kuyrukta olduğunu tutar."
+        },
+        {
+          "kod": "    def ekle(self, x):\n        self.no += 1\n        heapq.heappush(self.mn, (x, self.no))\n        heapq.heappush(self.mx, (-x, self.no))\n        self.canli.add(self.no)",
+          "md": "**Ekle:** aynı kayıt iki heap'e de girer; kimlik tekrarlı değerleri ayırır."
+        },
+        {
+          "kod": "    def en_kucuk_cikar(self):\n        while self.mn[0][1] not in self.canli:\n            heapq.heappop(self.mn)\n        x, k = heapq.heappop(self.mn)\n        self.canli.discard(k)\n        return x",
+          "md": "**En küçük:** başka uçtan silinmiş kayıtlar tepeye gelince atılır; sonra gerçek tepe çıkarılır ve canlıdan düşülür."
+        },
+        {
+          "kod": "    def en_buyuk_cikar(self):\n        while self.mx[0][1] not in self.canli:\n            heapq.heappop(self.mx)\n        x, k = heapq.heappop(self.mx)\n        self.canli.discard(k)\n        return -x",
+          "md": "**En büyük:** aynı mantığın max-heap tarafıdır; negatif değer geri çevrilir."
+        }
+      ]
+    },
+    {
+      "key": "e6-agac-heap-mi",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit, düğüm yapısıyla (değer, sol, sağ) verilen bir ikili ağacın min-heap olup olmadığını denetleyecek. Kontrol edilmesi gereken koşullar hangileridir?",
+      "vurgu": [
+        "min-heap olup olmadığını"
+      ],
+      "choices": [
+        "Ağaç eksiksiz olmalı (seviye sırasında boş çocuktan sonra dolu düğüm gelmemeli) ve her düğüm çocuklarından küçük ya da eşit olmalı",
+        "Her düğüm çocuklarından küçük ya da eşit olmalı; ağacın şekli önemli değildir, çünkü heap yalnızca değer kuralıdır ve yeter, ek denetime gerek kalmaz",
+        "Ağaçta inorder gezinti artan sırada çıkmalı; heap'in iç düzeni inorder sırasına göre sıralıdır ve bu kontrol yeterli olur",
+        "Ağaç eksiksiz olmalıdır; değerler eklenirken zaten ayarlandığı için ebeveyn-çocuk sırasını ayrıca denetlemeye gerek kalmaz"
+      ],
+      "why": [
+        "İkili heap'in şekil koşulu da vardır; boşluklu bir ağaç dizide tutulamaz ve yapı heap sayılmaz.",
+        "Artan inorder, ikili arama ağacının koşuludur; heap'te sol ve sağ alt ağaçlar arasında sıra yoktur.",
+        "Şekil tek başına heap yapmaz; ebeveyn çocuktan büyükse heap koşulu çiğnenmiştir."
+      ],
+      "steps": [
+        "Genişlik öncelikli gez",
+        "Boş çocuk görülünce işaretle",
+        "İşaretten sonra dolu çocuk gelirse reddet",
+        "Çocuk ebeveynden küçükse reddet"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "code": [
+        {
+          "kod": "from collections import deque\n\ndef heap_mi(kok):\n    if kok is None:\n        return True\n    q = deque([kok])\n    bos = False",
+          "md": "**Hazırlık:** düğüm (değer, sol, sağ) demetidir; `bos`, seviye sırasında boş çocuk görülüp görülmediğini işaretler."
+        },
+        {
+          "kod": "    while q:\n        d, s, g = q.popleft()\n        for c in (s, g):\n            if c is None:\n                bos = True\n                continue",
+          "md": "**Boş çocuk:** boş yer görüldükten sonra gelecek her dolu düğüm şekil koşulunu bozar."
+        },
+        {
+          "kod": "            if bos or c[0] < d:\n                return False\n            q.append(c)\n    return True",
+          "md": "**Denetim:** boşluktan sonra gelen dolu düğüm ya da ebeveynden küçük çocuk heap olmadığını gösterir."
+        }
+      ]
+    },
+    {
+      "key": "e6-yogun-graf",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan'ın V = 5000 şehirli ağında hemen her şehir çifti arasında yol var (E yaklaşık V²/2) ve süreler pozitif. Tek bir kaynaktan tüm şehirlere en kısa süreleri hesaplayacak. Hangi Dijkstra uygulaması daha uygundur?",
+      "vurgu": [
+        "hemen her şehir çifti"
+      ],
+      "choices": [
+        "Dizi taramalı O(V²) Dijkstra; her turda işlenmemiş en küçük düğümü tararım, heap'in log çarpanı yoğun grafikte kazanç getirmez",
+        "İkili heap'li Dijkstra her zaman daha iyidir; O(E log V) bu durumda da O(V²)'den küçük çıkar ve heap'in ek maliyeti yoktur, ayrıca kod da sadedir",
+        "BFS çalıştırırım; kenar süreleri farklı olsa da BFS en az kenarlı yolu bulur, süre toplamı da en küçük kalır",
+        "Floyd–Warshall uygularım; O(V³) olsa da tek kaynak için de en hızlı yoldur çünkü bütün çiftleri birden çözer"
+      ],
+      "why": [
+        "E ≈ V²/2 iken O(E log V) ≈ O(V² log V) olur, dizi sürümünden daha yavaştır.",
+        "Kenar süreleri farklıdır; en az kenarlı yol en kısa süreli yol olmayabilir.",
+        "V³ = 1,25·10^11 işlem tek kaynak için gereksiz ve aşırı yavaştır."
+      ],
+      "steps": [
+        "E'yi V² ile kıyasla",
+        "Yoğunsa dizi taramalı sürümü seç",
+        "Her turda işlenmemiş en küçüğü tara",
+        "Komşuların mesafesini güncelle"
+      ],
+      "complexity": "O(V²) zaman, O(V) ek alan (matris V²)",
+      "code": [
+        {
+          "kod": "def dijkstra_yogun(w, s):\n    n = len(w)\n    inf = float('inf')\n    d = [inf] * n\n    d[s] = 0\n    bitti = [False] * n",
+          "md": "**Matris:** `w[u][v]` yolun süresidir, yoksa `inf`; yoğun graf için matris uygun gösterimdir."
+        },
+        {
+          "kod": "    for _ in range(n):\n        u = -1\n        for v in range(n):\n            if not bitti[v] and (u == -1 or d[v] < d[u]):\n                u = v",
+          "md": "**Seçim:** işlenmemiş en küçük mesafeli düğüm taramayla bulunur; heap'e gerek yoktur."
+        },
+        {
+          "kod": "        if d[u] == inf:\n            break\n        bitti[u] = True\n        for v in range(n):\n            if d[u] + w[u][v] < d[v]:\n                d[v] = d[u] + w[u][v]\n    return d",
+          "md": "**Güncelleme:** her tur V komşuyu gözden geçirir; toplam iş V² olur."
+        }
+      ],
+      "devam": "e6-astar"
+    },
+    {
+      "key": "e6-astar",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Ali Kemal'in robotu m×n ızgarada sol üstten sağ alta gidecek; 1 engel, 0 boş hücre ve hareketler dört yönde. En kısa yolun adım sayısını (yoksa −1) bulacak ve düz BFS'ten daha az hücre gezmek istiyor. Hedefe yönlendiren bir yöntem anlat ve neden doğru sonuç verdiğini açıkla.",
+      "vurgu": [
+        "yönlendiren bir yöntem"
+      ],
+      "beklenen": "A* araması: öncelik g + h olan min-heap kullanılır; h hedefe Manhattan uzaklığıdır. Her adım maliyeti 1 olduğundan h hiçbir zaman gerçek uzaklığı aşmaz (kabul edilebilir) ve tutarlıdır; bu yüzden hedef ilk çıktığında g en kısa yoldur.",
+      "steps": [
+        "Düğüm (g + h, g, hücre) olarak heap'e girer",
+        "h, hedefe Manhattan uzaklığıdır",
+        "Daha iyi g bulunca hücre yeniden eklenir",
+        "Hedef çıkarılınca g cevaptır"
+      ],
+      "complexity": "En kötü O(mn log(mn)); pratikte BFS'ten az hücre",
+      "hint": "Sezgisel değer gerçek kalan uzaklığı aşarsa A* en kısa yolu garanti etmez.",
+      "code": [
+        {
+          "kod": "import heapq\n\ndef a_yildiz(g):\n    m, n = len(g), len(g[0])\n    if g[0][0] or g[m - 1][n - 1]:\n        return -1\n    h = lambda i, j: (m - 1 - i) + (n - 1 - j)",
+          "md": "**Sezgisel:** Manhattan uzaklığı engel olsa bile gerçek yoldan kısa kalır, bu yüzden kabul edilebilir."
+        },
+        {
+          "kod": "    en = {(0, 0): 0}\n    q = [(h(0, 0), 0, 0, 0)]",
+          "md": "**Başlangıç:** `en`, her hücreye bilinen en küçük adım sayısını tutar; heap önceliği g + h'dir."
+        },
+        {
+          "kod": "    while q:\n        f, d, i, j = heapq.heappop(q)\n        if (i, j) == (m - 1, n - 1):\n            return d\n        if d > en[(i, j)]:\n            continue",
+          "md": "**Çıkarma:** hedef çıkınca d kesindir; daha eski kayıtlar atlanır."
+        },
+        {
+          "kod": "        for x, y in ((i + 1, j), (i - 1, j), (i, j + 1), (i, j - 1)):\n            if 0 <= x < m and 0 <= y < n and not g[x][y] and d + 1 < en.get((x, y), 1 << 60):\n                en[(x, y)] = d + 1\n                heapq.heappush(q, (d + 1 + h(x, y), d + 1, x, y))\n    return -1",
+          "md": "**Gevşetme:** daha kısa bir yol bulunan hücre, yeni g + h ile yeniden eklenir."
+        }
+      ],
+      "devam": "e6-yakit-dijkstra"
+    },
+    {
+      "key": "e6-yakit-dijkstra",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Mustafa, yolları ve uzunlukları bilinen şehirler arasında arabayla gidiyor. Depo C litre alıyor, bir litre bir birim yol yapıyor ve her şehirde litre fiyatı farklı. Başlangıçta depo boş. Başlangıç şehrinden hedef şehre en ucuza nasıl gidilir? Durumu ve geçişleri tanımla.",
+      "vurgu": [
+        "C litre alıyor"
+      ],
+      "beklenen": "Durum (şehir, depodaki yakıt) olan Dijkstra: geçişler 'bir litre al' (maliyet fiyat[şehir], yakıt+1) ve 'yola çık' (yakıt yol uzunluğunca azalır, maliyet 0). Maliyetler negatif olmadığı için min-heap doğru çalışır; hedef şehir ilk çıktığında maliyet en küçüktür.",
+      "steps": [
+        "Düğüm (maliyet, şehir, yakıt)",
+        "Al: yakıt < C ise yakıt + 1, maliyet + fiyat",
+        "Git: yakıt ≥ yol ise komşuya, yakıt − yol",
+        "Hedef şehir çıkarılınca maliyet cevaptır"
+      ],
+      "complexity": "O((V·C + E·C) log(V·C)) zaman, O(V·C) alan",
+      "code": [
+        {
+          "kod": "import heapq\n\ndef en_ucuz(kenar, fiyat, C, s, t):\n    adj = {}\n    for u, v, w in kenar:\n        adj.setdefault(u, []).append((v, w))\n        adj.setdefault(v, []).append((u, w))",
+          "md": "**Graf:** yollar çift yönlü kabul edilip komşu listesine alınır."
+        },
+        {
+          "kod": "    en = {(s, 0): 0}\n    q = [(0, s, 0)]",
+          "md": "**Durum:** (şehir, yakıt) bir düğümdür ve başlangıçta depo boştur."
+        },
+        {
+          "kod": "    while q:\n        c, u, f = heapq.heappop(q)\n        if u == t:\n            return c\n        if c > en[(u, f)]:\n            continue",
+          "md": "**Çıkarma:** hedefe ilk varışta maliyet kesindir; eski kayıtlar atlanır."
+        },
+        {
+          "kod": "        adaylar = []\n        if f < C:\n            adaylar.append((c + fiyat[u], u, f + 1))\n        for v, w in adj.get(u, []):\n            if f >= w:\n                adaylar.append((c, v, f - w))\n        for nc, v, nf in adaylar:\n            if nc < en.get((v, nf), 1 << 60):\n                en[(v, nf)] = nc\n                heapq.heappush(q, (nc, v, nf))\n    return -1",
+          "md": "**Geçişler:** yakıt almak maliyetli, yol almak ücretsizdir; her ikisi de aynı gevşetme döngüsünden geçer."
+        }
+      ]
+    },
+    {
+      "key": "e6-dis-siralama",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Sabit'in elinde belleğe sığmayan büyük bir sayı dosyası var; bellek aynı anda yalnızca b sayı tutabiliyor. Dosyayı sıralı yazmak için nasıl bir yol izlersin? Heap'in rolünü açıkla.",
+      "vurgu": [
+        "belleğe sığmayan"
+      ],
+      "beklenen": "Dış sıralama: dosya b'lik parçalara bölünüp her parça bellekte sıralanarak sıralı koşular olarak diske yazılır. Sonra her koşunun başı bir min-heap'e konur; en küçük çıkar, o koşunun sıradaki elemanı heap'e girer. Bellekte aynı anda koşu sayısı kadar eleman bulunur.",
+      "steps": [
+        "Dosyayı b'lik parçalara böl ve her birini sırala",
+        "Her koşunun ilk elemanını heap'e koy",
+        "En küçüğü çıkar ve çıktıya yaz",
+        "Çıkanın koşusundan sıradakini heap'e ekle"
+      ],
+      "complexity": "O(N log N) zaman, bellekte O(N/b) eleman",
+      "code": [
+        {
+          "kod": "import heapq\n\ndef dis_sirala(veri, b):\n    kosular = [sorted(veri[i:i + b]) for i in range(0, len(veri), b)]",
+          "md": "**Koşular:** her parça bellekte sığdığı için sıralanır; gerçek dosyada bunlar diske yazılır."
+        },
+        {
+          "kod": "    h = [(k[0], i, 0) for i, k in enumerate(kosular)]\n    heapq.heapify(h)",
+          "md": "**Heap:** üçlü (değer, koşu no, konum) her koşunun mevcut başını temsil eder."
+        },
+        {
+          "kod": "    sonuc = []\n    while h:\n        x, i, p = heapq.heappop(h)\n        sonuc.append(x)\n        if p + 1 < len(kosular[i]):\n            heapq.heappush(h, (kosular[i][p + 1], i, p + 1))\n    return sonuc",
+          "md": "**Birleştirme:** en küçük başı yaz, aynı koşunun yeni başını heap'e ekle; heap'in boyutu koşu sayısını geçmez."
+        }
+      ]
+    },
+    {
+      "key": "e6-sinav-odasi",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Furkan'ın sınav salonunda n sıra yan yana duruyor. Gelen öğrenci, oturanlara en uzak sıraya oturuyor (eşitlikte küçük numaralı sıra seçiliyor); salon boşsa 0'a oturuyor. oturan öğrenci kalkabiliyor (sıra numarası verilir). Çok sayıda işlem için ikisini de hızlı yapan bir yapı kur.",
+      "vurgu": [
+        "en uzak sıraya"
+      ],
+      "beklenen": "Oturanları çift bağlı listede (sol, sağ sözlükleri) tutarım; her boşluk için (−uzaklık, sıra, sol, sağ) kaydı heap'e konur. Oturma, geçerli en iyi boşluğu çıkarıp ikiye böler; kalkma komşuları birleştirip yeni boşluk ekler. Boşluğun uçları artık komşu değilse kayıt geçersizdir ve atlanır.",
+      "steps": [
+        "Boşluğu (sol, sağ) çifti olarak temsil et",
+        "Uzaklık ve sırayı boşluğun uçlarından hesapla",
+        "Heap'ten çıkan kaydı sağ[sol] == sağ ile doğrula",
+        "Kalkınca komşuları bağla, yeni boşluğu ekle"
+      ],
+      "complexity": "O(log n) amortize her işlem, O(n) alan",
+      "code": [
+        {
+          "kod": "import heapq\n\nclass Salon:\n    def __init__(self, n):\n        self.n = n\n        self.sol = {n: -1}\n        self.sag = {-1: n}\n        self.h = []\n        self.ekle_bosluk(-1, n)",
+          "md": "**Durum:** -1 ve n sahte sınırlardır; ilk boşluk tüm salondur."
+        },
+        {
+          "kod": "    def ekle_bosluk(self, l, r):\n        if l == -1:\n            d, s = r, 0\n        elif r == self.n:\n            d, s = self.n - 1 - l, self.n - 1\n        else:\n            d, s = (r - l) // 2, (l + r) // 2\n        if d > 0:\n            heapq.heappush(self.h, (-d, s, l, r))",
+          "md": "**Boşluk:** uçlar sınıra dayanıyorsa en uzak sıra uçtadır, aksi hâlde ortadadır; uzaklığı sıfır olan boşluğa oturulamaz."
+        },
+        {
+          "kod": "    def otur(self):\n        while True:\n            d, s, l, r = heapq.heappop(self.h)\n            if self.sag.get(l) == r:\n                break\n        self.sag[l] = s\n        self.sol[r] = s\n        self.sag[s] = r\n        self.sol[s] = l\n        self.ekle_bosluk(l, s)\n        self.ekle_bosluk(s, r)\n        return s",
+          "md": "**Oturma:** geçersiz kayıtlar atlanır; seçilen boşluk ikiye bölünüp iki yeni boşluk eklenir."
+        },
+        {
+          "kod": "    def kalk(self, s):\n        l, r = self.sol.pop(s), self.sag.pop(s)\n        self.sag[l] = r\n        self.sol[r] = l\n        self.ekle_bosluk(l, r)",
+          "md": "**Kalkma:** komşular bağlanır ve birleşen boşluk heap'e girer; eski iki boşluk kaydı kendiliğinden geçersiz kalır."
+        }
+      ]
+    },
+    {
+      "key": "e6-gezgin-bilet",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Sabit'in elinde (kalkış, varış) çiftlerinden oluşan uçak biletleri var. Yolculuk 'KAP' havalimanından başlıyor ve her bilet tam bir kez kullanılacak. Sözlük sırasına göre en küçük yolculuk sırasını bulmak istiyor. Yaklaşımını anlat.",
+      "vurgu": [
+        "sırasına göre en küçük"
+      ],
+      "beklenen": "Hierholzer algoritması: her havalimanının varışlarını min-heap'te tutarım; derinlik öncelikli gezide hep en küçük varışı çıkarıp ilerlerim. Takılınca (çıkış yok) havalimanı yolun sonuna eklenir ve sonda yol ters çevrilir. Çıkan sıra tüm biletleri kullanan en küçük sözlüksel rotadır.",
+      "steps": [
+        "Her havalimanı için varış min-heap'i kur",
+        "DFS'te en küçük varışı çıkar ve ilerle",
+        "Çıkışı kalmayan havalimanını yola ekle",
+        "Yolu ters çevir"
+      ],
+      "complexity": "O(E log E) zaman, O(E) alan",
+      "code": [
+        {
+          "kod": "import heapq\nfrom collections import defaultdict\n\ndef rota(biletler):\n    g = defaultdict(list)\n    for a, b in biletler:\n        heapq.heappush(g[a], b)",
+          "md": "**Graf:** her havalimanı kendi varış heap'ini taşır; en küçük varış her zaman tepededir."
+        },
+        {
+          "kod": "    yol = []\n    yigin = ['KAP']",
+          "md": "**Yığın:** özyineleme yerine açık yığın kullanılır, uzun rotalarda derinlik sınırına takılınmaz."
+        },
+        {
+          "kod": "    while yigin:\n        while g[yigin[-1]]:\n            yigin.append(heapq.heappop(g[yigin[-1]]))\n        yol.append(yigin.pop())",
+          "md": "**Gezi:** çıkışı biten havalimanı yola eklenir; böylece takılan dallar sona itilir."
+        },
+        {
+          "kod": "    return yol[::-1]",
+          "md": "**Sonuç:** yol sondan eklenmişti, ters çevrilince doğru sıra çıkar."
+        }
+      ]
+    },
+    {
+      "key": "e6-cift-silme",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Mustafa Enes'in dizisinde toplamı en küçük olan bitişik çift (eşitlikte en soldaki) tek bir elemanla, yani toplamla değiştiriliyor. Bu işlem dizi azalmayan hâle gelene kadar tekrarlanıyor. Kaç işlem gerekir? n = 10^5 için hızlı bir yöntem anlat.",
+      "vurgu": [
+        "en küçük olan bitişik çift"
+      ],
+      "beklenen": "Min-heap ve bağlı liste: heap'te (toplam, sol indeks) çiftleri tutulur; çıkan kaydın hâlâ geçerli olup olmadığı komşuluk ve toplam eşitliğiyle denetlenir. Birleştirmede çevre çiftlerin azalan sayısı güncellenir; azalan çift kalmayınca işlem sayısı cevaptır.",
+      "steps": [
+        "Çiftleri (toplam, sol indeks) ile heap'e koy",
+        "Geçerliliği komşuluk ve toplamla denetle",
+        "Birleştirirken azalan çift sayısını güncelle",
+        "Azalan çift 0 olunca işlem sayısını döndür"
+      ],
+      "complexity": "O(n log n) zaman, O(n) alan",
+      "code": [
+        {
+          "kod": "import heapq\n\ndef islem_sayisi(a):\n    n = len(a)\n    v = list(a)\n    sag = list(range(1, n + 1))\n    sol = list(range(-1, n - 1))\n    yasiyor = [True] * n",
+          "md": "**Bağlı liste:** `sol` ve `sag` komşuları gösterir, `yasiyor` birleşip yok olanı işaretler."
+        },
+        {
+          "kod": "    az = sum(1 for i in range(n - 1) if v[i] > v[i + 1])\n    h = [(v[i] + v[i + 1], i) for i in range(n - 1)]\n    heapq.heapify(h)\n    say = 0",
+          "md": "**Sayaç:** `az`, azalan komşu çift sayısıdır; sıfır olunca dizi azalmayandır."
+        },
+        {
+          "kod": "    while az > 0:\n        s, i = heapq.heappop(h)\n        j = sag[i]\n        if not yasiyor[i] or j >= n or not yasiyor[j] or v[i] + v[j] != s:\n            continue",
+          "md": "**Doğrulama:** eski kayıt, çift artık komşu değilse ya da değerler değiştiyse atılır."
+        },
+        {
+          "kod": "        p, k = sol[i], sag[j]\n        if p >= 0 and v[p] > v[i]:\n            az -= 1\n        if v[i] > v[j]:\n            az -= 1\n        if k < n and v[j] > v[k]:\n            az -= 1",
+          "md": "**Önce:** birleşmeden etkilenen üç çiftin azalanları sayaçtan düşülür."
+        },
+        {
+          "kod": "        v[i] = s\n        yasiyor[j] = False\n        sag[i] = k\n        if k < n:\n            sol[k] = i\n        if p >= 0 and v[p] > v[i]:\n            az += 1\n        if k < n and v[i] > v[k]:\n            az += 1\n        if p >= 0:\n            heapq.heappush(h, (v[p] + v[i], p))\n        if k < n:\n            heapq.heappush(h, (v[i] + v[k], i))\n        say += 1\n    return say",
+          "md": "**Sonra:** yeni değer bağlanır, iki yeni çiftin azalanı eklenir ve yeni toplamlar heap'e girer."
+        }
+      ]
+    },
+    {
+      "key": "e6-sorgu-puan",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Serkan'ın m×n ızgarasında her hücrede bir tam sayı var. Her sorgu q için, sol üst hücreden başlayıp yalnızca değeri q'dan KÜÇÜK hücrelere dört yönde ilerleyerek gezilebilen hücre sayısı isteniyor (başlangıç hücresi q'dan küçük değilse 0). Hücre sayısı ve sorgu sayısı 10^5 mertebesinde; her sorgu için ayrı BFS çok yavaş. Yaklaşımın nedir?",
+      "vurgu": [
+        "q'dan KÜÇÜK"
+      ],
+      "beklenen": "Çevrimdışı çözüm: sorguları artan sıraya dizerim ve tek bir sınır (min-heap) tutarım. Heap, ulaşılmış ama henüz içine girilmemiş hücreleri değerleriyle saklar. Her sorgu için tepesi q'dan küçük olan hücreler çıkarılır, sayaç artar ve komşuları heap'e eklenir; yanıt sayaçtır.",
+      "steps": [
+        "Sorguları artan sırala, sıra numarasını sakla",
+        "Sınır hücrelerini (değer, hücre) ile min-heap'e koy",
+        "Tepesi q'dan küçük olduğu sürece hücreyi say ve genişlet",
+        "Yanıtı özgün sıraya yaz"
+      ],
+      "complexity": "O((mn + q) log(mn)) zaman, O(mn) alan",
+      "code": [
+        {
+          "kod": "import heapq\n\ndef puanlar(g, sorgular):\n    m, n = len(g), len(g[0])\n    ziyaret = {(0, 0)}\n    h = [(g[0][0], 0, 0)]\n    say = 0\n    yanit = [0] * len(sorgular)",
+          "md": "**Durum:** heap sınırı tutar, `say` o ana kadar içine girilen hücre sayısıdır."
+        },
+        {
+          "kod": "    for idx in sorted(range(len(sorgular)), key=lambda i: sorgular[i]):\n        q = sorgular[idx]",
+          "md": "**Sıra:** sorgular artan işlenir; küçük q'nun gezdiği bölge büyük q'nun bölgesinin parçasıdır."
+        },
+        {
+          "kod": "        while h and h[0][0] < q:\n            _, i, j = heapq.heappop(h)\n            say += 1\n            for x, y in ((i + 1, j), (i - 1, j), (i, j + 1), (i, j - 1)):\n                if 0 <= x < m and 0 <= y < n and (x, y) not in ziyaret:\n                    ziyaret.add((x, y))\n                    heapq.heappush(h, (g[x][y], x, y))\n        yanit[idx] = say\n    return yanit",
+          "md": "**Genişleme:** tepe q'dan küçükse hücre bölgeye girer; yanıt bu anki sayaçtır, çünkü bölge yalnızca büyür."
+        }
+      ]
+    }
+  ]
+}

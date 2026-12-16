@@ -9,7 +9,13 @@ export type Route =
   | { name: 'catalogs' }
   | { name: 'history' }
   | { name: 'chapters'; moduleId: string }
-  | { name: 'session'; moduleId: string; chapter?: string | null; partial?: boolean }
+  | {
+      name: 'session'
+      moduleId: string
+      chapter?: string | null
+      partial?: boolean
+      hyper?: boolean
+    }
   | { name: 'bank'; moduleId: string; filter?: 'all' | 'flagged' }
 
 export type ToastKind = 'success' | 'warning' | 'danger'

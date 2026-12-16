@@ -1,0 +1,1026 @@
+{
+  "questions": [
+    {
+      "kind": "coktan-secmeli",
+      "key": "e5-min-yol-skoru",
+      "difficulty": "kolay",
+      "stem": "Furkan'ın n şehirlik yol ağında her yolun bir uzunluğu var. 1 numaralı şehirden n numaralı şehre giden bir yolculukta aynı yola ve şehre birden çok kez uğramak serbest; yolculuğun skoru, kullanılan yollar içindeki en kısa yolun uzunluğu. 1 ile n'nin bağlı olduğu biliniyor. Elde edilebilecek en küçük skoru nasıl bulursun?",
+      "vurgu": [
+        "birden çok kez uğramak serbest"
+      ],
+      "choices": [
+        "1'in bulunduğu bileşendeki tüm yolların en kısasını al; tekrar serbest olduğundan o yola mutlaka uğranabilir",
+        "1'den n'e en az yolla giden güzergâhı genişlik öncelikli arama ile bul ve yalnızca bu güzergâhtaki yolların en kısasını döndür",
+        "1'den n'e giden en kısa toplam uzunluklu güzergâhı Dijkstra ile hesapla ve o güzergâhtaki en küçük yolu skor kabul et",
+        "Ağın tamamındaki yolların en kısasını al; 1 ile bağlantısı olmayan bir parçadaki yol bile yolculuğa katılabilir"
+      ],
+      "why": [
+        "Tekrar serbest olduğu için güzergâhın dışına çıkıp bileşendeki daha kısa bir yola da gidilebilir; bu seçim cevabı büyütür",
+        "Toplam uzunluk skoru belirlemez; güzergâh dışındaki kısa bir yol skoru daha da düşürebilir",
+        "1'den hiç ulaşılamayan bir parçadaki yol yolculuğa katılamaz, bu yüzden skora giremez"
+      ],
+      "steps": [
+        "Yolların uçlarını birleştirerek bileşenleri çıkar",
+        "1'in kökünü belirle",
+        "Kökü 1 ile aynı olan yolların en küçüğünü seç"
+      ],
+      "complexity": "O((n + m) α(n)) zaman, O(n) alan",
+      "hint": "Tekrar serbest olunca soru 'ulaşılabilir yollar arasında en küçük hangisi' sorusuna iner.",
+      "code": [
+        {
+          "kod": "def skor(n, yollar):\n    p = list(range(n + 1))\n\n    def bul(x):\n        while p[x] != x:\n            p[x] = p[p[x]]\n            x = p[x]\n        return x",
+          "md": "**Bileşen yapısı:** `p` her şehrin ebeveynini tutar, `bul` kökü bulur ve yolu kısaltır; böylece aynı bileşendeki şehirler aynı köke çıkar."
+        },
+        {
+          "kod": "    for a, b, w in yollar:\n        p[bul(a)] = bul(b)",
+          "md": "**Yolları birleştir:** her yolun iki ucu aynı bileşene konur. Yol uzunlukları birleştirmeyi etkilemez, yalnızca bağlantı önemlidir."
+        },
+        {
+          "kod": "    kok = bul(1)\n    return min(w for a, b, w in yollar if bul(a) == kok)",
+          "md": "**Cevap:** 1 ile aynı bileşende olan yolların en kısası döner; yol ve şehir tekrarı serbest olduğundan bu yola uğrayıp n'e ulaşmak her zaman mümkündür."
+        }
+      ]
+    },
+    {
+      "kind": "coktan-secmeli",
+      "key": "e5-ulasilamayan-cift",
+      "difficulty": "kolay",
+      "stem": "Serkan'ın n düğümlü yönsüz bir ağı var; kenarlar liste olarak veriliyor ve ağ birkaç ayrı parçadan oluşabiliyor. Birbirine hiçbir yolla ulaşamayan düğüm çiftlerinin (sırasız) sayısını bulmak istiyor. n yüz binleri bulabiliyor. Nasıl yaparsın?",
+      "vurgu": [
+        "hiçbir yolla ulaşamayan"
+      ],
+      "choices": [
+        "Parçaların boyutlarını bul; tüm çift sayısından her parçanın kendi içindeki çift sayısını çıkar",
+        "Her düğüm çifti için genişlik öncelikli arama başlat ve ulaşılamayan çiftleri tek tek sayarak toplamı bul",
+        "Parça sayısını c olarak bul ve c·(c−1)/2 değerini döndür; her parça tek bir temsilci gibi davranır",
+        "Kenar sayısını n·(n−1)/2 değerinden çıkar; eksik kalan her kenar bir ulaşılamayan çifte karşılık gelir"
+      ],
+      "why": [
+        "Çift sayısı n² mertebesindedir; yüz binlerce düğümde tek tek aramak süre sınırını aşar",
+        "Parçaların boyutu çift sayısını belirler; yalnızca parça sayısı bu bilgiyi taşımaz",
+        "Kenarlar bir parçanın içinde tekrar yolları da oluşturur; her kenar tek bir eksik çifti açıklamaz"
+      ],
+      "steps": [
+        "Kenarları birleştirerek parçaları kur",
+        "Her parçanın boyutunu say",
+        "Toplam çiftten parça içi çiftleri çıkar"
+      ],
+      "complexity": "O((n + m) α(n)) zaman, O(n) alan",
+      "hint": "Çift sayısı büyür; toplam çift sayısını formülle hesaplayıp parça içindekileri düş.",
+      "code": [
+        {
+          "kod": "def say(n, kenar):\n    p = list(range(n))\n\n    def bul(x):\n        while p[x] != x:\n            p[x] = p[p[x]]\n            x = p[x]\n        return x",
+          "md": "**Bileşen yapısı:** her düğüm başta kendi parçasında; `bul` yol kısaltarak kök bulur."
+        },
+        {
+          "kod": "    for a, b in kenar:\n        p[bul(a)] = bul(b)",
+          "md": "**Birleştir:** her kenar iki ucun parçasını tek yapar; aynı kökteki kenarlar bir şey değiştirmez."
+        },
+        {
+          "kod": "    boyut = {}\n    for i in range(n):\n        r = bul(i)\n        boyut[r] = boyut.get(r, 0) + 1",
+          "md": "**Boyutlar:** her düğüm kökünün sayacına eklenir; böylece her parçanın kaç düğümlü olduğu bilinir."
+        },
+        {
+          "kod": "    toplam = n * (n - 1) // 2\n    return toplam - sum(s * (s - 1) // 2 for s in boyut.values())",
+          "md": "**Cevap:** tüm çiftlerden parça içi çiftler çıkarılır; kalanlar farklı parçalardaki, yani ulaşılamayan çiftlerdir."
+        }
+      ]
+    },
+    {
+      "kind": "coktan-secmeli",
+      "key": "e5-adalar-sayisi",
+      "difficulty": "kolay",
+      "stem": "Mustafa Enes'in haritası 0 (su) ve 1 (kara) hücrelerinden oluşan bir ızgara. Dört yönde (yukarı, aşağı, sol, sağ) komşu kara hücreleri aynı adayı oluşturur; çapraz komşuluk sayılmaz. Haritadaki ada sayısını nasıl bulursun?",
+      "vurgu": [
+        "çapraz komşuluk sayılmaz"
+      ],
+      "choices": [
+        "Her kara hücreyi sağ ve alt komşusuyla birleştir; kara hücre sayısından başarılı birleştirme sayısını çıkar",
+        "Kara hücrelerin toplamını say ve bunu her adanın ortalama büyüklüğüne böl; ortalama büyüklük en son adımda hesaplanır",
+        "Her satırdaki ardışık kara hücre bloklarını say ve satırlardan çıkan blok sayılarını toplayarak cevap olarak ver",
+        "Sekiz yönde komşu olan kara hücreleri birleştir ve elde edilen küme sayısını ada sayısı olarak döndür"
+      ],
+      "why": [
+        "Ortalama ada büyüklüğü, ada sayısı bilinmeden hesaplanamaz; bu bir döngüsel tanımdır",
+        "Alt alta duran bloklar aynı adadır; satır blokları toplamı bir adayı birden çok kez sayar",
+        "Çapraz komşuluk adaya katılmıyor; sekiz yön ayrı adaları yanlışlıkla bir yapar"
+      ],
+      "steps": [
+        "Başta her kara hücre ayrı bir ada",
+        "Dört yönlü komşu kara hücrelerini birleştir",
+        "Her başarılı birleştirmede ada sayısını azalt"
+      ],
+      "complexity": "O(r·c·α(r·c)) zaman, O(r·c) alan",
+      "hint": "Sağ ve alt komşuya bakmak yeter; sol ve üst komşu zaten kendi sırasında sağ ve alt olarak bakılmıştır.",
+      "code": [
+        {
+          "kod": "def adalar(g):\n    r, c = len(g), len(g[0])\n    p = list(range(r * c))\n    say = sum(sum(satir) for satir in g)\n\n    def bul(x):\n        while p[x] != x:\n            p[x] = p[p[x]]\n            x = p[x]\n        return x",
+          "md": "**Kurulum:** hücreler tek boyutlu numaralanır; başta her kara hücre ayrı bir ada sayılır (`say`)."
+        },
+        {
+          "kod": "    for i in range(r):\n        for j in range(c):\n            if g[i][j] == 0:\n                continue",
+          "md": "**Kara hücreleri gez:** su hücreleri hiçbir adaya katılmadığı için atlanır."
+        },
+        {
+          "kod": "            for di, dj in ((1, 0), (0, 1)):\n                a, b = i + di, j + dj\n                if a < r and b < c and g[a][b] == 1:\n                    x, y = bul(i * c + j), bul(a * c + b)\n                    if x != y:\n                        p[x] = y\n                        say -= 1",
+          "md": "**Alt ve sağ komşuyu birleştir:** komşu da karaysa iki hücre aynı adaya konur. Kökler farklıysa gerçekten iki ayrı ada birleşmiştir ve sayı bir azalır."
+        },
+        {
+          "kod": "    return say",
+          "md": "**Cevap:** geriye kalan ada sayısı."
+        }
+      ],
+      "devam": "e5-buyuk-ada"
+    },
+    {
+      "kind": "coktan-secmeli",
+      "key": "e5-buyuk-ada",
+      "difficulty": "orta",
+      "stem": "Mustafa Enes bu kez n x n boyutlu 0/1 haritasında en fazla bir su hücresini karaya çevirebiliyor. Dört yönde bağlı kara hücreleri bir ada oluşturuyor. Çevirme sonrası elde edilebilecek en büyük ada alanını nasıl bulursun?",
+      "vurgu": [
+        "en fazla bir su hücresini"
+      ],
+      "choices": [
+        "Adaları etiketleyip boyutlarını hesapla; her su hücresi için komşu farklı adaların boyutlarını bir kez topla, bir ekle",
+        "En büyük adayı bul ve boyutuna bir ekle; çevrilen hücre her zaman o adaya komşu olacak biçimde seçilebilir",
+        "Her su hücresi için dört komşunun ada boyutlarını doğrudan topla; aynı ada iki yönden komşuysa iki kez sayılması sakıncalı olmaz",
+        "Sağ ve alt komşusundaki adaların büyüğünü seçerek her su hücresini değerlendir; diğer yönlerdeki komşuları yok say"
+      ],
+      "why": [
+        "Çevrilen hücre iki ayrı adayı birleştirebilir; yalnızca en büyüğe bir eklemek bu kazancı kaçırır",
+        "Aynı ada iki yönden komşuysa boyutu iki kez eklenir ve alan olduğundan büyük çıkar",
+        "Sol ve üst komşudaki adalar da çevrilen hücreyle birleşir; onları yok saymak alanı küçültür"
+      ],
+      "steps": [
+        "Her adayı bir kökle temsil et ve boyutunu tut",
+        "Her su hücresinin dört komşusunun köklerini tekrarsız topla",
+        "Boyutların toplamına çevrilen hücreyi ekle, en büyüğünü al"
+      ],
+      "complexity": "O(n²·α(n²)) zaman, O(n²) alan",
+      "hint": "Komşu adaların köklerini bir küme içinde topla; aynı ada iki kez sayılmaz.",
+      "code": [
+        {
+          "kod": "def buyuk(g):\n    n = len(g)\n    p = list(range(n * n))\n    boy = [1] * (n * n)\n\n    def bul(x):\n        while p[x] != x:\n            p[x] = p[p[x]]\n            x = p[x]\n        return x",
+          "md": "**Kurulum:** her hücre kendi köküdür; `boy` kökteki adanın hücre sayısını tutar."
+        },
+        {
+          "kod": "    yon = ((1, 0), (-1, 0), (0, 1), (0, -1))\n    for i in range(n):\n        for j in range(n):\n            if g[i][j]:\n                for di, dj in yon:\n                    a, b = i + di, j + dj\n                    if 0 <= a < n and 0 <= b < n and g[a][b]:\n                        x, y = bul(i * n + j), bul(a * n + b)\n                        if x != y:\n                            p[x] = y\n                            boy[y] += boy[x]",
+          "md": "**Adaları kur:** komşu kara hücreler birleşir ve kök boyutu birleşenlerin toplamına çıkar. Böylece her adanın alanı kökünde hazır beklenir."
+        },
+        {
+          "kod": "    en = max(boy[bul(i)] for i in range(n * n) if g[i // n][i % n]) if any(map(any, g)) else 0",
+          "md": "**Çevirmeden en iyi:** hiç su çevrilmezse cevap en büyük adadır; harita tamamen sudaysa sıfır olur."
+        },
+        {
+          "kod": "    for i in range(n):\n        for j in range(n):\n            if g[i][j] == 0:\n                kok = set()\n                for di, dj in yon:\n                    a, b = i + di, j + dj\n                    if 0 <= a < n and 0 <= b < n and g[a][b]:\n                        kok.add(bul(a * n + b))\n                en = max(en, 1 + sum(boy[k] for k in kok))\n    return en",
+          "md": "**Su hücresini dene:** komşu adaların kökleri bir kümede toplanır; aynı ada iki yönden komşuysa tek sayılır. Çevrilen hücrenin kendisi için bir eklenir."
+        }
+      ]
+    },
+    {
+      "kind": "coktan-secmeli",
+      "key": "e5-tam-bilesen",
+      "difficulty": "kolay",
+      "stem": "Sabit'in n düğümlü yönsüz ağında hiçbir kenar tekrar etmiyor. Bir bileşen, içindeki her düğüm çifti arasında doğrudan bir kenar varsa 'tam' sayılıyor. Tam bileşenlerin sayısını nasıl bulursun?",
+      "vurgu": [
+        "doğrudan bir kenar"
+      ],
+      "choices": [
+        "Bileşenleri birleştirme ile bul; bileşendeki düğüm sayısı v ve kenar sayısı e için e = v(v−1)/2 olanları say",
+        "Her bileşendeki en büyük dereceye bak; en büyük derece v−1 olan bileşenleri tam say ve kalanları atla",
+        "Her bileşende kenar sayısının düğüm sayısından en az bir fazla olduğunu denetle; fazlaysa bileşen tam sayılır",
+        "Her bileşende kenar sayısını düğüm sayısıyla eşitle; e = v ise bileşen tam bir çevrim olur ve tam sayılır"
+      ],
+      "why": [
+        "Bir düğüm bütün diğerlerine bağlı olabilir ama diğerleri birbirine bağlı olmayabilir; yıldız bunun örneğidir",
+        "Kenar sayısının v'den büyük olması tam olmayı garanti etmez; eksik çiftler kalabilir",
+        "Çevrimde her düğümün derecesi iki olur; dörtten büyük bileşenlerde çevrim tam olmaz"
+      ],
+      "steps": [
+        "Kenarları birleştirerek bileşenleri çıkar",
+        "Her bileşenin düğüm ve kenar sayısını say",
+        "e = v(v−1)/2 olanları say"
+      ],
+      "complexity": "O((n + m) α(n)) zaman, O(n) alan",
+      "hint": "Kenarlar tekrar etmediği için kenar sayısı doğrudan çift sayısıyla karşılaştırılabilir.",
+      "code": [
+        {
+          "kod": "def tam(n, kenar):\n    p = list(range(n))\n\n    def bul(x):\n        while p[x] != x:\n            p[x] = p[p[x]]\n            x = p[x]\n        return x",
+          "md": "**Bileşen yapısı:** düğümler başta ayrı; `bul` yol kısaltarak kök bulur."
+        },
+        {
+          "kod": "    for a, b in kenar:\n        p[bul(a)] = bul(b)",
+          "md": "**Bileşenleri kur:** her kenar uçlarını tek bileşene koyar; bileşenler tüm kenarlar işlendikten sonra kesinleşir."
+        },
+        {
+          "kod": "    v = [0] * n\n    e = [0] * n\n    for i in range(n):\n        v[bul(i)] += 1\n    for a, b in kenar:\n        e[bul(a)] += 1",
+          "md": "**Sayaçlar:** her kökte düğüm sayısı ve kenar sayısı toplanır. Kenar, uçlarından birinin köküne yazılır; iki uç aynı bileşendedir."
+        },
+        {
+          "kod": "    return sum(1 for i in range(n) if v[i] and e[i] == v[i] * (v[i] - 1) // 2)",
+          "md": "**Tam olma testi:** v düğümlü bileşende en çok v(v−1)/2 kenar olabilir; bu sayıya ulaşan bileşen tamdır. Tek düğümlü bileşende sıfır kenar yeterli olduğundan o da sayılır."
+        }
+      ]
+    },
+    {
+      "kind": "coktan-secmeli",
+      "key": "e5-kucuk-buyuge",
+      "difficulty": "kolay",
+      "stem": "Furkan'ın Union-Find yapısında her kümenin elemanları ayrı bir listede tutuluyor; birleştirmede bir listenin elemanları ötekine tek tek taşınıp her elemanın küme bilgisi güncelleniyor. Her birleştirmede daha kısa listeyi uzun olana taşırsa, n elemanla yapılabilecek tüm birleştirmelerdeki toplam taşıma sayısı için en iyi sınır nedir?",
+      "vurgu": [
+        "daha kısa listeyi"
+      ],
+      "choices": [
+        "O(n log n); taşınan eleman her seferinde en az iki kat büyük bir kümeye düşer",
+        "O(n); küçük küme büyüğün içinde kaybolduğundan her eleman en fazla bir kez taşınmış olur ve toplam doğrusal kalır",
+        "O(n²); en kötü durumda her birleştirme iki listenin tamamını dolaşmayı gerektirir ve bunun önüne geçilemez",
+        "O(n log log n); kümeler üssel hızla büyüdüğünden bir elemanın taşınma sayısı çift logaritmik düzeyde kalır"
+      ],
+      "why": [
+        "Bir eleman, bulunduğu küme küçükken birden çok kez taşınabilir; yalnızca bir kez taşınmaz",
+        "Küçük listeyi taşımak bu sınırı büyük ölçüde düşürür; en kötü durum kuadratik olmaz",
+        "Boyut her taşımada iki katına çıkar, yani logaritmik; çift logaritmik değil"
+      ],
+      "steps": [
+        "Taşınan listenin boyutu diğerinden küçük ya da eşit",
+        "Taşınan eleman en az iki kat büyük kümeye girer",
+        "Bir eleman en çok log n kez taşınır"
+      ],
+      "complexity": "O(n log n) toplam taşıma, O(n) alan",
+      "hint": "Her elemanı tek tek düşün: kümesi kaç kez ikiye katlanabilir?",
+      "code": [
+        {
+          "kod": "def hepsini_birlestir(n, islemler):\n    sahip = list(range(n))\n    liste = [[i] for i in range(n)]\n    kopya = 0",
+          "md": "**Kurulum:** `sahip[e]` elemanın bulunduğu kümenin numarası, `liste[k]` kümenin elemanları; `kopya` toplam taşıma sayısını sayar."
+        },
+        {
+          "kod": "    for a, b in islemler:\n        x, y = sahip[a], sahip[b]\n        if x == y:\n            continue",
+          "md": "**Küme bul:** iki eleman zaten aynı kümedeyse işlem yapılmaz."
+        },
+        {
+          "kod": "        if len(liste[x]) < len(liste[y]):\n            x, y = y, x",
+          "md": "**Küçüğü seç:** `y` her zaman kısa liste olur; taşıma yönünü böyle seçmek sınırı n log n yapan tek hamledir."
+        },
+        {
+          "kod": "        for e in liste[y]:\n            sahip[e] = x\n            kopya += 1\n        liste[x] += liste[y]\n        liste[y] = []\n    return kopya",
+          "md": "**Taşı:** kısa listenin her elemanının sahibi güncellenir ve elemanlar büyük listeye eklenir. Taşınan elemanın yeni kümesi en az iki kat büyüktür."
+        }
+      ]
+    },
+    {
+      "kind": "coktan-secmeli",
+      "key": "e5-hamming",
+      "difficulty": "kolay",
+      "stem": "Serkan'ın aynı uzunlukta iki dizisi var: kaynak ve hedef. Kaynakta bazı indeks çiftleri yer değiştirebiliyor ve bu takaslar istenildiği kadar, istenen sırayla uygulanabiliyor. Takaslardan sonra kaynak ile hedef arasında farklı olan konum sayısı en az kaç olur?",
+      "vurgu": [
+        "istenildiği kadar"
+      ],
+      "choices": [
+        "İndeksleri takaslara göre grupla; her grupta kaynak ve hedef değerlerini çoklu küme olarak eşleştirip artanları say",
+        "Kaynak ve hedef dizisini ayrı ayrı sırala ve iki sıralı dizinin farklı olan konumlarının sayısını döndür",
+        "Her takas çiftini yalnızca bir kez, listedeki sırayla uygula ve sonunda kaynak ile hedefi konum konum karşılaştır",
+        "Her grupta kaynak değerlerinin kümesi ile hedef değerlerinin kümesini karşılaştır; aynı değerin birden çok kez bulunması sonucu etkilemez ve sayılmaz"
+      ],
+      "why": [
+        "Dizi genelinde sıralamak, takasın gruplar arasında değer taşıyamayacağı kısıtını yok sayar",
+        "Takaslar tekrar uygulanabildiği için bir gruptaki değerler her düzene sokulabilir; tek geçiş en iyiyi vermez",
+        "Tekrarlı değerler sayılmalıdır; küme karşılaştırması aynı değerin birden çok kez gerekmesini kaçırır"
+      ],
+      "steps": [
+        "Takas çiftleriyle indeksleri birleştir",
+        "Her grupta kaynak değerlerini say",
+        "Hedef değerleriyle eşleştir, eşleşemeyen hedef sayısını topla"
+      ],
+      "complexity": "O((n + m) α(n)) zaman, O(n) alan",
+      "hint": "Aynı gruptaki değerler istenen konuma getirilebilir; gruplar arası değer akmaz.",
+      "code": [
+        {
+          "kod": "from collections import Counter\n\n\ndef uzaklik(kaynak, hedef, takas):\n    n = len(kaynak)\n    p = list(range(n))\n\n    def bul(x):\n        while p[x] != x:\n            p[x] = p[p[x]]\n            x = p[x]\n        return x",
+          "md": "**Kurulum:** indeksler başta ayrı gruplardır; `bul` yol kısaltmalı kök bulur."
+        },
+        {
+          "kod": "    for a, b in takas:\n        p[bul(a)] = bul(b)",
+          "md": "**Gruplar:** birbiriyle takas edilebilen indeksler aynı grupta toplanır. Takas geçişli olduğundan bu gruplar içinde değerler her düzene sokulabilir."
+        },
+        {
+          "kod": "    sayac = {}\n    for i in range(n):\n        sayac.setdefault(bul(i), Counter())[kaynak[i]] += 1",
+          "md": "**Kaynak değerlerini say:** her grubun elindeki değerlerin çoklu kümesi tutulur; aynı değerden kaç tane olduğu önemlidir."
+        },
+        {
+          "kod": "    fark = 0\n    for i in range(n):\n        c = sayac[bul(i)]\n        if c[hedef[i]] > 0:\n            c[hedef[i]] -= 1\n        else:\n            fark += 1\n    return fark",
+          "md": "**Hedefle eşleştir:** hedef değer grupta varsa bir tanesi kullanılır, yoksa o konum farklı kalır. Kalan farklar en küçük uzaklıktır."
+        }
+      ]
+    },
+    {
+      "kind": "coktan-secmeli",
+      "key": "e5-izgara-dongusu",
+      "difficulty": "orta",
+      "stem": "Ali Kemal'in harflerden oluşan bir ızgarası var. Aynı harfli hücrelerde dört yönde (yukarı, aşağı, sol, sağ) hareket edilebiliyor. Aynı harften oluşan, en az dört hücreli, başladığı yere dönen ve geldiği hücreye hemen geri dönmeyen bir yol, yani döngü var mı? Nasıl bakarsın?",
+      "vurgu": [
+        "hemen geri dönmeyen"
+      ],
+      "choices": [
+        "Her hücreyi aynı harfli sağ ve alt komşusuyla birleştir; iki ucu zaten aynı kümede olan birleştirme döngü demektir",
+        "Aynı harfli hücre sayısı dörtten fazla olan her harf için döngü vardır; ızgaradaki harf sayılarını denetlemek yeter",
+        "Her hücreden derinlik öncelikli arama yap ve ziyaret edilmiş herhangi bir komşuya rastlandığında döngü var de",
+        "Her satır ve her sütunda aynı harften iki hücre arasını doğrusal tara; aynı harf iki kez görülürse döngü var say"
+      ],
+      "why": [
+        "Dört hücrenin bir doğru üzerinde de durabilmesi döngü oluşturmaz; hücre sayısı tek başına yetmez",
+        "Geldiğin hücre de ziyaret edilmiştir; ebeveyni ayıklamadan her ziyaretli komşu yanlış alarm verir",
+        "İki hücrenin aynı satırda olması aralarının aynı harfle dolu olduğunu göstermez; bu tarama döngü kuramaz"
+      ],
+      "steps": [
+        "Aynı harfli komşu hücreleri sağ ve alt yönde birleştir",
+        "Kökler zaten aynıysa kenar bir döngü kapatır",
+        "Hiç böyle kenar yoksa döngü yok"
+      ],
+      "complexity": "O(r·c·α(r·c)) zaman, O(r·c) alan",
+      "hint": "Izgarada çoklu kenar yoktur; bu yüzden aynı kökteki iki komşu en az dört hücrelik bir döngü kapatır.",
+      "code": [
+        {
+          "kod": "def dongu_var(g):\n    r, c = len(g), len(g[0])\n    p = list(range(r * c))\n\n    def bul(x):\n        while p[x] != x:\n            p[x] = p[p[x]]\n            x = p[x]\n        return x",
+          "md": "**Kurulum:** her hücre başta kendi kümesinde; `bul` yol kısaltarak kök bulur."
+        },
+        {
+          "kod": "    for i in range(r):\n        for j in range(c):\n            for a, b in ((i + 1, j), (i, j + 1)):\n                if a < r and b < c and g[a][b] == g[i][j]:",
+          "md": "**Komşu çiftleri:** her kenar bir kez, yalnızca alt ve sağ yönde işlenir; aynı harfli komşular aday kenardır."
+        },
+        {
+          "kod": "                    x, y = bul(i * c + j), bul(a * c + b)\n                    if x == y:\n                        return True\n                    p[x] = y",
+          "md": "**Döngü testi:** uçlar zaten aynı kümedeyse bu kenar kapalı bir yolu tamamlar. Izgarada iki hücreyi birden çok kenar bağlamadığı için en az dört hücreli bir döngüdür."
+        },
+        {
+          "kod": "    return False",
+          "md": "**Cevap:** hiçbir kenar kapalı yol kapatmadıysa döngü yoktur."
+        }
+      ]
+    },
+    {
+      "kind": "coktan-secmeli",
+      "key": "e5-boyama",
+      "difficulty": "orta",
+      "stem": "Mustafa'nın uzun bir çiti var ve her gün [başlangıç, bitiş) aralığındaki tahtalar boyanıyor. Gün gün kaç yeni tahtanın boyandığını bulmak istiyor; zaten boyalı tahtalar yeniden sayılmıyor. Gün ve tahta sayıları yüz binleri bulduğundan her aralıktaki tüm tahtalara bakmak yavaş kalıyor. Hangi yöntemi kullanırsın?",
+      "vurgu": [
+        "zaten boyalı tahtalar"
+      ],
+      "choices": [
+        "Her tahta için 'sonraki boyanmamış tahta' işaretçisi tut; boyananlar birleştirilip aralıkta atlanır",
+        "Her gün aralığın uzunluğunu hesapla ve önceki günlerde boyanan toplam alanı çıkararak aradaki farkı yeni alan say",
+        "Tahtaları sıralı bir kümede sakla ve her gün aralıktaki tahtaları tek tek kümeden silerek boyanmamışları say",
+        "Boyanan her tahtaya gün numarasını yaz ve en sonda her gün numarasının kaç tahtada kaldığını say"
+      ],
+      "why": [
+        "Toplam alan farkı, aralıkların örtüşme biçimini bilmeden doğru yeni alan vermez",
+        "Bu yöntem her tahtayı yine tek tek dolaşır ve atlama sağlamaz; asıl sorun sıralı kümenin atlayamamasıdır",
+        "Sonraki günler önceki günlerin yazdığını ezer; ilk boyayan gün sayılması gerekirken son gün kalır"
+      ],
+      "steps": [
+        "Her tahta başta kendi sonraki boş tahtası",
+        "Aralıkta boş tahtadan boş tahtaya atla",
+        "Boyanan tahtayı bir sağındakine bağla"
+      ],
+      "complexity": "O((n + m) α(n)) zaman, O(n) alan",
+      "hint": "Boyanan tahta bir daha ziyaret edilmez; işaretçiyi sağa atlatmak amortize toplamı doğrusal tutar.",
+      "code": [
+        {
+          "kod": "def boyama(aralik):\n    m = max(r for l, r in aralik)\n    nxt = list(range(m + 2))\n\n    def bul(x):\n        while nxt[x] != x:\n            nxt[x] = nxt[nxt[x]]\n            x = nxt[x]\n        return x",
+          "md": "**Atlama işaretçisi:** `nxt[x]` x'ten itibaren ilk boyanmamış tahtaya götürür; başta her tahta kendisini gösterir."
+        },
+        {
+          "kod": "    sonuc = []\n    for l, r in aralik:\n        i = bul(l)\n        yeni = 0",
+          "md": "**Aralığı başlat:** aralığın başındaki ilk boyanmamış tahtaya doğrudan atlanır; üstünde boyalı tahtalar bekleyen kısım hiç dolaşılmaz."
+        },
+        {
+          "kod": "        while i < r:\n            yeni += 1\n            nxt[i] = i + 1\n            i = bul(i + 1)\n        sonuc.append(yeni)\n    return sonuc",
+          "md": "**Boya ve atla:** tahta boyanınca işaretçisi sağındaki tahtaya bağlanır, sonraki boş tahtaya atlanır. Her tahta yalnızca bir kez boyanır, bu yüzden toplam iş tahta sayısıyla orantılıdır."
+        }
+      ]
+    },
+    {
+      "kind": "acik-uclu",
+      "key": "e5-is-sirala",
+      "difficulty": "orta",
+      "stem": "Furkan'ın n işi var; her iş bir gün sürüyor ve bir günde yalnızca bir iş yapılabiliyor. Her işin bir son günü (o gün ya da öncesinde yapılmalı) ve bir kazancı var; son günden sonra yapılan işten kazanç gelmiyor. En çok toplam kazancı nasıl elde edersin?",
+      "vurgu": [
+        "son günü"
+      ],
+      "beklenen": "Beklenen cevap: açgözlü + Union-Find. İşleri kazancı büyükten küçüğe sırala; her işi son gününden geriye doğru ilk boş güne yerleştir. Boş günü hızlı bulmak için her gün 'önceki boş gün' işaretçisini tut, doldurduğun günü bir öncekine bağla; boş gün kalmadıysa işi atla.",
+      "steps": [
+        "İşleri kazanca göre azalan sırala",
+        "Son günden geriye ilk boş günü bul",
+        "Günü doldurup bir öncekine bağla"
+      ],
+      "complexity": "O(n log n + n α(n)) zaman, O(n) alan",
+      "hint": "Kazancı büyük işi, en geç gününe koymak kendinden sonraki işlere yer bırakır.",
+      "code": [
+        {
+          "kod": "def kazanc(isler):\n    m = max(s for s, k in isler)\n    p = list(range(m + 1))\n\n    def bul(x):\n        while p[x] != x:\n            p[x] = p[p[x]]\n            x = p[x]\n        return x",
+          "md": "**Boş gün işaretçisi:** `p[g]` g gününden geriye doğru ilk boş günü gösterir; 0 hiç boş gün kalmadığı anlamına gelir."
+        },
+        {
+          "kod": "    toplam = 0\n    for son, k in sorted(isler, key=lambda t: -t[1]):\n        g = bul(min(son, m))",
+          "md": "**Kazancı büyük olan önce:** her iş, son gününden geriye doğru ilk boş güne gönderilir; açgözlü seçim en karlı işin yer bulmasını garantiler."
+        },
+        {
+          "kod": "        if g > 0:\n            toplam += k\n            p[g] = g - 1\n    return toplam",
+          "md": "**Yerleştir:** boş gün bulunursa kazanç eklenir ve o gün bir öncekine bağlanarak dolu işaretlenir. Gün bulunamazsa iş atlanır."
+        }
+      ]
+    },
+    {
+      "kind": "coktan-secmeli",
+      "key": "e5-son-grup",
+      "difficulty": "orta",
+      "stem": "Sabit'in 1'den n'e numaralı n lambası var ve hepsi başta sönük. Her adımda arr dizisindeki sıradaki lamba yanıyor (arr, 1..n sayılarının bir permütasyonu). Yan yana yanan lambalar bir grup sayılıyor. Tam m uzunluğunda bir grubun var olduğu en son adımı bulmak istiyor; hiç yoksa -1. n yüz binleri bulabiliyor. Nasıl yaparsın?",
+      "vurgu": [
+        "m uzunluğunda"
+      ],
+      "choices": [
+        "Grupları birleştirme ile izle; her uzunluktaki grup sayısını güncelle ve sayacı pozitif olan son adımı kaydet",
+        "Her adımdan sonra tüm lambaları baştan tara ve m uzunluklu bir grup var mı diye bak; son bulunan adımı döndür",
+        "Yalnızca son adımdaki durumu denetle; m uzunluklu grup bulunuyorsa en son adım cevap, yoksa -1 döndür",
+        "Birleştirme yapısını kur ama sayaç tutma; her adımdan sonra tüm kökleri dolaşarak m boyutlu kök var mı diye bak"
+      ],
+      "why": [
+        "Tüm lambaları her adımda taramak n² iş yapar; yüz bin adımda süre sınırı aşılır",
+        "m uzunluklu grup ara adımda var olup son adımda birleşerek kaybolabilir; yalnızca sona bakmak onu kaçırır",
+        "Tüm kökleri her adımda dolaşmak da n² iştir; sayaç bu taramayı gereksiz kılar"
+      ],
+      "steps": [
+        "Yanan lambayı bir gruba çevir, komşularla birleştir",
+        "Birleşen grupların boyut sayaçlarını güncelle",
+        "Sayaç[m] > 0 olan son adımı hatırla"
+      ],
+      "complexity": "O(n α(n)) zaman, O(n) alan",
+      "hint": "Birleşen iki grubun eski boyutlarını sayaçtan düşmeyi unutma.",
+      "code": [
+        {
+          "kod": "def son_adim(arr, m):\n    n = len(arr)\n    p = list(range(n + 2))\n    boy = [0] * (n + 2)\n    sayi = [0] * (n + 2)\n    son = -1\n\n    def bul(x):\n        while p[x] != x:\n            p[x] = p[p[x]]\n            x = p[x]\n        return x",
+          "md": "**Kurulum:** `boy[k]` kökü k olan grubun uzunluğu, `sayi[u]` ise u uzunluğunda kaç grup olduğunu tutar; `son` aranan adımdır."
+        },
+        {
+          "kod": "    for adim, x in enumerate(arr, 1):\n        boy[x] = 1\n        sayi[1] += 1",
+          "md": "**Lamba yanar:** yeni lamba uzunluğu 1 olan yeni bir gruptur ve sayaç güncellenir."
+        },
+        {
+          "kod": "        for y in (x - 1, x + 1):\n            if boy[y]:\n                rx, ry = bul(x), bul(y)\n                sayi[boy[rx]] -= 1\n                sayi[boy[ry]] -= 1\n                p[ry] = rx\n                boy[rx] += boy[ry]\n                sayi[boy[rx]] += 1",
+          "md": "**Yanan komşuyla birleştir:** iki grubun eski uzunlukları sayaçtan düşülür, birleşik uzunluk eklenir; böylece sayaç her zaman o anki grupları yansıtır."
+        },
+        {
+          "kod": "        if sayi[m]:\n            son = adim\n    return son",
+          "md": "**Kayıt:** adım sonunda m uzunluklu grup varsa adım numarası saklanır; en sonki kayıt cevaptır."
+        }
+      ]
+    },
+    {
+      "kind": "acik-uclu",
+      "key": "e5-kenar-silme",
+      "difficulty": "orta",
+      "stem": "Mustafa Enes'in n düğümlü yönsüz bir ağı ve bir kenar listesi var. Kenarlar listedeki sırayla tek tek siliniyor ve sonunda hepsi gidiyor. Her silmeden sonra ağdaki bağlı bileşen sayısını bulmak istiyor; ancak Union-Find kenar silmeyi desteklemiyor. Nasıl çözersin?",
+      "vurgu": [
+        "kenar silmeyi desteklemiyor"
+      ],
+      "beklenen": "Beklenen cevap: zamanı ters çevir. Hiç kenar kalmamış hâlle (n bileşen) başla ve kenarları sondan başa doğru Union-Find'a ekle; her eklemeden hemen önceki bileşen sayısını o silme adımının cevabı olarak kaydet. Yalnızca uçları ayrı kümede olan kenar bileşen sayısını bir azaltır.",
+      "steps": [
+        "Zamanı ters çevir, silmeyi eklemeye dönüştür",
+        "Kenarları sondan başa ekle",
+        "Eklemeden önceki sayıyı o adımın cevabı yap"
+      ],
+      "complexity": "O((n + m) α(n)) zaman, O(n) alan",
+      "hint": "Silme yerine ekleme yap; ekleme sırası ters olur.",
+      "code": [
+        {
+          "kod": "def silinirken(n, kenar):\n    p = list(range(n))\n    g = n\n    sonuc = [0] * len(kenar)\n\n    def bul(x):\n        while p[x] != x:\n            p[x] = p[p[x]]\n            x = p[x]\n        return x",
+          "md": "**Kurulum:** son durumda hiç kenar yok, yani `g = n` bileşen vardır; `sonuc[i]` i. silmeden sonraki bileşen sayısıdır."
+        },
+        {
+          "kod": "    for i in range(len(kenar) - 1, -1, -1):\n        sonuc[i] = g",
+          "md": "**Önce kaydet:** i. kenar silindiğinde geriye yalnızca sonraki kenarlar kalır; ters sırada onlar zaten eklenmiş olduğundan o anki `g` cevaptır."
+        },
+        {
+          "kod": "        a, b = kenar[i]\n        x, y = bul(a), bul(b)\n        if x != y:\n            p[x] = y\n            g -= 1\n    return sonuc",
+          "md": "**Sonra ekle:** i. kenar geri eklenir; uçları farklı kümedeyse bileşen sayısı bir azalır. Aynı küme içindeki kenar sayıyı değiştirmez."
+        }
+      ]
+    },
+    {
+      "kind": "coktan-secmeli",
+      "key": "e5-maks-min-yol",
+      "difficulty": "orta",
+      "stem": "Furkan'ın r x c boyutlu ızgarasında her hücrenin bir değeri var. Sol üst hücreden sağ alt hücreye dört yönde ilerleyen bir yolun puanı, yol üzerindeki en küçük değerdir. Puanı en büyük olan yolun puanını nasıl bulursun?",
+      "vurgu": [
+        "en küçük değerdir"
+      ],
+      "choices": [
+        "Hücreleri değerce azalan sırayla aç ve açık komşularla birleştir; uçlar birleştiği andaki değer cevaptır",
+        "Sol üstten sağ alta toplamı en büyük olan yolu dinamik programlama ile bul ve o yoldaki en küçük değeri döndür",
+        "Her adımda komşular arasından en büyük değerli hücreye giden açgözlü bir yürüyüş yap ve yürüyüşün en küçük değerini al",
+        "Hücreleri değerce artan sırayla aç ve başlangıçla bitiş ilk birleştiği andaki değeri cevap olarak döndür"
+      ],
+      "why": [
+        "Toplamı büyük yol, küçük bir değerden geçebilir; toplam ile en küçük değer aynı şeyi optimize etmez",
+        "Açgözlü yürüyüş çıkmaz sokağa girebilir ve geri dönüş olmadığından hedefe ulaşamayabilir",
+        "Artan sırada açılan hücrelerle yol ilk kurulduğunda değer en küçük değil, yolun en kötü halkası olur; bu puanı büyütmez, küçültür"
+      ],
+      "steps": [
+        "Hücreleri değere göre azalan sırala",
+        "Sırayla aç ve açık komşularla birleştir",
+        "Sol üst ile sağ alt aynı kümeye girince dur"
+      ],
+      "complexity": "O(r·c·log(r·c)) zaman, O(r·c) alan",
+      "hint": "Büyük değerlerle başla: yol ilk kurulduğunda eklenen son hücre yolun en küçüğüdür.",
+      "code": [
+        {
+          "kod": "def puan(g):\n    r, c = len(g), len(g[0])\n    p = list(range(r * c))\n    acik = [[False] * c for _ in range(r)]\n\n    def bul(x):\n        while p[x] != x:\n            p[x] = p[p[x]]\n            x = p[x]\n        return x",
+          "md": "**Kurulum:** hücreler tek boyutlu numaralanır; `acik` hücrenin eşik aşıldığı için yola katılıp katılmadığını tutar."
+        },
+        {
+          "kod": "    hucre = sorted(((g[i][j], i, j) for i in range(r) for j in range(c)), reverse=True)",
+          "md": "**Büyükten küçüğe sırala:** hücreler azalan değerle açılır. Bir yol kurulduğunda eşik, yolun en küçük hücresine eşit olur."
+        },
+        {
+          "kod": "    for v, i, j in hucre:\n        acik[i][j] = True\n        for a, b in ((i + 1, j), (i - 1, j), (i, j + 1), (i, j - 1)):\n            if 0 <= a < r and 0 <= b < c and acik[a][b]:\n                p[bul(i * c + j)] = bul(a * c + b)",
+          "md": "**Aç ve birleştir:** hücre açılır ve açık komşularıyla aynı kümeye konur; dört yön de denenir çünkü yol her yöne gidebilir."
+        },
+        {
+          "kod": "        if acik[0][0] and acik[r - 1][c - 1] and bul(0) == bul(r * c - 1):\n            return v",
+          "md": "**Bağlandı mı:** uçlar ilk kez birleştiğinde o anki değer, mümkün olan en büyük en küçük değerdir."
+        }
+      ],
+      "devam": "e5-en-az-caba"
+    },
+    {
+      "kind": "coktan-secmeli",
+      "key": "e5-en-az-caba",
+      "difficulty": "orta",
+      "stem": "Serkan'ın yükseklik haritasında yolun eforu, yol boyunca ardışık iki hücre arasındaki en büyük yükseklik farkıdır (önceki soruda puan en küçük hücreydi). Sol üst hücreden sağ alt hücreye dört yönde giden yollar arasında en küçük eforu nasıl bulursun?",
+      "vurgu": [
+        "en büyük yükseklik farkıdır"
+      ],
+      "choices": [
+        "Komşu hücre çiftlerini yükseklik farkına göre artan sırala ve sırayla birleştir; uçlar birleştiği andaki fark cevaptır",
+        "Ardışık hücreler arasındaki yükseklik farklarının toplamını en küçük yapan yolu Dijkstra ile bul ve toplamı döndür",
+        "Sol üstten sağ alta yalnızca sağa ve aşağı hareketle dinamik programlama kur; her hücrede iki komşunun toplamını al",
+        "Hücreleri yüksekliğe göre sırala ve başlangıç ile bitişin yüksekliklerinin farkını efor olarak döndür; aradakiler etkilemez"
+      ],
+      "why": [
+        "Efor toplam değil, en büyük adımdır; toplamı en küçük yol büyük bir sıçrama içerebilir",
+        "Yol yalnızca sağa ve aşağı ile sınırlı değildir; çevresinden dolanmak eforu düşürebilir",
+        "Aradaki hücreler eforu belirler; iki uç yüksekliğinin farkı yalnızca bir alt sınırdır"
+      ],
+      "steps": [
+        "Her komşu çifti için yükseklik farkını kenar yap",
+        "Kenarları artan sırala ve sırayla birleştir",
+        "İki uç aynı kümeye girince o kenarın ağırlığını döndür"
+      ],
+      "complexity": "O(r·c·log(r·c)) zaman, O(r·c) alan",
+      "hint": "Bu, en küçük en büyük kenarı arayan Kruskal'dır; toplam hiçbir yerde tutulmaz.",
+      "code": [
+        {
+          "kod": "def efor(h):\n    r, c = len(h), len(h[0])\n    p = list(range(r * c))\n    kenar = []\n\n    def bul(x):\n        while p[x] != x:\n            p[x] = p[p[x]]\n            x = p[x]\n        return x",
+          "md": "**Kurulum:** hücreler tek boyutlu numaralanır; kenar listesi komşu hücre çiftlerini tutacak."
+        },
+        {
+          "kod": "    for i in range(r):\n        for j in range(c):\n            if i + 1 < r:\n                kenar.append((abs(h[i][j] - h[i + 1][j]), i * c + j, (i + 1) * c + j))\n            if j + 1 < c:\n                kenar.append((abs(h[i][j] - h[i][j + 1]), i * c + j, i * c + j + 1))",
+          "md": "**Kenarlar:** her komşu çiftinin ağırlığı yükseklik farkıdır; her çift yalnızca bir kez eklenir."
+        },
+        {
+          "kod": "    if r * c == 1:\n        return 0\n    for d, a, b in sorted(kenar):\n        p[bul(a)] = bul(b)\n        if bul(0) == bul(r * c - 1):\n            return d",
+          "md": "**Kruskal gibi birleştir:** kenarlar küçükten büyüğe eklenir. Başlangıç ve bitiş ilk kez aynı kümeye girdiğinde o kenar, yoldaki en büyük adımdır ve daha küçük bir efor mümkün değildir."
+        }
+      ]
+    },
+    {
+      "kind": "coktan-secmeli",
+      "key": "e5-benzer-dizgi",
+      "difficulty": "kolay",
+      "stem": "Ali Kemal'in aynı harflerin farklı dizilişlerinden oluşan, eşit uzunlukta kelimelerden bir listesi var. İki kelime, birinde tam iki harfin yeri değiştirilince ötekine dönüşüyorsa ya da aynıysa benzer sayılıyor; benzerlik zincirleme de geçerli. Kelimeler kaç gruba ayrılır? Kelime sayısı en çok 300, uzunluk en çok 300.",
+      "vurgu": [
+        "zincirleme de geçerli"
+      ],
+      "choices": [
+        "Her kelime çiftini konum konum karşılaştır; farklı konum sayısı 0 ya da 2 ise birleştir ve kök sayısını say",
+        "Her kelimenin harflerini sıralayıp anahtar yap; aynı anahtarlı kelimeleri tek grup say ve grup sayısını döndür",
+        "Yalnızca listede yan yana duran kelimeleri karşılaştır; benzer olan komşuları birleştir ve zinciri orada bitir",
+        "Her kelimenin yapabileceği bütün takasları üretip sözlüğe yaz; çakışan kelimeleri grup say, sözlükte olmayanları atla"
+      ],
+      "why": [
+        "Tüm kelimeler zaten aynı harflerden oluşur; anahtar hepsini tek gruba toplar ve iki takas kuralını yok sayar",
+        "Benzer kelimeler listede yan yana olmak zorunda değildir; uzaktaki benzerler kaçar",
+        "Her kelime için on binlerce takas üretmek 300 kelime ve 300 uzunlukta süre sınırını aşar"
+      ],
+      "steps": [
+        "Kelime çiftlerini karşılaştır",
+        "Farklı konum sayısı 0 ya da 2 ise birleştir",
+        "Kalan kök sayısı grup sayısıdır"
+      ],
+      "complexity": "O(n²·L) zaman, O(n) alan",
+      "hint": "Kelimeler aynı harflerden olduğu için tam iki farklı konum, bir takas demektir.",
+      "code": [
+        {
+          "kod": "def gruplar(w):\n    n = len(w)\n    p = list(range(n))\n\n    def bul(x):\n        while p[x] != x:\n            p[x] = p[p[x]]\n            x = p[x]\n        return x",
+          "md": "**Kurulum:** her kelime başta kendi grubunda."
+        },
+        {
+          "kod": "    def benzer(a, b):\n        return sum(x != y for x, y in zip(a, b)) in (0, 2)",
+          "md": "**Benzerlik testi:** kelimeler aynı harflerden oluştuğu için 0 farklı konum aynı kelime, 2 farklı konum tek bir takas demektir."
+        },
+        {
+          "kod": "    for i in range(n):\n        for j in range(i + 1, n):\n            if benzer(w[i], w[j]):\n                p[bul(i)] = bul(j)",
+          "md": "**Birleştir:** her çift denenir ve benzerlerin grupları birleştirilir; zincirleme benzerlik birleştirmenin geçişliliğiyle kendiliğinden yakalanır."
+        },
+        {
+          "kod": "    return sum(1 for i in range(n) if bul(i) == i)",
+          "md": "**Cevap:** kendisi kök olan kelime sayısı grup sayısıdır."
+        }
+      ]
+    },
+    {
+      "kind": "coktan-secmeli",
+      "key": "e5-and-yuruyus",
+      "difficulty": "orta",
+      "stem": "Mustafa'nın n düğümlü yönsüz ağında her kenarın negatif olmayan bir tam sayı ağırlığı var. Bir yürüyüş aynı kenar ve düğümlere tekrar uğrayabilir; maliyeti, kullanılan tüm kenar ağırlıklarının bit düzeyinde VE işleminin sonucudur. Her sorguda s ≠ t için s'den t'ye en az maliyetli yürüyüşün maliyeti isteniyor; yürüyüş yoksa -1. Nasıl çözersin?",
+      "vurgu": [
+        "tekrar uğrayabilir"
+      ],
+      "choices": [
+        "Her bileşendeki tüm kenar ağırlıklarının VE'sini hesapla; s ve t aynı bileşendeyse bu değer cevaptır",
+        "Dijkstra'da toplama yerine VE kullan ve s'den t'ye kenarların VE'sini en küçük yapan yolu bul",
+        "s ile t arasındaki en az kenarlı yolu bul ve yalnızca o yolun kenarlarının VE'sini cevap olarak döndür",
+        "Bileşendeki kenar ağırlıklarının VEYA'sını al; tekrar uğramak serbest olduğundan en küçük değere buradan inilir"
+      ],
+      "why": [
+        "Tekrar serbestken yola ek kenarlar katmak VE'yi yalnızca küçültebilir; tek yol aramak bu kazancı atar",
+        "Daha çok kenar VE'yi küçülttüğünden en az kenarlı yol en iyisi olmayabilir",
+        "VEYA bitleri artırır, VE ise azaltır; en küçük değer VE ile elde edilir"
+      ],
+      "steps": [
+        "Kenarlarla bileşenleri kur",
+        "Her bileşende ağırlıkların VE'sini biriktir",
+        "Sorguda aynı bileşen kontrolü yap"
+      ],
+      "complexity": "O((n + m + q) α(n)) zaman, O(n) alan",
+      "hint": "VE işlemi yalnızca bit kapatır; bileşendeki her kenarı yürüyüşe katmak her zaman mümkündür.",
+      "code": [
+        {
+          "kod": "def yuruyus(n, kenar, sorgu):\n    p = list(range(n))\n    ve = [-1] * n\n\n    def bul(x):\n        while p[x] != x:\n            p[x] = p[p[x]]\n            x = p[x]\n        return x",
+          "md": "**Kurulum:** `ve[k]` kökü k olan bileşenin tüm kenar ağırlıklarının VE'sidir. -1 bütün bitleri 1 olan başlangıç değeridir."
+        },
+        {
+          "kod": "    for a, b, w in kenar:\n        x, y = bul(a), bul(b)\n        if x != y:\n            p[x] = y\n            ve[y] &= ve[x]\n        ve[y] &= w",
+          "md": "**Bileşen VE'si:** kenar iki bileşeni birleştirirse eski VE'ler birleşir; kenarın kendi ağırlığı da her durumda VE'ye girer. Tekrar yürüyüş serbest olduğu için bileşendeki her kenar kullanılabilir."
+        },
+        {
+          "kod": "    return [ve[bul(s)] if bul(s) == bul(t) else -1 for s, t in sorgu]",
+          "md": "**Sorgu:** uçlar aynı bileşendeyse bileşenin VE'si, değilse -1 döner."
+        }
+      ]
+    },
+    {
+      "kind": "coktan-secmeli",
+      "key": "e5-yayilim",
+      "difficulty": "orta",
+      "stem": "Serkan'ın n bilgisayarlık ağında bağlantılar komşuluk matrisiyle verilmiş. Başlangıçta bazı bilgisayarlar virüslü ve virüs, bağlı olduğu tüm bilgisayarlara doğrudan ya da dolaylı olarak bulaşıyor. Serkan başlangıçtaki virüslülerden tam birini ağdan çıkarabiliyor. Sonunda virüslü sayısını en çok azaltan bilgisayar hangisi (eşitlikte en küçük numara)?",
+      "vurgu": [
+        "tam birini"
+      ],
+      "choices": [
+        "Bileşenleri ve boyutlarını bul; yalnızca tek virüslü içeren bileşenin boyutu kurtarılan sayıdır, en büyüğünü seç",
+        "En büyük bileşendeki virüslü bilgisayarı çıkar; bileşen büyüdükçe kurtarılan bilgisayar sayısı da büyüyecektir",
+        "Her virüslü için bileşen boyutunu kurtarılan say; bileşende birden çok virüslü olsa da birini çıkarmak bileşeni kurtarır",
+        "Her başlangıç virüslüsünün doğrudan komşu sayısını hesapla ve en çok bağlantısı olanı çıkararak yayılımı en çok azalt"
+      ],
+      "why": [
+        "Bileşende birden çok virüslü varsa birini çıkarmak bileşeni kurtarmaz; kurtarma sayısı sıfır kalır",
+        "Başka virüslüler aynı bileşendeyse bileşenin boyutu kurtarma getirmez; boyut tek başına yetmez",
+        "Doğrudan komşu sayısı, bulaşmanın bileşen boyunca yayılmasını yansıtmaz"
+      ],
+      "steps": [
+        "Bağlantılarla bileşenleri kur",
+        "Her bileşenin boyutunu ve içindeki virüslü sayısını say",
+        "Tek virüslülü bileşenlerde boyutu kazanç say, en büyüğünü seç"
+      ],
+      "complexity": "O(n² α(n)) zaman, O(n) alan",
+      "hint": "Bir bileşende ikinci bir virüslü varsa o bileşeni hiçbir çıkarma kurtaramaz.",
+      "code": [
+        {
+          "kod": "from collections import Counter\n\n\ndef kurtar(graph, initial):\n    n = len(graph)\n    p = list(range(n))\n\n    def bul(x):\n        while p[x] != x:\n            p[x] = p[p[x]]\n            x = p[x]\n        return x",
+          "md": "**Kurulum:** düğümler ayrı bileşenler olarak başlar."
+        },
+        {
+          "kod": "    for i in range(n):\n        for j in range(i + 1, n):\n            if graph[i][j]:\n                p[bul(i)] = bul(j)",
+          "md": "**Bileşenler:** bağlantısı olan bilgisayarlar aynı bileşene konur."
+        },
+        {
+          "kod": "    boyut = Counter(bul(i) for i in range(n))\n    virus = Counter(bul(x) for x in initial)",
+          "md": "**Sayaçlar:** her bileşenin boyutu ve içindeki başlangıç virüslü sayısı çıkarılır."
+        },
+        {
+          "kod": "    en, secim = -1, min(initial)\n    for x in sorted(initial):\n        r = bul(x)\n        kazanc = boyut[r] if virus[r] == 1 else 0\n        if kazanc > en:\n            en, secim = kazanc, x\n    return secim",
+          "md": "**En iyi çıkarma:** yalnızca bileşende tek virüslü varsa o virüslüyü çıkarmak bileşeni kurtarır. Eşitlikte küçük numaralı düğüm seçildiği için virüslüler sıralı gezilir ve katı büyüklük aranır."
+        }
+      ]
+    },
+    {
+      "kind": "coktan-secmeli",
+      "key": "e5-esik-baglanti",
+      "difficulty": "zor",
+      "stem": "Sabit'in 1'den n'e numaralı n şehri var; iki şehir arasında ancak numaralarının en büyük ortak böleni verilen eşikten kesin büyükse yol bulunuyor. n elli bin, sorgu sayısı elli bin. Her sorguda iki şehrin doğrudan ya da dolaylı bağlı olup olmadığı soruluyor. Nasıl çözersin?",
+      "vurgu": [
+        "kesin büyükse"
+      ],
+      "choices": [
+        "Eşikten büyük her z için z'nin katlarını z ile birleştir; sonra sorgularda iki şehrin kökünü karşılaştır",
+        "Tüm şehir çiftlerinin en büyük ortak bölenini hesaplayıp uygun çiftleri birleştir, ardından sorguları kökle cevapla",
+        "Her sorguda iki şehrin en büyük ortak bölenini hesapla ve eşikten büyükse bağlı say; dolaylı yolları değerlendirme",
+        "Eşikten küçük her z için z'nin katlarını z ile birleştir; küçük bölenler daha çok şehri bağlayacağından en etkili olanlardır"
+      ],
+      "why": [
+        "Elli bin şehirde tüm çiftleri denemek milyar işlem eder; süre sınırını aşar",
+        "Bağlantı geçişlidir; iki şehir doğrudan değil üçüncü bir şehir üzerinden de bağlı olabilir",
+        "Eşikten küçük bölenler yol kurmaz; yol yalnızca ortak bölen eşiği kesin aşınca vardır"
+      ],
+      "steps": [
+        "z = eşik+1..n için z'nin katlarını z ile birleştir",
+        "Katlama toplamı harmonik, yaklaşık n log n",
+        "Sorguda iki şehrin köklerini karşılaştır"
+      ],
+      "complexity": "O(n log n · α(n) + q α(n)) zaman, O(n) alan",
+      "hint": "Ortak böleni z'den büyük olan iki sayı, z'nin ortak katıdır; bölenlere göre birleştir.",
+      "code": [
+        {
+          "kod": "def baglanti(n, esik, sorgu):\n    p = list(range(n + 1))\n\n    def bul(x):\n        while p[x] != x:\n            p[x] = p[p[x]]\n            x = p[x]\n        return x",
+          "md": "**Kurulum:** şehirler 1'den n'e numaralı, başta hepsi ayrı."
+        },
+        {
+          "kod": "    for z in range(esik + 1, n + 1):\n        for k in range(2 * z, n + 1, z):\n            p[bul(k)] = bul(z)",
+          "md": "**Bölen üzerinden birleştir:** iki sayının ortak böleni z > eşik ise ikisi de z'nin katıdır. Her z'nin katlarını z ile bağlamak tüm geçerli yolları kurar, çiftleri tek tek denemeye gerek kalmaz."
+        },
+        {
+          "kod": "    return [bul(a) == bul(b) for a, b in sorgu]",
+          "md": "**Sorgular:** iki şehir aynı kökteyse doğrudan ya da dolaylı bağlıdır."
+        }
+      ]
+    },
+    {
+      "kind": "coktan-secmeli",
+      "key": "e5-kritik-kenar",
+      "difficulty": "zor",
+      "stem": "Mustafa Enes'in n düğümlü, bağlı, ağırlıklı yönsüz bir grafı var. Bir kenar, silinince en küçük kapsayan ağaç ağırlığı artıyorsa 'kritik'; kritik olmadığı hâlde bazı en küçük kapsayan ağaçlarda yer alıyorsa 'sahte-kritik' sayılıyor. Kenarları bu iki sınıfa ayırmak için ne yaparsın? Kenar sayısı yüz civarında.",
+      "vurgu": [
+        "sahte-kritik"
+      ],
+      "choices": [
+        "Önce en küçük ağırlığı bul; her kenarı dışarıda bırakıp ağırlığın arttığını, zorla içeri alıp aynı kaldığını denetle",
+        "Kruskal'ın seçtiği kenarları kritik, seçmediği kenarları sahte-kritik say; çünkü seçilmeyen kenar eşit ağırlıkla girebilir",
+        "Aynı ağırlığı taşıyan kenar gruplarına bak; grupta birden çok kenar varsa hepsini sahte-kritik, tekil kenarları kritik kabul et",
+        "Her kenarın ağırlığını bir artır ve ağaç ağırlığı değişiyorsa kenarı kritik, değişmiyorsa sahte-kritik olarak ayır"
+      ],
+      "why": [
+        "Seçilen bir kenar başka bir eşit kenarla yer değiştirebilir; seçilmesi kritik olmasını gerektirmez",
+        "Aynı ağırlıklı kenarlar farklı döngülerde olabilir; ağırlık eşitliği tek başına sahte-kritik yapmaz",
+        "Ağırlık artırılınca hiç ağaçta yer almayan kenarla sahte-kritik kenar aynı sonucu verir; ayrım yapılamaz"
+      ],
+      "steps": [
+        "Kruskal ile en küçük ağırlığı hesapla",
+        "Her kenar için onu dışarıda bırakarak yeniden kur; ağırlık arttıysa kritik",
+        "Aksi hâlde zorla içeri alıp kur; ağırlık aynıysa sahte-kritik"
+      ],
+      "complexity": "O(m² α(n)) zaman, O(n + m) alan",
+      "hint": "Kenarları bir kez sırala; her deneme yalnızca birleştirme yapısını sıfırlar.",
+      "code": [
+        {
+          "kod": "def siniflandir(n, kenar):\n    m = len(kenar)\n    sirali = sorted(range(m), key=lambda i: kenar[i][2])",
+          "md": "**Hazırlık:** kenarlar bir kez ağırlığa göre sıralanır; tüm denemeler aynı sırayı kullanır."
+        },
+        {
+          "kod": "    def mst(atla, zorla):\n        p = list(range(n))\n\n        def bul(x):\n            while p[x] != x:\n                p[x] = p[p[x]]\n                x = p[x]\n            return x\n\n        w = say = 0\n        if zorla is not None:\n            a, b, c = kenar[zorla]\n            p[bul(a)] = bul(b)\n            w += c\n            say += 1",
+          "md": "**Ağaç kurucu:** isteğe bağlı olarak bir kenar dışarıda bırakılır ya da zorla önce eklenir. Her çağrıda yeni bir birleştirme yapısı kurulur."
+        },
+        {
+          "kod": "        for i in sirali:\n            if i == atla:\n                continue\n            a, b, c = kenar[i]\n            x, y = bul(a), bul(b)\n            if x != y:\n                p[x] = y\n                w += c\n                say += 1\n        return w if say == n - 1 else float('inf')",
+          "md": "**Kruskal:** küçükten büyüğe kenarlar eklenir; ağaç kurulamadıysa sonsuz döner, çünkü dışarıda bırakılan kenar köprü olabilir."
+        },
+        {
+          "kod": "    en = mst(None, None)\n    kritik, sahte = [], []\n    for i in range(m):\n        if mst(i, None) > en:\n            kritik.append(i)\n        elif mst(None, i) == en:\n            sahte.append(i)\n    return [kritik, sahte]",
+          "md": "**Sınıflandır:** kenarsız kurulan ağaç daha ağırsa kenar kritiktir. Değilse kenar zorla içeri alınır; ağırlık değişmiyorsa en az bir en küçük ağaçta yer alır ve sahte-kritiktir."
+        }
+      ],
+      "devam": "e5-ikinci-mst"
+    },
+    {
+      "kind": "acik-uclu",
+      "key": "e5-ikinci-mst",
+      "difficulty": "zor",
+      "stem": "Önceki soruda en küçük kapsayan ağaçları inceledin. Mustafa Enes şimdi, en küçük kapsayan ağaçtan farklı bir kenar kümesine sahip en küçük ağırlıklı kapsayan ağacın (ağırlığı eşit olabilir) ağırlığını bulmak istiyor. Nasıl yaparsın?",
+      "vurgu": [
+        "farklı bir kenar kümesine"
+      ],
+      "beklenen": "Beklenen cevap: önce Kruskal ile en küçük kapsayan ağacı kur. Ağaçta olmayan her kenar (u, v, w) için ağaçta u–v yolundaki en ağır kenarı bul; ağaç ağırlığına w ekleyip bu ağır kenarı çıkar. Bu adayların en küçüğü cevaptır. Yol üzerindeki en ağır kenar ikili sıçrama ya da küçük n'de doğrudan dolaşma ile bulunur.",
+      "steps": [
+        "Kruskal ile ağacı kur",
+        "Ağaç dışı her kenar için ağaçtaki u–v yolunun en ağır kenarını bul",
+        "Ağırlık + w − en ağır kenar adaylarının en küçüğünü al"
+      ],
+      "complexity": "O(m·n) zaman (basit dolaşma), O(n) alan",
+      "hint": "Ağaç dışı kenarı eklemek bir döngü kurar; döngüden en ağır kenarı atmak en ucuz takas olur.",
+      "code": [
+        {
+          "kod": "def ikinci(n, kenar):\n    idx = sorted(range(len(kenar)), key=lambda i: kenar[i][2])\n    p = list(range(n))\n    g = [[] for _ in range(n)]\n    agacta = set()\n    toplam = 0\n\n    def bul(x):\n        while p[x] != x:\n            p[x] = p[p[x]]\n            x = p[x]\n        return x",
+          "md": "**Hazırlık:** kenarlar ağırlığa göre sıralanır; `g` en küçük ağacın komşuluk listesi, `agacta` ağaca giren kenar numaralarıdır."
+        },
+        {
+          "kod": "    for i in idx:\n        a, b, w = kenar[i]\n        x, y = bul(a), bul(b)\n        if x != y:\n            p[x] = y\n            toplam += w\n            agacta.add(i)\n            g[a].append((b, w))\n            g[b].append((a, w))",
+          "md": "**En küçük ağaç:** Kruskal sırasıyla kenarlar eklenir; ağaca giren kenarlar komşuluk listesine yazılır."
+        },
+        {
+          "kod": "    def yol_en(u, v):\n        en = {u: 0}\n        yigin = [u]\n        while yigin:\n            x = yigin.pop()\n            for y, w in g[x]:\n                if y not in en:\n                    en[y] = max(en[x], w)\n                    yigin.append(y)\n        return en[v]",
+          "md": "**Yoldaki en ağır kenar:** u'dan ağaç boyunca gezilir ve her düğüme varışa kadarki en büyük kenar ağırlığı tutulur."
+        },
+        {
+          "kod": "    en_iyi = float('inf')\n    for i, (a, b, w) in enumerate(kenar):\n        if i not in agacta:\n            en_iyi = min(en_iyi, toplam + w - yol_en(a, b))\n    return en_iyi",
+          "md": "**Takas:** ağaç dışı kenar eklenince oluşan döngüden en ağır kenar atılır. Her takasın ağırlığı hesaplanır ve en küçüğü ikinci en iyi ağaçtır."
+        }
+      ]
+    },
+    {
+      "kind": "coktan-secmeli",
+      "key": "e5-k-kumeleme",
+      "difficulty": "orta",
+      "stem": "Furkan'ın n noktası ve her nokta çifti arasında bir uzaklığı var. Noktaları tam k kümeye (k ≥ 2) bölmek istiyor; hedef, farklı kümelerden iki nokta arasındaki en kısa uzaklığın, yani boşluğun mümkün olduğunca büyük olması. Boşluk en çok kaç olur?",
+      "vurgu": [
+        "farklı kümelerden"
+      ],
+      "choices": [
+        "Çiftleri uzaklığa göre artan sırala ve küme sayısı k olana dek birleştir; sonra ilk farklı kümeli çiftin uzaklığı cevaptır",
+        "En uzak noktalardan k tanesini seç, her noktayı en yakın seçilene bağla ve kümeler arası en küçük uzaklığı döndür",
+        "Çiftleri uzaklığa göre azalan sırala ve en uzak k−1 çifti birbirinden ayırarak kümeleri oluştur, ayrılan çiftlerin en küçüğünü ver",
+        "Çiftleri uzaklığa göre artan sırala ve tüm noktalar tek kümede toplanıncaya kadar birleştir; son birleştirmenin uzaklığı cevaptır"
+      ],
+      "why": [
+        "Uzak noktaları merkez seçmek bu hedefi garanti etmez; seçim yakın noktaları ayırıp boşluğu küçültebilir",
+        "En uzak çiftleri ayırmak aralarındaki zincirleme yakınlığı yok sayar; kümeler yakın noktalar üzerinden birbirine bağlı kalabilir",
+        "Tek kümeye kadar birleştirmek yalnızca k = 2 için doğru olur; k büyüdükçe daha erken durmak gerekir"
+      ],
+      "steps": [
+        "Çiftleri artan uzaklıkla sırala",
+        "Küme sayısı k olana kadar farklı kümeleri birleştir",
+        "Sonraki farklı kümeli çiftin uzaklığı boşluktur"
+      ],
+      "complexity": "O(n² log n) zaman, O(n) alan",
+      "hint": "Kruskal'ı en son k−1 kenar bırakarak durdur; bir sonraki kenar boşluğu verir.",
+      "code": [
+        {
+          "kod": "def bosluk(n, kenar, k):\n    p = list(range(n))\n    g = n\n\n    def bul(x):\n        while p[x] != x:\n            p[x] = p[p[x]]\n            x = p[x]\n        return x",
+          "md": "**Kurulum:** `g` kümelerin o anki sayısıdır; başta her nokta ayrı kümedir."
+        },
+        {
+          "kod": "    for d, a, b in sorted(kenar):\n        x, y = bul(a), bul(b)\n        if x == y:\n            continue",
+          "md": "**Kenarları artan gez:** aynı küme içindeki çiftler boşluğu etkilemez, atlanır."
+        },
+        {
+          "kod": "        if g == k:\n            return d\n        p[x] = y\n        g -= 1",
+          "md": "**k kümede dur:** küme sayısı k olduğunda karşılaşılan ilk farklı kümeli çift, bölmenin en küçük küme arası uzaklığıdır; daha erken ya da geç durmak boşluğu küçültür ya da kümeleri yanlış sayar."
+        }
+      ]
+    },
+    {
+      "kind": "acik-uclu",
+      "key": "e5-parcali-toplam",
+      "difficulty": "zor",
+      "stem": "Serkan'ın pozitif sayılardan oluşan bir dizisi ve elemanların silinme sırası var. Her silmeden sonra, kalan ardışık bloklardan (silinen konumlar blokları ayırır) toplamı en büyük olanın toplamını bulmak istiyor. Dizi yüz binlerce elemanlı. Nasıl çözersin?",
+      "vurgu": [
+        "kalan ardışık bloklardan"
+      ],
+      "beklenen": "Beklenen cevap: zamanı ters çevir. Hepsi silinmiş durumla başla ve elemanları silinme sırasının tersiyle geri ekle. Eklenen eleman, açık olan sol ve sağ komşu bloklarla Union-Find ile birleşir; kök başına blok toplamı tutulur. Her eklemeden önceki en büyük blok toplamı, o silme adımının cevabıdır.",
+      "steps": [
+        "Zamanı ters çevir, silmeyi eklemeye çevir",
+        "Eklenen elemanı açık komşularla birleştir, kök başına toplam tut",
+        "Eklemeden önceki en büyük toplamı o adıma yaz"
+      ],
+      "complexity": "O(n α(n)) zaman, O(n) alan",
+      "hint": "Pozitif sayılarda birleşen blok yalnızca büyür; en büyük toplam hiç düşmez.",
+      "code": [
+        {
+          "kod": "def toplamlar(a, sil):\n    n = len(a)\n    p = list(range(n))\n    s = [0] * n\n    acik = [False] * n\n    sonuc = [0] * n\n    en = 0\n\n    def bul(x):\n        while p[x] != x:\n            p[x] = p[p[x]]\n            x = p[x]\n        return x",
+          "md": "**Kurulum:** `s[k]` kökü k olan bloğun toplamı, `acik[i]` elemanın geri eklenip eklenmediği; `en` o anki en büyük blok toplamıdır."
+        },
+        {
+          "kod": "    for i in range(n - 1, -1, -1):\n        sonuc[i] = en\n        x = sil[i]\n        acik[x] = True\n        s[x] = a[x]",
+          "md": "**Önce kaydet:** i. silmeden sonra geriye yalnızca sonraki silinecekler eklenmiş olur; o anki `en` cevaptır. Sonra i. silinen eleman yeni bir blok olarak geri gelir."
+        },
+        {
+          "kod": "        for y in (x - 1, x + 1):\n            if 0 <= y < n and acik[y]:\n                rx, ry = bul(x), bul(y)\n                p[ry] = rx\n                s[rx] += s[ry]\n        en = max(en, s[bul(x)])\n    return sonuc",
+          "md": "**Komşu bloklarla birleştir:** açık sol ve sağ bloklar yeni elemanla tek blok olur, toplamlar kökte toplanır. Birleşen bloğun toplamı en büyük değeri güncelleyebilir."
+        }
+      ]
+    },
+    {
+      "kind": "acik-uclu",
+      "key": "e5-lca",
+      "difficulty": "zor",
+      "stem": "Furkan'ın kökü 0 olan n düğümlü bir ağacı ve önceden bilinen (u, v) sorguları var. Her sorgu için u ile v'nin en alçak ortak atasını, bütün sorguları önceden bildiğinden ağacı yalnızca bir kez dolaşarak bulmak istiyor. Union-Find ile nasıl yaparsın?",
+      "vurgu": [
+        "yalnızca bir kez dolaşarak"
+      ],
+      "beklenen": "Beklenen cevap: Tarjan'ın çevrimdışı yöntemi. Derinlik öncelikli dolaşırken bir düğümün alt ağacı bitince onu ebeveyni ile Union-Find'da birleştir ve kümenin 'atası' olarak ebeveyni işaretle. Sorgunun ikinci ucu ziyaret edildiğinde diğer uç zaten ziyaretliyse, cevap diğer ucun kümesinin işaretli atasıdır.",
+      "steps": [
+        "Düğümü gezerken ziyaretli işaretle",
+        "Alt ağaç bitince ebeveyn ile birleştir, küme atası = ebeveyn",
+        "Sorguda diğer uç ziyaretliyse küme atasını cevapla"
+      ],
+      "complexity": "O((n + q) α(n)) zaman, O(n + q) alan",
+      "hint": "Cevap, diğer ucun kümesinin güncel işaretli atasıdır; birleştirmeden sonra atayı güncellemeyi unutma.",
+      "code": [
+        {
+          "kod": "def lca(n, kenar, sorgu):\n    g = [[] for _ in range(n)]\n    for a, b in kenar:\n        g[a].append(b)\n        g[b].append(a)\n    q = [[] for _ in range(n)]\n    for i, (u, v) in enumerate(sorgu):\n        q[u].append((v, i))\n        q[v].append((u, i))",
+          "md": "**Hazırlık:** ağaç ve sorgular komşuluk listesi olarak kurulur; her sorgu iki ucun listesine de yazılır."
+        },
+        {
+          "kod": "    p = list(range(n))\n    ata = list(range(n))\n    gez = [False] * n\n    cevap = [None] * len(sorgu)\n\n    def bul(x):\n        while p[x] != x:\n            p[x] = p[p[x]]\n            x = p[x]\n        return x",
+          "md": "**Yapı:** `ata[k]` kökü k olan kümenin işaretli atasıdır; `gez` düğümün ziyaret edilip edilmediğini tutar."
+        },
+        {
+          "kod": "    def dfs(u, ust):\n        gez[u] = True\n        for v in g[u]:\n            if v != ust:\n                dfs(v, u)\n                p[bul(v)] = bul(u)\n                ata[bul(u)] = u",
+          "md": "**Gez ve birleştir:** çocuğun alt ağacı bitince çocuk kümesi u'nun kümesine katılır ve atası u olarak işaretlenir."
+        },
+        {
+          "kod": "        for v, i in q[u]:\n            if gez[v]:\n                cevap[i] = ata[bul(v)]\n\n    dfs(0, -1)\n    return cevap",
+          "md": "**Sorguları cevapla:** diğer uç önceden ziyaret edilmişse, ağaç dolaşımındaki konumu nedeniyle onun kümesinin atası ortak atadır."
+        }
+      ]
+    },
+    {
+      "kind": "acik-uclu",
+      "key": "e5-eleman-tasi",
+      "difficulty": "zor",
+      "stem": "Sabit'in 1..n numaralı elemanları başta tek elemanlı kümelerde. Üç işlem geliyor: birleştir(a, b) a ve b'nin kümelerini tek yapar, tasi(a, b) yalnızca a elemanını b'nin kümesine taşır, bilgi(a) a'nın kümesindeki eleman sayısını ve eleman toplamını verir. Standart Union-Find taşımayı desteklemiyor. Nasıl çözersin?",
+      "vurgu": [
+        "yalnızca a elemanını"
+      ],
+      "beklenen": "Beklenen cevap: her elemanı bir 'kimlik' ile temsil et. Taşırken a'nın eski düğümünü kümede bırak (artık sahipsiz bir hayalet), a için yeni bir düğüm aç ve onu b'nin köküne bağla. Kök başına eleman sayısı ve toplamı tut; taşımada eski kökten çıkar, yeni köke ekle. Birleştirme sıradan Union-Find gibidir.",
+      "steps": [
+        "Her eleman için kimlik tut",
+        "Taşırken yeni düğüm aç, b'nin köküne bağla",
+        "Sayı ve toplamı eski kökten düşür, yeniye ekle"
+      ],
+      "complexity": "Her işlem O(α(n)) amortize zaman, O(n + işlem sayısı) alan",
+      "hint": "Elemanı kümeden silmek yerine ona yeni bir düğüm vermek, eski düğümü yerinde bırakır.",
+      "code": [
+        {
+          "kod": "def sistem(n, islemler):\n    p = list(range(n + 1))\n    kimlik = list(range(n + 1))\n    sayi = [1] * (n + 1)\n    top = list(range(n + 1))\n    cikti = []\n\n    def bul(x):\n        while p[x] != x:\n            p[x] = p[p[x]]\n            x = p[x]\n        return x",
+          "md": "**Kurulum:** `kimlik[e]` elemanın şu anki düğümü; `sayi` ve `top` yalnızca köklerde anlamlıdır."
+        },
+        {
+          "kod": "    for islem in islemler:\n        if islem[0] == 'b':\n            x, y = bul(kimlik[islem[1]]), bul(kimlik[islem[2]])\n            if x != y:\n                p[x] = y\n                sayi[y] += sayi[x]\n                top[y] += top[x]",
+          "md": "**Birleştir:** iki elemanın bulunduğu düğümlerin kökleri birleşir; sayı ve toplam yeni köke eklenir."
+        },
+        {
+          "kod": "        elif islem[0] == 't':\n            a = islem[1]\n            x, y = bul(kimlik[a]), bul(kimlik[islem[2]])\n            if x != y:\n                sayi[x] -= 1\n                top[x] -= a\n                yeni = len(p)\n                p.append(y)\n                sayi.append(0)\n                top.append(0)\n                sayi[y] += 1\n                top[y] += a\n                kimlik[a] = yeni",
+          "md": "**Taşı:** eski kökten elemanın sayısı ve değeri düşülür; elemana yeni bir düğüm verilir ve düğüm hedef kümenin köküne bağlanır. Eski düğüm kümede kalır ama artık sayılmaz."
+        },
+        {
+          "kod": "        else:\n            r = bul(kimlik[islem[1]])\n            cikti.append((sayi[r], top[r]))\n    return cikti",
+          "md": "**Bilgi:** elemanın şu anki düğümünün kökündeki sayaçlar okunur."
+        }
+      ]
+    },
+    {
+      "kind": "acik-uclu",
+      "key": "e5-harf-gruplari",
+      "difficulty": "zor",
+      "stem": "Mustafa'nın her biri farklı harflerden oluşan kelimeleri var. İki kelime, birinden bir harf eklenerek, çıkarılarak ya da bir harf başka bir harfle değiştirilerek ötekine dönüşebiliyorsa bağlı; bağlılık zincirleme de geçerli. Kaç grup olduğunu ve en büyük grubun boyutunu bulmak istiyor; kelime sayısı yüz binleri bulabilir. Nasıl yaparsın?",
+      "vurgu": [
+        "bir harf eklenerek, çıkarılarak"
+      ],
+      "beklenen": "Beklenen cevap: her kelimeyi 26 bitlik harf maskesine çevir ve maskeden indekse bir sözlük kur. Her kelime için her harfi çıkararak elde edilen maske sözlükte varsa (ekleme/çıkarma) birleştir. Değiştirme için çıkarılan maskeyi 'joker' anahtar olarak ayrı bir sözlüğe yaz; aynı joker anahtara sahip iki kelime bir harf değiştirerek birbirine dönüşür, bunları birleştir. Sonra kök sayısını ve en büyük kök boyutunu ver.",
+      "steps": [
+        "Kelimeyi harf maskesine çevir",
+        "Her harfi çıkararak ekleme/çıkarmayı bul",
+        "Çıkarılan maskeyi joker anahtar yap, değiştirmeyi birleştir"
+      ],
+      "complexity": "O(n · 26 · α(n)) zaman, O(n) alan",
+      "hint": "Çıkarılmış maskeyi iki ayrı sözlükte tut: biri gerçek maske, biri joker.",
+      "code": [
+        {
+          "kod": "from collections import Counter\n\n\ndef gruplar(w):\n    n = len(w)\n    p = list(range(n))\n\n    def bul(x):\n        while p[x] != x:\n            p[x] = p[p[x]]\n            x = p[x]\n        return x",
+          "md": "**Kurulum:** her kelime başta kendi grubunda."
+        },
+        {
+          "kod": "    maske = []\n    idx = {}\n    for i, s in enumerate(w):\n        m = 0\n        for ch in s:\n            m |= 1 << (ord(ch) - 97)\n        maske.append(m)\n        idx[m] = i",
+          "md": "**Harf maskesi:** kelime 26 bitlik bir sayıya çevrilir; harfler farklı olduğundan maske kelimeyi temsil eder. `idx` maskeden kelimeye gider."
+        },
+        {
+          "kod": "    jok = {}\n    for i, m in enumerate(maske):\n        for b in range(26):\n            if m >> b & 1:\n                k = m ^ (1 << b)\n                if k in idx:\n                    p[bul(i)] = bul(idx[k])\n                if k in jok:\n                    p[bul(i)] = bul(jok[k])\n                else:\n                    jok[k] = i",
+          "md": "**Ekleme, silme ve değiştirme:** bir harfi çıkarmak, sözlükteki kelimeye ulaşırsa ekleme/silme bağını bulur. Aynı çıkarılmış maskeyi paylaşan iki kelime ise bir harf değiştirerek birbirine dönüşür."
+        },
+        {
+          "kod": "    sayi = Counter(bul(i) for i in range(n))\n    return [len(sayi), max(sayi.values())]",
+          "md": "**Cevap:** küme sayısı ve en büyük kümenin boyutu."
+        }
+      ]
+    }
+  ]
+}

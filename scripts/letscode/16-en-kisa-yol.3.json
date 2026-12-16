@@ -1,0 +1,1087 @@
+{
+  "questions": [
+    {
+      "key": "e3-mesafe-matrisi",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa 300x300 boyutunda bir 0-1 tablosunda her hücre için en yakın 0 hücresine olan dört yönlü adım sayısını istiyor. Tablo büyük olduğu için hücre başına ayrı arama kabul edilemiyor. Hangi yöntemi seçersin?",
+      "vurgu": [
+        "en yakın 0"
+      ],
+      "choices": [
+        "Bütün 0 hücrelerini baştan kuyruğa koyup tek BFS ile mesafeleri yazmak",
+        "Her hücreden ayrı BFS başlatıp ilk karşılaşılan 0'a kadar yürümek",
+        "Tabloyu yalnızca soldan sağa ve yukarıdan aşağı tek geçişte taramak",
+        "Her 0'dan DFS ile tüm tabloyu gezip bulunan değerlerin ortalamasını almak"
+      ],
+      "why": [
+        "Hücre sayısı kadar BFS çalıştırmak bu boyutta toplam işlemi çok büyütür ve zaman sınırını aşar.",
+        "Tek yönlü geçiş sağ ve alttaki sıfırları görmez; ikinci bir ters geçiş olmadan sonuçlar eksik kalır.",
+        "DFS'in bulduğu yol uzunlukları en kısa olmaz ve ortalama almak mesafe tanımına uymaz."
+      ],
+      "steps": [
+        "Bütün 0 hücrelerinin mesafesini 0 yap ve kuyruğa ekle",
+        "Kuyruktan hücre çıkar, dört komşusuna bak",
+        "Mesafesi atanmamış komşuya mevcut mesafe + 1 yaz ve kuyruğa ekle",
+        "Kuyruk bitince tablo hazırdır"
+      ],
+      "complexity": "O(m · n) zaman ve alan",
+      "hint": "Çok kaynaklı BFS, bütün kaynakları tek bir sanal kaynağa bağlamak gibidir.",
+      "code": [
+        {
+          "kod": "from collections import deque\ndef mesafe(m):\n    r, c = len(m), len(m[0])\n    uz = [[-1] * c for _ in range(r)]\n    q = deque()",
+          "md": "**Hazırlık:** mesafe tablosu -1 ('henüz bilinmiyor') ile açılır; kuyruk boş başlar."
+        },
+        {
+          "kod": "    for i in range(r):\n        for j in range(c):\n            if m[i][j] == 0:\n                uz[i][j] = 0\n                q.append((i, j))",
+          "md": "**Kaynaklar:** bütün 0 hücreleri aynı anda mesafe 0 ile kuyruğa girer."
+        },
+        {
+          "kod": "    while q:\n        i, j = q.popleft()\n        for a, b in ((i + 1, j), (i - 1, j), (i, j + 1), (i, j - 1)):",
+          "md": "**Yayılma:** kuyruktaki hücrenin dört komşusuna bakılır."
+        },
+        {
+          "kod": "            if 0 <= a < r and 0 <= b < c and uz[a][b] == -1:\n                uz[a][b] = uz[i][j] + 1\n                q.append((a, b))\n    return uz",
+          "md": "**Mesafe yazımı:** ilk ulaşan dalga en yakın 0'dan geldiği için mesafe kesindir."
+        }
+      ],
+      "devam": "e3-en-uzak-kara"
+    },
+    {
+      "key": "e3-en-uzak-kara",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Serkan'ın harita tablosunda 1 kara, 0 su hücresi. Karaya en uzak su hücresinin (dört yönlü adım sayısıyla) karaya uzaklığı soruluyor; hiç kara ya da hiç su yoksa -1 yazılacak. Çözümün ana hattı ne olur?",
+      "vurgu": [
+        "en uzak su"
+      ],
+      "beklenen": "Beklenen cevap: Bütün kara hücrelerini aynı anda kuyruğa koyup çok kaynaklı BFS yap; son dalganın katman numarası en uzak suyun karaya uzaklığıdır. Hiç kara ya da hiç su yoksa -1 döner.",
+      "steps": [
+        "Kara hücrelerini kuyruğa koy, yoksa ya da hiç su yoksa -1 döndür",
+        "Katman katman yayıl, ziyaret edilen suları işaretle",
+        "Her katman bittiğinde mesafeyi bir artır",
+        "Son katmanın numarası cevaptır"
+      ],
+      "complexity": "O(n^2) zaman ve alan",
+      "hint": "Her su hücresinden ayrı bakmak yerine karalardan suya doğru ters yönde yayılmak yeter.",
+      "code": [
+        {
+          "kod": "from collections import deque\ndef en_uzak(g):\n    n = len(g)\n    q = deque((i, j) for i in range(n) for j in range(n) if g[i][j] == 1)\n    if not q or len(q) == n * n:\n        return -1",
+          "md": "**Kaynaklar ve sınır durumu:** bütün karalar kuyruğa girer; kara ya da su yoksa cevap -1'dir."
+        },
+        {
+          "kod": "    d = -1",
+          "md": "**Katman sayacı:** her tamamlanan katman bir adım uzaklığa denk gelir."
+        },
+        {
+          "kod": "    while q:\n        d += 1\n        for _ in range(len(q)):\n            i, j = q.popleft()",
+          "md": "**Katman katman:** döngü, o anki kuyruk uzunluğu kadar hücreyi işleyerek aynı mesafedekileri birlikte tüketir."
+        },
+        {
+          "kod": "            for a, b in ((i + 1, j), (i - 1, j), (i, j + 1), (i, j - 1)):\n                if 0 <= a < n and 0 <= b < n and g[a][b] == 0:\n                    g[a][b] = 1\n                    q.append((a, b))\n    return d",
+          "md": "**Yayılma:** su hücresi karaya çevrilerek işaretlenir; son katman en uzak suyun mesafesini verir."
+        }
+      ]
+    },
+    {
+      "key": "e3-itfaiye-sanal-kaynak",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan'ın şehir ağında yüz bin şehir ve ağırlıklı yollar var; on bin şehirde itfaiye istasyonu bulunuyor. Her şehir için en yakın istasyona olan yol mesafesi isteniyor. Yaklaşımın nedir?",
+      "vurgu": [
+        "en yakın istasyona"
+      ],
+      "choices": [
+        "Bütün istasyon şehirlerini 0 mesafeyle başlatıp tek bir Dijkstra çalıştırmak",
+        "Her şehir için ayrı Dijkstra çalıştırıp istasyonlara olan en küçük mesafeyi almak",
+        "Yalnızca doğrudan yolla bağlı istasyonlara bakıp en kısasını seçmek",
+        "Yolların ağırlığını yok sayıp düz BFS ile en az yollu istasyonu bulmak"
+      ],
+      "why": [
+        "Şehir sayısı kadar Dijkstra çalıştırmak bu ağ boyutunda zaman sınırını fazlasıyla aşar.",
+        "Yakındaki istasyon çoğu zaman dolaylı bir yoldan geçer; doğrudan komşular yetmez.",
+        "Ağırlıklar mesafeyi belirler; en az yollu istasyon en yakın istasyon olmayabilir."
+      ],
+      "steps": [
+        "İstasyon şehirlerinin mesafesini 0 yap, yığına ekle",
+        "Yığından en küçük mesafeli şehri çıkar",
+        "Komşuları gevşet",
+        "Yığın bitince her şehrin mesafesi en yakın istasyona uzaklıktır"
+      ],
+      "complexity": "O((V + E) log V) zaman",
+      "hint": "Birden çok kaynak, hepsine 0 ağırlıklı kenar çeken bir sanal kaynakla aynıdır.",
+      "code": [
+        {
+          "kod": "import heapq\ndef en_yakin(n, yollar, istasyon):\n    g = [[] for _ in range(n)]\n    for a, b, w in yollar:\n        g[a].append((b, w))\n        g[b].append((a, w))",
+          "md": "**Graf:** yollar çift yönlü ve pozitif ağırlıklıdır."
+        },
+        {
+          "kod": "    uz = [float('inf')] * n\n    h = []\n    for s in istasyon:\n        uz[s] = 0\n        h.append((0, s))\n    heapq.heapify(h)",
+          "md": "**Çok kaynak:** bütün istasyonlar tek seferde mesafe 0 ile yığına girer."
+        },
+        {
+          "kod": "    while h:\n        d, u = heapq.heappop(h)\n        if d > uz[u]:\n            continue",
+          "md": "**Dijkstra döngüsü:** eski kayıtlar atlanır, her şehir en kısa mesafesiyle bir kez işlenir."
+        },
+        {
+          "kod": "        for v, w in g[u]:\n            if d + w < uz[v]:\n                uz[v] = d + w\n                heapq.heappush(h, (uz[v], v))\n    return uz",
+          "md": "**Gevşetme:** en yakın istasyondan gelen mesafe komşulara yayılır."
+        }
+      ]
+    },
+    {
+      "key": "e3-yukseklik-haritasi",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit bir ızgarada su hücrelerinin yüksekliği 0 olmalı, komşu hücrelerin yükseklik farkı en çok 1 olmalı ve en yüksek tepenin yüksekliği olabildiğince büyük olmalı. Her hücrenin yüksekliğini nasıl belirlersin?",
+      "vurgu": [
+        "en yüksek tepenin"
+      ],
+      "choices": [
+        "Su hücrelerinden çok kaynaklı BFS yapıp yüksekliği suya uzaklık yapmak",
+        "Karaya yüksek, suya yakın yere düşük değer verip rastgele bir sıra izlemek",
+        "Her hücreye komşularının ortalamasını yazan yinelemeli yumuşatma yapmak",
+        "Su hücrelerinden ayrı ayrı DFS yapıp ilk bulunan yükseklikleri yazmak"
+      ],
+      "why": [
+        "Rastgele atama komşu farkı sınırını sağlamayı garanti etmez ve tepeyi büyütmez.",
+        "Ortalama almak yükseklikleri düzleştirir; 0 olan su hücrelerinin ve tepe değerinin şartlarını bozar.",
+        "DFS yolu uzun ve dolambaçlıdır; mesafeler en kısa olmadığı için yükseklikler küçük kalır."
+      ],
+      "steps": [
+        "Su hücrelerinin yüksekliğini 0 yap ve kuyruğa koy",
+        "Komşu hücreye mevcut yükseklik + 1 ata",
+        "Atanmamış hücreleri sıra ile doldur",
+        "Tablo, suya uzaklığı yükseklik olarak taşır"
+      ],
+      "complexity": "O(m · n) zaman ve alan",
+      "hint": "Komşu farkı 1 sınırı, en büyük yüksekliğin suya olan en kısa uzaklık olduğunu söyler.",
+      "code": [
+        {
+          "kod": "from collections import deque\ndef yukseklik(su):\n    m, n = len(su), len(su[0])\n    h = [[-1] * n for _ in range(m)]\n    q = deque()",
+          "md": "**Hazırlık:** yükseklik tablosu -1 ile açılır."
+        },
+        {
+          "kod": "    for i in range(m):\n        for j in range(n):\n            if su[i][j] == 1:\n                h[i][j] = 0\n                q.append((i, j))",
+          "md": "**Su hücreleri:** yüksekliği 0'dır ve BFS'in kaynaklarıdır."
+        },
+        {
+          "kod": "    while q:\n        i, j = q.popleft()\n        for a, b in ((i + 1, j), (i - 1, j), (i, j + 1), (i, j - 1)):",
+          "md": "**Yayılma:** her hücre yüksekliğini dört komşusuna verir."
+        },
+        {
+          "kod": "            if 0 <= a < m and 0 <= b < n and h[a][b] == -1:\n                h[a][b] = h[i][j] + 1\n                q.append((a, b))\n    return h",
+          "md": "**Atama:** komşuya bir fazlası verilir; böylece farklar 1'i aşmaz ve tepe en yüksek olur."
+        }
+      ]
+    },
+    {
+      "key": "e3-iki-ada-kopru",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes'in haritasında tam olarak iki ada (4 yönlü bağlı kara kümesi) var. İki adayı birleştirmek için en az kaç su hücresini kara yapması gerektiği soruluyor. Hangi ana hattı kurarsın?",
+      "vurgu": [
+        "iki ada"
+      ],
+      "choices": [
+        "Bir adayı işaretleyip tüm kıyısından çok kaynaklı BFS ile diğerine ulaşmak",
+        "İki adanın ağırlık merkezleri arasındaki uzaklığı hesaplayıp yuvarlamak",
+        "Her su hücresini tek tek kara yapıp adaların birleşip birleşmediğine bakmak",
+        "Bir adanın tek hücresinden BFS başlatıp diğer adaya ilk değeni saymak"
+      ],
+      "why": [
+        "Ağırlık merkezi iki adanın en yakın noktalarını göstermez; arada yanlış sayı çıkar.",
+        "Hücre çevirme denemeleri kümeler halinde üstel büyür ve büyük haritada çalışmaz.",
+        "Tek hücre adanın en yakın kıyısı olmayabilir; başka bir kıyıdan daha kısa köprü kurulabilir."
+      ],
+      "steps": [
+        "Bir adayı DFS ile bul, hücrelerini işaretleyip kuyruğa koy",
+        "Kuyruktan başlayarak su hücrelerine katman katman yayıl",
+        "Her katmanda su hücresini işaretleyip mesafeyi bir artır",
+        "Diğer adanın bir hücresine değince mesafeyi döndür"
+      ],
+      "complexity": "O(n^2) zaman ve alan",
+      "hint": "Birinci adanın bütün kıyısı birlikte yayıldığı için en kısa köprü bulunur.",
+      "code": [
+        {
+          "kod": "from collections import deque\ndef kopru(g):\n    n = len(g)\n    q = deque()\n    bul = next((i, j) for i in range(n) for j in range(n) if g[i][j] == 1)",
+          "md": "**Başlangıç:** ilk bulunan kara hücresi birinci adanın bir noktasıdır."
+        },
+        {
+          "kod": "    st = [bul]\n    g[bul[0]][bul[1]] = 2\n    while st:\n        i, j = st.pop()\n        q.append((i, j, 0))\n        for a, b in ((i + 1, j), (i - 1, j), (i, j + 1), (i, j - 1)):\n            if 0 <= a < n and 0 <= b < n and g[a][b] == 1:\n                g[a][b] = 2\n                st.append((a, b))",
+          "md": "**Adayı işaretle:** DFS birinci adanın bütün hücrelerini 2 yapar ve mesafe 0 ile kuyruğa koyar."
+        },
+        {
+          "kod": "    while q:\n        i, j, d = q.popleft()\n        for a, b in ((i + 1, j), (i - 1, j), (i, j + 1), (i, j - 1)):\n            if 0 <= a < n and 0 <= b < n:",
+          "md": "**Yayılma:** birinci adanın tüm kıyısından aynı anda su hücrelerine açılınır."
+        },
+        {
+          "kod": "                if g[a][b] == 1:\n                    return d\n                if g[a][b] == 0:\n                    g[a][b] = 2\n                    q.append((a, b, d + 1))\n    return -1",
+          "md": "**Köprü sayısı:** ikinci adaya değince geçilen su hücresi sayısı d'dir; su hücreleri işaretlenir."
+        }
+      ]
+    },
+    {
+      "key": "e3-bina-toplam-mesafe",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Ali Kemal'in ızgara şehrinde 1 bina, 0 boş arsa, 2 engel. Bir boş arsaya ev yapacak ve evden bütün binalara yürüme mesafelerinin toplamını en küçük yapmak istiyor (yürüme dört yönlü, engeller geçilmez). Tüm binalara ulaşılabilmesi şart. Nasıl çözersin?",
+      "vurgu": [
+        "mesafelerinin toplamını"
+      ],
+      "beklenen": "Beklenen cevap: Her binadan ayrı BFS çalıştırıp her boş hücreye o binadan uzaklığı toplam mesafe tablosuna ekle ve o hücreye kaç binanın ulaştığını say. Tüm binalara ulaşan boş hücreler arasında toplamı en küçük olanı seç.",
+      "steps": [
+        "Her bina için BFS yap",
+        "Ulaşılan her boş hücrede mesafeyi toplam tablosuna ekle, ulaşan bina sayısını artır",
+        "Tüm binalara ulaşan hücreleri filtrele",
+        "Bu hücreler arasında en küçük toplamı döndür"
+      ],
+      "complexity": "O(B · m · n) zaman (B bina sayısı), O(m · n) alan",
+      "hint": "Çok kaynaklı BFS toplam mesafe için işe yaramaz; kaynaklar ayrı ayrı yürütülmeli.",
+      "code": [
+        {
+          "kod": "from collections import deque\ndef bina(g):\n    m, n = len(g), len(g[0])\n    top = [[0] * n for _ in range(m)]\n    say = [[0] * n for _ in range(m)]\n    toplam_bina = 0",
+          "md": "**Tablolar:** top toplam mesafeyi, say o hücreye ulaşan bina sayısını tutar."
+        },
+        {
+          "kod": "    for i in range(m):\n        for j in range(n):\n            if g[i][j] == 1:\n                toplam_bina += 1\n                q = deque([(i, j, 0)])\n                gor = {(i, j)}",
+          "md": "**Her bina için BFS:** her binadan ayrı bir ziyaret kümesiyle başlanır."
+        },
+        {
+          "kod": "                while q:\n                    r, c, d = q.popleft()\n                    for a, b in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):\n                        if 0 <= a < m and 0 <= b < n and g[a][b] == 0 and (a, b) not in gor:\n                            gor.add((a, b))\n                            top[a][b] += d + 1\n                            say[a][b] += 1\n                            q.append((a, b, d + 1))",
+          "md": "**Yayılma:** yalnızca boş arsalara geçilir; mesafe toplama eklenir, ulaşan bina sayısı artar."
+        },
+        {
+          "kod": "    en = [top[i][j] for i in range(m) for j in range(n) if g[i][j] == 0 and say[i][j] == toplam_bina]\n    return min(en) if en else -1",
+          "md": "**Seçim:** tüm binalara ulaşılan arsalar arasında en küçük toplam alınır; yoksa -1."
+        }
+      ]
+    },
+    {
+      "key": "e3-yangin-kacis",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa ızgara bir ormanda (0 çim, 1 ateş, 2 duvar) sol üstte bekliyor ve sağ alttaki sığınağa gidecek. Ateş her dakika çimlere yayılıyor; Mustafa her dakika bir adım atıyor ve ateş olan hücreye giremiyor. Ateş yayıldıktan sonra sığınağa ulaşabilmek için başlangıçta en fazla kaç dakika bekleyebilir?",
+      "vurgu": [
+        "en fazla kaç dakika"
+      ],
+      "choices": [
+        "Bekleme süresine ikili arama yapıp ateş zamanlarıyla BFS sınamak",
+        "Ateşin sığınağa varış zamanından en kısa yürüme süresini çıkarmak",
+        "Ateşten en uzak komşuya giden açgözlü bir yürüyüş kurmak",
+        "Her bekleme süresi için hücre çiftlerine Floyd-Warshall uygulamak"
+      ],
+      "why": [
+        "Yürüme yolu boyunca ara hücrelere ateşin varış zamanı da sınırlar; tek bir çıkarma bu ilişkiyi gözden kaçırır.",
+        "Ateşten uzak olmak çoğu zaman sığınaktan da uzaklaşmak demektir ve en kısa güvenli yolu bozar.",
+        "Hücre çiftlerinin hepsini hesaplamak gereksiz yüktür; üstelik tablo her bekleme süresiyle değişir."
+      ],
+      "steps": [
+        "Ateşten çok kaynaklı BFS ile her hücrenin ateş varış zamanını bul",
+        "Bir bekleme süresi t için Mustafa'nın BFS'ini t anından başlat",
+        "Her hücreye ateşten kesin önce ulaşması (sığınakta eşit olabilir) şartını koy",
+        "Başarılı olan en büyük t'yi ikili aramayla bul"
+      ],
+      "complexity": "O(m · n · log(m · n)) zaman",
+      "hint": "Bekleme süresi arttıkça başarı yalnızca azalır; bu monotonluk ikili aramayı mümkün kılar.",
+      "code": [
+        {
+          "kod": "from collections import deque\ndef kacis(g):\n    m, n = len(g), len(g[0])\n    sonsuz = float('inf')\n    fz = [[sonsuz] * n for _ in range(m)]\n    q = deque()\n    for i in range(m):\n        for j in range(n):\n            if g[i][j] == 1:\n                fz[i][j] = 0\n                q.append((i, j))",
+          "md": "**Ateş kaynakları:** ateş hücreleri 0. dakika ile kuyruğa girer."
+        },
+        {
+          "kod": "    while q:\n        i, j = q.popleft()\n        for a, b in ((i + 1, j), (i - 1, j), (i, j + 1), (i, j - 1)):\n            if 0 <= a < m and 0 <= b < n and g[a][b] != 2 and fz[a][b] == sonsuz:\n                fz[a][b] = fz[i][j] + 1\n                q.append((a, b))",
+          "md": "**Ateş zamanları:** çok kaynaklı BFS her hücrenin yanma dakikasını verir."
+        },
+        {
+          "kod": "    def dene(t):\n        if fz[0][0] <= t:\n            return False\n        k = deque([(0, 0, t)])\n        gor = {(0, 0)}\n        while k:\n            r, c, d = k.popleft()\n            for a, b in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):\n                if 0 <= a < m and 0 <= b < n and g[a][b] != 2 and (a, b) not in gor:\n                    nd = d + 1\n                    if (a, b) == (m - 1, n - 1):\n                        if nd <= fz[a][b]:\n                            return True\n                    elif nd < fz[a][b]:\n                        gor.add((a, b))\n                        k.append((a, b, nd))\n        return False",
+          "md": "**Sınama:** t dakika bekledikten sonra yürüyüş yalnızca ateşten kesin önce varılan hücrelerden geçer; sığınakta aynı anda varış kabul edilir."
+        },
+        {
+          "kod": "    if not dene(0):\n        return -1\n    if dene(m * n):\n        return 10 ** 9\n    lo, hi = 0, m * n\n    while lo < hi:\n        mid = (lo + hi + 1) // 2\n        if dene(mid):\n            lo = mid\n        else:\n            hi = mid - 1\n    return lo",
+          "md": "**İkili arama:** hiç gidilemiyorsa -1, sonsuza kadar beklenebiliyorsa büyük bir sabit; aksi halde başarılı olan en büyük bekleme bulunur."
+        }
+      ]
+    },
+    {
+      "key": "e3-yilan-merdiven",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan'ın oyun tahtası n x n karelik ve kareler bir yılan düzeninde 1'den n*n'e numaralı. Her turda zar 1-6 arası atılıyor; indiğin karede yılan ya da merdiven başlangıcı varsa o karenin gösterdiği kareye hemen gidiliyor. Son kareye ulaşmak için gereken en az zar atışı soruluyor. Yaklaşımın nedir?",
+      "vurgu": [
+        "en az zar atışı"
+      ],
+      "choices": [
+        "Kareleri düğüm, zar sonuçlarını kenar sayıp ışınlamalı BFS yapmak",
+        "Her turda gidilebilen en yüksek numaralı kareyi seçen açgözlü ilerleme",
+        "Kareleri numara sırasıyla tek geçişli dinamik programlamayla doldurmak",
+        "DFS ile ilk bulunan yolu gerçek cevap sayıp hemen durmak"
+      ],
+      "why": [
+        "Yüksek kare yılanın başında olabilir; sonraki hamlede geri düşmek toplam atış sayısını artırır.",
+        "Yılan ışınlaması geri döndürür, bu yüzden numara sırası tek geçişle ilerlemeye izin vermez.",
+        "DFS'in ilk bulduğu yol çoğunlukla en kısa değildir; en az atış için katmanlı gezinti gerekir."
+      ],
+      "steps": [
+        "1. kareden başlayıp kuyruğa koy",
+        "Her kareden 1-6 atışı dene",
+        "Hedef kare yılan ya da merdiven ucuysa ışınlan",
+        "Son kareye ulaşınca atış sayısını döndür"
+      ],
+      "complexity": "O(n^2) zaman ve alan",
+      "hint": "Bir atışta ışınlanma zinciri yoktur: indiğin karenin ucuna bir kez gidilir.",
+      "code": [
+        {
+          "kod": "from collections import deque\ndef kare(b):\n    n = len(b)\n    def koor(s):\n        r, c = divmod(s - 1, n)\n        return n - 1 - r, (c if r % 2 == 0 else n - 1 - c)",
+          "md": "**Numaradan konuma:** satırlar alttan, yön dönüşümlü sayılır; bu fonksiyon kare numarasını tablo konumuna çevirir."
+        },
+        {
+          "kod": "    gor = {1}\n    q = deque([(1, 0)])",
+          "md": "**Kuyruk:** (kare, atış sayısı) çiftleri taşır."
+        },
+        {
+          "kod": "    while q:\n        s, d = q.popleft()\n        if s == n * n:\n            return d",
+          "md": "**Varış:** BFS katman katman ilerlediği için son kareye ilk varış en az atıştır."
+        },
+        {
+          "kod": "        for z in range(1, 7):\n            y = s + z\n            if y > n * n:\n                continue\n            r, c = koor(y)\n            if b[r][c] != -1:\n                y = b[r][c]\n            if y not in gor:\n                gor.add(y)\n                q.append((y, d + 1))\n    return -1",
+          "md": "**Atışlar:** inilen karede yılan ya da merdiven varsa hedef değişir; ziyaret işareti döngüleri keser."
+        }
+      ]
+    },
+    {
+      "key": "e3-otobus-hatlari",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan'ın şehrinde her otobüs hattı belirli durakları gezip tekrar ediyor. Bir S durağından T durağına gitmek için en az kaç otobüse binilmesi gerektiği soruluyor; aynı hatta kalmak ek otobüs sayılmıyor. Hatlar ve duraklar çok fazla. Nasıl çözersin?",
+      "vurgu": [
+        "en az kaç otobüse"
+      ],
+      "choices": [
+        "Hatları düğüm sayıp ortak durağı olanları bağlamak; BFS düzeyi cevaptır",
+        "Durakları düğüm, ardışık durakları kenar sayıp en az durak sayan BFS yapmak",
+        "Hatları durak sayısına göre sıralayıp hedef durağı içeren ilk hatta binmek",
+        "Hat uzunluklarını ağırlık sayıp bütün duraklar arasında Dijkstra çalıştırmak"
+      ],
+      "why": [
+        "Bu yöntem durak sayısını en aza indirir, oysa hedef otobüs sayısıdır; aynı hatta kalmak ücretsizdir.",
+        "Hedefe ulaşan hat başlangıca bağlanmayabilir; aktarma gereken durumlar tamamen gözden kaçar.",
+        "Hat uzunlukları binme sayısıyla ilgili değildir; ağırlıklı mesafe yanlış ölçütü en aza indirir."
+      ],
+      "steps": [
+        "Her durak için o durağı içeren hatların listesini çıkar",
+        "Başlangıç durağındaki hatları kuyruğa koy, sayaç 1",
+        "Hattaki durakları gez; hedef çıkarsa sayacı döndür",
+        "Yeni duraklardaki hatları sayaç + 1 ile kuyruğa ekle"
+      ],
+      "complexity": "O(toplam durak sayısı) zaman ve alan",
+      "hint": "Durak ve hat için ayrı ziyaret kümeleri tut; her hat ve her durak yalnızca bir kez işlenir.",
+      "code": [
+        {
+          "kod": "from collections import deque, defaultdict\ndef otobus(hatlar, s, t):\n    if s == t:\n        return 0\n    durak = defaultdict(list)\n    for i, h in enumerate(hatlar):\n        for d in h:\n            durak[d].append(i)",
+          "md": "**Durak-hat eşlemesi:** her durağın hangi hatlarda geçtiği sözlükte tutulur."
+        },
+        {
+          "kod": "    gor_hat = set(durak[s])\n    gor_durak = {s}\n    q = deque((i, 1) for i in durak[s])",
+          "md": "**Başlangıç:** S durağındaki her hat bir otobüse binmiş olmak demektir."
+        },
+        {
+          "kod": "    while q:\n        i, k = q.popleft()\n        for d in hatlar[i]:\n            if d == t:\n                return k",
+          "md": "**Hat gezintisi:** bineceğin hattın bütün durakları gezilir; hedef görülürse binilen otobüs sayısı döner."
+        },
+        {
+          "kod": "            if d in gor_durak:\n                continue\n            gor_durak.add(d)\n            for j in durak[d]:\n                if j not in gor_hat:\n                    gor_hat.add(j)\n                    q.append((j, k + 1))\n    return -1",
+          "md": "**Aktarma:** yeni durağa değen başka hatlar bir fazla otobüsle kuyruğa girer."
+        }
+      ]
+    },
+    {
+      "key": "e3-kaydirmali-bulmaca",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit'in 2x3'lük kaydırmalı bulmacasında 1-5 arası taşlar ve bir boşluk var; her hamlede boşluk yanındaki bir taşla yer değiştiriyor. Hedef düzen 1 2 3 / 4 5 boşluk. Verilen düzenden hedefe en az hamleyi bulmak istiyor. Yaklaşımın nedir?",
+      "vurgu": [
+        "en az hamleyi"
+      ],
+      "choices": [
+        "Tahtayı dizgiye çevirip boşluğun kaymasını kenar yapan BFS koşmak",
+        "Taşları sırayla yerine oturtup her adımda bir sonrakine geçmek",
+        "Her hamlede yerinden farkı en çok azaltan taşı oynatan açgözlü seçim",
+        "Rastgele hamlelerle hedefe ulaşana kadar tahtayı karıştırmak"
+      ],
+      "why": [
+        "Önceki taşları yerine koyduktan sonra sıradaki taş çoğu kez çıkmaza girer ve bu hamle sayısını en aza indirmez.",
+        "Yerel iyileştirme çıkmaz bir durumda kalabilir; en az hamle için bütün yollar katman katman taranmalı.",
+        "Rastgele hamleler tekrar eden durumlar yaratır ve en az sayıyı garanti etmez."
+      ],
+      "steps": [
+        "Başlangıç tahtasını dizgiye çevir, kuyruğa koy",
+        "Boşluğun komşularıyla yer değiştirerek yeni durumlar üret",
+        "Görülmüş durumları atla",
+        "Hedef dizgiye ilk varışta hamle sayısını döndür"
+      ],
+      "complexity": "O(720) durum, sabit zaman; genelde O(V + E) (V = 6!)",
+      "hint": "Durum sayısı 6! = 720'yi geçmez; her durum bir kez ziyaret edilir.",
+      "code": [
+        {
+          "kod": "from collections import deque\ndef bulmaca(b):\n    bas = ''.join(str(x) for r in b for x in r)\n    hedef = '123450'\n    komsu = {0: (1, 3), 1: (0, 2, 4), 2: (1, 5), 3: (0, 4), 4: (1, 3, 5), 5: (2, 4)}",
+          "md": "**Durum:** tahta altı karakterlik dizgidir; komşu tablosu boşluğun hareket edebileceği indeksleri verir."
+        },
+        {
+          "kod": "    gor = {bas}\n    q = deque([(bas, 0)])",
+          "md": "**Kuyruk:** (dizilim, hamle sayısı) çiftleri taşır."
+        },
+        {
+          "kod": "    while q:\n        s, d = q.popleft()\n        if s == hedef:\n            return d\n        z = s.index('0')",
+          "md": "**Varış:** hedef dizilime ilk varış en az hamledir; boşluğun yeri aranır."
+        },
+        {
+          "kod": "        for j in komsu[z]:\n            l = list(s)\n            l[z], l[j] = l[j], l[z]\n            y = ''.join(l)\n            if y not in gor:\n                gor.add(y)\n                q.append((y, d + 1))\n    return -1",
+          "md": "**Komşu durumlar:** boşluk yer değiştirir, yeni dizilim görülmemişse kuyruğa eklenir."
+        }
+      ],
+      "devam": "e3-a-yildiz-bulmaca"
+    },
+    {
+      "key": "e3-a-yildiz-bulmaca",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes aynı kaydırmalı bulmacanın 3x3'lük (8 taşlı) halinde BFS'i çok yavaş buluyor ve A* kullanmak istiyor. En kısa hamle sayısını bozmadan yönlendirme sağlayacak hangi sezgisel (h) fonksiyonunu seçer?",
+      "vurgu": [
+        "sezgisel"
+      ],
+      "choices": [
+        "Boşluk dışındaki taşların hedefe Manhattan uzaklıkları toplamı",
+        "Yerinde olmayan taş sayısının iki katı kadar bir tahmin değeri",
+        "Manhattan toplamına boşluğun hedefe uzaklığını da eklenmiş değer",
+        "Şimdiye kadar yapılan hamle sayısını doğrudan kullanılan değer"
+      ],
+      "why": [
+        "Bir hamle çoğu zaman tek bir taşı yerine yaklaştırır; iki katı almak gerçek hamle sayısını aşabilir ve yolu bozabilir.",
+        "Boşluğun hareketi zaten taşların hamlelerinin sonucudur; eklemek tahmini gereksiz yere şişirir ve kabul edilebilirliği bozar.",
+        "Bu değer g'nin kendisidir; hedefe kalan uzaklığı hakkında hiçbir şey söylemez."
+      ],
+      "steps": [
+        "Her taş için hedef karesine satır+sütun farkını hesapla",
+        "Boşluğu toplama katma",
+        "Toplamı h olarak kullan; f = g + h ile yığında sırala",
+        "Hedef durum yığından çıkınca g en kısa hamle sayısıdır"
+      ],
+      "complexity": "Durum sayısı 9!/2 sınırlı; iyi h ile BFS'ten çok daha az düğüm açılır",
+      "hint": "Bir hamle bir taşı en çok bir kare oynatır; bu yüzden Manhattan toplamı gerçek maliyeti aşmaz.",
+      "code": [
+        {
+          "kod": "import heapq\ndef astar8(bas):\n    hedef = '123456780'\n    def h(s):\n        t = 0\n        for i, ch in enumerate(s):\n            if ch != '0':\n                j = int(ch) - 1\n                t += abs(i // 3 - j // 3) + abs(i % 3 - j % 3)\n        return t",
+          "md": "**Sezgisel:** boşluk hariç taşların Manhattan uzaklıkları toplanır."
+        },
+        {
+          "kod": "    g = {bas: 0}\n    y = [(h(bas), 0, bas)]",
+          "md": "**Başlangıç:** yığın (f, g, durum) üçlüleriyle çalışır."
+        },
+        {
+          "kod": "    while y:\n        f, d, s = heapq.heappop(y)\n        if s == hedef:\n            return d\n        if d > g[s]:\n            continue\n        z = s.index('0')\n        r, c = divmod(z, 3)",
+          "md": "**Çıkış:** hedef yığından çıkınca g en az hamledir; eski kayıtlar atlanır."
+        },
+        {
+          "kod": "        for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):\n            a, b = r + dr, c + dc\n            if 0 <= a < 3 and 0 <= b < 3:\n                l = list(s)\n                l[z], l[a * 3 + b] = l[a * 3 + b], l[z]\n                t = ''.join(l)\n                if d + 1 < g.get(t, float('inf')):\n                    g[t] = d + 1\n                    heapq.heappush(y, (d + 1 + h(t), d + 1, t))\n    return -1",
+          "md": "**Komşular:** boşluk kaydırılarak yeni durumlar üretilir, daha ucuz yol bulununca yığına eklenir."
+        }
+      ]
+    },
+    {
+      "key": "e3-at-hamlesi",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal sonsuz bir satranç tahtasında (0,0) karesindeki bir atı (x,y) karesine götürmek istiyor; |x| ve |y| en çok 300. At 'L' hamlesi yapıyor ve gereken en az hamle sayısı soruluyor. Hangi yöntemi seçersin?",
+      "vurgu": [
+        "sonsuz bir satranç tahtasında"
+      ],
+      "choices": [
+        "Hedefi ilk çeyreğe alıp çevresinde sınırlı pencerede BFS yapmak",
+        "(x + y) değerini 3'e bölüp yukarı yuvarlayan tek bir formül yazmak",
+        "Önce x ekseninde sonra y ekseninde en uygun hamleleri ayrı seçmek",
+        "Her adımda hedefe en yakın hamleyi seçen açgözlü bir yürüyüş izlemek"
+      ],
+      "why": [
+        "Formül küçük hedeflerde ve kenar durumlarda yanlış çıkar; atın hamleleri eksenlere bağımsız ayrışmaz.",
+        "At her hamlede iki ekseni birlikte değiştirir; eksenleri ayırmak hamle sayısını yanlış verir.",
+        "Hedefe yaklaşan hamle bir sonraki adımda çıkmaz bir konuma düşürebilir."
+      ],
+      "steps": [
+        "Hedefi mutlak değere alarak ilk çeyreğe getir",
+        "Atın başlangıçtan ulaşabileceği kareleri sınırlı bir pencerede BFS ile gez",
+        "Pencere sınırını hedefin birkaç kare ötesine kadar tut",
+        "Hedefe ilk varışta hamle sayısını döndür"
+      ],
+      "complexity": "O(x · y) zaman ve alan",
+      "hint": "Simetri sayesinde yalnızca tek bir çeyrek aranır; pencere BFS'in taşmasını önler.",
+      "code": [
+        {
+          "kod": "from collections import deque\ndef at(x, y):\n    x, y = abs(x), abs(y)\n    hamle = ((1, 2), (2, 1), (-1, 2), (-2, 1), (1, -2), (2, -1), (-1, -2), (-2, -1))",
+          "md": "**Simetri:** hedef ilk çeyreğe alınır; sekiz at hamlesi tanımlanır."
+        },
+        {
+          "kod": "    q = deque([(0, 0, 0)])\n    gor = {(0, 0)}",
+          "md": "**Kuyruk:** (x, y, hamle sayısı) üçlüleri kullanılır."
+        },
+        {
+          "kod": "    while q:\n        a, b, d = q.popleft()\n        if (a, b) == (x, y):\n            return d",
+          "md": "**Varış:** hedefe ilk ulaşan dalga en az hamlelidir."
+        },
+        {
+          "kod": "        for dx, dy in hamle:\n            u, v = a + dx, b + dy\n            if (u, v) not in gor and -2 <= u <= x + 2 and -2 <= v <= y + 2:\n                gor.add((u, v))\n                q.append((u, v, d + 1))",
+          "md": "**Sınırlı pencere:** koordinatlar hedefin iki kare ötesine kadar sınırlanarak BFS'in sonsuza gitmesi önlenir."
+        }
+      ]
+    },
+    {
+      "key": "e3-cift-yonlu-bfs",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa'nın sosyal ağında her kişinin ortalama 100 arkadaşı var ve iki kişi arası en kısa arkadaşlık zinciri 6 civarında. İki kişi arasında en kısa zincir uzunluğu soruluyor. Tek yönlü BFS çok fazla kişiyi geziyor. Neyi değiştirirsin?",
+      "vurgu": [
+        "en kısa arkadaşlık zinciri"
+      ],
+      "choices": [
+        "İki kişiden aynı anda BFS yapıp küçük sınırı büyütmek, kesişimde durmak",
+        "Yalnızca bir kişiden BFS çalıştırıp daha az bellek kullanılmasını beklemek",
+        "İki taraftan DFS yapıp ilk karşılaşılan ortak kişide hemen durmak",
+        "İki kişi arasında Dijkstra çalıştırıp arkadaş sayısını ağırlık yapmak"
+      ],
+      "why": [
+        "Tek taraftan genişlemek yarıçapın tamamı kadar düğüme ulaşır; bu çok daha pahalı bir tarama demektir.",
+        "DFS en kısa yolu bulmayı garanti etmez; derin bir ortak kişi kısa zinciri atlatabilir.",
+        "Kenarlar ağırlıksızdır; arkadaş sayısını ağırlık yapmak yanlış bir ölçüt tanıtır."
+      ],
+      "steps": [
+        "İki başlangıç kümesini ve ziyaret kümelerini hazırla",
+        "Her turda daha küçük sınırı bir katman genişlet",
+        "Yeni bir kişi karşı tarafın ziyaret kümesinde ise toplam mesafeyi döndür",
+        "Sınır boşalırsa -1 döndür"
+      ],
+      "complexity": "O(b^(d/2)) zaman (b dallanma, d mesafe)",
+      "hint": "Daha küçük sınırı büyütmek her iki tarafı dengeli tutar.",
+      "code": [
+        {
+          "kod": "def cift(g, a, b):\n    if a == b:\n        return 0\n    s1, s2 = {a}, {b}\n    f1, f2 = {a}, {b}\n    d = 0",
+          "md": "**Hazırlık:** iki taraf için ziyaret kümeleri ve sınırlar tutulur."
+        },
+        {
+          "kod": "    while f1 and f2:\n        if len(f1) > len(f2):\n            f1, f2 = f2, f1\n            s1, s2 = s2, s1\n        yeni = set()",
+          "md": "**Denge:** daha küçük sınır genişletilir; böylece iki taraf yaklaşık eşit büyür."
+        },
+        {
+          "kod": "        for u in f1:\n            for v in g[u]:\n                if v in s2:\n                    return d + 1",
+          "md": "**Kesişim:** genişleyen taraf karşı tarafın ziyaret ettiği bir kişiye değerse zincir tamamlanmıştır."
+        },
+        {
+          "kod": "                if v not in s1:\n                    s1.add(v)\n                    yeni.add(v)\n        f1 = yeni\n        d += 1\n    return -1",
+          "md": "**Yeni sınır:** henüz ziyaret edilmemiş kişiler yeni katmandır; her genişleme zincire bir basamak ekler."
+        }
+      ]
+    },
+    {
+      "key": "e3-tam-k-hat",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Serkan'ın uçuş ağında yönlü hatlar ve ücretleri var. Bir A şehrinden B şehrine tam olarak k uçuşla (daha az değil) gidecek en ucuz yolculuğu istiyor; aynı hat tekrar kullanılabilir. Nasıl çözersin?",
+      "vurgu": [
+        "tam olarak k uçuşla"
+      ],
+      "beklenen": "Beklenen cevap: Katmanlı dinamik programlama: d[t][v], t uçuşla v'ye en ucuz maliyet olsun; her turda bütün hatlar için d[t][v] = min(d[t-1][u] + w). k tur sonra d[k][B] cevaptır (ulaşılamıyorsa sonsuz).",
+      "steps": [
+        "d[0][A] = 0, diğerleri sonsuz",
+        "Her tur için yeni bir dizi aç",
+        "Her hat için eski diziden yeni diziyi güncelle",
+        "k tur sonunda B'nin değerini döndür"
+      ],
+      "complexity": "O(k · E) zaman, O(V) alan",
+      "hint": "Tam k kenar şartı yüzünden Dijkstra yeterli değildir; kenar sayısı bir durum eksenidir.",
+      "code": [
+        {
+          "kod": "def tam_k(n, kenar, k, a, b):\n    sonsuz = float('inf')\n    d = [sonsuz] * n\n    d[a] = 0",
+          "md": "**Başlangıç:** sıfır uçuşla yalnızca kaynağa 0 maliyetle ulaşılır."
+        },
+        {
+          "kod": "    for _ in range(k):\n        y = [sonsuz] * n",
+          "md": "**Tur:** her tur bir uçuş ekler; yeni dizi eskisinden bağımsız yazılır."
+        },
+        {
+          "kod": "        for u, v, w in kenar:\n            if d[u] + w < y[v]:\n                y[v] = d[u] + w\n        d = y",
+          "md": "**Gevşetme:** yalnızca önceki turun değerlerinden okunur; böylece tam bir kenar eklenir."
+        },
+        {
+          "kod": "    return d[b]",
+          "md": "**Sonuç:** k uçuşla B'ye ulaşılamıyorsa sonsuz döner."
+        }
+      ]
+    },
+    {
+      "key": "e3-spfa-dongu",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan negatif ağırlıklı yönlü bir grafta kuyruk tabanlı Bellman-Ford (SPFA) yazdı; düğümler iyileşince kuyruğa giriyor. Kod döngüde negatif döngü olup olmadığını nasıl anlamalı?",
+      "vurgu": [
+        "kuyruk tabanlı"
+      ],
+      "choices": [
+        "Her düğümün en kısa yol kenar sayısını tutup n olunca döngü demek",
+        "Bir düğüm ikinci kez kuyruğa girer girmez negatif döngü ilan etmek",
+        "Bir düğümün mesafesi bir kez bile azalırsa döngü olduğunu söylemek",
+        "Bir mesafe sıfırın altına düşer düşmez negatif döngü ilan etmek"
+      ],
+      "why": [
+        "Negatif döngü olmasa da bir düğüm birden fazla kez iyileşip kuyruğa girebilir; bu tek başına yeterli değildir.",
+        "Normal çalışmada mesafeler başlangıçtan sonra sürekli azalır; azalma tek başına döngü kanıtı olmaz.",
+        "Negatif kenarlar döngü olmadan da mesafeyi sıfırın altına itebilir."
+      ],
+      "steps": [
+        "Mesafeleri 0 yap, hepsini kuyruğa koy",
+        "Düğüm çıkarılınca komşuları gevşet",
+        "Gevşeyen düğümün kenar sayısı = çıkanın kenar sayısı + 1",
+        "Kenar sayısı n'e ulaşırsa negatif döngü vardır"
+      ],
+      "complexity": "En kötü durumda O(V · E) zaman",
+      "hint": "n düğümlü bir graf basit yolda en çok n - 1 kenar içerir; n kenarlı yol bir döngü içerir.",
+      "code": [
+        {
+          "kod": "from collections import deque\ndef spfa_dongu(n, kenar):\n    g = [[] for _ in range(n)]\n    for a, b, w in kenar:\n        g[a].append((b, w))\n    d = [0] * n\n    say = [0] * n",
+          "md": "**Başlangıç:** her düğüm mesafe 0 ile başlar; say en kısa yolun kenar sayısını izler."
+        },
+        {
+          "kod": "    q = deque(range(n))\n    kuyrukta = [True] * n",
+          "md": "**Kuyruk:** tüm düğümler başta kuyruktadır; kuyrukta mı bilgisi tekrarı önler."
+        },
+        {
+          "kod": "    while q:\n        u = q.popleft()\n        kuyrukta[u] = False\n        for v, w in g[u]:\n            if d[u] + w < d[v]:\n                d[v] = d[u] + w\n                say[v] = say[u] + 1",
+          "md": "**Gevşetme:** iyileşen düğümün kenar sayısı kaynağından bir fazladır."
+        },
+        {
+          "kod": "                if say[v] >= n:\n                    return True\n                if not kuyrukta[v]:\n                    kuyrukta[v] = True\n                    q.append(v)\n    return False",
+          "md": "**Döngü kararı:** n kenarlı en kısa yol bir döngü içerir; bu da negatif döngü demektir."
+        }
+      ]
+    },
+    {
+      "key": "e3-johnson-yeniden-agirlik",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit'in 2000 düğümlü ve 6000 kenarlı yönlü ağında bazı kenarlar negatif ama negatif döngü yok. Tüm düğüm çiftleri arasındaki en kısa mesafeler isteniyor. Floyd-Warshall bu boyutta yavaş. Ne yaparsın?",
+      "vurgu": [
+        "2000 düğümlü"
+      ],
+      "choices": [
+        "Bellman-Ford potansiyeliyle yeniden ağırlıklandırıp Dijkstra koşmak",
+        "Floyd-Warshall'ı doğrudan çalıştırıp sekiz milyar işlemi yeterli saymak",
+        "Bütün kenarlara aynı sabiti ekleyip her düğümden Dijkstra çalıştırmak",
+        "Her düğümden ayrı Bellman-Ford çalıştırıp sonuçları birleştirmek"
+      ],
+      "why": [
+        "2000'in küpü sekiz milyar işlem eder; bu boyutta zaman sınırını aşar.",
+        "Aynı sabiti eklemek kenar sayısı farklı yolların sıralamasını değiştirir; en kısa yollar bozulur.",
+        "V kez Bellman-Ford V · V · E işlem demektir, seyrek grafta bile çok pahalıdır."
+      ],
+      "steps": [
+        "Sanal kaynaktan Bellman-Ford ile h potansiyelini hesapla",
+        "Her kenarı w + h[a] - h[b] ile yeniden ağırlıklandır (hepsi negatif olmaz)",
+        "Her düğümden Dijkstra çalıştır",
+        "Gerçek mesafeyi d' - h[s] + h[v] ile geri çevir"
+      ],
+      "complexity": "O(V · E + V · (V + E) log V) zaman",
+      "hint": "Potansiyel, bütün yolları aynı miktarda kaydırır; bu yüzden en kısa yollar korunur.",
+      "code": [
+        {
+          "kod": "import heapq\ndef johnson(n, kenar):\n    h = [0] * n\n    for _ in range(n):\n        for a, b, w in kenar:\n            if h[a] + w < h[b]:\n                h[b] = h[a] + w",
+          "md": "**Potansiyel:** sanal kaynaktan Bellman-Ford; her düğüm 0 başlar ve h en kısa mesafeyi taşır."
+        },
+        {
+          "kod": "    g = [[] for _ in range(n)]\n    for a, b, w in kenar:\n        g[a].append((b, w + h[a] - h[b]))",
+          "md": "**Yeniden ağırlık:** w + h[a] - h[b] değeri kenarları negatif olmayan yapar."
+        },
+        {
+          "kod": "    sonuc = []\n    for s in range(n):\n        uz = [float('inf')] * n\n        uz[s] = 0\n        y = [(0, s)]",
+          "md": "**Her kaynak:** negatif olmayan ağırlıklarla Dijkstra güvenle çalışır."
+        },
+        {
+          "kod": "        while y:\n            d, u = heapq.heappop(y)\n            if d > uz[u]:\n                continue\n            for v, w in g[u]:\n                if d + w < uz[v]:\n                    uz[v] = d + w\n                    heapq.heappush(y, (uz[v], v))\n        sonuc.append([uz[v] - h[s] + h[v] if uz[v] < float('inf') else None for v in range(n)])\n    return sonuc",
+          "md": "**Geri çevirme:** potansiyel farkı çıkarılınca gerçek mesafe elde edilir."
+        }
+      ]
+    },
+    {
+      "key": "e3-string-donusum",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes'in iki küçük harfli kelimesi aynı uzunlukta. Her harf başka bir harfe belirli bir maliyetle dönüştürülebilir (kurallar listesi verilmiş, zincirleme dönüşüm serbest). Kaynak kelimeyi hedef kelimeye çevirmenin en düşük toplam maliyeti nasıl bulunur?",
+      "vurgu": [
+        "zincirleme dönüşüm"
+      ],
+      "choices": [
+        "26 harflik grafta Floyd-Warshall ile en ucuz dönüşümleri bulup toplamak",
+        "Her konumda yalnızca doğrudan verilen kuralı kullanıp zincirleri yok saymak",
+        "Tüm kelimeyi tek durum sayıp 26 üzeri L durum üzerinde BFS yapmak",
+        "Kelimelerden bir yayılan ağaç kurup ağaç ağırlıklarını toplamak"
+      ],
+      "why": [
+        "Doğrudan kural pahalıyken iki adımlı bir yol çok ucuz olabilir; zincirleme dönüşümü atlamak yanlış sonuç verir.",
+        "Durum sayısı kelime uzunluğuyla üstel büyür; yalnızca harf düzeyinde hesap yeterlidir.",
+        "Yayılan ağaç dönüşümlerin yönünü ve en ucuz yolları temsil edemez."
+      ],
+      "steps": [
+        "26x26 maliyet matrisi kur, kendisine maliyet 0",
+        "Kuralları matrise yaz (en ucuzu tut)",
+        "Floyd-Warshall ile zincirleme dönüşümleri hesapla",
+        "Her konumda maliyeti topla; ulaşılamayan varsa -1 döndür"
+      ],
+      "complexity": "O(26^3 + L) zaman",
+      "hint": "Harf kümesi küçük olduğu için Floyd-Warshall pahalı değildir.",
+      "code": [
+        {
+          "kod": "def donustur(kaynak, hedef, eski, yeni, maliyet):\n    s = float('inf')\n    d = [[0 if i == j else s for j in range(26)] for i in range(26)]\n    for a, b, c in zip(eski, yeni, maliyet):\n        i, j = ord(a) - 97, ord(b) - 97\n        d[i][j] = min(d[i][j], c)",
+          "md": "**Matris:** harfler 0-25 olarak numaralanır, aynı kurala birden çok maliyet varsa en küçüğü kalır."
+        },
+        {
+          "kod": "    for k in range(26):\n        for i in range(26):\n            for j in range(26):\n                if d[i][k] + d[k][j] < d[i][j]:\n                    d[i][j] = d[i][k] + d[k][j]",
+          "md": "**Zincirleme:** Floyd-Warshall ara harf üzerinden daha ucuz dönüşümleri bulur."
+        },
+        {
+          "kod": "    top = 0\n    for x, y in zip(kaynak, hedef):\n        if x != y:\n            v = d[ord(x) - 97][ord(y) - 97]",
+          "md": "**Konum konum:** farklı olan her harf çifti için en ucuz maliyet alınır."
+        },
+        {
+          "kod": "            if v == s:\n                return -1\n            top += v\n    return top",
+          "md": "**Sonuç:** ulaşılamayan harf varsa dönüşüm imkânsızdır."
+        }
+      ]
+    },
+    {
+      "key": "e3-en-kisa-cember",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Ali Kemal'in yönsüz ve ağırlıksız bir yol ağında en az kenarlı döngünün (en kısa çember) uzunluğu soruluyor; döngü yoksa -1. Düğüm sayısı birkaç yüz. Yaklaşımın nedir?",
+      "vurgu": [
+        "en kısa çember"
+      ],
+      "beklenen": "Beklenen cevap: Her düğümden BFS başlat; ağaç dışı bir kenar (u, v) görülünce (v u'nun ebeveyni değilken) dist[u] + dist[v] + 1 bir döngü uzunluğu adayıdır. Bütün başlangıçlar arasında en küçüğü cevaptır.",
+      "steps": [
+        "Her başlangıç düğümü için BFS yap, uzaklık ve ebeveyn tut",
+        "Ziyaret edilmiş ama ebeveyn olmayan komşuyu bul",
+        "dist[u] + dist[v] + 1 değerini aday olarak al",
+        "Tüm adayların en küçüğünü döndür"
+      ],
+      "complexity": "O(V · (V + E)) zaman",
+      "hint": "Her başlangıçta bulunan aday, o düğümden geçen bir döngünün üst sınırıdır; en küçük başlangıçta tam değeri verir.",
+      "code": [
+        {
+          "kod": "from collections import deque\ndef cember(n, kenar):\n    g = [[] for _ in range(n)]\n    for a, b in kenar:\n        g[a].append(b)\n        g[b].append(a)\n    en = float('inf')",
+          "md": "**Hazırlık:** yönsüz komşuluk listesi kurulur."
+        },
+        {
+          "kod": "    for s in range(n):\n        uz = [-1] * n\n        ata = [-1] * n\n        uz[s] = 0\n        q = deque([s])",
+          "md": "**Her başlangıç:** her düğümden BFS için taze uzaklık ve ebeveyn dizileri açılır."
+        },
+        {
+          "kod": "        while q:\n            u = q.popleft()\n            for v in g[u]:\n                if uz[v] == -1:\n                    uz[v] = uz[u] + 1\n                    ata[v] = u\n                    q.append(v)",
+          "md": "**BFS ağacı:** yeni düğümler ağaç kenarıyla eklenir."
+        },
+        {
+          "kod": "                elif ata[u] != v:\n                    en = min(en, uz[u] + uz[v] + 1)\n    return -1 if en == float('inf') else en",
+          "md": "**Döngü adayı:** ağaç dışı kenar iki ağaç yolunu birleştirip bir döngü kapatır; uzunluğu uz[u] + uz[v] + 1'dir."
+        }
+      ]
+    },
+    {
+      "key": "e3-tum-ciftler-darbogaz",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Mustafa'nın 200 şehirlik ağında yolların hepsi çift yönlü ve bir yükseklik sınırı taşıyor. Her şehir çifti için, aralarındaki yolların arasından üzerindeki en yüksek kenarı en küçük olanı seçmek ve bu değeri tabloya yazmak istiyor. Nasıl çözersin?",
+      "vurgu": [
+        "en yüksek kenarı"
+      ],
+      "beklenen": "Beklenen cevap: Floyd-Warshall'ın toplama yerine max kullanan hali: d[i][j] = min(d[i][j], max(d[i][k], d[k][j])). Köşegen 0, yol olmayanlar sonsuz başlar; üç iç içe döngüyle tüm çiftler O(V^3) sürede bulunur.",
+      "steps": [
+        "d matrisini kenar yükseklikleriyle doldur, köşegeni 0 yap",
+        "Ara düğüm k en dışta olacak şekilde üç döngü kur",
+        "d[i][j] = min(d[i][j], max(d[i][k], d[k][j])) güncelle",
+        "Matris tüm çiftlerin darboğaz değerlerini taşır"
+      ],
+      "complexity": "O(V^3) zaman, O(V^2) alan",
+      "hint": "Toplamı max ile değiştirmek Floyd-Warshall'ın iskeletini bozmaz; yalnızca birleştirme işlemi değişir.",
+      "code": [
+        {
+          "kod": "def darbogaz_tum(n, kenar):\n    s = float('inf')\n    d = [[0 if i == j else s for j in range(n)] for i in range(n)]\n    for a, b, w in kenar:\n        d[a][b] = min(d[a][b], w)\n        d[b][a] = min(d[b][a], w)",
+          "md": "**Matris:** doğrudan yolların yükseklikleri yazılır, ulaşılamayanlar sonsuz kalır."
+        },
+        {
+          "kod": "    for k in range(n):\n        for i in range(n):\n            for j in range(n):",
+          "md": "**Üç döngü:** ara düğüm k en dışta olur."
+        },
+        {
+          "kod": "                m = max(d[i][k], d[k][j])\n                if m < d[i][j]:\n                    d[i][j] = m",
+          "md": "**Max birleştirme:** k üzerinden geçen yolun darboğazı iki parçanın büyüğüdür; küçükse güncellenir."
+        },
+        {
+          "kod": "    return d",
+          "md": "**Sonuç:** her çiftin en küçük darboğaz yüksekliği tabloda durur."
+        }
+      ]
+    },
+    {
+      "key": "e3-son-gun-gecit",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Serkan'ın nehir haritası row x col hücreli; başta hepsi kara, her gün cells listesindeki sıradaki hücre suya dönüyor. En üst satırdan en alt satıra sadece kara hücrelerden (dört yönlü) yürünebilen son gün kaçıncı gündür? Hücre sayısı yüz binleri buluyor.",
+      "vurgu": [
+        "son gün"
+      ],
+      "beklenen": "Beklenen cevap: Gün sayısı üzerinde ikili arama yap; her gün için ilk g hücreyi su yapıp üst satırdan alt satıra BFS ile geçilip geçilmediğine bak. Gün arttıkça geçiş azaldığı için koşul tekdüzedir. Alternatif: günleri ters çevirip birleşim-bulma ile kara ekleyerek üst ve alt sanal düğümlerin birleştiği ilk anı bul.",
+      "steps": [
+        "Alt ve üst sınırı 0 ile gün sayısı al",
+        "Orta gün için ilk g hücreyi su yap",
+        "Üst satırdaki kara hücrelerden BFS yap, alt satıra varıldı mı bak",
+        "Varıldıysa alt sınırı yükselt, değilse üst sınırı düşür"
+      ],
+      "complexity": "O(row · col · log(row · col)) zaman",
+      "hint": "Her gün için baştan BFS yerine ikili arama ya da tersine birleşim-bulma kullanılmalı.",
+      "code": [
+        {
+          "kod": "from collections import deque\ndef gecis(row, col, cells):\n    def olur(gun):\n        su = set((r - 1, c - 1) for r, c in cells[:gun])\n        q = deque((0, c) for c in range(col) if (0, c) not in su)\n        gor = set(q)",
+          "md": "**Sınama:** gün sayısına göre su hücreleri kümelenir, üst satırdaki kara hücreleri kaynak olur."
+        },
+        {
+          "kod": "        while q:\n            r, c = q.popleft()\n            if r == row - 1:\n                return True\n            for a, b in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):\n                if 0 <= a < row and 0 <= b < col and (a, b) not in su and (a, b) not in gor:\n                    gor.add((a, b))\n                    q.append((a, b))\n        return False",
+          "md": "**BFS:** alt satıra ulaşıldıysa o gün geçiş mümkündür."
+        },
+        {
+          "kod": "    lo, hi = 0, len(cells)",
+          "md": "**Aralık:** cevap 0 ile toplam gün arasındadır."
+        },
+        {
+          "kod": "    while lo < hi:\n        mid = (lo + hi + 1) // 2\n        if olur(mid):\n            lo = mid\n        else:\n            hi = mid - 1\n    return lo",
+          "md": "**İkili arama:** geçiş mümkünse cevap ortada ya da sağdadır; değilse soldadır."
+        }
+      ]
+    },
+    {
+      "key": "e3-esit-yol-az-kenar",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan'ın ağında yollar pozitif ağırlıklı ve çift yönlü. Aynı toplam uzunluğa sahip yollar arasında en az kenar kullanan yol tercih edilecek. Bu ikinci ölçütü Dijkstra'ya nasıl yedirirsin?",
+      "vurgu": [
+        "en az kenar"
+      ],
+      "choices": [
+        "Yığında (uzunluk, kenar sayısı) çiftini sırayla güncellemek",
+        "Eşit uzunlukta bulunan ilk yolu tutup sonra gelenleri yok saymak",
+        "Kenar ağırlıklarını yok sayıp düz BFS ile kenar sayısını en azlamak",
+        "Her kenarın ağırlığına 1 ekleyip sıradan bir Dijkstra çalıştırmak"
+      ],
+      "why": [
+        "Eşit uzunluklu sonraki yol daha az kenarlı olabilir; ilk bulunanı sabitlemek bunu kaçırır.",
+        "Ağırlıklar uzunluğu belirler; kenar sayısı tek başına uzunluğun yerine geçmez.",
+        "Her kenara 1 eklemek yol sıralamasını değiştirir ve en kısa uzunluk kuralını bozar."
+      ],
+      "steps": [
+        "Mesafe olarak (uzunluk, kenar sayısı) çifti tut",
+        "Yığını bu çifte göre sırala",
+        "Gevşetmede çiftin uzunluğuna w, kenar sayısına 1 ekle",
+        "Çift daha küçükse güncelle ve yığına ekle"
+      ],
+      "complexity": "O((V + E) log V) zaman",
+      "hint": "Python'da demetlerin sıralaması sözlük sırasıdır; ikinci ölçüt yalnızca eşitlikte devreye girer.",
+      "code": [
+        {
+          "kod": "import heapq\ndef esit_yol(n, yollar, a, b):\n    g = [[] for _ in range(n)]\n    for u, v, w in yollar:\n        g[u].append((v, w))\n        g[v].append((u, w))",
+          "md": "**Graf:** yollar çift yönlü ve pozitif ağırlıklıdır."
+        },
+        {
+          "kod": "    uz = [(float('inf'), 0)] * n\n    uz[a] = (0, 0)\n    y = [(0, 0, a)]",
+          "md": "**Mesafe çifti:** (uzunluk, kenar sayısı) olarak tutulur; yığın bu çifte göre sıralanır."
+        },
+        {
+          "kod": "    while y:\n        d, e, u = heapq.heappop(y)\n        if (d, e) > uz[u]:\n            continue",
+          "md": "**Eski kayıtlar:** daha iyi çift bulunduysa bu kayıt atlanır."
+        },
+        {
+          "kod": "        for v, w in g[u]:\n            yeni = (d + w, e + 1)\n            if yeni < uz[v]:\n                uz[v] = yeni\n                heapq.heappush(y, (yeni[0], yeni[1], v))\n    return uz[b]",
+          "md": "**Gevşetme:** uzunluk eşitse kenar sayısı karar verir; çift küçüldükçe güncellenir."
+        }
+      ]
+    },
+    {
+      "key": "e3-baglanti-kruskal",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit n şehri bağlayan bir yol programı hazırlıyor; her olası yolun maliyeti verilmiş. Bütün şehirleri doğrudan ya da dolaylı bağlayan en ucuz yol kümesini seçecek; mümkün değilse -1 yazacak. Hangi yöntem uygundur?",
+      "vurgu": [
+        "en ucuz yol kümesini"
+      ],
+      "choices": [
+        "Yolları artan sıralayıp döngüsüzleri seçmek; n - 1 değilse -1 yazmak",
+        "Yolları maliyete göre sıralayıp hepsini sırayla seçip toplamını yazmak",
+        "Her şehirden çıkan en ucuz yolu seçip diğerlerini bırakıp toplamak",
+        "Bir şehirden Dijkstra çalıştırıp bulunan yol maliyetlerini toplamak"
+      ],
+      "why": [
+        "Döngü kontrolü olmadan gereksiz yollar da seçilir ve maliyet fazladan artar.",
+        "Her şehrin en ucuz yolu birkaç ayrı grup oluşturabilir; bütün şehirler bağlanmayabilir.",
+        "En kısa yol ağacı kaynağa uzaklığı en aza indirir; toplam yol maliyeti en küçük olmayabilir."
+      ],
+      "steps": [
+        "Yolları maliyete göre artan sırala",
+        "Birleşim-bulma yapısını kur",
+        "Uçları farklı bileşende olan yolu seç ve birleştir",
+        "Seçilen yol sayısı n - 1 değilse -1 döndür"
+      ],
+      "complexity": "O(E log E) zaman",
+      "hint": "n - 1 kenarlı bağlı bir graf ağaçtır; eksikse graf bağlı değildir.",
+      "code": [
+        {
+          "kod": "def baglanti(n, yollar):\n    ata = list(range(n + 1))\n    def bul(x):\n        while ata[x] != x:\n            ata[x] = ata[ata[x]]\n            x = ata[x]\n        return x",
+          "md": "**Birleşim-bulma:** şehirler 1'den numaralıdır, yol sıkıştırmalı bul fonksiyonu bileşen temsilcisini döndürür."
+        },
+        {
+          "kod": "    top = say = 0",
+          "md": "**Sayaçlar:** toplam maliyet ve seçilen yol sayısı."
+        },
+        {
+          "kod": "    for a, b, c in sorted(yollar, key=lambda x: x[2]):\n        x, y = bul(a), bul(b)\n        if x != y:\n            ata[x] = y\n            top += c\n            say += 1",
+          "md": "**Kruskal:** en ucuz yol önce denenir; uçları farklı bileşendeyse seçilir."
+        },
+        {
+          "kod": "    return top if say == n - 1 else -1",
+          "md": "**Bağlılık:** n - 1 yol seçilmemişse bütün şehirler bağlanamamıştır."
+        }
+      ],
+      "devam": "e3-kritik-kenarlar"
+    },
+    {
+      "key": "e3-kritik-kenarlar",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Mustafa Enes'in ağırlıklı yönsüz grafında en küçük yayılan ağaç (EKYA) birden çok olabilir. Hangi kenarların her EKYA'da bulunduğu (kritik) ve bazı EKYA'larda bulunup bazılarında bulunmadığı (sahte kritik) kenarların listesi isteniyor. Nasıl bulursun?",
+      "vurgu": [
+        "her EKYA"
+      ],
+      "beklenen": "Beklenen cevap: Önce EKYA ağırlığı W'yi bul. Her kenar için kenarı dışlayıp ağaç kur: ağırlık W'den büyükse ya da graf bağlantısız kalırsa kenar kritiktir. Kritik değilse kenarı zorla dahil edip ağaç kur: ağırlık W ise kenar sahte kritiktir.",
+      "steps": [
+        "Kruskal ile EKYA ağırlığı W'yi hesapla",
+        "Her kenarı sırayla dışlayarak ağaç kur; sonuç > W ise kritik",
+        "Kritik olmayanı zorla dahil edip ağaç kur; sonuç == W ise sahte kritik",
+        "İki listeyi döndür"
+      ],
+      "complexity": "O(E^2 · α(V)) zaman (sıralama bir kez)",
+      "hint": "Kenarı dışlamak 'her ağaçta var mı' sorusunu, zorla eklemek 'bir ağaçta var mı' sorusunu yanıtlar.",
+      "code": [
+        {
+          "kod": "def kritik(n, kenar):\n    E = sorted((w, u, v, i) for i, (u, v, w) in enumerate(kenar))\n    def ekya(atla=-1, zorla=-1):\n        ata = list(range(n))\n        def bul(x):\n            while ata[x] != x:\n                ata[x] = ata[ata[x]]\n                x = ata[x]\n            return x\n        top = say = 0",
+          "md": "**Yardımcı ağaç:** isteğe bağlı olarak bir kenarı atlayıp ya da zorla ekleyerek Kruskal çalıştırır."
+        },
+        {
+          "kod": "        if zorla != -1:\n            u, v, w = kenar[zorla]\n            ata[bul(u)] = bul(v)\n            top += w\n            say += 1",
+          "md": "**Zorlama:** istenen kenar önceden ağaca konur."
+        },
+        {
+          "kod": "        for w, u, v, i in E:\n            if i == atla:\n                continue\n            x, y = bul(u), bul(v)\n            if x != y:\n                ata[x] = y\n                top += w\n                say += 1\n        return top if say == n - 1 else float('inf')",
+          "md": "**Kruskal:** atlanan kenar görmezden gelinir; ağaç tamamlanmazsa sonsuz döner."
+        },
+        {
+          "kod": "    W = ekya()\n    kr, sk = [], []\n    for i in range(len(kenar)):\n        if ekya(atla=i) > W:\n            kr.append(i)\n        elif ekya(zorla=i) == W:\n            sk.append(i)\n    return [kr, sk]",
+          "md": "**Sınıflama:** dışlayınca ağırlık artıyorsa kritik; zorla eklemek ağırlığı korumuşsa sahte kritiktir."
+        }
+      ]
+    },
+    {
+      "key": "e3-silinen-kenar",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal'in n düğümlü yönsüz grafında kenarlar üç tür: yalnızca Alice'in, yalnızca Bob'un ya da ikisinin de kullanabildiği ortak kenar. Alice ve Bob ayrı ayrı bütün düğümleri gezebilmeli. En çok kaç kenar silinebilir (tamamen gezilemiyorsa -1)?",
+      "vurgu": [
+        "En çok kaç kenar"
+      ],
+      "choices": [
+        "Ortak kenarları iki yapıya ekleyip sonra özel kenarları eklemek",
+        "Önce tipe özel kenarları ekleyip ortak kenarlara en son bakmak",
+        "Bütün kenarları tek bir ortak yapıya ekleyip döngü yapanları silmek",
+        "Kenarları ağırlıklarına göre sıralayıp Kruskal çalıştırmak"
+      ],
+      "why": [
+        "Ortak kenarlar iki kişiye birden yarar; sona bırakılırsa kendi kenarları gereksiz yere tutulur ve silinebilecek kenar sayısı azalır.",
+        "Alice ve Bob'un erişebildiği kenarlar farklıdır; tek yapı bu farkı kaybettirir ve yanlış silmeye yol açar.",
+        "Bu problemde ağırlık yok; sıralama ölçütü anlamsızdır."
+      ],
+      "steps": [
+        "Alice ve Bob için iki birleşim-bulma yapısı kur",
+        "Ortak kenarları ikisine de ekle; en az birinde işe yararsa tut",
+        "Alice'e özel kenarları Alice'e, Bob'a özel kenarları Bob'a ekle",
+        "İki yapı da tek bileşense kenar sayısı - tutulan sayı döner, yoksa -1"
+      ],
+      "complexity": "O(E · α(V)) zaman",
+      "hint": "Ortak kenar ilk önce denenir çünkü tek kenar iki kişinin bağlantısını birden kurabilir.",
+      "code": [
+        {
+          "kod": "def sil(n, kenar):\n    a = list(range(n + 1))\n    b = list(range(n + 1))\n    def bul(p, x):\n        while p[x] != x:\n            p[x] = p[p[x]]\n            x = p[x]\n        return x\n    def birles(p, u, v):\n        x, y = bul(p, u), bul(p, v)\n        if x == y:\n            return False\n        p[x] = y\n        return True",
+          "md": "**Yapılar:** Alice ve Bob için ayrı ata dizileri; birleştirme işlemi yeni bir birleşme olup olmadığını döndürür."
+        },
+        {
+          "kod": "    tut = 0\n    for t, u, v in kenar:\n        if t == 3:\n            x = birles(a, u, v)\n            y = birles(b, u, v)\n            if x or y:\n                tut += 1",
+          "md": "**Ortak kenarlar:** biri bile yeni bağlantı kuruyorsa kenar gereklidir."
+        },
+        {
+          "kod": "    for t, u, v in kenar:\n        if t == 1 and birles(a, u, v):\n            tut += 1\n        if t == 2 and birles(b, u, v):\n            tut += 1",
+          "md": "**Özel kenarlar:** yalnızca ilgili kişinin yapısına yeni bağlantı katanlar tutulur."
+        },
+        {
+          "kod": "    ok = sum(bul(a, i) == i for i in range(1, n + 1)) == 1 and sum(bul(b, i) == i for i in range(1, n + 1)) == 1\n    return len(kenar) - tut if ok else -1",
+          "md": "**Kontrol:** iki yapı da tek bileşense gerisi silinebilir, değilse imkânsızdır."
+        }
+      ]
+    },
+    {
+      "key": "e3-ikinci-en-kisa",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa'nın yönsüz ve ağırlıksız şehir ağında 1 numaralı şehirden n numaralı şehre kenar sayısı bakımından en kısa yoldan kesin olarak daha uzun olan en kısa yolun (ikinci en kısa) uzunluğu soruluyor. Aynı kenarlar ve düğümler tekrar kullanılabilir. Yaklaşımın nedir?",
+      "vurgu": [
+        "kesin olarak daha uzun"
+      ],
+      "choices": [
+        "Her düğümde en kısa ve ondan büyük ikinci mesafeyi tutan BFS",
+        "Düğümü bir kez ziyaret edince işaretleyip bir daha hiç girmemek",
+        "En kısa yoldan bir kenarı çıkarıp kalan grafta yeniden BFS yapmak",
+        "Hedefe ulaşan ilk iki yolun uzunluğundan büyüğünü almak"
+      ],
+      "why": [
+        "Tek ziyaret işareti ikinci mesafeyi hiçbir zaman keşfedemez; her düğüm yalnızca en kısa mesafesiyle kalır.",
+        "Kenar çıkarmak ikinci en kısa yolun çoğunlukla başka düğümleri tekrar kullanmasını gözden kaçırır.",
+        "İlk iki yol aynı uzunlukta olabilir; kesin olarak daha uzun şartı sağlanmayabilir."
+      ],
+      "steps": [
+        "Her düğüm için iki mesafe dizisi tut: en kısa d1 ve ondan büyük en kısa d2",
+        "Kuyruğa (düğüm, mesafe) çiftleri koy",
+        "Yeni mesafe d1'den küçükse d1'i güncelle; d1 < yeni < d2 ise d2'yi güncelle",
+        "n numaralı şehrin d2 değerini döndür"
+      ],
+      "complexity": "O(V + E) zaman ve alan",
+      "hint": "Aynı düğüme en çok iki farklı mesafeyle girmek yeterlidir.",
+      "code": [
+        {
+          "kod": "from collections import deque\ndef ikinci(n, kenar):\n    g = [[] for _ in range(n + 1)]\n    for a, b in kenar:\n        g[a].append(b)\n        g[b].append(a)",
+          "md": "**Graf:** şehirler 1'den numaralıdır."
+        },
+        {
+          "kod": "    s = float('inf')\n    d1 = [s] * (n + 1)\n    d2 = [s] * (n + 1)\n    d1[1] = 0\n    q = deque([(1, 0)])",
+          "md": "**Mesafeler:** her düğümde en kısa (d1) ve ikinci en kısa (d2) mesafe saklanır."
+        },
+        {
+          "kod": "    while q:\n        u, d = q.popleft()\n        for v in g[u]:\n            y = d + 1",
+          "md": "**BFS:** kuyruktaki her kayıt bir (düğüm, mesafe) durumudur."
+        },
+        {
+          "kod": "            if y < d1[v]:\n                d1[v] = y\n                q.append((v, y))\n            elif d1[v] < y < d2[v]:\n                d2[v] = y\n                q.append((v, y))\n    return d2[n]",
+          "md": "**İki mesafe:** daha kısa mesafe d1'i, d1'den büyük ve d2'den küçük mesafe d2'yi günceller; eşit olanlar atılır."
+        }
+      ]
+    }
+  ]
+}

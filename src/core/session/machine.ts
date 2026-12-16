@@ -22,6 +22,7 @@ interface Current {
   wrongPicks: number
   picks: ChoiceKey[]
   relearn: boolean
+  shown: boolean
 }
 
 interface Live {
@@ -127,7 +128,8 @@ export class SessionMachine {
         knownWithoutChoices: false,
         wrongPicks: 0,
         picks: [],
-        relearn
+        relearn,
+        shown: false
       }
       return this.view(s, s.current)
     }
@@ -234,6 +236,36 @@ export class SessionMachine {
     return null
   }
 
+  solve(id: string): AnswerResult {
+    const c = this.get(id).current
+    if (!c) throw new SessionError('no current question')
+    if (c.phase === 'solved') throw new SessionError('already solved')
+    const q = c.question
+    c.phase = 'solved'
+    c.shown = true
+    c.knownWithoutChoices = false
+    if (q.kind === 'acik-uclu') {
+      return {
+        correct: true,
+        beklenenCevap: q.beklenenCevap,
+        solution: q.solution,
+        source: q.source,
+        kod: q.kod,
+        wrongPicks: c.wrongPicks
+      }
+    }
+    return {
+      correct: true,
+      key: q.correct,
+      correctKey: q.correct,
+      distractors: q.distractors,
+      solution: q.solution,
+      source: q.source,
+      kod: q.kod,
+      wrongPicks: c.wrongPicks
+    }
+  }
+
   answer(id: string, key: ChoiceKey): AnswerResult {
     const c = this.get(id).current
     if (!c) throw new SessionError('no current question')
@@ -275,7 +307,9 @@ export class SessionMachine {
     const row = c.card
 
     let delta: number
-    if (c.wrongPicks === 0) {
+    if (c.shown) {
+      delta = 0
+    } else if (c.wrongPicks === 0) {
       delta = SCORE_FIRST_TRY + (c.knownWithoutChoices ? SCORE_KNOWN_BONUS : 0)
       if (!c.relearn) s.correctFirstTry++
     } else {

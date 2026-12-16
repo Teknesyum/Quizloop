@@ -1,0 +1,221 @@
+[
+  {
+    "type": "text",
+    "md": "**Önek toplamı**, dizinin başından her noktaya kadar olan toplamı bir kez hesaplar; sonra her aralık toplamı **iki önekin farkıyla** O(1)'de bulunur. **Bit işlemleri** ise sayıları küçük ikilik kümeler gibi kullanıp ek bellek harcamadan sayma ve ayıklama yapmayı sağlar."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 1: Ne Zaman Aklına Gelmeli\n\nÖnek toplamı sinyalleri:\n\n- **Çok sayıda aralık sorgusu**: \"l'den r'ye toplam kaç\" sorusu binlerce kez soruluyor, dizi değişmiyor.\n- **\"Toplamı k olan bitişik alt dizi\"** sayısı ya da en uzunu; dizide **negatif** sayılar da var (kayan pencere çalışmaz).\n- İki boyutlu bir tabloda **dikdörtgen toplamı** sorguları.\n- **\"Kendisi hariç\"** her konum için sol taraf ile sağ tarafın birleşimi isteniyor.\n\nBit işlemi sinyalleri:\n\n- \"Her eleman **iki kez**, biri **bir kez**\" ve **ek bellek yok**.\n- **1 bitlerinin sayısı**, ikinin kuvveti mi, en sağdaki 1 biti.\n- Eleman sayısı **küçük** (20 civarı ya da daha az) ve **bütün alt kümeler** denenecek."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 2: Temel Fikir\n\nFurkan'ın arabasındaki **kilometre sayacını** düşün. İki şehir arası mesafeyi bulmak için yolu tekrar ölçmez; varıştaki sayaçtan çıkıştaki sayacı çıkarır.\n\n- **P[i]** = ilk i elemanın toplamı; P[0] = 0 (henüz yola çıkılmadı).\n- **Aralık toplamı**: l'den r'ye (ikisi de dahil) = **P[r + 1] - P[l]**.\n- **Ters soru**: \"Toplamı k olan aralık var mı?\" demek, \"**P[j] - P[i] = k** olan iki önek var mı?\" demektir; yani her adımda **P - k** daha önce görüldü mü diye bakılır.\n\nBitlerde fikir şu: bir tam sayı, her biti bir **evet/hayır** olan küçük bir kümedir.\n\n- **XOR** (özel veya) aynı değeri iki kez görünce siler: a ^ a = 0, a ^ 0 = a; sıra önemsizdir.\n- **AND, OR, kaydırma** ile tek bir biti okur, açar ya da kapatırsın."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 3: Adım Adım İz\n\nÖrnek: dizi **[3, -1, 4, 2]**, önce önek dizisi kurulur, sonra iki sorgu cevaplanır."
+  },
+  {
+    "type": "table",
+    "header": [
+      "Adım",
+      "Durum",
+      "Karar"
+    ],
+    "rows": [
+      [
+        "Başla",
+        "P = [0]",
+        "P[0] = 0: boş önek"
+      ],
+      [
+        "x = 3",
+        "P[1] = 0 + 3 = 3",
+        "P = [0, 3]"
+      ],
+      [
+        "x = -1",
+        "P[2] = 3 - 1 = 2",
+        "P = [0, 3, 2]"
+      ],
+      [
+        "x = 4",
+        "P[3] = 2 + 4 = 6",
+        "P = [0, 3, 2, 6]"
+      ],
+      [
+        "x = 2",
+        "P[4] = 6 + 2 = 8",
+        "P = [0, 3, 2, 6, 8]"
+      ],
+      [
+        "Sorgu (1, 3)",
+        "P[4] - P[1] = 8 - 3",
+        "Cevap 5 (-1 + 4 + 2)"
+      ],
+      [
+        "Sorgu (0, 0)",
+        "P[1] - P[0] = 3 - 0",
+        "Cevap 3; P[0] sayesinde özel durum yok"
+      ]
+    ],
+    "caption": "Kurulum O(n), her sorgu O(1)."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 4: Şablon Kod\n\nÖnek dizisi ve aralık sorgusu:\n\n```python\ndef onek_kur(a):\n    P = [0] * (len(a) + 1)\n    for i, x in enumerate(a):\n        P[i + 1] = P[i] + x\n    return P\n\ndef aralik(P, l, r):\n    return P[r + 1] - P[l]\n```\n\n- `[0] * (len(a) + 1)` → P bir **fazla** uzunlukta; P[0] = 0 boş öneki temsil eder.\n- `P[i + 1] = P[i] + x` → her önek bir öncekinin üstüne **bir eleman** ekler.\n- `P[r + 1] - P[l]` → r dahil olduğu için **r + 1**; l'den önceki her şey çıkarılır.\n- l = 0 sorgusu `P[0] = 0` sayesinde **ayrı bir if** istemez.\n- Dizi sık **değişiyorsa** önek dizisi her güncellemede bozulur; o zaman başka yapılar gerekir."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 5: Önek Varyantları\n\n**A. Önek + sözlük (sayma)**: sinyal \"toplamı tam k olan bitişik alt dizi sayısı\", negatifler var. Önekleri yürürken her önekin **kaç kez** görüldüğünü tut.\n\n```python\nfrom collections import defaultdict\n\ndef toplami_k(a, k):\n    gorulen = defaultdict(int)\n    gorulen[0] = 1\n    P = sayi = 0\n    for x in a:\n        P += x\n        sayi += gorulen[P - k]\n        gorulen[P] += 1\n    return sayi\n```\n\n- `gorulen[0] = 1` → **baştan başlayan** alt diziler için boş önek bir kez görülmüş sayılır.\n- Önce **oku**, sonra **ekle**: sıra ters olursa k = 0'da eleman kendisiyle eşleşir.\n\n**B. Önek + ilk görülme (en uzun)**: sinyal \"toplamı k olan **en uzun** bitişik parça\". Sayaç yerine her önekin **ilk görüldüğü indeksi** sakla; uzunluk = i - ilk[P - k].\n\n```python\ndef en_uzun_k(a, k):\n    ilk = {0: -1}\n    P = en = 0\n    for i, x in enumerate(a):\n        P += x\n        if P - k in ilk:\n            en = max(en, i - ilk[P - k])\n        ilk.setdefault(P, i)\n    return en\n```\n\n- `setdefault` → yalnızca **ilk** görülme yazılır; sonraki görülmeler aralığı kısaltır.\n- **Dönüştürme hilesi**: \"iki türün sayısı eşit olsun\" gibi bir koşul, türlerden birine **+1**, diğerine **-1** verilince \"toplamı 0 olan parça\" sorusuna döner."
+  },
+  {
+    "type": "text",
+    "md": "**C. İki boyutlu önek**: sinyal \"dikdörtgen toplamı sorguları\". P[i][j], sol üst köşeden (i-1, j-1)'e kadar olan bölgenin toplamıdır. Sorguda iki şerit çıkarılır ve **iki kez çıkarılan köşe** geri eklenir.\n\n```python\ndef onek2(g):\n    r, c = len(g), len(g[0])\n    P = [[0] * (c + 1) for _ in range(r + 1)]\n    for i in range(r):\n        for j in range(c):\n            P[i + 1][j + 1] = g[i][j] + P[i][j + 1] + P[i + 1][j] - P[i][j]\n    return P\n\ndef dikdortgen(P, r1, c1, r2, c2):\n    return P[r2 + 1][c2 + 1] - P[r1][c2 + 1] - P[r2 + 1][c1] + P[r1][c1]\n```\n\n- Kurulumda da aynı **dahil etme-dışarıda bırakma** var: üst + sol - köşe.\n\n**D. Sol ve sağ bilgisi**: sinyal \"her konum için **kendisi hariç** geri kalanların ...\". Bir geçişte soldan, bir geçişte sağdan biriktir; her konumda o konumu **katmadan** önceki birikimi yaz.\n\n```python\ndef sol_sag_en_buyuk(a):\n    n = len(a)\n    sol, sag = [0] * n, [0] * n\n    en = float('-inf')\n    for i in range(n):\n        sol[i] = en\n        en = max(en, a[i])\n    en = float('-inf')\n    for i in range(n - 1, -1, -1):\n        sag[i] = en\n        en = max(en, a[i])\n    return sol, sag\n```\n\n- Aynı iskelet toplam, çarpım ya da en büyük için çalışır; değişen yalnızca **birleştirme işlemi** ve başlangıç değeridir (toplamda 0, çarpımda 1).\n- İkinci diziyi ayrıca tutmadan, ikinci geçişte sonucu **yerinde** güncelleyerek ek alanı O(1)'e indirebilirsin."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 6: Bit İşlemleri\n\nSık kullanılan bit kalıpları:"
+  },
+  {
+    "type": "table",
+    "header": [
+      "İfade",
+      "Anlamı",
+      "Örnek (12 = 1100₂)"
+    ],
+    "rows": [
+      [
+        "x ^ x",
+        "Kendisiyle XOR sıfırdır",
+        "12 ^ 12 = 0"
+      ],
+      [
+        "x & (x - 1)",
+        "En sağdaki 1 bitini siler",
+        "1100 → 1000 (8)"
+      ],
+      [
+        "x & -x",
+        "Yalnızca en sağdaki 1 bitini bırakır",
+        "1100 → 0100 (4)"
+      ],
+      [
+        "(x >> i) & 1",
+        "i. biti okur",
+        "(12 >> 2) & 1 = 1"
+      ],
+      [
+        "x | (1 << i)",
+        "i. biti açar",
+        "12 | 1 = 13"
+      ],
+      [
+        "1 << n",
+        "n elemanlı kümenin alt küme sayısı",
+        "1 << 4 = 16"
+      ]
+    ],
+    "caption": "Python tam sayıları sınırsızdır; diğer dillerde taşma ve işaret bitine dikkat."
+  },
+  {
+    "type": "text",
+    "md": "**E. XOR ile ayıklama**: sinyal \"her şey çift, biri tek\". Hepsini XOR'la; çiftler birbirini siler.\n\n```python\ndef tekil(a):\n    x = 0\n    for v in a:\n        x ^= v\n    return x\n```\n\n- **İki tekil** eleman varsa XOR sonucu ikisinin farkını taşır: sonuçtaki **bir 1 biti**, iki sayının o bitte **farklı** olduğunu söyler. Bu bit, diziyi iki gruba ayıran bir **ölçüt** olur (`x & -x` ile bulunur).\n\n**F. 1 bitlerini sayma**: `n &= n - 1` her seferinde bir 1 bitini siler; döngü **1 bit sayısı kadar** döner, 64 kez değil.\n\n```python\ndef bir_say(n):\n    s = 0\n    while n:\n        n &= n - 1\n        s += 1\n    return s\n```\n\n**G. Bit maskesiyle alt küme**: n küçükse 0'dan 2ⁿ - 1'e kadar her sayı bir alt kümedir; i. bit açıksa i. eleman içeridedir.\n\n```python\ndef alt_kumeler(a):\n    n = len(a)\n    for maske in range(1 << n):\n        yield [a[i] for i in range(n) if maske >> i & 1]\n```\n\n- Toplam iş **O(2ⁿ · n)**: n = 15 için yaklaşık yarım milyon adım, rahat; n = 40 için imkânsız."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 7: Karmaşıklık ve Karşılaştırma\n\nAralık toplamı ve ayıklama sorularında seçenekler:"
+  },
+  {
+    "type": "table",
+    "header": [
+      "Yaklaşım",
+      "Zaman",
+      "Alan",
+      "Ne zaman"
+    ],
+    "rows": [
+      [
+        "Her sorguda döngü",
+        "O(n) / sorgu",
+        "O(1)",
+        "Sorgu çok azsa"
+      ],
+      [
+        "Önek dizisi",
+        "O(n) kur, O(1) sorgu",
+        "O(n)",
+        "Dizi değişmiyor, sorgu çok"
+      ],
+      [
+        "Önek + sözlük",
+        "O(n)",
+        "O(n)",
+        "Toplamı k olan parçalar, negatifler var"
+      ],
+      [
+        "İki boyutlu önek",
+        "O(r · c) kur, O(1) sorgu",
+        "O(r · c)",
+        "Dikdörtgen sorguları"
+      ],
+      [
+        "Sol ve sağ geçiş",
+        "O(n)",
+        "O(1) ek (çıktı hariç)",
+        "Kendisi hariç bilgiler"
+      ],
+      [
+        "XOR ayıklama",
+        "O(n)",
+        "O(1)",
+        "Çiftler ve tekiller"
+      ],
+      [
+        "n & (n - 1)",
+        "O(1 bit sayısı)",
+        "O(1)",
+        "Seyrek bitli sayılar"
+      ],
+      [
+        "Bit maskesi",
+        "O(2ⁿ · n)",
+        "O(1) ek",
+        "n ≤ 20 civarı"
+      ]
+    ],
+    "caption": "Sözlüklü önek, kayan pencerenin negatif sayılarda yapamadığını yapar."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 8: Sık Hatalar\n\nÖnek ve bit kodundaki klasik tuzaklar:"
+  },
+  {
+    "type": "hint",
+    "md": "**P[0] unutulur**: önek dizisini n uzunlukta kurmak l = 0 sorgularında özel durum ister ve indeksleri kaydırır. **n + 1** uzunluk, P[0] = 0."
+  },
+  {
+    "type": "hint",
+    "md": "**Kapsayıcı uç**: r dahilse sorgu P[r + 1] - P[l]'dir; P[r] - P[l] son elemanı kaçırır."
+  },
+  {
+    "type": "hint",
+    "md": "**Sözlük başlangıcı**: sayma sürümünde `gorulen[0] = 1`, en uzun sürümünde `ilk[0] = -1` koymazsan baştan başlayan parçalar sayılmaz."
+  },
+  {
+    "type": "hint",
+    "md": "**İki boyutta köşe**: iki şerit çıkarılınca kesişen köşe **iki kez** çıkmış olur; bir kez geri ekle, yoksa sonuç küçük çıkar."
+  },
+  {
+    "type": "hint",
+    "md": "**Operatör önceliği**: Python'da `x & 1 == 0` aslında `x & (1 == 0)` diye okunur. Bit ifadelerini **parantezle** sar."
+  },
+  {
+    "type": "hint",
+    "md": "**Kayan pencere sanmak**: negatif sayılar varsa pencereyi daraltmak toplamı küçültmeyebilir; bu durumda önek + sözlük kullan."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 9: Mülakatta Nasıl Anlatırsın\n\n30 saniyelik ana hat kalıbı:\n\n- \"Çok sayıda aralık sorusu var; **önek dizisini** bir kez kurup her sorguyu iki önekin farkıyla O(1)'de cevaplarım.\"\n- \"Toplamı k olan parça arıyorsam **P - k** daha önce görüldü mü diye bir sözlüğe bakarım; negatiflerde de çalışır.\"\n- \"Bit sorusunda **XOR'un kendini silmesini** ya da `n & (n - 1)` kalıbını kullanırım; ek alan O(1).\"\n- \"**Kenar durumlar**: P[0] = 0, boş dizi, k = 0, hepsi negatif.\"\n- \"**Karmaşıklık**: kurulum O(n), sorgu O(1), alan O(n).\""
+  }
+]

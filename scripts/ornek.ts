@@ -22,6 +22,7 @@ interface Draft {
   solution: string
   hint?: string
   tell?: string
+  vurgu?: string[]
   quote: string
   tags: string[]
 }
@@ -31,6 +32,7 @@ interface Spec {
   id: string
   name: string
   version: string
+  standart: string
   description: string
   tags: string[]
   title: string
@@ -41,7 +43,8 @@ const SPECS: Spec[] = [
     draft: 'genel-kultur',
     id: 'genel-kultur',
     name: 'Genel Kültür',
-    version: '2.0.0',
+    version: '2.1.0',
+    standart: '1.3.0',
     description: 'Tarihten bilime, edebiyattan spora 18 bölümde 742 özgün genel kültür sorusu.',
     tags: ['genel-kültür'],
     title: 'QuizLoop Genel Kültür Notları'
@@ -91,6 +94,7 @@ function build(spec: Spec): number {
     if (seen.has(d.concept)) fail('concept repeats')
     seen.add(d.concept)
     if (d.why.length !== d.choices.length - 1) fail('why count does not match the wrong choices')
+    for (const v of d.vurgu ?? []) if (!d.stem.includes(v)) fail(`vurgu not in stem: ${v}`)
     if (new Set(d.choices).size !== d.choices.length) fail('choices repeat')
 
     const at = parseInt(sha256(id).slice(0, 8), 16) % d.choices.length
@@ -114,7 +118,10 @@ function build(spec: Spec): number {
       correct,
       distractors,
       solution,
-      ...(d.tell ? { anlatim: [{ type: 'text', md: d.tell }] } : {}),
+      ...(d.tell
+        ? { anlatim: d.tell.split('\n\n').map((md) => ({ type: 'text', md })) }
+        : {}),
+      ...(d.vurgu?.length ? { vurgu: d.vurgu } : {}),
       source: { file: NOTES, pages: [d.page, d.page], quote: d.quote, chapter: d.chapter },
       difficulty: d.difficulty,
       tags: d.tags,
@@ -145,6 +152,7 @@ function build(spec: Spec): number {
     id: spec.id,
     name: spec.name,
     version: spec.version,
+    standart: spec.standart,
     language: 'tr',
     description: spec.description,
     tags: spec.tags,

@@ -1,0 +1,998 @@
+{
+  "questions": [
+    {
+      "key": "e4-aralik-kapsama",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Mustafa'nın k tane sıralı sayı listesi var. Her listeden en az bir sayıyı içine alan, en dar kapalı sayı aralığını [a, b] arıyor (dar demek b-a küçük demek). Listeleri tek dizide birleştirdiğinde nasıl ilerlersin?",
+      "vurgu": [
+        "listeden en az bir sayıyı"
+      ],
+      "beklenen": "Birleştirilmiş sıralı dizide kayan pencere. Tüm sayıları (değer, liste numarası) çifti olarak sırala; sağ ucu ilerlet, hangi listelerin kapsandığını sayaçla izle; hepsi kapsanınca sol ucu daralt ve en dar aralığı kaydet.",
+      "steps": [
+        "Sayıları liste numarasıyla birlikte sırala",
+        "Sağ ucu ilerlet, liste sayacını artır",
+        "Tüm listeler kapsanınca aralığı kaydet",
+        "Sol ucu daralt, kapsama bozulana kadar"
+      ],
+      "complexity": "O(N log N) zaman, O(k) alan (N toplam sayı)",
+      "hint": "Pencerenin sol ve sağ elemanlarının değerleri aralığın uçlarıdır.",
+      "code": [
+        {
+          "kod": "def aralik(listeler):\n    ciftler = sorted((x, i) for i, l in enumerate(listeler) for x in l)\n    k = len(listeler)\n    say = [0] * k\n    kapsanan = 0\n    sol = 0\n    en = None",
+          "md": "**Birleştirme:** her sayı, ait olduğu liste numarasıyla çiftlenip sıralanır; kapsanan liste sayısı ve liste sayaçları tutulur."
+        },
+        {
+          "kod": "    for x, i in ciftler:\n        if say[i] == 0:\n            kapsanan += 1\n        say[i] += 1",
+          "md": "**Genişletme:** sağ uçtaki sayı, listesinin ilk kez kapsanmasını sağlıyorsa kapsanan sayısı artar."
+        },
+        {
+          "kod": "        while kapsanan == k:\n            y, j = ciftler[sol]\n            if en is None or x - y < en[1] - en[0]:\n                en = (y, x)\n            say[j] -= 1\n            if say[j] == 0:\n                kapsanan -= 1\n            sol += 1\n    return list(en)",
+          "md": "**Daraltma:** tüm listeler kapsandıkça aralık en dar olanla karşılaştırılır; sol sayı çıkarılır, listesi boşalırsa kapsama bozulur."
+        }
+      ]
+    },
+    {
+      "key": "e4-kelime-birlestir",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit'in uzun bir metni ve hepsi aynı uzunlukta olan bir kelime listesi var (kelimeler tekrar edebilir). Listedeki tüm kelimelerin, herhangi bir sırayla ve araya başka harf girmeden yan yana dizildiği parçaların başlangıç konumlarını arıyor. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "araya başka harf girmeden"
+      ],
+      "choices": [
+        "Her ofsette kelime kelime pencere kurar, sayaç tutar, fazlalıkta sol ucu kelime kelime ilerletirim",
+        "Kelimelerin tüm sıralamalarını üretip her birini metinde tek tek ararım, bulunan konumları toplarım",
+        "Metni harf harf kaydırıp her konumda kelimeleri baştan sayar, sayaçları sıfırdan kurarım",
+        "Yalnızca ilk kelimeyi arar, bulduğum her konumda geri kalan kelimelerin yan yana gelip gelmediğini denetlerim"
+      ],
+      "why": [
+        "Sıralama sayısı faktöriyel büyür.",
+        "Çalışır ama her başlangıç için bütün kelimeleri baştan çözümler, çok yavaş olur.",
+        "İlk kelimenin yerinde olması diğerlerinin yerinde olmasını garanti etmez; sıra serbest."
+      ],
+      "steps": [
+        "Kelime uzunluğu kadar farklı ofset düşün",
+        "Her ofsette kelime adımlarıyla pencere kur",
+        "Fazla görülen kelime için sol ucu kelime kelime ilerlet",
+        "Pencerede kelime adedi listeyi tamamlarsa başlangıcı kaydet"
+      ],
+      "complexity": "O(n · w) zaman, O(m) alan",
+      "hint": "Bilinmeyen kelime gelince pencereyi sıfırdan başlat.",
+      "code": [
+        {
+          "kod": "from collections import Counter\n\ndef birlestir(s, kelimeler):\n    if not s or not kelimeler:\n        return []\n    w = len(kelimeler[0])\n    m = len(kelimeler)\n    hedef = Counter(kelimeler)\n    r = []",
+          "md": "**Hazırlık:** hedef sayaç ve kelime uzunluğu; her ofset ayrı bir kayan pencere kurar."
+        },
+        {
+          "kod": "    for ofset in range(w):\n        sol = ofset\n        say = Counter()\n        adet = 0\n        for sag in range(ofset, len(s) - w + 1, w):\n            k = s[sag:sag + w]\n            if k not in hedef:\n                say.clear()\n                adet = 0\n                sol = sag + w\n                continue",
+          "md": "**Kelime adımı:** her ofsette metin w'lik adımlarla taranır; bilinmeyen kelime pencereyi sıfırlar."
+        },
+        {
+          "kod": "            say[k] += 1\n            adet += 1\n            while say[k] > hedef[k]:\n                say[s[sol:sol + w]] -= 1\n                sol += w\n                adet -= 1",
+          "md": "**Fazlalık:** bir kelime hedeften fazla görülürse sol uç kelime kelime ilerler."
+        },
+        {
+          "kod": "            if adet == m:\n                r.append(sol)\n                say[s[sol:sol + w]] -= 1\n                sol += w\n                adet -= 1\n    return sorted(r)",
+          "md": "**Tamam:** adet listeyi tamamlarsa başlangıç kaydedilir ve pencere bir kelime kayar."
+        }
+      ]
+    },
+    {
+      "key": "e4-en-az-k-tekrar",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Ali Kemal'in küçük harflerden oluşan dizgisinde, içindeki her harfin en az k kez geçtiği en uzun kesintisiz parçayı arıyor. Pencereyi büyütmek bu şartı tek yönlü bozmuyor ya da düzeltmiyor (yeni harf eksik harfi tamamlayabilir ama yeni bir eksik de getirebilir). Kayan pencereyi nasıl kurarsın?",
+      "vurgu": [
+        "her harfin en az k kez"
+      ],
+      "beklenen": "Farklı harf sayısını sabitleyerek. 1'den dizgideki farklı harf sayısına kadar her hedef için ayrı kayan pencere kur: pencerede tam hedef kadar farklı harf olsun (aşarsa daralt) ve hepsi en az k kez geçsin. Geçerli pencerelerin en uzununu al.",
+      "steps": [
+        "Hedef farklı harf sayısını 1'den 26'ya kadar dene",
+        "Sağ ucu ilerlet, farklı ve yeterli harf sayaçlarını güncelle",
+        "Farklı sayı hedefi aşınca sol ucu daralt",
+        "Farklı sayı hedefe eşit ve hepsi yeterliyse uzunluğu kaydet"
+      ],
+      "complexity": "O(26 · n) zaman, O(1) alan",
+      "hint": "'Tüm harfler en az k' koşulu monoton değildir; hedef farklı sayısı sabitlenince monoton olur.",
+      "code": [
+        {
+          "kod": "def tekrar(s, k):\n    en = 0\n    for hedef in range(1, len(set(s)) + 1):\n        say = {}\n        sol = 0\n        farkli = 0\n        yeterli = 0",
+          "md": "**Hedef döngüsü:** her hedef farklı harf sayısı için ayrı bir pencere çalıştırılır."
+        },
+        {
+          "kod": "        for sag, c in enumerate(s):\n            say[c] = say.get(c, 0) + 1\n            if say[c] == 1:\n                farkli += 1\n            if say[c] == k:\n                yeterli += 1",
+          "md": "**Genişletme:** sağ harf sayılır; ilk kez görülünce farklı, k'ya ulaşınca yeterli sayacı artar."
+        },
+        {
+          "kod": "            while farkli > hedef:\n                d = s[sol]\n                if say[d] == k:\n                    yeterli -= 1\n                say[d] -= 1\n                if say[d] == 0:\n                    farkli -= 1\n                sol += 1",
+          "md": "**Daraltma:** farklı harf sayısı hedefi aşarsa sol harf çıkarılır ve sayaçlar buna göre düşer."
+        },
+        {
+          "kod": "            if farkli == hedef == yeterli:\n                en = max(en, sag - sol + 1)\n    return en",
+          "md": "**Geçerlilik:** pencerede tam hedef kadar farklı harf varsa ve hepsi yeterliyse uzunluk rekora aday olur."
+        }
+      ]
+    },
+    {
+      "key": "e4-son-cagrilar",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan'ın sunucusuna istekler artan zaman damgalarıyla geliyor. Her yeni istekte, son 3000 milisaniye içinde gelen istek sayısını (yeni istek dahil) hemen söylemesi gerekiyor. Hangi tasarım uygundur?",
+      "vurgu": [
+        "son 3000 milisaniye"
+      ],
+      "choices": [
+        "Zaman damgalarını kuyrukta tutarım; yenisini ekler, süresi geçen başı atarım, boyu okurum",
+        "Tüm istekleri listeye ekleyip her seferinde baştan sayar, son 3000 ms içinde olanları ayıklarım",
+        "Her saniyeye ayrı bir sayaç açıp son üç saniyenin sayaçlarını toplarım, milisaniyeyi yuvarlarım",
+        "Yalnızca en son isteğin zamanına bakar, önceki istekle farkı 3000'den küçükse sayacı bir artırırım"
+      ],
+      "why": [
+        "Liste büyüdükçe her sorgu yavaşlar ve bellek biter.",
+        "Milisaniye hassasiyeti gerektiğinden saniye sayaçları kaba kalır.",
+        "Tek bir istek, penceredeki istek sayısını söylemez."
+      ],
+      "steps": [
+        "Boş bir kuyruk aç",
+        "Yeni zaman damgasını sona ekle",
+        "Baştaki damga sınırın dışındaysa at",
+        "Kuyruk uzunluğunu döndür"
+      ],
+      "complexity": "Amorti O(1) sorgu, O(pencere) alan",
+      "hint": "Zaman damgaları artan geldiği için eski olanlar hep kuyruğun başındadır.",
+      "code": [
+        {
+          "kod": "from collections import deque\n\nclass Cagri:\n    def __init__(self):\n        self.q = deque()",
+          "md": "**Durum:** kuyruk, pencere içindeki zaman damgalarını gelişi sırasıyla tutar."
+        },
+        {
+          "kod": "    def ping(self, t):\n        self.q.append(t)",
+          "md": "**Ekleme:** yeni istek kuyruğun sonuna girer."
+        },
+        {
+          "kod": "        while self.q[0] < t - 3000:\n            self.q.popleft()\n        return len(self.q)",
+          "md": "**Süpürme:** 3000 ms'den eski damgalar baştan atılır; kalan sayı cevaptır."
+        }
+      ],
+      "devam": "e4-hiz-sinirlayici"
+    },
+    {
+      "key": "e4-hiz-sinirlayici",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Önceki soruda gelen istekleri sayıyorduk. Sabit şimdi bir hız sınırlayıcı yazıyor: son t saniye içinde en fazla n isteğe izin verilecek; yeni istek gelince kabul edilecek mi reddedilecek mi hemen karar verilmeli. Kabul edilen istekler pencereye girer, reddedilenler girmez. Nasıl tasarlarsın?",
+      "vurgu": [
+        "en fazla n isteğe izin"
+      ],
+      "choices": [
+        "Kabul zamanlarını kuyrukta tutar, eskiyi atarım; n'den azsa kabul eder, değilse reddederim",
+        "Reddedilen istekleri de kuyruğa ekleyip toplam uzunluğa bakar, n'i aşınca isteği reddederim",
+        "Her saniye için ayrı sayaç açıp son t sayacın toplamına bakarım, n'i aşınca isteği reddederim",
+        "Her n istekte bir kez izin verir, aradaki istekleri zaman penceresine bakmadan reddederim"
+      ],
+      "why": [
+        "Reddedilenleri saymak hakkı sonraya da taşır ve haksız ret üretir.",
+        "Pencere kaymalı olduğu için sabit saniye sayaçları sınırda hatalı olur.",
+        "Sınır zaman penceresine bağlıdır, istek sayısına değil."
+      ],
+      "steps": [
+        "Kabul edilenler için kuyruk kur",
+        "Yeni istekte süresi dolanları at",
+        "Uzunluk n'den küçükse ekle ve true döndür",
+        "Aksi halde false döndür"
+      ],
+      "complexity": "Amorti O(1) sorgu, O(n) alan",
+      "hint": "Pencere sınırında eşitlik tanımı: t saniye önceki istek artık pencerede değildir.",
+      "code": [
+        {
+          "kod": "from collections import deque\n\nclass Sinir:\n    def __init__(self, n, t):\n        self.n = n\n        self.t = t\n        self.q = deque()",
+          "md": "**Durum:** n, t ve kabul edilen isteklerin zaman kuyruğu."
+        },
+        {
+          "kod": "    def izin(self, zaman):\n        while self.q and self.q[0] <= zaman - self.t:\n            self.q.popleft()",
+          "md": "**Süpürme:** pencere dışına düşen eski istekler baştan atılır."
+        },
+        {
+          "kod": "        if len(self.q) < self.n:\n            self.q.append(zaman)\n            return True\n        return False",
+          "md": "**Karar:** yer varsa istek kuyruğa girer ve kabul edilir, yoksa reddedilir ve kayıt altına alınmaz."
+        }
+      ]
+    },
+    {
+      "key": "e4-bir-dizgisi",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan'ın ikili dizgisinde yalnızca birlerden oluşan kesintisiz alt dizgilerin toplam sayısını bulmak istiyor. Konumları farklıysa aynı görünen alt dizgiler ayrı sayılıyor. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "yalnızca birlerden oluşan"
+      ],
+      "choices": [
+        "Her konumda biten alt dizgi sayısı o konumdaki bir serisinin uzunluğudur; bunları toplarım",
+        "Tüm alt dizgileri üretip her birinin yalnızca birlerden oluşup oluşmadığını ayrı ayrı denetlerim",
+        "Dizgideki toplam bir sayısını cevap veririm, birlerin ardışık olup olmadığına bakmam",
+        "En uzun bir serisinin uzunluğunu bulup karesini alırım, diğer serileri hesaba katmam"
+      ],
+      "why": [
+        "Alt dizgi sayısı karesel; denetim eklenince daha yavaş olur.",
+        "Tek bir bir sayısı, uzun serilerde çok daha fazla alt dizgi doğurur.",
+        "Birden fazla seri varsa yalnızca en uzununa bakmak diğerlerini kaçırır."
+      ],
+      "steps": [
+        "Seri uzunluğunu sıfırla başla",
+        "Her konumda bir ise seriyi artır, sıfırsa sıfırla",
+        "Seri uzunluğunu sonuca ekle"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "hint": "Sağ uçta biten geçerli alt dizgi sayısı, o uçtaki pencere uzunluğuna eşittir.",
+      "code": [
+        {
+          "kod": "def say(s):\n    r = 0\n    seri = 0",
+          "md": "**Durum:** geçerli seri uzunluğu ve toplam."
+        },
+        {
+          "kod": "    for c in s:\n        seri = seri + 1 if c == '1' else 0",
+          "md": "**Seri güncelleme:** bir görülünce pencere uzar, sıfır görülünce pencere boşalır."
+        },
+        {
+          "kod": "        r += seri\n    return r",
+          "md": "**Sayma:** bu sağ uçta biten geçerli alt dizgi sayısı seri uzunluğudur."
+        }
+      ]
+    },
+    {
+      "key": "e4-ilk-negatif",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes'in sensör dizisinde boyu k olan her pencere için, penceredeki ilk negatif sayıyı bulmak istiyor; negatif yoksa sıfır yazacak. Her pencerede baştan aramak yerine hangi yaklaşım uygundur?",
+      "vurgu": [
+        "ilk negatif sayıyı"
+      ],
+      "choices": [
+        "Negatif konumlarını kuyrukta tutarım; baştaki pencere dışındaysa atarım, baş ilk negatiftir",
+        "Her pencerede k elemanı baştan tarayıp negatif ararım, bulunca pencerenin cevabına yazarım",
+        "Dizideki en küçük sayıyı bulup her pencereye yazarım, pencerenin ilk negatifini ayrıca aramam",
+        "Negatifleri silip kalan dizide pencere kurar, ilk negatif için pozitiflerin sınırını ararım"
+      ],
+      "why": [
+        "Doğru olur ama her pencere için k adım harcar.",
+        "En küçük sayı pencereye göre değişir ve ilk negatif olmak zorunda değildir.",
+        "Silme pencere sınırlarını ve ilk-negatif sırasını bozar."
+      ],
+      "steps": [
+        "Negatif konumları için kuyruk kur",
+        "Yeni eleman negatifse konumunu ekle",
+        "Baştaki konum pencere dışındaysa at",
+        "Pencere tamamsa baştaki elemanı ya da sıfırı yaz"
+      ],
+      "complexity": "O(n) zaman, O(k) alan",
+      "hint": "Kuyrukta değer değil konum sakla ki pencere dışına çıkanı anlayasın.",
+      "code": [
+        {
+          "kod": "from collections import deque\n\ndef negatifler(a, k):\n    q = deque()\n    r = []",
+          "md": "**Kuyruk:** yalnızca negatif elemanların konumları sırayla tutulur."
+        },
+        {
+          "kod": "    for i, x in enumerate(a):\n        if x < 0:\n            q.append(i)\n        while q and q[0] <= i - k:\n            q.popleft()",
+          "md": "**Ekleme ve temizlik:** negatif gelirse konumu eklenir; pencerenin soluna düşen konumlar baştan atılır."
+        },
+        {
+          "kod": "        if i >= k - 1:\n            r.append(a[q[0]] if q else 0)\n    return r",
+          "md": "**Cevap:** pencere tamamlanmışsa kuyruğun başındaki negatif ya da sıfır yazılır."
+        }
+      ]
+    },
+    {
+      "key": "e4-farkli-say",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan'ın ürün numaraları dizisinde boyu k olan her pencere için kaç farklı numara bulunduğunu listelemek istiyor. Hangi yaklaşım pencere kaydıkça hızlı çalışır?",
+      "vurgu": [
+        "kaç farklı numara"
+      ],
+      "choices": [
+        "Sayaçları sözlükte tutarım; gireni artırır, çıkanı azaltır, sıfırı silerim; boyu okurum",
+        "Her pencerede elemanları yeni bir kümeye atıp kümenin boyutuna bakarım, sonuçları sırayla yazarım",
+        "Dizideki toplam farklı numara sayısını her pencereye yazarım, pencereden bağımsız hesaplarım",
+        "Pencerelerdeki numaraları sıralayıp yan yana eşitleri sayarım, kalan numaralar farklı sayılır"
+      ],
+      "why": [
+        "Doğru sonuç verir ama her pencere için k adım harcar.",
+        "Toplam farklı sayı, pencereye özgü sayıyı yansıtmaz.",
+        "Her pencerede sıralama gereksiz maliyet getirir."
+      ],
+      "steps": [
+        "Sayaç sözlüğü kur",
+        "İlk pencereyi doldur",
+        "Kaydırırken gireni artır, çıkanı azalt",
+        "Sıfıra inen anahtarı sil, boyutu yaz"
+      ],
+      "complexity": "O(n) zaman, O(k) alan",
+      "hint": "Sıfır sayaçlı anahtarı silmezsen sözlük boyutu yanlış olur.",
+      "code": [
+        {
+          "kod": "def farkli(a, k):\n    say = {}\n    r = []",
+          "md": "**Durum:** sözlük penceredeki sayaçları, liste sonuçları tutar."
+        },
+        {
+          "kod": "    for i, x in enumerate(a):\n        say[x] = say.get(x, 0) + 1\n        if i >= k:\n            y = a[i - k]\n            say[y] -= 1\n            if not say[y]:\n                del say[y]",
+          "md": "**Giren ve çıkan:** yeni eleman sayılır; pencere k'dan büyükse en eski eleman azalır, sıfıra inen silinir."
+        },
+        {
+          "kod": "        if i >= k - 1:\n            r.append(len(say))\n    return r",
+          "md": "**Cevap:** pencere tamamlanmışsa sözlük boyutu yazılır."
+        }
+      ]
+    },
+    {
+      "key": "e4-toplam-sinir",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit'in sıfır ve pozitif sayılardan oluşan dizisinde toplamı verilen sınırı aşmayan en uzun kesintisiz alt dizinin uzunluğu soruluyor. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "toplamı verilen sınırı aşmayan"
+      ],
+      "choices": [
+        "Sağ ucu ilerletip toplamı büyütür, sınır aşılınca sol ucu daraltır, uzunluğu kaydederim",
+        "Her başlangıçtan sınırı aşana kadar gider, ulaşılan en uzun aralığı tutarım",
+        "Diziyi sıralayıp küçük sayılardan sınıra kadar eklerim, kaç sayı eklendiyse uzunluk odur",
+        "Sınıra en yakın tek bir elemanı bulur, uzunluğun bir olduğunu varsayarım"
+      ],
+      "why": [
+        "Çalışır ama başlangıçlar arasında toplamı yeniden kullanmaz, karesel olur.",
+        "Sıralama kesintisizliği bozar.",
+        "Tek eleman, çok elemanlı parçaların uzunluğunu hiç göstermez."
+      ],
+      "steps": [
+        "Sol uç ve toplam tut",
+        "Sağ elemanı toplama ekle",
+        "Toplam sınırı aşarsa sol elemanı çıkar",
+        "Uzunluğu kaydet"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "hint": "Elemanlar negatif olmadığından sol ucu ilerletmek toplamı artırmaz.",
+      "code": [
+        {
+          "kod": "def uzun(a, h):\n    sol = 0\n    t = 0\n    en = 0",
+          "md": "**Durum:** sol uç, penceredeki toplam ve rekor."
+        },
+        {
+          "kod": "    for sag, x in enumerate(a):\n        t += x\n        while t > h:\n            t -= a[sol]\n            sol += 1",
+          "md": "**Genişletme ve daraltma:** sağ eleman toplanır; sınır aşılırsa sol eleman çıkarılır."
+        },
+        {
+          "kod": "        en = max(en, sag - sol + 1)\n    return en",
+          "md": "**Rekor:** geçerli pencere uzunluğu kaydedilir."
+        }
+      ],
+      "devam": "e4-negatifte-neden"
+    },
+    {
+      "key": "e4-negatifte-neden",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Önceki soruda pozitif sayılarla pencereyi daralttık. Serkan aynı yöntemi, negatif sayılar da içeren bir dizide toplamı tam k olan alt dizileri saymak için kullandı ve bazı alt dizileri kaçırdı. Hatanın nedeni ve doğru yaklaşım nedir?",
+      "vurgu": [
+        "negatif sayılar da içeren"
+      ],
+      "choices": [
+        "Pencere monoton değil; önek toplamlarını sözlükte sayar, toplam eksi k'nın sayısını eklerim",
+        "Hata yok; pencereyi sıfır toplamlar için de genişletmek yeter, negatif sayılar sonucu değiştirmez",
+        "Pencere yerine diziyi sıralayıp iki işaretçi kullanırım, toplamı k olan çiftleri sayarım",
+        "Negatif sayıları mutlak değerine çevirip aynı pencereyi kullanırım, sayıları sonra düzeltirim"
+      ],
+      "why": [
+        "Pencere yöntemi pozitiflik varsayar; bu varsayım bozulunca sonuçlar yanlışlaşır.",
+        "Sıralama kesintisiz alt dizileri yok eder.",
+        "Mutlak değere çevirmek toplamları ve alt dizi sayısını değiştirir."
+      ],
+      "steps": [
+        "Ön ek toplamını sıfırla başlat, sözlükte bir kez görülmüş say",
+        "Her elemanda ön ek toplamını güncelle",
+        "Toplam-k değerinin sayısını sonuca ekle",
+        "Güncel ön eki sözlüğe işle"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "Önce toplam-k'ya bak, sonra güncel ön eki sözlüğe ekle.",
+      "code": [
+        {
+          "kod": "def say(a, k):\n    g = {0: 1}\n    t = 0\n    r = 0",
+          "md": "**Başlangıç:** boş ön ek bir kez görülmüş sayılır; toplam ve sayaç sıfırdır."
+        },
+        {
+          "kod": "    for x in a:\n        t += x\n        r += g.get(t - k, 0)",
+          "md": "**Eşleşen başlangıçlar:** şu ana kadarki ön ek toplamı eksi k, daha önce görüldüyse her görülme bir geçerli alt dizi verir."
+        },
+        {
+          "kod": "        g[t] = g.get(t, 0) + 1\n    return r",
+          "md": "**Kayıt:** güncel ön ek toplamı sözlüğe işlenir."
+        }
+      ]
+    },
+    {
+      "key": "e4-tam-k-bir",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal'in ikili dizgisinde tam k tane bir içeren kesintisiz alt dizgilerin sayısı soruluyor; k sıfırdan büyük. Bir konumlarına bakarak doğrudan sayım yapmak istiyor. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "tam k tane bir"
+      ],
+      "choices": [
+        "Bir konumlarından k'lık grupların sol ve sağ sıfır boşluklarını çarparım",
+        "Tüm alt dizgileri üretip bir sayısını denetler, tam k olanları tek tek sayarım",
+        "Dizgideki toplam bir sayısı k ise bir, değilse sıfır yazarım, konumlara bakmam",
+        "Her sıfırın konumunu bulup k ile çarparım, bu çarpımları toplayıp cevap yazarım"
+      ],
+      "why": [
+        "Alt dizgi sayısı karesel; denetim eklenince daha da pahalıdır.",
+        "Bir sayısı k olmayan alt dizgiler de çoktur; tüm diziyi yok saymak olmaz.",
+        "Sıfırların konumu tek başına bir sayısını belirlemez."
+      ],
+      "steps": [
+        "Bir konumlarını bir listeye yaz",
+        "k ardışık bir için pencere kur",
+        "Soldaki ve sağdaki sıfır sayılarını bul",
+        "Bir ekleyip çarp ve topla"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "Sınırdaki gruplar için dizinin başı ve sonu sıfır boşluğunun uçlarıdır.",
+      "code": [
+        {
+          "kod": "def tam(s, k):\n    bir = [i for i, c in enumerate(s) if c == '1']\n    n = len(s)\n    r = 0",
+          "md": "**Bir konumları:** her bir'in dizideki yeri bir listeye yazılır."
+        },
+        {
+          "kod": "    for i in range(len(bir) - k + 1):\n        sol = bir[i] - (bir[i - 1] if i else -1)",
+          "md": "**Grup penceresi:** ardışık k birlik her grup için sol boşluk, grubun ilk biri ile önceki bir arasındaki mesafedir."
+        },
+        {
+          "kod": "        sag = (bir[i + k] if i + k < len(bir) else n) - bir[i + k - 1]\n        r += sol * sag\n    return r",
+          "md": "**Sağ boşluk ve çarpım:** sağ boşluk, son bir ile sonraki bir ya da dizi sonu arasındaki mesafedir; seçenekler çarpılır."
+        }
+      ]
+    },
+    {
+      "key": "e4-dairesel-pencere",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit'in elinde dairesel bir sayı dizisi var (son elemanı ilk eleman izliyor). Birbirini izleyen tam k elemanlık bir bölümün, dairenin başlangıcını aşabilecek biçimde, en büyük toplamı soruluyor; k, dizi uzunluğunu aşmıyor. Nasıl yaklaşırsın?",
+      "vurgu": [
+        "dairenin başlangıcını aşabilecek"
+      ],
+      "choices": [
+        "Sabit pencereyi mod ile kaydırır, ilk toplamı bir kez bulur, giren ve çıkanı mod ile okurum",
+        "Diziyi sıralayıp en büyük k elemanı toplarım, elemanların yan yana olmasına bakmam",
+        "Sadece doğrusal pencereleri dener, dairenin başlangıcını aşan pencereleri hesaba katmam",
+        "Her başlangıç için k elemanı baştan toplar, dairenin başını aşan başlangıçları mod ile çözerim"
+      ],
+      "why": [
+        "Sıralama ardışıklığı bozar.",
+        "Daireyi aşan bölümler en büyük toplamı verebilir; atlamak yanlış sonuç üretir.",
+        "Doğru olur ama sabit pencerenin tek elemanla güncellenme kolaylığını kullanmaz."
+      ],
+      "steps": [
+        "İlk k elemanın toplamını hesapla",
+        "Başlangıcı 1'den n-1'e kaydır",
+        "Giren ve çıkan elemanları mod ile bul",
+        "En büyük toplamı sakla"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "hint": "n farklı başlangıç vardır; ilki zaten hesaplandı.",
+      "code": [
+        {
+          "kod": "def dairesel(a, k):\n    n = len(a)\n    t = sum(a[i % n] for i in range(k))\n    en = t",
+          "md": "**İlk pencere:** ilk k elemanın toplamı mod ile okunarak hesaplanır."
+        },
+        {
+          "kod": "    for i in range(1, n):\n        t += a[(i + k - 1) % n] - a[(i - 1) % n]",
+          "md": "**Kaydırma:** kalan n-1 başlangıç için çıkan baş eleman ve giren yeni eleman mod ile okunur."
+        },
+        {
+          "kod": "        en = max(en, t)\n    return en",
+          "md": "**Rekor:** en büyük toplam saklanır."
+        }
+      ]
+    },
+    {
+      "key": "e4-en-cok-tekrar-maks",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan'ın dizisinde dizinin en büyük değeri en az k kez geçen kesintisiz alt dizilerin sayısını bulmak istiyor. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "dizinin en büyük değeri"
+      ],
+      "choices": [
+        "En büyük değerin sayısını izler, k olunca sol ucu bir büyük çıkana dek ilerletip eklerim",
+        "Her alt dizinin kendi en büyüğünü bulup sayarım, en az k kez geçenleri sonuç sayarım",
+        "Büyük değerin toplam sayısı k'dan azsa sıfır, değilse bir yazarım, alt dizilere ayrıca bakmam",
+        "Diziyi sıralayıp büyük değerleri sona toplar, sondaki k elemandan alt dizi sayısını çıkarırım"
+      ],
+      "why": [
+        "Hedef değer tüm dizinin en büyüğü; alt dizilerin kendi en büyüğü farklı bir soruyu cevaplar.",
+        "Alt dizi sayısı bu iki durumla sınırlı değil; çok sayıda geçerli alt dizi olabilir.",
+        "Sıralama kesintisiz alt dizileri yok eder."
+      ],
+      "steps": [
+        "Dizinin en büyüğünü bul",
+        "Pencerede o değerin sayısını tut",
+        "Sayı k veya fazlaysa sol ucu ilerlet",
+        "Sol uç kadar başlangıcı ekle"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "hint": "Sağ uç için sol uçtan önceki her başlangıç geçerlidir.",
+      "code": [
+        {
+          "kod": "def say(a, k):\n    m = max(a)\n    sol = 0\n    c = 0\n    r = 0",
+          "md": "**Hedef:** dizinin en büyük değeri ve pencerede kaç kez geçtiği izlenir."
+        },
+        {
+          "kod": "    for x in a:\n        if x == m:\n            c += 1",
+          "md": "**Genişletme:** sağ uçtaki eleman en büyükse sayaç artar."
+        },
+        {
+          "kod": "        while c >= k:\n            if a[sol] == m:\n                c -= 1\n            sol += 1\n        r += sol\n    return r",
+          "md": "**Başlangıç sayısı:** sayaç k'ya ulaşınca sol uç, bir büyük değer çıkana kadar ilerler; solda kalan başlangıçların hepsi bu sağ uç için geçerlidir."
+        }
+      ]
+    },
+    {
+      "key": "e4-en-dar-k-aralik",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa'nın sayı dizisinde, konumlarına bakmadan herhangi k eleman seçip bunların en büyüğü ile en küçüğü arasındaki farkı en aza indirmek istiyor. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "konumlarına bakmadan"
+      ],
+      "choices": [
+        "Diziyi sıralarım; ardışık k elemanlık her pencerenin son ve ilk elemanının farkına bakar, en küçüğünü alırım",
+        "Tüm k'lı kombinasyonları üretip her birinin en büyük ve en küçüğünün farkına bakarım",
+        "En küçük k sayıyı seçip aralarındaki farkı hesaplarım, başka grupları denemem",
+        "Dizinin başından ardışık k elemanı alıp farkına bakarım, sıralı olmasa da komşuların yakın olduğunu varsayarım"
+      ],
+      "why": [
+        "Kombinasyon sayısı patlar, büyük girdilerde bitmez.",
+        "En küçük sayılar birbirinden uzak olabilir; en dar grup başka yerde çıkabilir.",
+        "Sıralanmamış dizide ardışık konumlar yakın değerleri garanti etmez."
+      ],
+      "steps": [
+        "Diziyi sırala",
+        "İlk k elemanlık pencerenin farkını al",
+        "Pencereyi bir kaydır",
+        "En küçük farkı döndür"
+      ],
+      "complexity": "O(n log n) zaman, O(n) alan",
+      "hint": "Sıralı dizide en büyük ve en küçük, pencerenin iki ucudur.",
+      "code": [
+        {
+          "kod": "def dar(a, k):\n    a = sorted(a)\n    en = a[k - 1] - a[0]",
+          "md": "**Sıralama:** konumlar önemsiz olduğundan dizi sıralanır, ilk pencerenin farkı başlangıç değeridir."
+        },
+        {
+          "kod": "    for i in range(1, len(a) - k + 1):\n        en = min(en, a[i + k - 1] - a[i])",
+          "md": "**Kaydırma:** her pencerenin farkı, son ve ilk eleman farkıdır."
+        },
+        {
+          "kod": "    return en",
+          "md": "**Sonuç:** bulunan en küçük fark döndürülür."
+        }
+      ]
+    },
+    {
+      "key": "e4-tek-sayi-k",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan'ın tam sayı dizisinde en çok k tek sayı içeren kesintisiz alt dizilerin sayısını bulmak istiyor. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "en çok k tek sayı"
+      ],
+      "choices": [
+        "Tek sayıları sayarak sağ ucu ilerletirim; k aşılınca sol ucu daraltır, pencere boyunu eklerim",
+        "Tüm alt dizileri üretip tek sayıları baştan sayar, sayısı k'yı aşmayanları toplarım",
+        "Dizideki toplam tek sayı sayısını k ile bölerim, çıkan değeri alt dizi sayısı olarak veririm",
+        "Yalnızca tek sayıların etrafındaki alt dizilere bakarım, çift sayılardan oluşan parçaları saymam"
+      ],
+      "why": [
+        "Çalışır ama alt dizi sayısı karesel, her biri için sayım daha da pahalı.",
+        "Bölme alt dizi sayısıyla ilgisiz bir değer verir.",
+        "Çift sayılardan oluşan geçerli parçalar da vardır; onları atlamak sonucu eksiltir."
+      ],
+      "steps": [
+        "Penceredeki tek sayıyı say",
+        "Sayı k'yı aşarsa sol ucu ilerlet",
+        "Pencere uzunluğunu sonuca ekle"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "hint": "Sağ uçta biten geçerli alt dizi sayısı, o anki pencere uzunluğuna eşittir.",
+      "code": [
+        {
+          "kod": "def say(a, k):\n    sol = 0\n    t = 0\n    r = 0",
+          "md": "**Durum:** sol uç, penceredeki tek sayı sayısı ve sonuç."
+        },
+        {
+          "kod": "    for sag, x in enumerate(a):\n        t += x % 2\n        while t > k:\n            t -= a[sol] % 2\n            sol += 1",
+          "md": "**Daraltma:** giren eleman tekse sayaç artar; sınır aşılırsa sol eleman çıkarılır."
+        },
+        {
+          "kod": "        r += sag - sol + 1\n    return r",
+          "md": "**Sayma:** bu sağ uçta biten geçerli alt dizi sayısı pencere uzunluğudur."
+        }
+      ]
+    },
+    {
+      "key": "e4-esit-fark",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan'ın dizisinde uzunluğu en az 3 olan ve ardışık farkları eşit olan kesintisiz alt dizilerin sayısını soruyor. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "ardışık farkları eşit"
+      ],
+      "choices": [
+        "Her konumda son iki fark eşitse biten parça sayısını artırır, değilse sıfırlar, toplarım",
+        "Tüm alt dizileri üretip farklarını tek tek denetler, farkları eşit olanları sayarım",
+        "En uzun eşit farklı parçanın uzunluğunu bulur, uzunluktan 2 çıkarıp bunu parça sayısı olarak yazarım",
+        "Dizinin tamamı eşit farklıysa bir, değilse sıfır yazarım, kısa parçalara bakmam"
+      ],
+      "why": [
+        "Doğru olur ama alt dizi sayısı karesel, her denetim ayrıca pahalı.",
+        "Tek bir uzun parça, içindeki tüm kısa geçerli parçaları saymaz.",
+        "Dizi bütünüyle eşit farklı olmasa da çok sayıda geçerli parça olabilir."
+      ],
+      "steps": [
+        "Biten parça sayacını sıfırla başla",
+        "İki fark eşitse sayacı artır, değilse sıfırla",
+        "Sayacı toplama ekle"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "hint": "Eşit farklı bir parçayı sağa uzatmak, yeni uçta biten tüm parçaları bir fazlaya çıkarır.",
+      "code": [
+        {
+          "kod": "def say(a):\n    r = 0\n    c = 0",
+          "md": "**Durum:** o konumda biten geçerli parça sayısı ve toplam."
+        },
+        {
+          "kod": "    for i in range(2, len(a)):\n        c = c + 1 if a[i] - a[i - 1] == a[i - 1] - a[i - 2] else 0",
+          "md": "**Karşılaştırma:** son iki fark eşitse sayaç artar, değilse sıfırlanır."
+        },
+        {
+          "kod": "        r += c\n    return r",
+          "md": "**Toplama:** her konumdaki sayaç toplama eklenir."
+        }
+      ]
+    },
+    {
+      "key": "e4-esit-bloklar",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit'in şeritte W (beyaz) ve B (siyah) harfleriyle gösterilen kareleri var. Tek hamlede bir beyaz kareyi siyaha boyayabiliyor. Ardışık tam k siyah kare elde etmek için en az kaç hamle gerekir?",
+      "vurgu": [
+        "tam k siyah"
+      ],
+      "choices": [
+        "Boyu k pencereyi kaydırır, beyaz sayısını tutarım; en küçüğü cevaptır",
+        "Tüm beyazları sayıp k'dan çıkarırım, hedef bloğun nerede olduğuna bakmam",
+        "En uzun siyah seriyi bulup k'dan çıkarırım, komşu beyazlara bakmam",
+        "Her başlangıç için k kareyi baştan sayar, en az beyaz içeren başlangıcı seçerim"
+      ],
+      "why": [
+        "Şeridin tamamındaki beyaz sayısı, hedef bloğa bağlı değildir.",
+        "En uzun siyah seri tek başına dar kalır; komşu beyazlar daha az hamleyle de bloku tamamlayabilir.",
+        "Doğru sonuç verir ama her başlangıçta aynı kareleri yeniden sayar."
+      ],
+      "steps": [
+        "İlk k karedeki beyazları say",
+        "Kaydırırken giren ve çıkanı güncelle",
+        "En küçük sayıyı sakla"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "hint": "Pencerede kaç beyaz varsa o kadar boyama gerekir.",
+      "code": [
+        {
+          "kod": "def boya(s, k):\n    w = s[:k].count('W')\n    en = w",
+          "md": "**İlk pencere:** ilk k karedeki beyaz sayısı başlangıç rekorudur."
+        },
+        {
+          "kod": "    for i in range(k, len(s)):\n        w += (s[i] == 'W') - (s[i - k] == 'W')",
+          "md": "**Kaydırma:** giren kare beyazsa sayı artar, çıkan beyazsa azalır."
+        },
+        {
+          "kod": "        en = min(en, w)\n    return en",
+          "md": "**Rekor:** en az beyazlı pencere cevaptır."
+        }
+      ]
+    },
+    {
+      "key": "e4-min-tekrar-sayma",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal'in dizgisinde, en az bir harfi en az k kez geçen kesintisiz alt dizgilerin sayısı soruluyor. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "en az bir harfi en az k kez"
+      ],
+      "choices": [
+        "Tersinden sayarım: hiçbir harfi k kez geçmeyen pencereleri toplamdan çıkarırım",
+        "Tüm alt dizgileri üretip harf sayaçlarını çıkarır, en az bir harfi k kez geçenleri sayarım",
+        "Her harfin toplam sayısına bakıp k'dan fazlaysa bir yazarım, alt dizgilere ayrıca bakmam",
+        "Tek bir pencerenin uzunluğunu bulup karesini alırım, ayrı başlangıçları ayrıca saymam"
+      ],
+      "why": [
+        "Alt dizgi sayısı karesel; her birinde sayaç çıkarmak daha da pahalıdır.",
+        "Toplam sayı alt dizgilerin özelliğini göstermez.",
+        "Tek pencere, bu koşulu sağlayan farklı başlangıç ve bitişleri saymaz."
+      ],
+      "steps": [
+        "Sağ uca harf ekle, sayacı artır",
+        "Sayaç k'ya ulaşırsa sol ucu ilerlet",
+        "Sol uç kadar başlangıcı ekle"
+      ],
+      "complexity": "O(n) zaman, O(alfabe) alan",
+      "hint": "Sol uç ilerledikçe pencerede hiçbir harf k kez geçmez; solundaki her başlangıç koşulu sağlar.",
+      "code": [
+        {
+          "kod": "def say(s, k):\n    sol = 0\n    r = 0\n    cnt = {}",
+          "md": "**Durum:** sol uç, sonuç ve harf sayaçları."
+        },
+        {
+          "kod": "    for c in s:\n        cnt[c] = cnt.get(c, 0) + 1",
+          "md": "**Genişletme:** sağ uçtaki harf sayılır."
+        },
+        {
+          "kod": "        while cnt[c] >= k:\n            cnt[s[sol]] -= 1\n            sol += 1",
+          "md": "**Daraltma:** o harf k'ya ulaşırsa pencere, sayı k'nın altına inene kadar soldan kısaltılır."
+        },
+        {
+          "kod": "        r += sol\n    return r",
+          "md": "**Sayma:** solda kalan her başlangıç, bu sağ uç için koşulu sağlayan bir alt dizgi verir."
+        }
+      ]
+    },
+    {
+      "key": "e4-en-buyuk-toplam-en-cok-k",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan'ın dizisi negatif sayılar da içeriyor. Uzunluğu en çok k olan, boş olmayan kesintisiz bir alt dizinin en büyük toplamını arıyor. Pencereyi büyütmek toplamı artırmayabilir. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "en çok k olan"
+      ],
+      "choices": [
+        "Önek toplamı çıkarır, her sağ uç için son k konumdaki en küçüğü çift uçlu kuyruktan alırım",
+        "Pozitif sayıları seçip toplarım, negatiflerin arasına denk gelen parçaları atlarım",
+        "Her uzunluk için pencereyi baştan toplar, uzunluğu 1'den k'ya kadar tek tek denerim",
+        "Sağ ucu sürekli ilerletip toplam düştüğünde sol ucu atlatırım, toplamı en büyük anda tutarım"
+      ],
+      "why": [
+        "Seçilen pozitifler kesintisizlik koşulunu bozar.",
+        "Doğru olur ama her uzunluk için tüm diziyi yeniden tarar, çok yavaştır.",
+        "Toplam, negatiflerle tek yönlü değişmediğinden bu kural kısa alt dizileri kaçırabilir."
+      ],
+      "steps": [
+        "Ön ek toplam dizisini kur",
+        "Kuyruğun başı pencere dışındaysa at",
+        "En iyi farkı güncelle",
+        "Büyük ya da eşit sondakileri at, yeni indeksi ekle"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "Kuyruğa ön ek değeri değil indeks koy ki pencere dışına çıkanı anlayasın.",
+      "code": [
+        {
+          "kod": "from collections import deque\n\ndef en(a, k):\n    p = [0]\n    for x in a:\n        p.append(p[-1] + x)\n    q = deque([0])\n    best = None",
+          "md": "**Ön ekler:** p[j], ilk j elemanın toplamıdır; alt dizi toplamı iki ön ek farkıdır."
+        },
+        {
+          "kod": "    for j in range(1, len(p)):\n        if j - q[0] > k:\n            q.popleft()",
+          "md": "**Pencere sınırı:** baştaki indeks k'dan uzaksa atılır."
+        },
+        {
+          "kod": "        d = p[j] - p[q[0]]\n        if best is None or d > best:\n            best = d",
+          "md": "**Aday:** kuyruğun başı pencere içindeki en küçük ön ektir, farkı toplam adayıdır."
+        },
+        {
+          "kod": "        while q and p[q[-1]] >= p[j]:\n            q.pop()\n        q.append(j)\n    return best",
+          "md": "**Bakım:** yeni ön ekten büyük ya da eşit sondakiler hiçbir zaman daha iyi başlangıç olamaz, atılır."
+        }
+      ]
+    },
+    {
+      "key": "e4-tum-farkli-kisa",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit'in dizisindeki her farklı değerin en az bir kez geçtiği en kısa kesintisiz parçanın uzunluğu soruluyor. Dizide kaç farklı değer olduğu önceden bilinmiyor. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "her farklı değerin"
+      ],
+      "choices": [
+        "Farklı değerleri sayaçla izler, hepsi görülünce uzunluğu kaydedip sol ucu daraltırım",
+        "Her başlangıçtan tüm değerler görülene kadar gider, en kısa yürüyüşü cevap alırım",
+        "Dizinin tamamını cevap veririm, çünkü tüm değerleri içeren parça diziden küçük olamaz",
+        "En sık geçen değerin iki konumu arasını alırım, diğer değerlerin kapsandığını varsayarım"
+      ],
+      "why": [
+        "Çalışır ama her başlangıçta aynı elemanları yeniden tarar.",
+        "Bütün dizi her zaman geçerlidir ama en kısa olması gerekmez.",
+        "Tek bir değerin konumları diğer değerlerin kapsanıp kapsanmadığını söylemez."
+      ],
+      "steps": [
+        "Farklı değer sayısını bul",
+        "Sağ elemanı sayaçla ekle",
+        "Sözlük hedef boyuttaysa uzunluğu kaydet ve sol ucu daralt",
+        "En küçük uzunluğu döndür"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "Sayacı sıfıra inen anahtarı silmezsen sözlük boyutu yanlış olur.",
+      "code": [
+        {
+          "kod": "def kisa(a):\n    hedef = len(set(a))\n    say = {}\n    sol = 0\n    en = len(a)",
+          "md": "**Hedef:** dizideki farklı değer sayısı ve başlangıç değerleri."
+        },
+        {
+          "kod": "    for sag, x in enumerate(a):\n        say[x] = say.get(x, 0) + 1",
+          "md": "**Genişletme:** sağ eleman sayaca eklenir."
+        },
+        {
+          "kod": "        while len(say) == hedef:\n            en = min(en, sag - sol + 1)\n            say[a[sol]] -= 1\n            if not say[a[sol]]:\n                del say[a[sol]]\n            sol += 1\n    return en",
+          "md": "**Daraltma:** tüm değerler kapsandıkça uzunluk kaydedilir; sol eleman çıkarılır, sıfıra inen anahtar silinir."
+        }
+      ]
+    },
+    {
+      "key": "e4-cift-sesli",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Ali Kemal'in küçük harfli dizgisinde, a, e, i, o, u harflerinin her birinin çift sayıda geçtiği (hiç geçmemek de çift sayılır) en uzun kesintisiz parçanın uzunluğunu arıyor. Pencere genişletince koşul bozulup düzelebiliyor. Nasıl çözersin?",
+      "vurgu": [
+        "çift sayıda geçtiği"
+      ],
+      "beklenen": "Beş sesli harfin çift mi tek mi olduğunu 5 bitlik bir maskede tut. Soldan sağa ilerlerken harf sesliyse ilgili biti çevir. Aynı maske daha önce görüldüyse aradaki parçada her sesli çift sayıda geçmiştir; ilk görülme indeksini sözlükte tutup uzunluğu hesapla.",
+      "steps": [
+        "Her sesliye bir bit ata, maskeyi sıfırla başlat",
+        "Sesli harfte ilgili biti XOR ile çevir",
+        "Maske ilk kez görülüyorsa indeksini kaydet",
+        "Aksi halde şimdiki indeks ile ilk indeks farkını rekorla karşılaştır"
+      ],
+      "complexity": "O(n) zaman, O(32) alan",
+      "hint": "Boş ön ek maskesi sıfırdır ve indeksi eksi birdir.",
+      "code": [
+        {
+          "kod": "def cift(s):\n    v = 'aeiou'\n    mask = 0\n    ilk = {0: -1}\n    en = 0",
+          "md": "**Maske:** her sesliye bir bit düşer; maske ilk görülme indekslerini tutan sözlükle birlikte kurulur."
+        },
+        {
+          "kod": "    for i, c in enumerate(s):\n        if c in v:\n            mask ^= 1 << v.index(c)",
+          "md": "**Çevirme:** sesli harf geldikçe ilgili bit XOR ile ters çevrilir."
+        },
+        {
+          "kod": "        if mask in ilk:\n            en = max(en, i - ilk[mask])\n        else:\n            ilk[mask] = i\n    return en",
+          "md": "**Karşılaştırma:** aynı maske daha önce görüldüyse aradaki parçada tüm sesliler çifttir, yoksa ilk görülme kaydedilir."
+        }
+      ]
+    },
+    {
+      "key": "e4-yaris-dengeli",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Furkan'ın ikili dizisinde sıfır ve bir sayısı eşit olan en uzun kesintisiz parçayı arıyor. Pencereyi büyütmek ya da küçültmek bu eşitliği tek yönlü bozmuyor. Kayan pencere burada neden doğrudan çalışmaz, ne yaparsın?",
+      "vurgu": [
+        "sıfır ve bir sayısı eşit"
+      ],
+      "beklenen": "Sıfırları -1, birleri +1 sayıp ön ek toplamı tut. Aynı ön ek değeri iki konumda görüldüyse aradaki parçada sıfır ve bir sayıları eşittir. Her ön ek değerinin ilk görülme indeksini sözlükte sakla, sonraki görülmelerde uzunluğu hesapla.",
+      "steps": [
+        "Sıfırı -1, biri +1 say",
+        "Toplamı sözlükte ilk görülme indeksiyle eşle",
+        "Aynı toplam yeniden görülürse uzunluğu hesapla",
+        "En uzununu döndür"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "Boş ön ek toplamı sıfırdır ve indeksi eksi birdir.",
+      "code": [
+        {
+          "kod": "def denge(a):\n    ilk = {0: -1}\n    t = 0\n    en = 0",
+          "md": "**Dönüşüm:** sıfır ve birler -1 ve +1 olarak sayılır; sözlük ilk görülme indekslerini tutar."
+        },
+        {
+          "kod": "    for i, x in enumerate(a):\n        t += 1 if x else -1",
+          "md": "**Toplam:** her elemanda ön ek toplamı güncellenir."
+        },
+        {
+          "kod": "        if t in ilk:\n            en = max(en, i - ilk[t])\n        else:\n            ilk[t] = i\n    return en",
+          "md": "**Eşleşme:** aynı toplam yeniden görülürse aradaki parça dengelidir; ilk görülme yoksa kaydedilir."
+        }
+      ]
+    },
+    {
+      "key": "e4-pencerede-mod",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Mustafa Enes'in dizisinde (negatif sayılar olabilir) toplamı k'ya tam bölünen kesintisiz alt dizilerin sayısını bulmak istiyor. Pencere burada monotonluk kuramaz. Nasıl çözersin?",
+      "vurgu": [
+        "toplamı k'ya tam bölünen"
+      ],
+      "beklenen": "Ön ek toplamlarının k'ya göre kalanlarını sözlükte say. İki ön ek toplamının kalanı aynıysa aradaki alt dizinin toplamı k'ya bölünür. Her yeni kalan için, daha önce kaç kez görüldüğünü sonuca ekle ve sayacı artır.",
+      "steps": [
+        "Boş ön eki kalan sıfır olarak say",
+        "Her elemanda ön ek kalanını güncelle",
+        "Kalanın önceki görülme sayısını sonuca ekle",
+        "Kalanın sayacını artır"
+      ],
+      "complexity": "O(n) zaman, O(k) alan",
+      "hint": "Python'da negatif sayıların modu zaten sıfırdan büyük kalan verir.",
+      "code": [
+        {
+          "kod": "def say(a, k):\n    g = {0: 1}\n    t = 0\n    r = 0",
+          "md": "**Başlangıç:** boş ön ek kalan sıfır olarak bir kez sayılır."
+        },
+        {
+          "kod": "    for x in a:\n        t = (t + x) % k",
+          "md": "**Kalan:** her eleman ön ek kalanını günceller."
+        },
+        {
+          "kod": "        r += g.get(t, 0)\n        g[t] = g.get(t, 0) + 1\n    return r",
+          "md": "**Eşleşme:** aynı kalanı taşıyan önceki ön eklerin her biri bir geçerli alt dizi verir."
+        }
+      ]
+    },
+    {
+      "key": "e4-ozet-degeri",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Furkan'ın küçük harfli dizgisinde k uzunluklu bir parçanın özet değeri şöyle tanımlı: harf değerleri a = 1, b = 2, ..., z = 26; parçanın i. harfi (0'dan başlayarak) p^i ile çarpılıp hepsi toplanır ve sonuç m ile mod alınır. Mustafa Enes, özet değeri verilen hedefe eşit olan ilk (en soldaki) k uzunluklu parçayı istiyor. m asal olmak zorunda değil, yani bölme (modüler ters) kullanılamaz. Pencereyi nasıl kaydırırsın?",
+      "vurgu": [
+        "bölme (modüler ters) kullanılamaz",
+        "ilk (en soldaki)"
+      ],
+      "beklenen": "Pencereyi sağdan sola kaydırırım. Yeni harf parçanın başına geldiği için eski değer p ile çarpılır ve yeni harfin değeri eklenir; pencereden düşen en sağdaki harfin değeri p^k ile çarpılıp çıkarılır. Böylece yalnızca çarpma ve çıkarma gerekir, bölmeye ihtiyaç kalmaz. Hedefe eşit her pencerede başlangıcı kaydederim; sola doğru gittiğim için son kaydedilen en soldaki eşleşmedir.",
+      "steps": [
+        "p^k mod m değerini bir kez hesapla",
+        "Dizginin sonundan başına doğru ilerle",
+        "Değeri p ile çarp, yeni harfi ekle, k uzaktaki harfin değeri çarpı p^k'yı çıkar",
+        "Pencere tam ve değer hedefse başlangıcı kaydet"
+      ],
+      "complexity": "O(n) zaman, O(1) ek alan",
+      "hint": "Soldan sağa kayarken düşen harfin katkısını kaldırmak için p'ye bölmek gerekirdi; yönü çevirince bölme ortadan kalkar.",
+      "code": [
+        {
+          "kod": "def bul(s, p, m, k, hedef):\n    n = len(s)\n    pk = pow(p, k, m)\n    h = 0\n    bas = 0",
+          "md": "**Hazırlık:** pencereden düşen harfin katsayısı her zaman p^k olacağı için bu kuvvet bir kez hesaplanır."
+        },
+        {
+          "kod": "    for i in range(n - 1, -1, -1):\n        h = (h * p + ord(s[i]) - 96) % m\n        if i + k < n:\n            h = (h - (ord(s[i + k]) - 96) * pk) % m",
+          "md": "**Sağdan sola kaydır:** yeni harf başa geldiğinden eski değer p ile çarpılıp kayar; dışarıda kalan harf p^k katsayısıyla çıkarılır, bölme hiç gerekmez."
+        },
+        {
+          "kod": "        if i + k <= n and h == hedef:\n            bas = i\n    return s[bas:bas + k]",
+          "md": "**Kaydet:** hedefe eşit her tam pencerenin başı yazılır; sola doğru gidildiği için en son yazılan en soldaki eşleşmedir."
+        }
+      ]
+    },
+    {
+      "key": "e4-en-az-k-farkli-kisa",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Sabit'in dizisinde en az k farklı değer içeren en kısa kesintisiz parçanın uzunluğunu arıyor; böyle bir parça yoksa sıfır yazacak. Nasıl çözersin?",
+      "vurgu": [
+        "en az k farklı değer"
+      ],
+      "beklenen": "Kayan pencere ile. Sağ ucu ilerleterek sayaç sözlüğünü büyüt. Sözlük boyutu k ya da fazlayken uzunluğu rekorla karşılaştır ve sol ucu daralt; sıfıra inen anahtarı sil. Daraltma boyutu k'nın altına düşürünce tekrar genişlet.",
+      "steps": [
+        "Sayaç sözlüğüyle sağ ucu ilerlet",
+        "Boyut k ya da fazlaysa uzunluğu kaydet",
+        "Sol elemanı çıkar, sıfıra inen anahtarı sil",
+        "Tekrar genişlet, rekoru döndür"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "Bu sefer pencere geçerliyken küçültülür, geçersizken genişletilir.",
+      "code": [
+        {
+          "kod": "def kisa(a, k):\n    say = {}\n    sol = 0\n    en = 0",
+          "md": "**Durum:** sayaç sözlüğü, sol uç ve en kısa uzunluk (sıfır, bulunamadı demektir)."
+        },
+        {
+          "kod": "    for sag, x in enumerate(a):\n        say[x] = say.get(x, 0) + 1",
+          "md": "**Genişletme:** sağ eleman sayaca eklenir."
+        },
+        {
+          "kod": "        while len(say) >= k:\n            u = sag - sol + 1\n            if en == 0 or u < en:\n                en = u\n            say[a[sol]] -= 1\n            if not say[a[sol]]:\n                del say[a[sol]]\n            sol += 1\n    return en",
+          "md": "**Daraltma:** pencere geçerliyken uzunluk kaydedilir, sol eleman çıkarılır."
+        }
+      ]
+    }
+  ]
+}

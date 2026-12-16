@@ -1,0 +1,175 @@
+[
+  {
+    "type": "text",
+    "md": "**Union-Find**, elemanları ayrık gruplara ayırır ve \"bu ikisi aynı grupta mı?\" sorusunu neredeyse sabit sürede cevaplar. **Trie** ise kelimeleri ortak önekleri paylaşan bir ağaçta saklar; önek sorgusu kelime sayısına değil **önek uzunluğuna** bağlıdır."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 1: Ne Zaman Aklına Gelmeli\n\nUnion-Find sinyalleri:\n\n- **\"Kaç ayrı grup\"**, **\"aynı gruptalar mı\"**, **\"arkadaşın arkadaşı\"** gibi geçişli ilişkiler.\n- Kenarlar **tek tek** geliyor ve her gelişte \"bu kenar **döngü** kapatıyor mu?\" soruluyor.\n- **En ucuz bağlantı ağı**: bütün düğümler bağlansın, toplam maliyet en az olsun.\n- Elemanlar sayı değil (e-posta, isim, şehir) ama **ortak bir özellik** onları aynı gruba bağlıyor.\n\nTrie sinyalleri:\n\n- **\"Bu önekle başlayan var mı\"**, otomatik tamamlama, sözlükte hızlı arama.\n- Arama deseninde **joker** karakter var.\n- **Çok sayıda kelime** aynı anda bir ızgarada ya da metinde aranıyor.\n- Sayıların **bitleri** üzerinden \"en büyük XOR (özel veya)\" gibi açgözlü bit seçimi."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 2: Temel Fikir\n\nUnion-Find'ı bir okuldaki **kulüpler** gibi düşün: her kulübün bir **başkanı** (kök) var. Ali Kemal'in hangi kulüpte olduğunu sorunca, Ali Kemal kendi temsilcisine, o da kendi temsilcisine sorar; zincir **başkanda** biter.\n\n- **bul(x)**: x'ten yukarı yürü, kökü döndür. İki eleman aynı gruptaysa kökleri aynıdır.\n- **birlestir(a, b)**: iki grubu birleştirmek için **köklerden birini** ötekine bağla; elemanların kendilerini değil.\n- **Yol sıkıştırma**: yürürken herkesi köke (ya da dedesine) yaklaştır; sonraki sorgular kısalır.\n- **Boyuta göre birleştirme**: küçük grubu büyüğün altına as; ağaç yüksekliği küçük kalır.\n\nTrie'yi ise bir **kelime ağacı** olarak düşün: kökten her harf bir dal, kelime bitişi bir **bayrak**. \"kar\", \"kara\", \"kas\" kelimeleri **k → a** yolunu paylaşır."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 3: Adım Adım İz\n\nÖrnek: 5 eleman (0-4), kenarlar sırayla **(0,1), (1,2), (3,4), (2,0)**. Başta herkes kendi kökü, grup sayısı 5."
+  },
+  {
+    "type": "table",
+    "header": [
+      "Adım",
+      "Durum",
+      "Karar"
+    ],
+    "rows": [
+      [
+        "Başla",
+        "ebeveyn = [0, 1, 2, 3, 4], grup = 5",
+        "Herkes kendi grubunda"
+      ],
+      [
+        "(0, 1)",
+        "kök 0 ≠ kök 1, boyutlar eşit",
+        "1'i 0'ın altına as; grup = 4"
+      ],
+      [
+        "(1, 2)",
+        "bul(1) = 0, bul(2) = 2; 0'ın boyutu 2",
+        "2'yi 0'ın altına as; grup = 3"
+      ],
+      [
+        "(3, 4)",
+        "kök 3 ≠ kök 4",
+        "4'ü 3'ün altına as; grup = 2"
+      ],
+      [
+        "(2, 0)",
+        "bul(2) = 0, bul(0) = 0",
+        "Aynı kök: bu kenar döngü kapatır, birleştirme yok"
+      ],
+      [
+        "Bitiş",
+        "ebeveyn = [0, 0, 0, 3, 3]",
+        "İki grup: {0, 1, 2} ve {3, 4}"
+      ]
+    ],
+    "caption": "Başarılı her birleştirme grup sayısını bir azaltır; başarısız olan bir döngüye işaret eder."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 4: Şablon Kod\n\nYol sıkıştırma ve boyuta göre birleştirmeli Union-Find:\n\n```python\nclass BirlesimBul:\n    def __init__(self, n):\n        self.ebeveyn = list(range(n))\n        self.boyut = [1] * n\n        self.grup = n\n\n    def bul(self, x):\n        while self.ebeveyn[x] != x:\n            self.ebeveyn[x] = self.ebeveyn[self.ebeveyn[x]]\n            x = self.ebeveyn[x]\n        return x\n\n    def birlestir(self, a, b):\n        ka, kb = self.bul(a), self.bul(b)\n        if ka == kb:\n            return False\n        if self.boyut[ka] < self.boyut[kb]:\n            ka, kb = kb, ka\n        self.ebeveyn[kb] = ka\n        self.boyut[ka] += self.boyut[kb]\n        self.grup -= 1\n        return True\n```\n\n- `ebeveyn = list(range(n))` → başta herkes **kendi kökü**.\n- `self.ebeveyn[x] = self.ebeveyn[self.ebeveyn[x]]` → yürürken x'i **dedesine** bağlar (yol yarılama); zincir her sorguda kısalır.\n- `ka, kb = self.bul(a), self.bul(b)` → birleştirme **köklerle** yapılır.\n- `if ka == kb: return False` → zaten aynı grup; bu bilgi **döngü tespiti** için altındır.\n- `if self.boyut[ka] < self.boyut[kb]` → küçük grup büyüğün **altına** asılır.\n- `self.grup -= 1` → grup sayısı her başarılı birleştirmede azalır; ayrıca saymaya gerek yok."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 5: Union-Find Varyantları\n\n**A. Grup sayma**: sinyal \"kaç ayrı grup\". Bütün ilişkileri `birlestir` ile ekle, sonunda `grup` değerini oku.\n\n**B. Döngü bulma**: sinyal \"ağaca bir kenar fazladan eklendi\", \"hangi kenar gereksiz\". Kenarları **sırayla** ekle; `birlestir` False döndürürse o kenarın iki ucu **zaten bağlıydı**.\n\n**C. En ucuz bağlantı ağı (Kruskal)**: sinyal \"hepsi bağlansın, toplam maliyet en az\". Kenarları **maliyete göre** sırala, döngü kapatmayanları al.\n\n```python\ndef en_ucuz_agac(n, kenarlar):\n    uf = BirlesimBul(n)\n    toplam = secilen = 0\n    for w, a, b in sorted(kenarlar):\n        if uf.birlestir(a, b):\n            toplam += w\n            secilen += 1\n            if secilen == n - 1:\n                break\n    return toplam if secilen == n - 1 else None\n```\n\n- `secilen == n - 1` → n düğümlü bir ağaçta **n - 1 kenar** vardır; erken çıkış.\n- Sonunda n - 1 kenara ulaşılamadıysa graf **bağlı değildir**."
+  },
+  {
+    "type": "text",
+    "md": "**D. Sayı olmayan elemanlar**: sinyal \"e-posta, isim, kod gibi anahtarlar ortak olunca kayıtlar birleşir\". İki yol var:\n\n- Her anahtarı bir sözlükle **ilk görüldüğü kayda** bağla; aynı anahtar başka kayıtta görülürse iki kaydı birleştir.\n- Ya da Union-Find'ı doğrudan **sözlükle** kur:\n\n```python\ndef bul(p, x):\n    p.setdefault(x, x)\n    while p[x] != x:\n        p[x] = p[p[x]]\n        x = p[x]\n    return x\n\ndef birlestir(p, a, b):\n    p[bul(p, a)] = bul(p, b)\n```\n\n- `p.setdefault(x, x)` → ilk kez görülen anahtar **kendi kökü** olur.\n- Birleştirmeler bitince elemanları **köklerine göre** bir sözlükte grupla; çıktıda sıralama isteniyorsa her grubu ayrıca sırala.\n- Gruplayan **ortak özelliktir**; aynı isim iki farklı kişiye ait olabilir, isim tek başına birleştirme sebebi değildir."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 6: Trie ve Varyantları\n\nTemel trie: ekleme, tam kelime arama ve önek sorgusu.\n\n```python\nclass Dugum:\n    def __init__(self):\n        self.cocuk = {}\n        self.son = False\n\nclass Trie:\n    def __init__(self):\n        self.kok = Dugum()\n\n    def ekle(self, kelime):\n        d = self.kok\n        for h in kelime:\n            d = d.cocuk.setdefault(h, Dugum())\n        d.son = True\n\n    def _yuru(self, s):\n        d = self.kok\n        for h in s:\n            if h not in d.cocuk:\n                return None\n            d = d.cocuk[h]\n        return d\n\n    def var_mi(self, kelime):\n        d = self._yuru(kelime)\n        return d is not None and d.son\n\n    def onekle_baslar(self, onek):\n        return self._yuru(onek) is not None\n```\n\n- `setdefault(h, Dugum())` → dal yoksa açılır, varsa **paylaşılır**.\n- `d.son = True` → \"ka\" bir önek ama kelime değil; **bayrak** bu farkı tutar.\n- `_yuru` → hem tam aramanın hem önek sorgusunun **ortak yürüyüşü**; maliyet O(uzunluk).\n\n**E. Joker arama**: sinyal \"desende '.' herhangi bir harf\". Normal harfte tek dala in, jokerde **bütün dallara** özyinelemeyle dallan.\n\n```python\ndef joker_ara(d, desen, i=0):\n    if i == len(desen):\n        return d.son\n    h = desen[i]\n    if h == '.':\n        return any(joker_ara(c, desen, i + 1) for c in d.cocuk.values())\n    return h in d.cocuk and joker_ara(d.cocuk[h], desen, i + 1)\n```"
+  },
+  {
+    "type": "text",
+    "md": "**F. Izgarada çok kelime**: sinyal \"bir harf ızgarasında listedeki bütün kelimeleri bul\". Kelimeleri trie'ye ekle, her hücreden **derinlik öncelikli arama** başlat ve aramayı trie ile **birlikte** yürüt:\n\n- Komşu harf mevcut trie düğümünün çocukları arasında yoksa o dalı hemen **kes**; her kelimeyi ayrı ayrı aramaktan çok daha hızlıdır.\n- Aynı hücre bir kelimede iki kez kullanılmasın diye hücreyi geçici olarak **işaretle**, dönüşte geri aç.\n- Kelime sonuna gelince sonucu kaydet ve aynı kelimeyi iki kez eklememek için bayrağı kapat.\n\n**G. Bit trie'si**: sinyal \"iki sayının en büyük XOR'u\". Sayıları **en yüksek bitten** başlayarak, her düğümü 0 ve 1 dallı bir trie'ye ekle.\n\n```python\ndef bit_ekle(kok, x, ust=31):\n    d = kok\n    for i in range(ust, -1, -1):\n        b = (x >> i) & 1\n        d = d.setdefault(b, {})\n```\n\n- Sorguda yine yüksek bitten aşağı yürünür; her bitte **ters dalı** tercih etmek o biti sonuçta 1 yapar. Yüksek bit, alttaki bütün bitlerin toplamından ağır bastığı için bu açgözlü seçim doğrudur."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 7: Karmaşıklık ve Karşılaştırma\n\nAynı soruya farklı yapıların maliyeti:"
+  },
+  {
+    "type": "table",
+    "header": [
+      "Yaklaşım",
+      "Zaman",
+      "Alan",
+      "Ne zaman"
+    ],
+    "rows": [
+      [
+        "Union-Find, iki iyileştirme",
+        "İşlem başı amortize ≈ O(1) (ters Ackermann)",
+        "O(n)",
+        "Gruplar yalnızca birleşiyor, ayrılmıyor"
+      ],
+      [
+        "Union-Find, iyileştirmesiz",
+        "Kötü durumda işlem başı O(n)",
+        "O(n)",
+        "Kullanma; zincir uzar"
+      ],
+      [
+        "Graf + DFS/BFS",
+        "O(V + E)",
+        "O(V + E)",
+        "Grafik tümüyle baştan veriliyorsa"
+      ],
+      [
+        "Kruskal",
+        "O(E log E)",
+        "O(V)",
+        "En ucuz bağlantı ağı"
+      ],
+      [
+        "Trie ekleme/arama",
+        "O(L)",
+        "O(toplam harf)",
+        "Önek sorguları, otomatik tamamlama"
+      ],
+      [
+        "Sözlük/küme",
+        "O(L) ortalama",
+        "O(toplam harf)",
+        "Yalnızca tam kelime araması"
+      ],
+      [
+        "Trie + joker",
+        "Kötü durumda O(düğüm sayısı)",
+        "O(toplam harf)",
+        "Desende '.' var"
+      ],
+      [
+        "Bit trie'si",
+        "O(n · bit sayısı)",
+        "O(n · bit sayısı)",
+        "En büyük XOR çifti"
+      ]
+    ],
+    "caption": "L: kelime ya da önek uzunluğu."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 8: Sık Hatalar\n\nBu iki yapının klasik tuzakları:"
+  },
+  {
+    "type": "hint",
+    "md": "**Kökleri değil elemanları bağlamak**: `ebeveyn[a] = b` yazmak a'nın eski bağlantısını ezer ve a'nın grubu kopar. Her zaman `ebeveyn[bul(a)] = bul(b)`."
+  },
+  {
+    "type": "hint",
+    "md": "**İyileştirmesiz Union-Find**: yol sıkıştırma ya da boyuta göre birleştirme olmadan zincir n uzunluğa çıkar; işlemler O(n) olur."
+  },
+  {
+    "type": "hint",
+    "md": "**Özyinelemeli bul**: çok uzun zincirde Python'da yığın sınırı aşılabilir; döngülü sürüm daha güvenlidir."
+  },
+  {
+    "type": "hint",
+    "md": "**Kelime sonu bayrağı**: önek ile tam kelimeyi ayırmayı unutursan \"ka\" sözlükte varmış gibi görünür."
+  },
+  {
+    "type": "hint",
+    "md": "**Trie'de ziyaret işareti**: ızgara aramasında hücre işaretini dönüşte geri açmazsan diğer kelimeler o hücreyi kullanamaz."
+  },
+  {
+    "type": "hint",
+    "md": "**Kruskal'da kenar biçimi**: sıralamanın maliyete göre yapılması için kenarı `(maliyet, a, b)` biçiminde tut ya da `key` ver."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 9: Mülakatta Nasıl Anlatırsın\n\n30 saniyelik ana hat kalıbı:\n\n- \"İlişkiler geçişli ve yalnızca **birleşiyor**; bu yüzden Union-Find kuruyorum.\"\n- \"**bul** kökü döndürür; **birlestir** kökleri bağlar; ikisi aynı kökteyse bu bir **döngü**.\"\n- \"Yol sıkıştırma ve boyuta göre birleştirmeyle işlem başı maliyet **amortize neredeyse sabit**.\"\n- \"Önek sorusu varsa **trie** kuruyorum: her harf bir dal, kelime sonu bir bayrak; sorgu O(L).\"\n- \"**Kenar durumlar**: tek eleman, boş kelime, joker, bağlı olmayan graf.\""
+  }
+]

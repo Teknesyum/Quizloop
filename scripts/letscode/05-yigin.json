@@ -1,0 +1,445 @@
+{
+  "chapter": "Yığın ve Monoton Yığın",
+  "concept": "yigin",
+  "tell": "Yığın, son giren elemanın ilk çıktığı bir yapıdır; iç içe geçmiş ya da 'en yakın önceki' ilişkisi olan problemlerde doğal bir araçtır.\n\n- **Eşleştirme**: açılanı yığına at, kapananı yığının tepesiyle eşle.\n- **Değerlendirme**: işlenenleri yığında beklet, işlem gelince tepedeki iki değeri kullan.\n- **Monoton yığın**: yığındaki değerler hep artan ya da hep azalan tutulur; sıra bozan eleman gelince bekleyenler çözülür.\n- Her eleman en çok bir kez girer, bir kez çıkar; iç içe döngü gibi görünse de toplam iş doğrusaldır.\n- Yığına değer yerine çoğu zaman indeks koymak daha esnektir.",
+  "questions": [
+    {
+      "key": "geri-al-tusu",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal'in yazdığı metin editöründe her işlem kaydediliyor ve 'geri al' tuşu en son yapılan işlemi iptal ediyor, tekrar basılınca bir öncekini. Bu geçmişi tutmak için hangi veri yapısı uygun?",
+      "vurgu": [
+        "en son yapılan işlemi"
+      ],
+      "choices": [
+        "Yığın; son eklenen ilk çıkar, geri alma bunu ister",
+        "Kuyruk; işlemler eklendikleri sırayla geri alınır",
+        "Sıralı dizi ve ikili arama; işlemler değerine göre aranır",
+        "Sözlük; her işlem bir anahtarla saklanıp çağrılır"
+      ],
+      "why": [
+        "Kuyrukta ilk giren ilk çıkar; geri alma ise en eski işlemi değil en yeniyi iptal eder.",
+        "İşlemler sıralı değerler değil, zaman sırası taşır; ikili aramanın bir işi yok.",
+        "Anahtar-değer eşlemesi zaman sırasını ve 'en sonuncu' bilgisini vermez."
+      ],
+      "steps": [
+        "Her işlemi yığına ekle",
+        "Geri al gelince tepeyi çıkar",
+        "Yığın boşsa hiçbir şey yapma"
+      ],
+      "complexity": "Her işlem O(1)",
+      "hint": "En son gelenin ilk gitmesi gerekiyor.",
+      "code": [
+        {
+          "kod": "def uygula(islemler):\n    y = []\n    for i in islemler:",
+          "md": "**Yığını kur:** İşlemler sırayla okunur ve yapılanlar bir yığında tutulur; en son yapılan en üstte durur, geri alınacak olan da odur."
+        },
+        {
+          "kod": "        if i == 'geri':\n            if y:\n                y.pop()",
+          "md": "**Geri alma:** `geri` komutu yığının tepesini atar; yığın boşsa geri alınacak bir şey olmadığı için hata vermemek adına kontrol edilir."
+        },
+        {
+          "kod": "        else:\n            y.append(i)",
+          "md": "**Normal işlem:** Başka her komut yığına eklenir."
+        },
+        {
+          "kod": "    return y",
+          "md": "**Sonuç:** Yığında kalanlar, geri alınmamış işlemlerin sırasıyla listesidir."
+        }
+      ]
+    },
+    {
+      "key": "monoton-maliyet",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa'nın kodunda her eleman için sonraki daha büyük elemanı bulmak amacıyla for içinde bir while ile yığından eleman çıkarılıyor. İç içe iki döngü olmasına rağmen toplam zaman karmaşıklığı nedir?",
+      "vurgu": [
+        "içe iki döngü"
+      ],
+      "choices": [
+        "O(n); her eleman bir kez girer, bir kez çıkar",
+        "O(n²); iç içe iki döngü olduğundan her elemanda baştan taranır",
+        "O(n log n); yığın her eklemede sıralı tutulmak zorunda kalır",
+        "O(log n); yalnızca yığın tepesine bakılarak karar verilir"
+      ],
+      "why": [
+        "İç döngü toplamda çıkarılan eleman sayısı kadar çalışır; her turda baştan başlamaz.",
+        "Yığın sıralama yapmaz; yalnızca tepe karşılaştırılır.",
+        "Her eleman en az bir kez işlendiğinden logaritmik olamaz."
+      ],
+      "steps": [
+        "Her eleman bir kez yığına girer",
+        "Her eleman en çok bir kez çıkar",
+        "Toplam giriş ve çıkış 2n ile sınırlı"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "Döngülerin iç içe olması değil, toplam adım sayısı önemli.",
+      "code": [
+        {
+          "kod": "def sonraki_buyuk(a):\n    sonuc = [-1] * len(a)\n    y = []",
+          "md": "**Hazırlık:** `sonuc` başta `-1` ile dolar; yığın henüz çözümü bulunmamış elemanların indislerini tutar."
+        },
+        {
+          "kod": "    for i, x in enumerate(a):\n        while y and a[y[-1]] < x:\n            sonuc[y.pop()] = x",
+          "md": "**Küçükleri çöz:** Yeni `x`, yığının tepesindeki değerden büyükse o eleman için aradığımız sonraki büyük bulunmuştur ve yığından çıkarılır."
+        },
+        {
+          "kod": "        y.append(i)",
+          "md": "**Yeni eleman bekler:** Kendi sonraki büyüğünü beklemek üzere indisi yığına girer; her eleman bir kez girip bir kez çıktığından süre O(n)."
+        },
+        {
+          "kod": "    return sonuc",
+          "md": "**Sonuç:** Yığında kalan elemanların sonraki büyüğü yoktur, `-1` kalır."
+        }
+      ]
+    },
+    {
+      "key": "parantez-dengesi",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan içinde (, [ ve { geçen bir metnin parantezlerinin düzgün açılıp kapandığını denetliyor; her kapanan, en son açılanla eşleşmeli. Metin ')' ile başlıyor. Kapanan parantez geldiğinde yığın boşsa ne yapmalı?",
+      "vurgu": [
+        "yığın boşsa"
+      ],
+      "choices": [
+        "Hemen dengesiz de; bu kapanışı eşleyecek açılış yoktur",
+        "Kapanışı yığına ekle ve metnin geri kalanını okumaya devam et",
+        "Hata vermeden o karakteri yok sayıp sonraki karaktere geç",
+        "Yığın boşken yine de pop et ve dönen sonucu beklemeye al"
+      ],
+      "why": [
+        "Kapanışı yığına eklemek eşleşmeyi bozar ve sonradan yanlış eşleşme üretir.",
+        "Eşleşmeyen bir kapanış metni geçersiz kılar; yok saymak yanlış sonuç verir.",
+        "Boş yığından pop etmek çalışma zamanı hatası verir."
+      ],
+      "steps": [
+        "Açılanı yığına at",
+        "Kapanan gelince yığın boşsa dengesiz",
+        "Tepe eşleşmiyorsa dengesiz",
+        "Sonda yığın boş olmalı"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "Hem fazladan kapanış hem fazladan açılış hata sayılır.",
+      "code": [
+        {
+          "kod": "def dengeli(s):\n    esle = {')': '(', ']': '[', '}': '{'}\n    y = []",
+          "md": "**Eşleşme tablosu:** Her kapanış paranteze karşılık gelen açılış yazılır; yığın açık kalan parantezleri tutar."
+        },
+        {
+          "kod": "    for c in s:\n        if c in esle:\n            if not y or y.pop() != esle[c]:\n                return False",
+          "md": "**Kapanış gelirse:** Yığının tepesi eşleşen açılış olmalıdır; yığın boşsa ya da tür uyuşmuyorsa dizi dengesizdir."
+        },
+        {
+          "kod": "        elif c in '([{':\n            y.append(c)",
+          "md": "**Açılış gelirse:** Açılış parantezi yığına konur; başka karakterler yok sayılır."
+        },
+        {
+          "kod": "    return not y",
+          "md": "**Sonuç:** Yığında açılış kalmadıysa her parantez eşleşmiştir."
+        }
+      ]
+    },
+    {
+      "key": "en-kucuk-yigin",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes'in yığını normal ekle, çıkar işlemlerini destekliyor ve ayrıca o anda yığındaki en küçük değeri sabit sürede söylemesi gerekiyor. Çıkarma sonrasında da bu doğru kalmalı. Nasıl kurarsın?",
+      "vurgu": [
+        "en küçük değeri sabit sürede"
+      ],
+      "choices": [
+        "Her elemanla birlikte o ana kadarki minimumu sakla",
+        "Yalnızca tek bir min değişkeni tut ve her eklemede güncelle",
+        "Her sorguda yığının tamamını gezip en küçüğü bul",
+        "Yığını her eklemeden sonra küçükten büyüğe sırala"
+      ],
+      "why": [
+        "Min çıkarılırsa bir sonraki minimum bilinmez; değişken güncellenemez.",
+        "Tarama doğrusaldır; sabit süre isteniyor.",
+        "Sıralama yığın sırasını bozar ve ekleme pahalı olur."
+      ],
+      "steps": [
+        "Ekle: (değer, min(değer, önceki min)) çifti it",
+        "Çıkar: tepedeki çifti at",
+        "En küçük: tepedeki çiftin ikinci elemanı"
+      ],
+      "complexity": "Her işlem O(1), O(n) alan",
+      "hint": "Tepedeki minimum, altındaki elemanların minimumunu da bilir.",
+      "code": [
+        {
+          "kod": "class MinYigin:\n    def __init__(self):\n        self.y = []",
+          "md": "**Sınıf:** Yığın, her eleman için `(değer, o ana kadarki en küçük)` çiftini saklar."
+        },
+        {
+          "kod": "\n    def ekle(self, x):\n        m = x if not self.y else min(x, self.y[-1][1])\n        self.y.append((x, m))",
+          "md": "**Ekle:** Yeni elemanla önceki en küçük kıyaslanır ve yeni çift yığına konur; en küçük her seviyede önceden hesaplanmış olur."
+        },
+        {
+          "kod": "\n    def cikar(self):\n        return self.y.pop()[0]",
+          "md": "**Çıkar:** Tepedeki çift atılır; altındaki çiftin en küçüğü zaten doğru kayıtlıdır, yeniden hesaplamaya gerek yoktur."
+        },
+        {
+          "kod": "\n    def en_kucuk(self):\n        return self.y[-1][1]",
+          "md": "**En küçük:** Tepedeki çiftin ikinci değeri O(1) ile döner."
+        }
+      ]
+    },
+    {
+      "key": "sondan-yazim-hatasi",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan, işlemin sonda yazıldığı ifadeleri (ör. '9 3 -' 6 etmeli) değerlendiriyor. Kodu: işlenen gelince yığına at; işlem gelince `b = y.pop()`, `a = y.pop()`, sonra `y.append(b - a)`. '9 3 -' için 6 yerine -6 çıkıyor. Hata nedir?",
+      "vurgu": [
+        "y.append(b - a)"
+      ],
+      "choices": [
+        "İlk çıkan sağ işlenendir; sonuç a - b hesaplanmalı",
+        "İşlenenler yığına sondan başa, ters sırayla atılmalı",
+        "Çıkarma işlemi yığınla yapılamaz, ayrı bir sıra gerekir",
+        "İşlem gelince yığından yalnızca bir değer çıkarılmalı"
+      ],
+      "why": [
+        "Sıra doğrudur; ilk atılan ilk işlenen, ikinci atılan ikincidir.",
+        "Çıkarma da yığınla yapılır; sorun hangi değerin hangisinden çıkarıldığıdır.",
+        "İkili işlemler iki işlenen ister; tek değer yetmez."
+      ],
+      "steps": [
+        "Önce çıkan tepe, sağ işlenendir",
+        "Sonra çıkan sol işlenendir",
+        "Değeri a ◦ b sırasıyla hesapla",
+        "Sonucu yığına geri at"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "Çıkarma ve bölmede sıra sonucu değiştirir.",
+      "code": [
+        {
+          "kod": "def sondan_hesapla(t):\n    y = []\n    for s in t:",
+          "md": "**Yığını kur:** Operandlar yığında bekler; işleç gelince son iki değer alınır."
+        },
+        {
+          "kod": "        if s in '+-*/':\n            b = y.pop()\n            a = y.pop()",
+          "md": "**İşleç gelirse:** İki operand çıkarılır; ilk çıkan sağ operand `b`, sonraki sol operand `a` olur, sıra çıkarma ve bölmede önemlidir."
+        },
+        {
+          "kod": "            if s == '+':\n                y.append(a + b)\n            elif s == '-':\n                y.append(a - b)\n            elif s == '*':\n                y.append(a * b)\n            else:\n                y.append(int(a / b))",
+          "md": "**İşlemi uygula:** Dört işlemden uygun olan hesaplanır ve sonuç yığına konur; bölmede `int(a / b)` sıfıra doğru keser."
+        },
+        {
+          "kod": "        else:\n            y.append(int(s))\n    return y[0]",
+          "md": "**Sayı gelirse:** Sayı yığına girer; dizi bitince yığında kalan tek değer sonuçtur."
+        }
+      ]
+    },
+    {
+      "key": "sicak-gunler",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit günlük sıcaklık listesinde, her gün için kaç gün sonra daha sıcak bir gün geldiğini (gelmiyorsa 0) bulmak istiyor. En verimli ana hat hangisi?",
+      "vurgu": [
+        "kaç gün sonra daha sıcak"
+      ],
+      "choices": [
+        "İndeksleri azalan sıcaklıkta yığında tut; sıcak gün gelince soğuk günleri çöz",
+        "Her gün için sonrasındaki günleri, daha sıcak bir gün çıkana kadar tek tek tara",
+        "Sıcaklıkları sırala, sıralı komşuların farkına bakarak gün sayısını bul",
+        "Sabit boyda kayan pencereyle her gün için penceredeki en sıcağı ara"
+      ],
+      "why": [
+        "En kötü durumda kareli iş yapar.",
+        "Sıralama günlerin zaman sırasını yok eder.",
+        "Beklenen gün sayısı değişkendir; sabit pencere buna uymaz."
+      ],
+      "steps": [
+        "Yığın bekleyen günlerin indeksini tutar",
+        "Yeni gün tepedeki günden sıcaksa tepeyi çöz",
+        "Fark gün sayısıdır",
+        "Yeni günü yığına ekle"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "Bekleyen günlerin sıcaklıkları aşağıdan yukarıya azalır.",
+      "devam": "sutun-dikdortgen",
+      "code": [
+        {
+          "kod": "def sicak_gun(t):\n    sonuc = [0] * len(t)\n    y = []",
+          "md": "**Hazırlık:** `sonuc` başta 0 ile dolar, yığın henüz daha sıcak gün bulamamış günlerin indislerini tutar."
+        },
+        {
+          "kod": "    for i, x in enumerate(t):\n        while y and t[y[-1]] < x:\n            j = y.pop()\n            sonuc[j] = i - j",
+          "md": "**Daha sıcak gün geldi:** Yeni sıcaklık yığın tepesindeki günden yüksekse o günün beklediği gün bulunmuştur; aradaki gün sayısı yazılır."
+        },
+        {
+          "kod": "        y.append(i)",
+          "md": "**Yeni gün bekler:** Bugünün indisi yığına konur; her gün bir kez girip çıktığından süre doğrusaldır."
+        },
+        {
+          "kod": "    return sonuc",
+          "md": "**Sonuç:** Yığında kalan günler için sıcak gün gelmedi, değerleri 0 kalır."
+        }
+      ]
+    },
+    {
+      "key": "sutun-dikdortgen",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Önceki soruda indeksleri tutan bir yığınla 'sonraki daha sıcak' günü buldun. Ali Kemal şimdi bitişik sütunlardan oluşan bir grafikte, tabanı sütunların üstüne oturan en büyük dikdörtgenin alanını arıyor. Aynı fikri nasıl uyarlarsın?",
+      "vurgu": [
+        "en büyük dikdörtgenin alanını"
+      ],
+      "choices": [
+        "Artan yükseklikli yığın tut; alçak sütun gelince çıkan sütunun yüksekliği ve genişliğiyle alan hesapla",
+        "Her sütundan başlayıp sağa giderek en küçük yüksekliği izle, tüm aralıkları tek tek dene ve alanları karşılaştır",
+        "Sütunları yüksekliğe göre sıralayıp en yüksekten başlayarak genişliği yan yana sütunlarla artır",
+        "Yalnızca en yüksek sütunu al ve alanını yüksekliği ile 1 genişliğin çarpımı olarak hesapla"
+      ],
+      "why": [
+        "Tüm aralıkları denemek kareli zaman alır.",
+        "Sıralama sütunların bitişikliğini bozar; alan hesabı anlamsızlaşır.",
+        "En yüksek sütun dar olabilir; geniş ve alçak bir dikdörtgen daha büyük olabilir."
+      ],
+      "steps": [
+        "Sona yüksekliği 0 olan bir sütun ekle",
+        "Alçak sütun gelince tepeyi çıkar",
+        "Genişlik: şimdiki konum - çıkarılanın başladığı konum",
+        "Yeni sütunu çıkarılan sütunların başlangıcıyla ekle"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "Yığındaki her sütun, bir önceki sütundan daha yüksektir.",
+      "code": [
+        {
+          "kod": "def en_buyuk_dikdortgen(h):\n    y = []\n    en = 0",
+          "md": "**Hazırlık:** Yığın artan yükseklikteki sütunların başlangıç konumunu ve yüksekliğini tutar."
+        },
+        {
+          "kod": "    for i, x in enumerate(h + [0]):\n        bas = i",
+          "md": "**Sentinel:** Dizinin sonuna 0 eklenir ki son sütunlar da yığından çıkıp işlensin; `bas` yeni sütunun geriye uzanabileceği başlangıçtır."
+        },
+        {
+          "kod": "        while y and y[-1][1] >= x:\n            bas, yuk = y.pop()\n            en = max(en, yuk * (i - bas))",
+          "md": "**Yükseği kapat:** Yeni sütun daha kısaysa yığındaki uzun sütunlar bitmiştir; her biri için alan, yükseklik çarpı genişlik olarak hesaplanır."
+        },
+        {
+          "kod": "        y.append((bas, x))",
+          "md": "**Yeni sütunu ekle:** Sütun, çıkardığı sütunların en soldaki başlangıcından başlar çünkü onların üstüne kadar uzanabilir."
+        },
+        {
+          "kod": "    return en",
+          "md": "**Sonuç:** En büyük dikdörtgen alanı döner; her sütun bir kez girip çıktığı için O(n)."
+        }
+      ]
+    },
+    {
+      "key": "kasa-sifresi",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa'nın kasa şifresi bir rakam dizisi. Dizinin sırasını bozmadan tam k rakamı silerek elde edilebilecek en küçük sayıyı arıyor. Hangi açgözlü kural doğrudur?",
+      "vurgu": [
+        "tam k rakamı silerek"
+      ],
+      "choices": [
+        "Artan yığın tut; yeni rakam tepeden küçükse, silme hakkı kaldıkça tepeyi at",
+        "En büyük k rakamı bul, bunları sayıdan çıkar ve kalan rakamları sırasıyla yaz",
+        "Baştaki ilk k rakamı sil ve kalan rakamları olduğu gibi bırak",
+        "Her silmede olası tüm tek rakam silmelerini deneyip en küçük sonucu seç"
+      ],
+      "why": [
+        "Rakamın konumu değeri kadar önemlidir; en büyük rakam sondaysa silmek kazandırmaz.",
+        "Baştaki rakamlar küçük olabilir; silmek sayıyı büyütür.",
+        "Tüm denemeler üstel ya da kareli işe çıkar."
+      ],
+      "steps": [
+        "Rakamları soldan sağa işle",
+        "Tepe yeni rakamdan büyük ve hak varsa tepeyi at",
+        "Yeni rakamı ekle",
+        "Sonda hak kaldıysa sondan at, baştaki sıfırları temizle"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "Soldaki büyük rakam, sağındaki küçük rakama yenik düşer.",
+      "code": [
+        {
+          "kod": "def k_sil(s, k):\n    y = []",
+          "md": "**Yığını kur:** Yığın, rakamların en küçük olacak sırasını tutar."
+        },
+        {
+          "kod": "    for c in s:\n        while k and y and y[-1] > c:\n            y.pop()\n            k -= 1\n        y.append(c)",
+          "md": "**Büyük rakamı at:** Yeni rakam yığının tepesinden küçükse ve silme hakkı varsa tepe atılır; önde büyük rakam bırakmak sayıyı büyütür."
+        },
+        {
+          "kod": "    if k:\n        y = y[:-k]",
+          "md": "**Hak kaldıysa:** Rakamlar zaten artan sıradaysa kalan hak sondan harcanır."
+        },
+        {
+          "kod": "    return ''.join(y).lstrip('0') or '0'",
+          "md": "**Sonuç:** Baştaki sıfırlar atılır, boş kalırsa `0` döner."
+        }
+      ]
+    },
+    {
+      "key": "dairesel-sonraki",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Serkan'ın sayıları bir daire üzerinde diziliyor (son elemanın sonrası ilk eleman). Her sayı için saat yönünde ilk karşılaştığı daha büyük sayıyı bulmak istiyor; yoksa -1. Doğrusal dizideki yığın yaklaşımını bu duruma nasıl uyarlarsın?",
+      "beklenen": "Azalan değerli indeks yığını kullanılır ve dizi iki tur gezilir (indeks mod n). Daha büyük değer gelince yığındakiler çözülür; indeksler yalnızca ilk turda yığına eklenir. İkinci tur, dairenin başına dönüşü sağlar.",
+      "steps": [
+        "2n adım dolaş, değer a[i % n]",
+        "Tepenin değeri küçükse çöz",
+        "Yığına yalnızca ilk turda ekle",
+        "Çözülmeyenler -1 kalır"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "code": [
+        {
+          "kod": "def dairesel_sonraki(a):\n    n = len(a)\n    sonuc = [-1] * n\n    y = []",
+          "md": "**Hazırlık:** Dizi dairesel olduğu için iki tur gezilecek; `sonuc` başta `-1`, yığın çözümü bekleyen indisleri tutar."
+        },
+        {
+          "kod": "    for i in range(2 * n):\n        x = a[i % n]",
+          "md": "**İki tur gez:** İndis `n`'e göre döndürülerek dizi iki kez okunur; sonraki büyük başa sarılıp bulunabilir."
+        },
+        {
+          "kod": "        while y and a[y[-1]] < x:\n            sonuc[y.pop()] = x",
+          "md": "**Küçükleri çöz:** Yeni değer yığındaki değerden büyükse onun sonraki büyüğü bulunmuştur."
+        },
+        {
+          "kod": "        if i < n:\n            y.append(i)",
+          "md": "**Yalnızca ilk turda ekle:** İkinci turda indis eklenmez, çünkü sadece bekleyenleri çözmek gerekir."
+        },
+        {
+          "kod": "    return sonuc",
+          "md": "**Sonuç:** İki turda da büyük bulunamayan elemanlar `-1` kalır."
+        }
+      ]
+    },
+    {
+      "key": "iki-yigin-kuyruk",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Furkan'ın elinde yalnızca yığın var ama sırayla gelen müşterileri ilk gelen ilk çıkar mantığıyla yönetmesi gerekiyor. İki yığınla bir kuyruk nasıl kurulur ve işlem başına maliyet ne olur?",
+      "beklenen": "Giriş yığını ve çıkış yığını. Ekleme girişe yapılır. Çıkarma isteğinde çıkış yığını boşsa giriş yığınındaki her şey çıkışa ters çevrilerek aktarılır, sonra çıkıştan alınır. Her eleman en çok bir kez aktarıldığı için işlem başına amortize O(1).",
+      "steps": [
+        "Ekle: giriş yığınına it",
+        "Al: çıkış boşsa hepsini girişten çıkışa aktar",
+        "Çıkışın tepesini çıkar",
+        "Aktarma her eleman için bir kez"
+      ],
+      "complexity": "Amortize O(1) işlem başına",
+      "code": [
+        {
+          "kod": "class Kuyruk:\n    def __init__(self):\n        self.g = []\n        self.c = []",
+          "md": "**Sınıf:** İki yığın vardır: `g` giriş, `c` çıkış; kuyruk ilk girenin ilk çıkmasını ister, yığın ise tersini."
+        },
+        {
+          "kod": "\n    def ekle(self, x):\n        self.g.append(x)",
+          "md": "**Ekle:** Yeni eleman her zaman giriş yığınına konur, O(1)."
+        },
+        {
+          "kod": "\n    def al(self):\n        if not self.c:\n            while self.g:\n                self.c.append(self.g.pop())",
+          "md": "**Çıkış boşsa aktar:** Çıkış yığını boşsa giriş yığınındaki her şey ona boşaltılır ve sıra tersine döner; en eski eleman artık tepededir."
+        },
+        {
+          "kod": "        return self.c.pop()",
+          "md": "**Çıkar:** Çıkış yığınının tepesi döner. Aktarma yalnızca gerektiğinde yapıldığından her eleman en fazla iki kez taşınır, amortize O(1)."
+        }
+      ]
+    }
+  ]
+}

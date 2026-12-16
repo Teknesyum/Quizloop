@@ -1,0 +1,400 @@
+{
+  "chapter": "Açgözlü ve Aralıklar",
+  "concept": "acgozlu",
+  "tell": "Açgözlü algoritma, her adımda o an en iyi görünen seçimi yapar ve bu seçimi bir daha değiştirmez. Aralık problemlerinde doğru ölçütle sıralamak çoğu zaman çözümün tamamıdır.\n\n- **Ölçüt** kritik: çakışmayan en çok aralık için bitişe göre, birleştirme için başlangıca göre sıralanır.\n- Seçimin doğruluğunu bir **karşı örnekle** sına; kısa, uzun ve iç içe aralıkları dene.\n- Aynı anda açık aralık sayısı gibi sorular için başlangıç ve bitiş olaylarını ayrı sırala.\n- Sıralama baskındır: toplam genellikle **O(n log n)**; sonrası tek geçişlik O(n) iş.\n- Ulaşılabilir sınırı ya da birikimi tek değişkende tutarak taramayı tek geçişe indirebilirsin.",
+  "questions": [
+    {
+      "key": "salon-toplanti",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa'nın tek bir toplantı salonu var ve her toplantının başlangıç ile bitiş saati belli. Salonda aynı anda yalnızca bir toplantı olabilir. Mustafa, yapılabilecek toplantı sayısını olabildiğince büyütmek istiyor. Hangi yaklaşımı kullanırsın?",
+      "vurgu": [
+        "yapılabilecek toplantı sayısını"
+      ],
+      "choices": [
+        "Bitişe göre sırala; başlangıcı son seçilenin bitişinden önce olmayanı seç",
+        "Süresi en kısa toplantıyı önce seç, ona çakışanları ele ve kalanlarla sürdür",
+        "Başka toplantılarla en çok çakışanı önce seç ve ona değenleri çıkararak devam et",
+        "Tüm toplantı alt kümelerini dene, çakışmasız olanlar arasından en büyüğünü al"
+      ],
+      "why": [
+        "Kısa bir toplantı iki uzun toplantıyla çakışıp seçimi bozabilir; karşı örnek kurulabilir",
+        "Çakışma sayısı iyi bir ölçüt değildir, yine karşı örnek bulunur",
+        "Alt küme sayısı üstel büyür, makul sürede bitmez"
+      ],
+      "steps": [
+        "Bitişe göre sırala",
+        "Son seçilenin bitişini tut",
+        "Başlangıcı bundan önce olmayanı seç ve bitişi güncelle"
+      ],
+      "complexity": "O(n log n) zaman, O(1) ek alan",
+      "hint": "En erken biten seçim, kalan zamanı en çok bırakır.",
+      "code": [
+        {
+          "kod": "def en_cok(t):\n    son, sayi = float('-inf'), 0",
+          "md": "**Başlangıç:** `son` son seçilen toplantının bitişidir, başta eksi sonsuz; böylece ilk toplantı mutlaka seçilebilir."
+        },
+        {
+          "kod": "    for b, e in sorted(t, key=lambda x: x[1]):\n        if b >= son:",
+          "md": "**Bitişe göre sırala:** en erken biten toplantıyı seçmek salonu en çabuk boşaltır ve sonrakilere en çok yer bırakır; açgözlü seçimin doğruluğu buna dayanır."
+        },
+        {
+          "kod": "            sayi += 1\n            son = e\n    return sayi",
+          "md": "**Sığıyorsa seç:** başlangıç son seçilenin bitişinden önce değilse (`>=`) çakışma yoktur; sayaç artar ve `son` güncellenir. Bitiş saatine eşit başlangıç çakışma sayılmaz."
+        }
+      ]
+    },
+    {
+      "key": "salon-sayisi",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit'in şirketinde her toplantının başlangıç ve bitiş saati belli ve toplantıların hepsi yapılacak. Hepsini karşılamak için en az kaç salon gerekir? Hangi yaklaşım doğru sonuç verir?",
+      "vurgu": [
+        "en az kaç salon"
+      ],
+      "choices": [
+        "Başlangıç ve bitişleri ayrı sırala; iki işaretçiyle en çok açık sayıyı bul",
+        "Toplantı sayısı kadar salon aç; her toplantıya ayrı salon vermek yeterli olur",
+        "Bitişe göre sırala, seçilebilen en çok toplantı sayısını bul ve bunu salon sayısı yap",
+        "Toplam toplantı süresini günün uzunluğuna böl, sonucu yukarı yuvarlayıp salon sayısı yap"
+      ],
+      "why": [
+        "Çoğu zaman gereğinden fazla salon verir",
+        "Bu sayı seçilebilecek toplantıları verir, gereken salon sayısını değil",
+        "Toplantılar gün içinde yığılabilir; ortalama bunu göstermez"
+      ],
+      "steps": [
+        "Olayları zaman çizgisine diz",
+        "Başlangıçta bir salon aç, bitişte bir salon boşalt",
+        "Aynı anki en büyük sayı cevaptır"
+      ],
+      "complexity": "O(n log n) zaman, O(n) alan",
+      "hint": "Bitişle aynı anda başlayan toplantı o salonu kullanabilir.",
+      "code": [
+        {
+          "kod": "def salon(t):\n    b = sorted(x[0] for x in t)\n    e = sorted(x[1] for x in t)",
+          "md": "**Ayrı sıralama:** başlangıçlar ve bitişler iki ayrı listede sıralanır; hangi toplantının hangisi olduğu önemli değildir, yalnızca aynı anda kaç toplantı sürdüğü önemlidir."
+        },
+        {
+          "kod": "    oda, j = 0, 0",
+          "md": "**Sayaçlar:** `oda` şimdiye kadar açılan salon sayısı, `j` ise bitmiş toplantıların göstergesidir."
+        },
+        {
+          "kod": "    for s in b:\n        if s < e[j]:\n            oda += 1\n        else:\n            j += 1",
+          "md": "**Her başlangıçta karar:** yeni toplantı en erken bitenden önce başlıyorsa boşalan salon yoktur, yeni salon açılır; aksi hâlde biten salon yeniden kullanılır ve `j` ilerler."
+        },
+        {
+          "kod": "    return oda",
+          "md": "**Cevap:** hiç azalmayan `oda`, aynı anda sürebilecek en çok toplantı sayısıdır."
+        }
+      ]
+    },
+    {
+      "key": "siralama-baskin",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan, 200000 toplantı arasından en çok sayıda toplantı seçen çözümünü yazdı: önce bitişe göre sıraladı, sonra tek bir döngüyle seçimi yaptı. Toplam zaman karmaşıklığı nedir?",
+      "vurgu": [
+        "200000"
+      ],
+      "choices": [
+        "O(n log n); sıralama baskındır, sonrasındaki döngü yalnızca O(n)",
+        "O(n); sıralama yerleşik olduğundan maliyeti sayılmaz, yalnızca tek döngü kalır",
+        "O(n²); seçim sırasında her toplantı diğer tüm toplantılarla çift çift karşılaştırılır",
+        "O(log n); sıralanmış veride ikili aramayla tek bir toplantı bulunur"
+      ],
+      "why": [
+        "Sıralama adımı döngüden daha pahalı, gözden kaçıyor",
+        "Karşılaştırma yalnızca son seçilenle yapılır, tüm çiftlerle değil",
+        "Her elemana bakılıyor; sonuç elemanların sayısından az olamaz"
+      ],
+      "steps": [
+        "Sıralama adımının maliyetini yaz",
+        "Tek döngünün maliyetini yaz",
+        "En pahalı adım toplamı belirler"
+      ],
+      "complexity": "O(n log n) zaman, O(1) ek alan",
+      "hint": "Sıralamayı unutup yalnızca döngüye bakmak sık yapılan hatadır.",
+      "code": [
+        {
+          "kod": "def en_cok(t):\n    son, sayi = float('-inf'), 0",
+          "md": "**Başlangıç:** `son` son seçilen toplantının bitişidir, başta eksi sonsuz; ilk toplantı rahatça seçilebilir."
+        },
+        {
+          "kod": "    for b, e in sorted(t, key=lambda x: x[1]):\n        if b >= son:",
+          "md": "**Tek sıralama baskın:** 200000 toplantıda tüm maliyet sıralamadır, yani O(n log n); sonrasındaki döngü tek geçiştir ve O(n) kalır. Bitişe göre sıralamak doğruluğu da sağlar."
+        },
+        {
+          "kod": "            sayi += 1\n            son = e\n    return sayi",
+          "md": "**Sığıyorsa seç:** çakışma yoksa toplantıyı al; döngü yalnızca doğrusal tarama olduğundan toplam süre sıralamanın maliyetine eşittir."
+        }
+      ]
+    },
+    {
+      "key": "aralik-birlestir",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan'ın takviminde bazı etkinlik aralıkları birbirine değiyor ya da üst üste biniyor. Çakışan aralıkları birleştirip çakışmayan aralıkların bir listesini çıkarmak istiyor. Hangi yaklaşımı kullanırsın?",
+      "vurgu": [
+        "üst üste biniyor"
+      ],
+      "choices": [
+        "Başlangıca göre sırala; çakışan aralığın bitişini uzat, çakışmayana yeni aralık aç",
+        "Sıralama yapmadan her aralığı yalnızca bir önceki aralıkla karşılaştırıp birleştir",
+        "Aralıkları uzunluğa göre azalan sırala ve en uzun olanı tek sonuç aralığı yap",
+        "Her aralığın başlangıç saatini bir kümeye at, ardışık sayıları gruplayıp aralık say"
+      ],
+      "why": [
+        "Girdi sıralı değilse çakışan aralıklar birbirinden uzak kalabilir",
+        "Birleştirme birden çok aralığı kapsayabilir, tek aralığı seçmek yetmez",
+        "Aralıkların ardışık tam sayılar oluşturması gerekmez"
+      ],
+      "steps": [
+        "Başlangıca göre sırala",
+        "Son birleşik aralığın bitişini tut",
+        "Başlangıç bu bitişten büyükse yeni aralık, değilse bitişi max ile uzat"
+      ],
+      "complexity": "O(n log n) zaman, O(n) alan",
+      "hint": "Bitişi uzatırken max kullanmayı unutma; içte kalan aralık bitişi küçültmemeli.",
+      "code": [
+        {
+          "kod": "def birlestir(a):\n    s = []",
+          "md": "**Çıktı listesi:** birleşmiş aralıklar `s` içinde birikir."
+        },
+        {
+          "kod": "    for b, e in sorted(a):\n        if s and b <= s[-1][1]:",
+          "md": "**Başlangıca göre sırala:** sıralı gelince bir aralık yalnızca listedeki son aralıkla çakışabilir; sıra bozuk olsaydı geri dönüp bakmak gerekirdi."
+        },
+        {
+          "kod": "            s[-1][1] = max(s[-1][1], e)\n        else:",
+          "md": "**Değiyorsa uzat:** yeni başlangıç son aralığın bitişinden büyük değilse (`<=` ile değme dahil) bitiş, ikisinin büyüğüne uzatılır; küçük bir aralığın büyüğün içinde kalması bitişi küçültmez."
+        },
+        {
+          "kod": "            s.append([b, e])\n    return s",
+          "md": "**Değmiyorsa yeni aralık:** boşluk varsa yeni aralık listeye eklenir."
+        }
+      ]
+    },
+    {
+      "key": "baslangic-siralama-hatasi",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal en çok sayıda toplantıya katılmak için şu kodu yazdı ama bazı girdilerde beklenenden az toplantı buluyor:\n\ndef en_cok(t):\n    son, say = 0, 0\n    for b, e in sorted(t):\n        if b >= son:\n            say += 1\n            son = e\n    return say\n\nÖrneğin [(0,100),(1,2),(3,4)] için 1 döndürüyor, oysa 2 mümkün. Neden?",
+      "vurgu": [
+        "sorted(t)"
+      ],
+      "choices": [
+        "Sıralama bitişe göre olmalı; erken başlayan uzun toplantı kısaları engelliyor",
+        "b >= son yerine b > son yazılmalı; bitişi başlangıca eşit toplantılar çakışmış sayılsın",
+        "son başlangıçta 0 değil eksi sonsuz olmalı; böylece negatif saatli toplantılar da sayılır",
+        "Sıralamada bitiş için ikinci anahtar eklenmeli; aynı başlangıçlı toplantılar bitişe göre dizilsin"
+      ],
+      "why": [
+        "Eşitlik durumu sorunu çözmez; verilen örnekte hiç eşitlik yok",
+        "Başlangıç değeri örnekte etkili değil, saatler pozitif",
+        "İkinci anahtar yalnızca başlangıcı aynı olan toplantıları ayırır, örnekte yok"
+      ],
+      "steps": [
+        "Verilen örnekte seçimin nasıl ilerlediğini elle izle",
+        "İlk seçimin sonraki seçimleri nasıl etkilediğine bak",
+        "Hangi ölçüt kalan zamanı en çok bırakır diye sor"
+      ],
+      "complexity": "O(n log n) zaman, O(1) ek alan",
+      "hint": "Açgözlü bir kuralın doğruluğu, kuralın seçimi ölçütüne bağlıdır.",
+      "code": [
+        {
+          "kod": "def en_cok(t):\n    son, say = float('-inf'), 0",
+          "md": "**Başlangıç:** `son` son seçilen toplantının bitişidir, başta eksi sonsuz."
+        },
+        {
+          "kod": "    for b, e in sorted(t, key=lambda x: x[1]):\n        if b >= son:",
+          "md": "**Doğru anahtar:** sıralama başlangıca göre değil bitişe göre yapılmalıdır. Başlangıca göre sıralarsan uzun bir toplantı sabahtan akşama dek salonu tutup birçok kısa toplantıyı engeller; bitişe göre sırada ise en erken boşalan seçilir."
+        },
+        {
+          "kod": "            say += 1\n            son = e\n    return say",
+          "md": "**Çakışma kontrolü:** başlangıç son bitişe eşit ya da büyükse sığar; sayaç ve `son` birlikte güncellenir."
+        }
+      ]
+    },
+    {
+      "key": "atlama-oyunu",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan'ın bahçesinde sıralı taşlar var ve her taşın üzerinde bir sayı yazıyor: o taştan en fazla o kadar ileri atlanabilir. Furkan ilk taştan başlayıp son taşa varabilir mi? Hangi yaklaşım en verimlidir?",
+      "vurgu": [
+        "en fazla o kadar ileri"
+      ],
+      "choices": [
+        "En uzak ulaşılabilir indeksi tut; mevcut taş bunun ötesindeyse son taşa varılamaz",
+        "Her taşta yapılabilecek en büyük atlayışı yap ve son taşa varıp varmadığına bak",
+        "Her taştan olası tüm atlayışları dene; bu iş için O(n²) süre şarttır ve daha iyisi yoktur",
+        "Taşları sondan başa doğru ele; ikili aramayla her taşın ulaşabileceği en yakın taşı bul"
+      ],
+      "why": [
+        "Büyük sayıyı seçmek her zaman kazandırmaz; küçük sayılı taşlar başka yollar açabilir",
+        "Daha verimli bir tek geçişli çözüm var, bu zorunlu değil",
+        "Taşların sayıları sıralı değil, ikili aramanın dayanağı yok"
+      ],
+      "steps": [
+        "Her adımda ulaşılabilir sınırı güncelle",
+        "Sınırın gerisinde kaldıysan dur",
+        "Sınır son taşa yetiyorsa ulaşılır"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "hint": "Her taş için sınır en büyük i + a[i] değerinin takibidir.",
+      "code": [
+        {
+          "kod": "def ulasir(a):\n    en = 0",
+          "md": "**En uzak nokta:** `en` şimdiye kadar ulaşılabilen en uzak taşın indeksidir."
+        },
+        {
+          "kod": "    for i, x in enumerate(a):\n        if i > en:\n            return False",
+          "md": "**Ulaşılamaz mı:** bir taşa gelindiğinde indeksi `en`i aşıyorsa oraya hiçbir şekilde ulaşılamaz, bu yüzden daha ilerisi de ulaşılamaz."
+        },
+        {
+          "kod": "        en = max(en, i + x)\n    return True",
+          "md": "**Erişimi uzat:** bu taştan atlanabilecek en uzak yer `i + x`tir; en büyüğü tutmak, hangi taşın hangi yolu seçeceğini ayrıca izlemeyi gereksiz kılar. Döngü tamamlanırsa sona ulaşılır."
+        }
+      ],
+      "devam": "en-az-atlama"
+    },
+    {
+      "key": "cember-tur",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Mustafa dairesel bir yolda n benzin istasyonundan geçecek. i. istasyonda depoya g[i] litre ekleniyor ve sonraki istasyona varmak m[i] litre tutuyor. Depo başta boş. Hangi istasyondan başlarsa bir tam turu tamamlayabilir ya da böyle bir başlangıç yok mu? Çözümü anlat.",
+      "vurgu": [
+        "dairesel bir yolda"
+      ],
+      "beklenen": "Toplam benzin toplam maliyetten azsa hiçbir başlangıç yoktur. Aksi halde istasyonları gezerken depo (g[i] - m[i] birikimi) negatife düşerse, o ana kadarki hiçbir istasyon başlangıç olamaz; sayacı sıfırla ve başlangıcı bir sonraki istasyona al. Döngü sonunda tutulan başlangıç cevaptır.",
+      "steps": [
+        "Toplam fazlalığı kontrol et",
+        "Tek geçişte depoyu biriktir",
+        "Negatife düşünce başlangıcı ileri taşı"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "hint": "Toplam yeterliyse çözüm vardır ve tektir.",
+      "code": [
+        {
+          "kod": "def baslangic(g, m):\n    if sum(g) < sum(m):\n        return -1",
+          "md": "**Yetersiz toplam:** toplam benzin toplam masraftan azsa hangi başlangıçla olursa olsun tur tamamlanamaz, bu yüzden -1."
+        },
+        {
+          "kod": "    depo, b = 0, 0",
+          "md": "**Depo ve aday:** `depo` seçili başlangıçtan beri birikmiş farktır; `b` aday başlangıç istasyonudur."
+        },
+        {
+          "kod": "    for i in range(len(g)):\n        depo += g[i] - m[i]",
+          "md": "**Fark biriktir:** her istasyonda benzin eklenir, masraf düşülür."
+        },
+        {
+          "kod": "        if depo < 0:\n            depo = 0\n            b = i + 1\n    return b",
+          "md": "**Eksiye düşerse adayı değiştir:** depo negatif olursa `b` ile o istasyon arasındaki hiçbir istasyon da başlangıç olamaz, çünkü hepsi bu ana kadar zaten daha az benzinle gelirdi; aday bir sonraki istasyona kayar ve sayaç sıfırlanır."
+        }
+      ]
+    },
+    {
+      "key": "en-az-atlama",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Önceki soruda Furkan'ın bahçesinde ulaşılabilen en uzak taşı izleyerek son taşa varılıp varılamayacağını bulmuştuk. Şimdi son taşa her zaman varılabildiği biliniyor; en az kaç atlayışla varılır? Aynı mantığı nasıl uzatırsın?",
+      "vurgu": [
+        "en az kaç atlayışla"
+      ],
+      "beklenen": "Atlayışları katmanlara böl: mevcut atlayış sayısıyla ulaşılan son indeksi (bitiş) ve bir sonraki atlayışla ulaşılabilecek en uzak indeksi (uzak) tut. İndeks, bitişe gelince atlayış sayısını bir artır ve bitişi uzağa taşı. Son taşa varınca biten sayı cevaptır.",
+      "steps": [
+        "Katmanı bir atlayışla ulaşılan aralık olarak düşün",
+        "Aralık içinde en uzak ulaşılabilir indeksi izle",
+        "Aralık sonuna gelince atlayış sayısını artır"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "hint": "Bitiş değişiminde son taşa gelmeden say, yoksa bir fazla sayılır.",
+      "code": [
+        {
+          "kod": "def atlama(a):\n    say = bitis = uzak = 0",
+          "md": "**Sayaç ve sınırlar:** `say` atlama sayısı, `bitis` mevcut atlamanın erişebileceği son indeks, `uzak` bir fazla atlamayla ulaşılabilecek en uzak yerdir."
+        },
+        {
+          "kod": "    for i in range(len(a) - 1):\n        uzak = max(uzak, i + a[i])",
+          "md": "**En uzağı izle:** her taşta bir sonraki atlamanın erişebileceği en uzak nokta güncellenir."
+        },
+        {
+          "kod": "        if i == bitis:\n            say += 1\n            bitis = uzak\n    return say",
+          "md": "**Katman bitince atla:** `i` mevcut atlamanın sınırına gelince bir atlama daha gerekir ve yeni sınır `uzak` olur; bu, genişlik öncelikli aramayı O(n) tek geçişte yapar. Son taş döngüye alınmaz çünkü oraya gelince zaten bitiştir."
+        }
+      ]
+    },
+    {
+      "key": "gorev-soguma",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit bir işlemcinin görev sıralayıcısını yazıyor. Görevler harflerle gösteriliyor; aynı harfli iki görev arasında en az n birim başka görev çalışmalı ya da boş beklenmeli. Bütün görevleri bitirmek için gereken en kısa toplam süreyi bulmak istiyor. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "aynı harfli iki görev arasında"
+      ],
+      "choices": [
+        "m en sık sayı, k o sayıdaki harf adedi ise süre max((m-1)*(n+1)+k, görev sayısı)",
+        "Süre toplam görev sayısına eşittir; görevleri sıralayıp araya hiç bekleme koymaya gerek yoktur",
+        "Görevleri alfabetik sırala ve aynı harfli görevler arasına her zaman n boşluk koy",
+        "Her harfi sırayla çalıştır, her turun sonunda n birim bekle ve kalan görevlerle turu yinele"
+      ],
+      "why": [
+        "Bekleme kuralı sıklıkla boşluk gerektirir, bu yüzden süre görev sayısına eşit olmayabilir",
+        "Boşluk koymak gereksiz bekleme ekler ve çoğu zaman en kısa süre olmaz",
+        "Turlar arası sabit bekleme gereksiz zaman üretir"
+      ],
+      "steps": [
+        "En sık harfi yerleştirmek için gereken çerçeveyi düşün",
+        "Boşlukları diğer harflerle doldur",
+        "Doldurulamayan boşluk kalmayabilir; görev sayısıyla kıyasla"
+      ],
+      "complexity": "O(n) zaman, O(1) alan (harf sayısı sabit)",
+      "hint": "Çerçeve görev sayısından küçük çıkabilir; ikisinin büyüğünü al.",
+      "code": [
+        {
+          "kod": "from collections import Counter\n\ndef sure(g, n):\n    c = Counter(g)",
+          "md": "**Sayma ve en sık görev:** `Counter` görevlerin sayısını verir, en sık görev `m` kez çalışır ve boşlukları belirler."
+        },
+        {
+          "kod": "    m = max(c.values())\n    k = sum(1 for v in c.values() if v == m)",
+          "md": "**Eşit sık görevler:** en sık görevle aynı sayıda tekrarlanan görevler `k` tanedir; son aralıkta hepsi yan yana yer alır."
+        },
+        {
+          "kod": "    return max(len(g), (m - 1) * (n + 1) + k)",
+          "md": "**Formül:** `m-1` tam tur, her biri `n+1` uzunluğunda, ardından son turdaki `k` görev gelir. Boşluk kalmayacak kadar çok görev varsa cevap görev sayısıdır (`max`)."
+        }
+      ]
+    },
+    {
+      "key": "harf-parcalari",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Mustafa Enes küçük harflerden oluşan bir metni olabildiğince çok parçaya bölmek istiyor; ama her harf yalnızca tek bir parçada görünebilir. Parçaların uzunluklarını sırayla nasıl bulursun? Çözümü anlat.",
+      "vurgu": [
+        "yalnızca tek bir parçada"
+      ],
+      "beklenen": "Her harfin metindeki son konumunu önceden hesapla. Soldan sağa giderken mevcut parçanın zorunlu bitişini, gördüğün harflerin son konumlarının en büyüğü olarak güncelle. İndeks bu bitişe ulaştığında parça kapanır ve uzunluğu listeye eklenir.",
+      "steps": [
+        "Her harfin son konumunu sözlüğe yaz",
+        "Gezerken parça sınırını en uzak son konuma çek",
+        "İndeks sınıra eşit olunca parçayı kapat"
+      ],
+      "complexity": "O(n) zaman, O(1) alan (alfabe sabit)",
+      "hint": "Sınır yalnızca büyür; küçülmez.",
+      "code": [
+        {
+          "kod": "def parcalar(s):\n    son = {h: i for i, h in enumerate(s)}",
+          "md": "**Son görülme:** her harfin metindeki son indeksi hesaplanır; bir parça bir harfi tamamen içermelidir."
+        },
+        {
+          "kod": "    r, bas, bit = [], 0, 0\n    for i, h in enumerate(s):\n        bit = max(bit, son[h])",
+          "md": "**Parçayı uzat:** parçadaki harflerin son konumlarından en uzağı `bit` olur; bu harfler de aynı parçaya girmek zorundadır."
+        },
+        {
+          "kod": "        if i == bit:\n            r.append(i - bas + 1)\n            bas = i + 1\n    return r",
+          "md": "**Sınıra gelince kes:** `i` bu sınıra eşitse parça kapanır, uzunluğu kaydedilir ve yeni parça başlar. Parçayı mümkün olan en erken kesmek parça sayısını en çok yapar."
+        }
+      ]
+    }
+  ]
+}

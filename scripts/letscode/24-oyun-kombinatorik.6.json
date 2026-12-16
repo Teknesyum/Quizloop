@@ -1,0 +1,1051 @@
+{
+  "questions": [
+    {
+      "key": "e6-sira-tamamla-hakemi",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal, n x n tahtada iki kişilik bir 'sıra tamamla' oyununun hakemini yazıyor: X ilk oynar, oyuncular sırayla boş bir hücreye yazar; bir satırı, bir sütunu ya da iki köşegenden birini tek başına dolduran kazanır. Her hamleden sonra kazananı O(1) sürede nasıl anlarsın?",
+      "vurgu": [
+        "iki köşegenden birini",
+        "O(1)"
+      ],
+      "choices": [
+        "Satır, sütun ve iki köşegen için sayaç tut; X için +1, O için -1 ekle ve bir sayacın mutlak değeri n olunca o oyuncu kazanır",
+        "Her hamleden sonra tahtadaki bütün hücreleri tarayıp satırları, sütunları ve köşegenleri baştan denetle; n küçük olduğundan bu yeterlidir",
+        "Yalnızca hamle yapılan satırı ve sütunu tara; köşegenler son hamleyle etkilenmediği için kazanan köşegen bu yoldan kaçırılmaz",
+        "Her oyuncunun hamle sayısını tut; hamle sayısı n'ye ulaşan ilk oyuncu bir çizgi tamamlamış sayılır ve kazanır"
+      ],
+      "why": [
+        "Tüm tahtayı taramak her hamlede O(n²) iş yapar; istenen sabit süre sağlanmaz",
+        "Köşegen üzerindeki hücreler de son hamleden etkilenir; yalnızca satır ve sütun taraması köşegen zaferlerini kaçırır",
+        "Bir oyuncunun n hamlesi aynı çizgide olmak zorunda değildir; hamle sayısı çizgi tamamlandığını göstermez"
+      ],
+      "steps": [
+        "Her çizgi için tek bir sayaç yeter",
+        "Oyuncuyu +1 ve -1 ile ayır",
+        "Köşegen koşulları r == c ve r + c == n - 1"
+      ],
+      "complexity": "O(1) hamle başına, O(n) alan",
+      "code": [
+        {
+          "kod": "def kazanan(n, hamleler):\n    satir = [0] * n\n    sutun = [0] * n\n    kose = ters = 0",
+          "md": "**Sayaçlar:** her satır, sütun ve iki köşegen için bir sayaç tutulur; X +1, O -1 ekler."
+        },
+        {
+          "kod": "    for t, (r, c) in enumerate(hamleler):\n        p = 1 if t % 2 == 0 else -1\n        satir[r] += p\n        sutun[c] += p",
+          "md": "**Hamle:** çift sıralı hamleler X'in, tek sıralılar O'nun sayılır; yazılan hücrenin satır ve sütun sayacı güncellenir."
+        },
+        {
+          "kod": "        if r == c:\n            kose += p\n        if r + c == n - 1:\n            ters += p",
+          "md": "**Köşegenler:** hücre ana ya da ters köşegendeyse ilgili sayaç de değişir; her hücre en çok iki köşegende yer alır."
+        },
+        {
+          "kod": "        if n in (abs(satir[r]), abs(sutun[c]), abs(kose), abs(ters)):\n            return 'X' if p == 1 else 'O'\n    return 'Beraber' if len(hamleler) == n * n else 'Devam'",
+          "md": "**Karar:** mutlak değeri n olan sayaç, tek oyuncunun o çizgiyi doldurduğu anlamına gelir; kazanan yoksa tahta doluysa oyun berabere, değilse sürmektedir."
+        }
+      ]
+    },
+    {
+      "key": "e6-farkli-rakamli-sayilar",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes, 0 ≤ x < 10^n aralığında rakamları birbirinden farklı olan kaç sayı bulunduğunu hesaplıyor; n = 2 için 91 sayı var. n en çok 18 olabiliyor. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "rakamları birbirinden farklı",
+        "n en çok 18"
+      ],
+      "choices": [
+        "Basamak sayısına göre topla: 1 basamakta 10, k ≥ 2 basamakta 9 · 9 · 8 ··· ; 10 basamaktan sonra artış durur",
+        "10! / (10 - n)! hesapla; başa sıfır gelmesi sayıyı değiştirmediği için n uzunluklu farklı rakamlı tüm diziler sayılmış olur",
+        "9^n hesapla; her basamak için bir önceki basamaktan farklı 9 seçenek bulunur ve çarpım sonuçları doğrudan verir",
+        "Bütün 10^n sayıyı gez, rakamlarını kümeye at ve küme boyutunu uzunlukla karşılaştır; bu işlem 10^18 sayı için de yeterince hızlıdır"
+      ],
+      "why": [
+        "n = 2 için 90 çıkar, oysa 91 sayı vardır; 7 gibi tek basamaklı sayılarda baştaki sıfırlar yinelenen rakam sayılmamalıdır",
+        "n = 2 için 81 çıkar, oysa 91 sayı vardır; ilk basamak 0 olamaz diye yalnızca 9 seçenek alınırsa tek basamaklı sayılar kaçar",
+        "10^18 sayıyı tek tek gezmek mümkün değildir; zaman sınırı bunun çok altındadır"
+      ],
+      "steps": [
+        "Sayıları basamak sayısına göre gruplandır",
+        "İlk basamak 9 seçenek, sonrası 9, 8, 7, ... seçenek",
+        "10 basamaktan sonra yeni rakam kalmaz"
+      ],
+      "complexity": "O(min(n, 10)) zaman, O(1) alan",
+      "hint": "Sonuç n = 10'dan sonra sabit kalır; 11 basamaklı hiçbir sayının tüm rakamları farklı olamaz.",
+      "code": [
+        {
+          "kod": "def say(n):\n    if n == 0:\n        return 1\n    toplam = 10",
+          "md": "**Başlangıç:** 0 ≤ x < 1 için tek sayı vardır; tek basamaklı sayılar 0..9 yani 10 tanedir."
+        },
+        {
+          "kod": "    benzersiz = 9\n    musait = 9",
+          "md": "**Hazırlık:** ilk basamak 1..9 arası olduğu için 9 seçenek vardır; sonraki basamaklar kullanılmamış rakamlardan seçilir."
+        },
+        {
+          "kod": "    for k in range(2, min(n, 10) + 1):\n        benzersiz *= musait\n        musait -= 1\n        toplam += benzersiz",
+          "md": "**Basamak ekleme:** k. basamakta kullanılmamış rakam sayısı kadar seçenek vardır; her uzunluğun sayısı toplama eklenir."
+        },
+        {
+          "kod": "    return toplam",
+          "md": "**Sonuç:** 10 basamaktan sonra musait sıfıra indiği için döngü zaten 10'da durur."
+        }
+      ],
+      "devam": "e6-bir-rakami-sayma"
+    },
+    {
+      "key": "e6-toplam-kombinasyonlari",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan'ın elinde birbirinden farklı pozitif tam sayılardan oluşan bir aday listesi var. Her aday sınırsız kez kullanılabilir; toplamı hedef olan, sırası önemsiz tüm kombinasyonları listelemek istiyor ([2, 2, 3] ile [3, 2, 2] aynı sayılır). Hangi geri izleme biçimi doğrudur?",
+      "vurgu": [
+        "sınırsız kez",
+        "sırası önemsiz"
+      ],
+      "choices": [
+        "Başlangıç indeksi tut; aday seçince aynı indeksten devam et, indeksi geri döndürme ve kalan negatifse dalı kes",
+        "Her adımda indeksi sıfırdan başlat ve tüm adayları yeniden dene; toplamı hedefe ulaşan her diziliş sonuca eklenir",
+        "Aday seçince bir sonraki indekse geç; her aday en çok bir kez kullanılır ve kalan sıfır olunca yol kaydedilir",
+        "Kalan negatif olsa bile dallanmaya devam et ve dönüşte toplamı hedefe eşit olmayan yolları listeden ayıkla"
+      ],
+      "why": [
+        "[2, 2, 3] ile [3, 2, 2] gibi aynı çoklu kümenin tüm dizilişleri ayrı ayrı bulunur; sıra önemsiz olduğu için kopyalar oluşur",
+        "Aynı adayın tekrar kullanılması engellenir; [2, 2, 3] gibi çözümler bulunamaz, oysa sınırsız kullanım serbesttir",
+        "Pozitif sayılar toplamı hep büyüteceğinden dallanma hiç bitmez; kalan negatifken durmak sonsuz özyinelemeyi önler"
+      ],
+      "steps": [
+        "Aynı adayı yeniden denemek için i'yi aynı bırak",
+        "İlerleme yalnızca i'den büyük adaylara doğru olsun",
+        "Kalan hedeften büyük adayı atla"
+      ],
+      "complexity": "O(N^(hedef / en küçük aday)) zaman, O(hedef / en küçük aday) alan",
+      "code": [
+        {
+          "kod": "def kombinasyonlar(aday, hedef):\n    sonuc = []\n    yol = []",
+          "md": "**Hazırlık:** sonuç listesi ve şu anki yol; yol geri izlemede ekleme ve çıkarmayla paylaşılır."
+        },
+        {
+          "kod": "    def git(bas, kalan):\n        if kalan == 0:\n            sonuc.append(yol[:])\n            return",
+          "md": "**Bulundu:** kalan sıfırsa yolun kopyası kaydedilir; kopya alınır çünkü yol sonradan değişecektir."
+        },
+        {
+          "kod": "        for i in range(bas, len(aday)):\n            if aday[i] > kalan:\n                continue",
+          "md": "**Budama:** adayın değeri kalandan büyükse seçilemez; ilerleme bas indeksinden başladığı için yalnızca aynı ya da sonraki adaylar denenir."
+        },
+        {
+          "kod": "            yol.append(aday[i])\n            git(i, kalan - aday[i])\n            yol.pop()\n    git(0, hedef)\n    return sonuc",
+          "md": "**Tekrar kullanım:** özyineleme i'den devam ettiği için aynı aday yeniden seçilebilir; geri dönünce seçim yoldan kaldırılır."
+        }
+      ]
+    },
+    {
+      "key": "e6-tekrarli-altkumeler",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit'in dizisinde tekrar eden değerler var (örneğin [1, 2, 2]). Aynı değerleri veren altkümeleri bir kez sayarak tüm altkümeleri üretmek istiyor. Hangi geri izleme kuralı doğru ve tekrarsızdır?",
+      "vurgu": [
+        "tekrar eden değerler",
+        "bir kez"
+      ],
+      "choices": [
+        "Diziyi sırala; döngüde i > başlangıç ve a[i] == a[i-1] ise o elemanı atla; eşit değer aynı derinlikte bir kez denenir",
+        "Diziyi sıralamadan, aynı koşulla (a[i] == a[i-1]) elemanı atla; eşit değerler kendiliğinden yan yana gelir",
+        "Diziyi sırala ve a[i] == a[i-1] olan her elemanı derinlikten bağımsız atla; yani ikinci kopya hiçbir altkümede kullanılmaz",
+        "Her elemanı alma ya da almama kararıyla üret; boyutu ve toplamı aynı olan altkümeleri tekrar saymayı önlemek için bir kez al"
+      ],
+      "why": [
+        "[2, 1, 2] gibi sıralanmamış dizide eşit değerler bitişik olmaz; kontrol kaçar ve aynı altküme iki kez üretilir",
+        "Bu kural [2, 2] altkümesini hiç üretmez; koşulun yalnızca aynı derinlikteki kardeş dallar için uygulanması gerekir",
+        "Aynı boyut ve toplam farklı altkümelerde de görülebilir ([1, 4] ve [2, 3]); bu ölçüt farklı altkümeleri yanlışlıkla eler"
+      ],
+      "steps": [
+        "Sıralama eşit değerleri yan yana getirir",
+        "Aynı seviyede aynı değeri ikinci kez deneme",
+        "Altküme her çağrıda kaydedilir"
+      ],
+      "complexity": "O(n · 2^n) zaman, O(n) alan",
+      "code": [
+        {
+          "kod": "def altkumeler(a):\n    a = sorted(a)\n    sonuc = []\n    yol = []",
+          "md": "**Sıralama:** eşit değerler bitişik hale gelir; böylece tekrar tespiti yalnızca komşuya bakmaya iner."
+        },
+        {
+          "kod": "    def git(bas):\n        sonuc.append(yol[:])",
+          "md": "**Kayıt:** o ana kadar seçilen eleman kümesi her çağrıda geçerli bir altküme olarak kaydedilir."
+        },
+        {
+          "kod": "        for i in range(bas, len(a)):\n            if i > bas and a[i] == a[i - 1]:\n                continue",
+          "md": "**Tekrar atlama:** aynı seviyede, daha önce denenmiş değerle aynı olan eleman atlanır; i > bas koşulu bir üst seviyede seçilmiş kopyanın kullanımına izin verir."
+        },
+        {
+          "kod": "            yol.append(a[i])\n            git(i + 1)\n            yol.pop()\n    git(0)\n    return sonuc",
+          "md": "**Dallanma:** elemanı seç, ilerle ve geri al; sonraki çağrı yalnızca daha ilerideki elemanlara bakar."
+        }
+      ],
+      "devam": "e6-tekrarli-permutasyonlar"
+    },
+    {
+      "key": "e6-tekrarli-permutasyonlar",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Önceki soruda tekrar eden değerlerle altküme ürettik. Furkan şimdi [1, 1, 2] gibi tekrarlı bir dizinin benzersiz permütasyonlarını (dizilişlerini) üretecek. Gereksiz dallanma olmadan hangi kural doğrudur?",
+      "vurgu": [
+        "benzersiz permütasyonlarını",
+        "Gereksiz dallanma olmadan"
+      ],
+      "choices": [
+        "Diziyi sırala ve kullanıldı[] tut; a[i] == a[i-1] iken a[i-1] bu yolda kullanılmamışsa i'yi atla",
+        "Bütün n! permütasyonu üret, sonra bir kümeyle tekrarları ayıkla; sonuç doğru olur ve dallanma kısıtına gerek kalmaz",
+        "a[i] == a[i-1] olan her elemanı koşulsuz atla; böylece ikinci kopya hiçbir diziliş içinde kullanılmaz",
+        "Yerinde takas yöntemiyle üret ve yalnızca a[i] != a[bas] ise takas et; bu denetim tekrarı önlemeye yeter"
+      ],
+      "why": [
+        "Sonuç doğru ama dallanma n! kolda başlar; kümeyle ayıklamak budama değildir ve gereksiz işi sonra yapar",
+        "[1, 1, 2] için hiçbir dizilişte iki tane 1 yan yana kullanılamaz; ikinci kopyanın seçilebildiği dallar kaybolur",
+        "[1, 2, 2] için bu denetim aynı diziliş sonucunu birden çok kez üretir (3 yerine 5 sonuç); tekrar tamamen önlenmez"
+      ],
+      "steps": [
+        "Önce sırala",
+        "Aynı değerli kopyalar her zaman soldan sağa kullanılsın",
+        "kullanıldı[i-1] yanlışsa kardeş bir dalda aynı değer denenmiştir"
+      ],
+      "complexity": "O(n · n!) zaman, O(n) alan",
+      "code": [
+        {
+          "kod": "def permutasyonlar(a):\n    a = sorted(a)\n    n = len(a)\n    kullanildi = [False] * n\n    yol = []\n    sonuc = []",
+          "md": "**Hazırlık:** sıralama eşit değerleri bitişik yapar; kullanıldı[] hangi indekslerin yolda olduğunu gösterir."
+        },
+        {
+          "kod": "    def git():\n        if len(yol) == n:\n            sonuc.append(yol[:])\n            return",
+          "md": "**Tamamlama:** yol n uzunluğuna ulaşınca bir permütasyon kaydedilir."
+        },
+        {
+          "kod": "        for i in range(n):\n            if kullanildi[i]:\n                continue\n            if i > 0 and a[i] == a[i - 1] and not kullanildi[i - 1]:\n                continue",
+          "md": "**Tekrar kuralı:** önceki eşit eleman bu yolda kullanılmamışsa aynı değer kardeş dalda zaten denenmiştir; böylece kopyalar hep soldan sağa kullanılır."
+        },
+        {
+          "kod": "            kullanildi[i] = True\n            yol.append(a[i])\n            git()\n            yol.pop()\n            kullanildi[i] = False\n    git()\n    return sonuc",
+          "md": "**Dallanma:** elemanı işaretle, ilerle, geri al; her çağrı kalan elemanlar arasından seçer."
+        }
+      ]
+    },
+    {
+      "key": "e6-telefon-harfleri",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan, 2 ile 9 arası rakamlardan oluşan m uzunluklu bir numaranın telefon tuşlarına karşılık gelen tüm harf kombinasyonlarını üretecek; her tuşta 3 ya da 4 harf var. Çıktı sayısı ve zaman karmaşıklığı nedir?",
+      "vurgu": [
+        "3 ya da 4 harf",
+        "tüm harf kombinasyonlarını"
+      ],
+      "choices": [
+        "Çıktı sayısı harf sayılarının çarpımıdır (en çok 4^m); her çıktı m harf uzunluğunda olduğundan zaman O(m · 4^m)",
+        "Çıktı sayısı rakamların harf sayılarının toplamıdır (en çok 4m); her tuş bağımsız işlendiği için zaman O(m) kalır",
+        "Çıktı sayısı m! olur; çünkü rakamların sırası değiştirilerek harfler farklı biçimlerde yeniden dizilir",
+        "Çıktı sayısı 4^m olur ama her çıktı sabit sürede oluşturulabildiğinden toplam zaman yalnızca O(4^m) tutar"
+      ],
+      "why": [
+        "Her tuştan bir harf seçildiği için seçimler çarpılır; toplam, yalnızca her tuşun harflerini ayrı ayrı listelemenin sayısıdır",
+        "Rakamların sırası sabittir ve harfler yer değiştirmez; permütasyon sayısı bu probleme uymaz",
+        "Her çıktı m uzunlukta bir dizgidir ve yazılması O(m) sürer; çıktı sayısı kadar sabit süreli yazım varsayımı fazla iyimser kalır"
+      ],
+      "steps": [
+        "Her rakam için ayrı bir harf seç",
+        "Seçimler birbirinden bağımsızdır, çarpılır",
+        "Çıktının uzunluğu da maliyete girer"
+      ],
+      "complexity": "O(m · 4^m) zaman, O(m · 4^m) alan",
+      "code": [
+        {
+          "kod": "def harfler(rakamlar):\n    tus = {'2': 'abc', '3': 'def', '4': 'ghi', '5': 'jkl',\n           '6': 'mno', '7': 'pqrs', '8': 'tuv', '9': 'wxyz'}",
+          "md": "**Tuş takımı:** her rakam kendine ait harf kümesine eşlenir; 7 ve 9 dört harflidir."
+        },
+        {
+          "kod": "    if not rakamlar:\n        return []",
+          "md": "**Boş girdi:** rakam yoksa çıktı da yoktur."
+        },
+        {
+          "kod": "    sonuc = ['']\n    for r in rakamlar:\n        sonuc = [s + h for s in sonuc for h in tus[r]]\n    return sonuc",
+          "md": "**Çarpım:** her rakamda mevcut tüm önekler o tuşun her harfiyle genişler; liste her adımda harf sayısı kadar büyür."
+        }
+      ]
+    },
+    {
+      "key": "e6-uc-tas-farki",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan ile Furkan, satırda dizili taş değerleriyle oynuyor. Sırası gelen, satırın en soldaki ya da en sağdaki taşını kaldırıyor ve kalan taşların toplamı kadar puan kazanıyor; tek taş kalınca oyun bitiyor. Her oyuncu (kendi puanı - rakibin puanı) farkını en çoğa çıkarmak istiyor. Taş sayısı birkaç bin. Furkan'ın başladığı oyunda bu farkı hangi yaklaşım doğru verir?",
+      "vurgu": [
+        "kalan taşların toplamı kadar puan",
+        "farkını en çoğa çıkarmak"
+      ],
+      "choices": [
+        "Aralık DP: f(l, r) = max(topl(l+1..r) - f(l+1, r), topl(l..r-1) - f(l, r-1)); toplamlar önek toplamıyla",
+        "Her turda daha çok puan getiren ucu kaldıran açgözlü strateji; yerel en iyi hamle toplam farkı da en iyi yapar",
+        "f(l, r) = max(a[l] + f(l+1, r), a[r] + f(l, r-1)); kaldırılan taşın kendi değeri puan sayılır ve diğer ayrıntı önemsizdir",
+        "Bütün hamle dizilerini hafıza kullanmadan özyinelemeyle dene ve en iyi farkı al; taş azaldıkça arama küçülür"
+      ],
+      "why": [
+        "Her iki tarafın yerel en iyiyi seçtiği [3, 2, 8, 5, 1, 2] oyununda fark 11 çıkar, oysa en iyi oyunla 12 elde edilir",
+        "Soruda puan kalan taşların toplamıdır; kaldırılan taşın değeri puana girmez ve bağıntı yanlış nicelikleri toplar",
+        "Hafızasız arama 2^n durumu gezer ve birkaç bin taşta çalışmaz; aynı alt aralıklar tekrar tekrar hesaplanır"
+      ],
+      "steps": [
+        "Durumu kalan aralık [l, r] olarak tanımla",
+        "Kendi kazancından rakibin en iyi farkını çıkar",
+        "Aralık toplamını önek toplamıyla al"
+      ],
+      "complexity": "O(n^2) zaman, O(n^2) alan",
+      "code": [
+        {
+          "kod": "from functools import lru_cache\n\n\ndef en_iyi_fark(a):\n    onek = [0]\n    for x in a:\n        onek.append(onek[-1] + x)",
+          "md": "**Önek toplamı:** her aralığın toplamı sabit sürede alınır; puan kalan taşların toplamı olduğu için bu şarttır."
+        },
+        {
+          "kod": "    @lru_cache(None)\n    def f(l, r):\n        if l == r:\n            return 0",
+          "md": "**Durum:** f(l, r), kalan aralık [l, r] iken sırası gelenin elde edebileceği en iyi farktır; tek taşta puan yoktur."
+        },
+        {
+          "kod": "        sol = onek[r + 1] - onek[l + 1] - f(l + 1, r)\n        sag = onek[r] - onek[l] - f(l, r - 1)\n        return max(sol, sag)",
+          "md": "**Geçiş:** soldaki taşı kaldırınca puan kalan aralığın toplamıdır ve rakip yeni aralıkta kendi farkını en çoğa çıkarır; bu fark bizim farkımızdan çıkarılır."
+        },
+        {
+          "kod": "    return f(0, len(a) - 1)",
+          "md": "**Sonuç:** başlayan oyuncunun en iyi farkı tüm satır için hesaplanır."
+        }
+      ],
+      "devam": "e6-sol-uctan-toplama"
+    },
+    {
+      "key": "e6-faktoriyel-sifirlari",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa, n! sayısının sonundaki ardışık sıfırların sayısını bulacak; n 10^18'e kadar çıkabiliyor. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "sonundaki ardışık sıfırların",
+        "10^18"
+      ],
+      "choices": [
+        "10 = 2 · 5 ve 2'ler bol olduğundan 5 çarpanlarını say: n // 5 + n // 25 + n // 125 + ...",
+        "n // 10 hesapla; her 10'un katı bir sıfır getirir ve başka çarpan sıfır üretmez, bu yüzden sonuç doğrudan bulunur",
+        "n // 5 hesapla; yalnızca 5'in katları sıfır üretir, 25 gibi kuvvetler fazladan bir sıfır eklemez",
+        "n! değerini büyük tamsayıyla çarparak hesapla ve sondan sıfırları say; Python bunu bu büyüklükte de sorunsuz yapar"
+      ],
+      "why": [
+        "n = 25 için 2 çıkar, oysa 25! sonunda 6 sıfır vardır; 10'a bölünmeyen 5 ve 2 çarpanları da çift oluşturur",
+        "n = 25 için 5 çıkar, oysa 6 sıfır vardır; 25 iki tane 5 çarpanı taşır ve fazladan bir sıfır getirir",
+        "10^18 faktöriyelinin kendisi hesaplanamayacak kadar büyüktür; bellek ve zaman buna yetmez"
+      ],
+      "steps": [
+        "Her sıfır bir 2 ve bir 5 çiftinden gelir",
+        "2 çarpanları 5'ten fazladır",
+        "25, 125 gibi kuvvetler fazladan 5 getirir"
+      ],
+      "complexity": "O(log n) zaman, O(1) alan",
+      "code": [
+        {
+          "kod": "def sifir_say(n):\n    toplam = 0\n    p = 5",
+          "md": "**Başlangıç:** sıfır sayısı 5 çarpanı sayısına eşittir; 5'in kuvvetleri üzerinden gidilecek."
+        },
+        {
+          "kod": "    while p <= n:\n        toplam += n // p\n        p *= 5",
+          "md": "**Katlar:** n // 5 sayıların her 5'in katı için bir çarpan, n // 25 ise ikinci çarpanı olan 25'in katları için bir tane daha ekler."
+        },
+        {
+          "kod": "    return toplam",
+          "md": "**Sonuç:** kuvvet n'i aşınca ek 5 çarpanı kalmaz ve toplam hazırdır."
+        }
+      ]
+    },
+    {
+      "key": "e6-grundy-bir-uc-dort",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan'ın oyununda birkaç taş yığını var; sırası gelen bir yığından 1, 3 ya da 4 taş alıyor ve hamle yapamayan kaybediyor. Yığınlar 3, 4 ve 5 taşlık. İlk oyuncu kazanır mı ve bunu nasıl bulursun?",
+      "vurgu": [
+        "1, 3 ya da 4 taş",
+        "3, 4 ve 5"
+      ],
+      "choices": [
+        "Kaybeder: Grundy sayıları mex ile 1, 2, 3 bulunur ve XOR sıfırdır",
+        "Kazanır: yığın boyutları doğrudan XOR'lanır (3 ^ 4 ^ 5 = 2) ve sıfırdan farklı çıkar, bu yüzden hamle vardır",
+        "Kazanır: yığınların her biri tek başına kazanan konum olduğundan üçünün birleşimi de kazanan konumdur",
+        "Kaybeder: üç yığın tek sayıda olduğundan ikinci oyuncu her yığında eşleştirme yapabilir ve son hamleyi alır"
+      ],
+      "why": [
+        "Hamle kümesi {1, 3, 4} olduğundan yığın boyutlarının kendisi Grundy sayısı değildir; Grundy sayıları 1, 2, 3'tür ve XOR 0 çıkar",
+        "Bağımsız oyunların toplamında her bileşenin tek başına kazanan olması toplamı kazanan yapmaz; Grundy sayıları XOR'lanmalıdır",
+        "Yığınlar farklı boyutta olduğu için aynı hamleyi eşleştirmek mümkün değildir; yığın sayısının tek olması bir strateji vermez"
+      ],
+      "steps": [
+        "Her yığın için mex ile Grundy sayısını hesapla",
+        "Grundy dizisi 7 periyotlu: 0, 1, 0, 1, 2, 3, 2",
+        "XOR sıfırsa sırası gelen kaybeder"
+      ],
+      "complexity": "O(max yığın) zaman, O(max yığın) alan",
+      "hint": "Periyodu fark edince büyük yığınlar da 7'ye göre küçülür.",
+      "code": [
+        {
+          "kod": "def grundy(n, hamleler=(1, 3, 4)):\n    g = [0] * (n + 1)\n    for i in range(1, n + 1):\n        s = {g[i - h] for h in hamleler if h <= i}",
+          "md": "**Ulaşılabilir kümesi:** i taşlık yığından tek hamlede gidilebilen yığınların Grundy sayıları bir kümeye konur."
+        },
+        {
+          "kod": "        m = 0\n        while m in s:\n            m += 1\n        g[i] = m\n    return g",
+          "md": "**mex:** kümede olmayan en küçük negatif olmayan sayı Grundy sayısıdır."
+        },
+        {
+          "kod": "def ilk_kazanir(yiginlar):\n    g = grundy(max(yiginlar))\n    x = 0\n    for y in yiginlar:\n        x ^= g[y]\n    return x != 0",
+          "md": "**Birleştirme:** bağımsız yığınların Grundy sayıları XOR'lanır; sonuç sıfırsa sırası gelen kaybeden konumdadır."
+        }
+      ]
+    },
+    {
+      "key": "e6-vezir-yerlesimi",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal, n x n tahtaya birbirini tehdit etmeyen n vezir yerleştirmenin kaç yolu olduğunu hesaplıyor; n 14'e kadar çıkabiliyor. Hangi yaklaşım hızlı ve doğrudur?",
+      "vurgu": [
+        "birbirini tehdit etmeyen",
+        "14'e kadar"
+      ],
+      "choices": [
+        "Satır satır ilerle; sütun ve iki köşegenin doluluğunu bit maskeleriyle tut, boş konumları bos & -bos ile seç",
+        "n² kareden n tanesini seçen tüm C(n², n) yerleşimi dene ve her birini tehdit açısından denetleyip geçerlileri say",
+        "n! permütasyonun tamamını üret, sonra her permütasyonda köşegen çakışmalarını denetle; sütun çakışması zaten yoktur",
+        "Satır satır ilerle ama yalnızca sütun çakışmasını denetle; köşegen çakışmaları nadir olduğundan sonuca etki etmez"
+      ],
+      "why": [
+        "n = 14 için C(196, 14) yaklaşık 10^20 yerleşimdir ve hiçbir zaman sınırına sığmaz",
+        "14! yaklaşık 8,7 · 10^10 permütasyondur; budamasız üretim bu sayıyı sonuna kadar gezer",
+        "n = 4 için köşegen denetimi olmazsa 24 yerleşim sayılır, oysa 2 çözüm vardır; köşegen çakışmaları sayımı kökten değiştirir"
+      ],
+      "steps": [
+        "Her satıra tam bir vezir konur",
+        "Üç maske: sütunlar, sol köşegenler, sağ köşegenler",
+        "Maskeler her satırda bir kaydırılır"
+      ],
+      "complexity": "O(çözüm sayısı ve budanmış arama) zaman, O(n) alan",
+      "code": [
+        {
+          "kod": "def vezir(n):\n    tam = (1 << n) - 1",
+          "md": "**Maske:** n bitlik tam maske, tüm sütunların bulunduğu durumu gösterir."
+        },
+        {
+          "kod": "    def git(sut, sol, sag):\n        if sut == tam:\n            return 1",
+          "md": "**Bitiş:** bütün sütunlar doluysa n vezir yerleşmiştir ve bir çözüm sayılır."
+        },
+        {
+          "kod": "        say = 0\n        bos = tam & ~(sut | sol | sag)",
+          "md": "**Boş konumlar:** üç maskeden herhangi birinde dolu olan sütunlar dışarıda bırakılır; kalan bitler bu satırda yerleşilebilecek yerlerdir."
+        },
+        {
+          "kod": "        while bos:\n            b = bos & -bos\n            bos -= b\n            say += git(sut | b, ((sol | b) << 1) & tam, (sag | b) >> 1)\n        return say\n    return git(0, 0, 0)",
+          "md": "**Dallanma:** en düşük boş biti seç; köşegen maskeleri bir sonraki satırda bir sütun kayar ve tahta dışına taşan bitler atılır."
+        }
+      ]
+    },
+    {
+      "key": "e6-palindrom-bolme",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Mustafa'nın dizgisi en çok 16 harfli. Dizgiyi her parçası palindrom olacak biçimde bölmenin tüm yollarını listelemek istiyor ('aab' için ['a', 'a', 'b'] ve ['aa', 'b']). Nasıl yaparsın?",
+      "vurgu": [
+        "her parçası palindrom",
+        "tüm yollarını"
+      ],
+      "beklenen": "Beklenen cevap: Geri izleme ve palindrom tablosu. Önce pal[i][j] tablosu dinamik programlamayla kurulur: s[i] == s[j] ve iç parça palindromsa (ya da uzunluk 2'den küçükse) doğrudur. Sonra başlangıç indeksinden itibaren palindrom olan her ön ek seçilir ve kalan kısım özyinelemeyle bölünür. Her kesim ya yapılır ya yapılmaz diye düşünüldüğünden en kötü durum O(n · 2^n) zamandır.",
+      "steps": [
+        "pal[i][j] tablosunu önceden hazırla",
+        "Başlangıçtan her palindrom ön eki dene",
+        "Kalan kısım için özyinele",
+        "Dizgi bitince yolun kopyasını kaydet"
+      ],
+      "complexity": "O(n · 2^n) zaman, O(n^2) tablo",
+      "code": [
+        {
+          "kod": "def bolmeler(s):\n    n = len(s)\n    pal = [[False] * n for _ in range(n)]",
+          "md": "**Tablo:** pal[i][j] doğruysa s[i..j] palindromdur; böylece her denemede parça yeniden denetlenmez."
+        },
+        {
+          "kod": "    for j in range(n):\n        for i in range(j + 1):\n            if s[i] == s[j] and (j - i < 2 or pal[i + 1][j - 1]):\n                pal[i][j] = True",
+          "md": "**Doldurma:** uç harfler eşit ve iç parça palindromsa dış parça da palindromdur; iç parça daha önce doldurulmuş olur."
+        },
+        {
+          "kod": "    sonuc = []\n    yol = []\n\n    def git(bas):\n        if bas == n:\n            sonuc.append(yol[:])\n            return",
+          "md": "**Bitiş:** dizgi tükenince yol bir geçerli bölme olarak kaydedilir."
+        },
+        {
+          "kod": "        for son in range(bas, n):\n            if pal[bas][son]:\n                yol.append(s[bas:son + 1])\n                git(son + 1)\n                yol.pop()\n    git(0)\n    return sonuc",
+          "md": "**Dallanma:** yalnızca palindrom olan ön ekler seçilir; böylece geçersiz dallara hiç girilmez."
+        }
+      ]
+    },
+    {
+      "key": "e6-etiketli-agaclar",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan, 1'den n'ye etiketli düğümleri bağlayarak oluşturulabilecek farklı ağaçların (döngüsüz ve bağlantılı) sayısını soruyor; n = 3 için 3 ağaç var. Genel n için doğru sayı hangisidir?",
+      "vurgu": [
+        "etiketli düğümleri",
+        "n = 3 için 3"
+      ],
+      "choices": [
+        "n^(n-2); uzunluğu n - 2 olan ve her terimi n değerden biri olabilen Prüfer dizileri ağaçlarla bire bir eşleşir",
+        "(n - 1)!; düğümler bir yol üzerine sıralanır ve bu sıra tek bir ağacı belirler, diğer yapılar yol sayısına katılmaz",
+        "n^(n-1); her düğüm kendisinden başka bir düğümü ebeveyn olarak seçer ve ortaya çıkan her seçim bir ağaçtır",
+        "Catalan(n - 1); ağaç şekilleri iç içe geçmiş parantez dizilerine karşılık gelir ve etiket sırası önemsizdir"
+      ],
+      "why": [
+        "n = 3 için 2 çıkar, oysa 3 ağaç vardır; yıldız biçimli ağaçlar yol olarak sayılamaz ve ortadaki düğümün seçimi kaybolur",
+        "n = 3 için 9 çıkar, oysa 3 ağaç vardır; ebeveyn seçimleri döngü ve bağlantısız yapılar da üretir",
+        "n = 3 için 2 çıkar, oysa 3 ağaç vardır; etiketli ağaçlarda aynı şekil farklı etiketlerle farklı ağaç sayılır"
+      ],
+      "steps": [
+        "Prüfer dizisi her yinelemede en küçük yaprağın komşusunu yazar",
+        "Dizi n - 2 uzunluğunda olur",
+        "n = 4 için 16 ağaç vardır"
+      ],
+      "complexity": "O(n^2) zaman Prüfer çözümü için (heap ile O(n log n))",
+      "code": [
+        {
+          "kod": "def prufer_coz(p):\n    n = len(p) + 2\n    derece = [1] * n\n    for x in p:\n        derece[x] += 1\n    kenarlar = []",
+          "md": "**Dereceler:** her düğümün derecesi, Prüfer dizisinde kaç kez geçtiğinin bir fazlasıdır; derecesi 1 olanlar yapraktır."
+        },
+        {
+          "kod": "    for x in p:\n        for yaprak in range(n):\n            if derece[yaprak] == 1:\n                kenarlar.append((yaprak, x))\n                derece[yaprak] -= 1\n                derece[x] -= 1\n                break",
+          "md": "**Yaprak bağlama:** her adımda en küçük yaprak diziden gelen düğüme bağlanır ve ağaçtan çıkar; böylece dizi ağacı eksiksiz tanımlar."
+        },
+        {
+          "kod": "    u, v = [i for i in range(n) if derece[i] == 1]\n    kenarlar.append((u, v))\n    return kenarlar",
+          "md": "**Son kenar:** sonunda geriye iki yaprak kalır ve onlar birbirine bağlanır."
+        },
+        {
+          "kod": "def say(n):\n    return 1 if n < 2 else n ** (n - 2)",
+          "md": "**Sayım:** her dizi bir ağaç verdiğinden ve her ağaç tek bir dizi ürettiğinden ağaç sayısı dizi sayısına eşittir."
+        }
+      ]
+    },
+    {
+      "key": "e6-yuvarlak-masalar",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes, n kişiyi k tane yuvarlak masaya, hiçbir masa boş kalmayacak şekilde oturtuyor. Masalar birbirinin aynısı; bir masada dönmeyle elde edilen oturma düzenleri aynı sayılıyor, yani yalnızca kimin kimin yanında oturduğu önemli. n = 4, k = 2 için kaç düzen olduğunu bulduran bağıntı hangisidir?",
+      "vurgu": [
+        "hiçbir masa boş kalmayacak",
+        "dönmeyle elde edilen"
+      ],
+      "choices": [
+        "c(n, k) = c(n-1, k-1) + (n-1) · c(n-1, k): n. kişi tek başına masa açar ya da n-1 kişiden birinin soluna oturur; 11",
+        "S(n, k) = S(n-1, k-1) + k · S(n-1, k): n. kişi yeni bir masa açar ya da k masadan birine katılır ve oturma düzeni önemsizdir; 7",
+        "C(n, k) · (k-1)!: masalar seçilir ve oturma düzenleri tek halka olarak sayılır, çok masalı yapı bu yolla kapsanır; 6",
+        "n! / k: tüm sıralamaları masa sayısına bölerek dönme simetrisini giderir ve bölüm tam çıkar; 12"
+      ],
+      "why": [
+        "Bu bağıntı kimin hangi masada olduğunu sayar ama masa içindeki dairesel sıralamaları saymaz; n = 4, k = 2 için 7 çıkar, 11 değil",
+        "Masalar kişi gruplarına göre seçildiğinden C(n, k) kişi seçmez, masa seçer; bu formül n = 4, k = 2 için 6 verir ve gerçek sayının altında kalır",
+        "n! / k bölümü her masadaki dönme simetrisini ayrı ayrı ele almaz; n = 4, k = 2 için 12 çıkar ve 11'den fazladır"
+      ],
+      "steps": [
+        "Son kişiyi nereye oturtacağını düşün",
+        "Yeni masa açmanın 1 yolu, mevcut kişilerin soluna oturmanın n - 1 yolu vardır",
+        "c(4, 2) = 11"
+      ],
+      "complexity": "O(n · k) zaman, O(n · k) alan",
+      "code": [
+        {
+          "kod": "def say(n, k):\n    c = [[0] * (k + 1) for _ in range(n + 1)]\n    c[0][0] = 1",
+          "md": "**Tablo:** c[i][j], i kişinin j masaya (dönme farkı sayılmadan) oturma sayısıdır; boş oturma tek yoldur."
+        },
+        {
+          "kod": "    for i in range(1, n + 1):\n        for j in range(1, k + 1):\n            c[i][j] = c[i - 1][j - 1] + (i - 1) * c[i - 1][j]",
+          "md": "**Geçiş:** i. kişi ya tek başına yeni bir masa açar ya da önceki i - 1 kişiden birinin hemen soluna oturur; bu, her çevrim yapısını bir kez sayar."
+        },
+        {
+          "kod": "    return c[n][k]",
+          "md": "**Sonuç:** bu sayılar birinci tür Stirling sayılarıdır."
+        }
+      ]
+    },
+    {
+      "key": "e6-bir-rakami-sayma",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes, 1'den n'ye kadar bütün sayıların yazımında 1 rakamının toplam kaç kez geçtiğini hesaplıyor; n 10^9'a kadar çıkabiliyor ve n = 13 için sonuç 6 (1, 10, 11 iki kez, 12, 13). Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "1 rakamının toplam kaç kez",
+        "10^9'a kadar"
+      ],
+      "choices": [
+        "Her basamak konumunu ayrı say: o konumdaki rakam 0 ise yüksek · p, 1 ise yüksek · p + alt + 1, daha büyükse (yüksek + 1) · p",
+        "Her konum için n // 10^k değerlerini topla; rakamın değerine bakmak gerekmez çünkü her blokta 1 aynı sayıda görünür ve kalan kısım sonucu değiştirmez",
+        "1'den n'ye bütün sayıları gez ve her birinde rakamları say; Python bu işi 10^9 sayıda birkaç saniyede bitirir ve ek bir hesaba gerek kalmaz",
+        "d basamaklı sayılarda d · 10^(d-1) formülünü kullan ve n'nin ilk rakamıyla çarp; bu formül her n için kesin sonucu verir ve ayrıca ek terim gerektirmez"
+      ],
+      "why": [
+        "n = 13 için 14 çıkar, oysa 6 tanedir; blok sayısı yazılan 1'lerin sayısı değildir ve rakam değeri hesaba girmelidir",
+        "10^9 sayıyı tek tek gezmek saniyeler değil dakikalar alır ve zaman sınırını aşar; basamak bazlı sayım gerekir",
+        "Bu formül yalnızca 10^d - 1 gibi tam blok sınırlarında doğrudur; n = 13 gibi kesik değerlerde yanlış sonuç verir"
+      ],
+      "steps": [
+        "Sayıyı p = 1, 10, 100, ... konumlarına göre ayır",
+        "Yüksek kısım, o rakam ve alt kısım üç parçadır",
+        "Rakamın 0, 1 ya da daha büyük olmasına göre üç durum vardır"
+      ],
+      "complexity": "O(log n) zaman, O(1) alan",
+      "code": [
+        {
+          "kod": "def say(n):\n    toplam = 0\n    p = 1",
+          "md": "**Başlangıç:** p, sayılan basamağın değeridir; 1, 10, 100 diye ilerler."
+        },
+        {
+          "kod": "    while p <= n:\n        yuksek = n // (p * 10)\n        rakam = n // p % 10\n        alt = n % p",
+          "md": "**Üç parça:** n, sayılan basamağın solundaki kısım, o basamaktaki rakam ve sağındaki kısım olarak ayrılır."
+        },
+        {
+          "kod": "        if rakam == 0:\n            toplam += yuksek * p\n        elif rakam == 1:\n            toplam += yuksek * p + alt + 1\n        else:\n            toplam += (yuksek + 1) * p",
+          "md": "**Üç durum:** rakam 0 ise son blok eksiktir, 1 ise son blokta alt + 1 sayı 1 taşır, daha büyükse son blok da tam sayılır."
+        },
+        {
+          "kod": "        p *= 10\n    return toplam",
+          "md": "**İlerleme:** bir sonraki basamağa geçilir; p, n'i aşınca bütün konumlar işlenmiştir."
+        }
+      ]
+    },
+    {
+      "key": "e6-sol-uctan-toplama",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit ile Ali Kemal bir satır taş değeriyle oynuyor. Sırası gelen, soldan en az iki taşı kaldırıp bunların toplamı kadar puan alıyor ve toplam değerinde tek bir taşı satırın soluna geri koyuyor; satırda tek taş kalınca oyun bitiyor. İkisi de puan farkını en çoğa çıkarıyor. Taş sayısı yüz binleri bulabiliyor. Başlayanın elde edeceği fark nasıl bulunur?",
+      "vurgu": [
+        "soldan en az iki taşı",
+        "Taş sayısı yüz binleri"
+      ],
+      "choices": [
+        "Önek toplamlarıyla geriye git: d = max(d, p[i] - d); başlangıç d = p[n-1], döngü i = n-2'den 1'e inip O(n) sürer",
+        "Aralık DP kur: f(l, r) için her bölme noktasını dene; durum sayısı n² olduğundan yüz bin taşta da bellek ve zaman yeter",
+        "Her turda yalnızca iki taşı kaldır; en küçük kayıpla ilerlemek farkı en çoğa çıkarır ve bu açgözlü hamle her oyunda en iyisidir",
+        "Her turda satırın tamamını kaldır; ilk oyuncu bütün toplamı tek hamlede alır ve rakibe puan bırakmadığı için bu hamle her zaman en iyidir"
+      ],
+      "why": [
+        "Yüz bin taşta n² durum yaklaşık 10^10 olur; ne bellek ne zaman sınırı buna yeter",
+        "Satırın tamamını almak çoğu zaman kötüdür; [7, -6, 5, 10, 5, -2, -6] için bu hamle 7 puan getirir, oysa en iyi oyunla fark 13'tür",
+        "Her zaman iki taş almak da kötü olabilir; [-10, -12] satırında zorunlu hamle -22 verir ama değeri belirleyen önek toplamlarıdır, taş sayısı değil"
+      ],
+      "steps": [
+        "Kaldırılan taşların toplamı yeni taşın değeri olur",
+        "Durum, hamlenin seçebileceği en küçük önek indeksidir",
+        "Önek toplamı p[i] bir hamlenin kazancıdır"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "code": [
+        {
+          "kod": "def fark(a):\n    p = []\n    s = 0\n    for x in a:\n        s += x\n        p.append(s)",
+          "md": "**Önek toplamı:** soldan i taşı kaldırmanın puanı p[i-1] olur ve geri konulan taş da aynı değeri taşır; bu yüzden durum yalnızca bir indekse indirgenir."
+        },
+        {
+          "kod": "    d = p[-1]",
+          "md": "**Taban:** son hamlede tüm satırı almaktan başka seçenek yoktur; fark p[n-1] olur."
+        },
+        {
+          "kod": "    for i in range(len(a) - 2, 0, -1):\n        d = max(d, p[i] - d)",
+          "md": "**Geçiş:** i. önekte durup puan almak ya da bir sonrakine bırakmak seçilir; rakip sonraki durumda d kadar fark yapar, bu yüzden p[i] - d hesaplanır."
+        },
+        {
+          "kod": "    return d",
+          "md": "**Sonuç:** başlayanın seçebileceği en küçük indeks 1 olduğundan döngü orada biter ve d farkı verir."
+        }
+      ]
+    },
+    {
+      "key": "e6-ardisik-toplam",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan, bir n pozitif tam sayısını ardışık pozitif tam sayıların toplamı olarak yazmanın (tek terimli yazım da sayılır) kaç yolu olduğunu soruyor; n 10^12'ye kadar çıkabiliyor. n = 15 için 4 yol var: 15, 7+8, 4+5+6 ve 1+2+3+4+5. Hangi hesap doğrudur?",
+      "vurgu": [
+        "ardışık pozitif tam sayıların",
+        "10^12'ye kadar"
+      ],
+      "choices": [
+        "n'nin tek bölenlerinin sayısı; kareköke kadar bölenleri arayıp çarpan sayısını bulmak yeter",
+        "n'nin bütün bölenlerinin sayısı; her bölen bir pencere uzunluğuna karşılık gelir ve çift bölenler de geçerli yazım verir",
+        "İki işaretçiyle pencereyi kaydır ve toplamı n'ye eşit olan pencereleri say; n/2'ye kadar ilerlemek her girdi için yeterli hız sağlar",
+        "n'nin farklı asal çarpanlarının sayısı; her asal çarpan ayrı bir ardışık toplam kurar ve çarpanların üstleri sonucu değiştirmez"
+      ],
+      "why": [
+        "n = 6 için 4 çıkar, oysa yalnızca 6 ve 1+2+3 vardır; çift bölenler çoğu zaman tamsayı başlangıç vermez",
+        "n 10^12 iken n/2'ye kadar ilerlemek 5 · 10^11 adımdır ve zaman sınırını fazlasıyla aşar",
+        "n = 15 için 2 çıkar, oysa 4 yol vardır; çarpanların üstleri de sayıyı belirler"
+      ],
+      "steps": [
+        "Uzunluğu k olan pencerenin toplamı k · başlangıç + k(k-1)/2'dir",
+        "Çift ve tek uzunluklu pencereleri ayrı düşün",
+        "2'nin kuvvetleri sonucu etkilemez"
+      ],
+      "complexity": "O(√n) zaman, O(1) alan",
+      "code": [
+        {
+          "kod": "def yol(n):\n    while n % 2 == 0:\n        n //= 2",
+          "md": "**2'leri at:** sonuç yalnızca tek bölenlere bağlıdır; çift çarpanlar sayıyı değiştirmeden atılabilir."
+        },
+        {
+          "kod": "    toplam = 1\n    p = 3",
+          "md": "**Başlangıç:** tek bölenlerin sayısı asal çarpanların (üs + 1) çarpımıdır; 3'ten başlanır."
+        },
+        {
+          "kod": "    while p * p <= n:\n        e = 0\n        while n % p == 0:\n            n //= p\n            e += 1\n        toplam *= e + 1\n        p += 2",
+          "md": "**Çarpanlara ayır:** her tek asal için üs sayılır ve (üs + 1) ile çarpılır; döngü kareköke kadar sürdüğü için O(√n) kalır."
+        },
+        {
+          "kod": "    if n > 1:\n        toplam *= 2\n    return toplam",
+          "md": "**Artık çarpan:** kalan değer 1'den büyükse tek bir asaldır ve sayıya iki bölen ekler."
+        }
+      ]
+    },
+    {
+      "key": "e6-gezgin-satici-maske",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal, 0 numaralı şehirden çıkıp 16 şehrin hepsini birer kez gezen ve başlangıca dönen en kısa turun uzunluğunu hesaplayacak; şehirler arası mesafeler bir tablo olarak veriliyor. Hangi yaklaşım zaman sınırına sığar ve doğru sonucu verir?",
+      "vurgu": [
+        "16 şehrin hepsini birer kez",
+        "en kısa turun"
+      ],
+      "choices": [
+        "dp[maske][son]: maskedeki şehirler gezildi ve son şehirdeyiz; geçiş O(n) ve toplam O(2^n · n²)",
+        "dp[maske] tek boyutlu tablo: maskedeki şehirleri gezmenin en kısa yolu; son şehir bilinmese de geçiş mesafesi hesaplanabilir ve O(2^n) yeter",
+        "Her adımda en yakın gezilmemiş şehre git; bu açgözlü tur her mesafe tablosunda en kısa turu verir ve O(n²) zaman harcar",
+        "Bütün 15! sıralamayı dene ve en kısasını al; yaklaşık 1,3 · 10^12 deneme zaman sınırına sığar ve ek bir optimizasyon gerekmez"
+      ],
+      "why": [
+        "Yeni şehre geçiş maliyeti son şehre bağlıdır; son şehir tutulmazsa mesafe hesaplanamaz",
+        "En yakın komşu yöntemi turu iyi bir sınırla bulur ama en kısa olmasını garanti etmez; basit dört şehirli örnekler bile bunu bozar",
+        "1,3 · 10^12 deneme saniyede 10^8 işlemle saatler sürer; zaman sınırının çok üstündedir"
+      ],
+      "steps": [
+        "Durum, gezilen şehir kümesi ve son şehirdir",
+        "Küme bir tamsayı maskesiyle tutulur",
+        "Son adımda başlangıca dönüş mesafesi eklenir"
+      ],
+      "complexity": "O(2^n · n²) zaman, O(2^n · n) alan",
+      "code": [
+        {
+          "kod": "def tur(d):\n    n = len(d)\n    sonsuz = float('inf')\n    dp = [[sonsuz] * n for _ in range(1 << n)]\n    dp[1][0] = 0",
+          "md": "**Durum:** dp[m][s], m kümesindeki şehirler gezilmiş ve son şehir s iken en kısa yoldur; yalnızca 0 gezilmişken uzunluk 0'dır."
+        },
+        {
+          "kod": "    for m in range(1 << n):\n        for s in range(n):\n            if dp[m][s] == sonsuz:\n                continue",
+          "md": "**Erişilebilirlik:** küme sayısal olarak büyüdüğü için alt kümeler hep önce işlenir; ulaşılamayan durumlar atlanır."
+        },
+        {
+          "kod": "            for y in range(n):\n                if not (m >> y) & 1:\n                    k = m | (1 << y)\n                    dp[k][y] = min(dp[k][y], dp[m][s] + d[s][y])",
+          "md": "**Geçiş:** gezilmemiş her y şehrine gidilip küme büyütülür; maliyet son şehir s'den y'ye mesafe kadar artar."
+        },
+        {
+          "kod": "    tam = (1 << n) - 1\n    return min(dp[tam][s] + d[s][0] for s in range(n))",
+          "md": "**Kapanış:** tüm şehirler gezilmişken son şehirden 0'a dönüş mesafesi eklenir ve en küçük değer alınır."
+        }
+      ]
+    },
+    {
+      "key": "e6-sudoku-cozucu",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan, 9 x 9 bir sudoku bulmacasını çözen geri izleme yazıyor; satır, sütun ve 3 x 3 kutularda 1..9 birer kez bulunmalı. Saf deneme çok yavaş kalıyor. Hangi değişiklik aramayı en çok hızlandırır ve doğruluğu korur?",
+      "vurgu": [
+        "3 x 3 kutularda",
+        "Saf deneme"
+      ],
+      "choices": [
+        "Satır, sütun ve kutu için bit maskeleri tut; her adımda adayı en az olan boş hücreyi seç, adayı kalmayan hücrede geri dön",
+        "Boş hücreleri soldan sağa, yukarıdan aşağıya sırayla doldur ve her yerleştirmede yalnızca satırı denetle; sütun ve kutu çakışmaları sona kalır",
+        "Her boş hücreye rastgele bir rakam yaz ve çakışma sayısı azalana kadar tekrar et; bu yöntem hiç geri dönmeden çözüme ulaşır",
+        "Rakamları 1'den 9'a kadar sırayla dene ama her hücrede yeni bir aday listesi üretmek için bütün tahtayı baştan tara"
+      ],
+      "why": [
+        "Sıralı doldurma ve eksik denetim geç fark edilen çıkmazlar üretir; sütun ve kutu çakışması aramayı katlayarak büyütür",
+        "Rastgele yazım çözümü garanti etmez; çakışma sayısı yerel bir noktada takılabilir ve çıkmazdan çıkamaz",
+        "Aday listesini her hücrede tüm tahtayı tarayarak üretmek her düğümü 81 kat pahalandırır ve düğüm sayısını azaltmaz"
+      ],
+      "steps": [
+        "Aday kümesi üç maskenin birleşiminin tümleyenidir",
+        "En kısıtlı hücreyi önce doldur",
+        "Aday sayısı sıfırsa daha derine inmenin anlamı yoktur"
+      ],
+      "complexity": "Üstel zaman en kötü durumda, pratikte çok küçük; O(81) alan",
+      "code": [
+        {
+          "kod": "def coz(t):\n    sat = [0] * 9\n    sut = [0] * 9\n    kut = [0] * 9\n    bos = []",
+          "md": "**Maskeler:** her satır, sütun ve kutu için kullanılan rakamlar bir tamsayının bitlerinde tutulur."
+        },
+        {
+          "kod": "    for i in range(81):\n        r, c = divmod(i, 9)\n        if t[i]:\n            b = 1 << t[i]\n            sat[r] |= b\n            sut[c] |= b\n            kut[r // 3 * 3 + c // 3] |= b\n        else:\n            bos.append(i)",
+          "md": "**Başlangıç:** verilen rakamlar maskelere işlenir; boş hücreler ayrı listede tutulur."
+        },
+        {
+          "kod": "    def git():\n        if not bos:\n            return True\n        sec, sm, sk = None, 0, 10\n        for i in bos:\n            r, c = divmod(i, 9)\n            m = ~(sat[r] | sut[c] | kut[r // 3 * 3 + c // 3]) & 0x3FE\n            k = bin(m).count('1')\n            if k < sk:\n                sec, sm, sk = i, m, k\n        if sk == 0:\n            return False",
+          "md": "**En kısıtlı hücre:** her boş hücrenin aday maskesi hesaplanır ve en az adaylı hücre seçilir; adaysız hücre varsa bu dal çıkmazdır."
+        },
+        {
+          "kod": "        bos.remove(sec)\n        r, c = divmod(sec, 9)\n        b = r // 3 * 3 + c // 3\n        while sm:\n            bit = sm & -sm\n            sm -= bit\n            t[sec] = bit.bit_length() - 1\n            sat[r] |= bit\n            sut[c] |= bit\n            kut[b] |= bit\n            if git():\n                return True\n            sat[r] ^= bit\n            sut[c] ^= bit\n            kut[b] ^= bit",
+          "md": "**Deneme:** her aday yerleştirilir, maskeler güncellenir ve özyinelenir; başarısızlıkta maskeler eski haline döner."
+        },
+        {
+          "kod": "        t[sec] = 0\n        bos.append(sec)\n        return False\n    git()\n    return t",
+          "md": "**Geri alma:** hiçbir aday işe yaramazsa hücre boşaltılır ve üst çağrıya dönülür."
+        }
+      ]
+    },
+    {
+      "key": "e6-collatz-onbellek",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan, 1'den 10^6'ya kadar olan başlangıç sayıları arasında Collatz adım sayısı en büyük olanı arıyor (çift ise yarıya böl, tek ise 3n + 1 yap, 1'e varınca dur). Hangi yaklaşım gereksiz işi önler?",
+      "vurgu": [
+        "Collatz adım sayısı",
+        "gereksiz işi"
+      ],
+      "choices": [
+        "Hesaplanan sayıların adım sayısını sözlükte sakla; zincir kayıtlı bir değere varınca dur ve yolu geriye doğru doldur",
+        "Her başlangıcı baştan 1'e kadar yürüt ve adım sayısını say; ortak alt zincirleri yeniden hesaplamak sorun olmaz ve ek bir yapı gerektirmez",
+        "Adım sayısı için log2(n) hesapla; Collatz zincirinin uzunluğu her başlangıçta sayının bit uzunluğuyla sınırlı kalır",
+        "Sayının ikili gösterimindeki 1'lerin sayısını al; adım sayısı bu sayıyla birebir belirlenir ve zinciri yürütmeye gerek bırakmaz"
+      ],
+      "why": [
+        "Ortak zincir parçaları her başlangıçta yeniden yürür; ortalama yüzlerce adımla yüz milyonlarca işlem çıkar ve tekrarlı iş yapılır",
+        "Zincirler bit uzunluğunu çok aşabilir; 27 sayısı 111 adımda 9232'ye yükselir ve log2 hesabı bunu yakalayamaz",
+        "Bit sayımı ile adım sayısı arasında bir bağıntı bulunmaz; 8 tek bir 1 taşır ve 3 adımda biter, 16 da tek 1 taşır ama 4 adım sürer"
+      ],
+      "steps": [
+        "Aynı alt zincir birçok başlangıçta ortaktır",
+        "Yeni değerleri sözlüğe geriye doğru yaz",
+        "Taban durum adım[1] = 0"
+      ],
+      "complexity": "Amorti O(N) zaman, O(N) alan",
+      "code": [
+        {
+          "kod": "def en_uzun(sinir):\n    adim = {1: 0}\n    en, ek = 1, 0",
+          "md": "**Tablo:** adim[x], x'ten 1'e kaç adım gerektiğini saklar; 1 için sıfırdır."
+        },
+        {
+          "kod": "    for b in range(2, sinir + 1):\n        yol = []\n        x = b\n        while x not in adim:\n            yol.append(x)\n            x = x // 2 if x % 2 == 0 else 3 * x + 1",
+          "md": "**İleri yürüyüş:** zincir, daha önce hesaplanmış bir değere varana kadar izlenir; yolda görülen yeni sayılar listeye alınır."
+        },
+        {
+          "kod": "        d = adim[x]\n        for y in reversed(yol):\n            d += 1\n            adim[y] = d",
+          "md": "**Geriye doldurma:** kayıtlı değerden başlanarak yoldaki her sayının adım sayısı bir artırılarak tabloya yazılır."
+        },
+        {
+          "kod": "        if adim[b] > ek:\n            en, ek = b, adim[b]\n    return en, ek",
+          "md": "**En iyi:** her başlangıcın adım sayısı şimdiye kadarki en iyiyle karşılaştırılır."
+        }
+      ]
+    },
+    {
+      "key": "e6-kombinasyon-k",
+      "difficulty": "kolay",
+      "kind": "acik-uclu",
+      "stem": "Sabit, 1..n sayılarından k tanesini seçen bütün kombinasyonları artan sırada listelemek istiyor (n = 4, k = 2 için [1, 2], [1, 3], [1, 4], [2, 3], [2, 4], [3, 4]). Nasıl yaparsın ve hangi budama dalları keser?",
+      "vurgu": [
+        "k tanesini seçen",
+        "artan sırada"
+      ],
+      "beklenen": "Beklenen cevap: Geri izleme. Başlangıç indeksinden itibaren sayıları artan sırada seç ve özyinelemede indeksi bir ilerlet; yol k uzunluğuna ulaşınca kopyasını kaydet. Kalan sayılar eksik elemanları tamamlamaya yetmiyorsa döngü üst sınırı n - (k - uzunluk) + 1 ile erken kesilir. Çıktı C(n, k) kadar olduğundan zaman O(k · C(n, k)) olur.",
+      "steps": [
+        "Yol k uzunluğunda olunca kaydet",
+        "Döngüyü başlangıçtan itibaren artan yürüt",
+        "Yetersiz kalan dalları üst sınırla kes",
+        "Seçimi özyinelemeden sonra geri al"
+      ],
+      "complexity": "O(k · C(n, k)) zaman, O(k) alan",
+      "code": [
+        {
+          "kod": "def kombinasyon(n, k):\n    sonuc = []\n    yol = []",
+          "md": "**Hazırlık:** sonuç listesi ve geri izlemede paylaşılan yol."
+        },
+        {
+          "kod": "    def git(bas):\n        if len(yol) == k:\n            sonuc.append(yol[:])\n            return",
+          "md": "**Tamamlama:** yol k eleman olunca kopyası kaydedilir."
+        },
+        {
+          "kod": "        for i in range(bas, n - (k - len(yol)) + 2):\n            yol.append(i)\n            git(i + 1)\n            yol.pop()\n    git(1)\n    return sonuc",
+          "md": "**Budamalı dallanma:** üst sınır, kalan elemanlar eksik sayıyı tamamlayamıyorsa dalı baştan keser; sonraki çağrı yalnızca daha büyük sayıları görür."
+        }
+      ]
+    },
+    {
+      "key": "e6-ip-adresleri",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Serkan'ın elinde yalnızca rakamlardan oluşan bir dizgi var (örneğin 25525511135). Araya üç nokta koyarak kurulabilecek bütün geçerli IPv4 adreslerini üretmek istiyor: dört parça olacak, her parça 0 ile 255 arasında olacak ve tek başına '0' dışında hiçbir parça sıfırla başlamayacak. Bu örnekte 255.255.11.135 ve 255.255.111.35 çıkar. Hangi yöntemle ve hangi budamalarla yapılır?",
+      "vurgu": [
+        "sıfırla başlamayacak",
+        "dört parça"
+      ],
+      "beklenen": "Beklenen cevap: Geri izleme. Her adımda kalan dizginin başından 1, 2 ya da 3 haneli bir parça denenir; parça 255'i aşıyorsa ya da birden uzun olup 0 ile başlıyorsa o ve daha uzun seçenekler bırakılır. Kalan hane sayısı, kalan parça sayısından az ya da onun üç katından fazlaysa dal hemen kesilir. Dört parça tamamlandığında dizgi de bittiyse adres kaydedilir. Dal sayısı en çok 3^4 olduğundan iş sabit sürede biter.",
+      "steps": [
+        "Konum ve seçilen parçalarla geri izle",
+        "1-3 haneli parçaları dene; 255 ve baştaki sıfır kuralını uygula",
+        "Kalan hane sayısı kalan parçalara sığmıyorsa dalı kes",
+        "Dört parça ile dizgi sonu birlikte gelince kaydet"
+      ],
+      "complexity": "En çok 3^4 dal, her biri O(n); n en çok 12 olduğundan sabit",
+      "code": [
+        {
+          "kod": "def adresler(s):\n    sonuc = []\n    parca = []",
+          "md": "**Hazırlık:** sonuç listesi ve o ana kadar seçilen parçaları tutan geri izleme yolu."
+        },
+        {
+          "kod": "    def git(i):\n        kalan = 4 - len(parca)\n        if kalan == 0:\n            if i == len(s):\n                sonuc.append('.'.join(parca))\n            return\n        if not kalan <= len(s) - i <= 3 * kalan:\n            return",
+          "md": "**Tamamlama ve budama:** dört parça bittiyse yalnızca dizgi de bittiyse kayıt yapılır; kalan haneler kalan parçalara sığmıyorsa dal hiç açılmaz."
+        },
+        {
+          "kod": "        for u in range(1, 4):\n            p = s[i:i + u]\n            if len(p) < u or (u > 1 and p[0] == '0') or int(p) > 255:\n                break\n            parca.append(p)\n            git(i + u)\n            parca.pop()",
+          "md": "**Parça seçimi:** bir uzunluk geçersizse daha uzunu da geçersizdir (sıfırla başlar ya da daha büyüktür); bu yüzden döngü `break` ile kesilir."
+        },
+        {
+          "kod": "    git(0)\n    return sonuc",
+          "md": "**Başlatma:** dizginin başından, hiç parça seçilmemişken başlanır."
+        }
+      ]
+    },
+    {
+      "key": "e6-kinci-duzgun-dizgi",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Mustafa yalnızca a, b, c harflerinden oluşan ve yan yana iki aynı harf içermeyen n uzunluklu dizgilere 'düzgün' diyor. Bu dizgilerin sözlük sırasındaki k. olanını (yoksa boş dizgi) hepsini üretmeden bulmak istiyor; n en çok 50 olabiliyor. n = 3, k = 9 için cevap cab. Nasıl yaparsın?",
+      "vurgu": [
+        "yan yana iki aynı harf",
+        "hepsini üretmeden"
+      ],
+      "beklenen": "Beklenen cevap: Blok sayma. Düzgün dizgi sayısı 3·2^(n-1); k bundan büyükse boş dizgi döner. k bir azaltılarak 0 tabanlı yapılır. Her konumda önceki harften farklı adaylar (ilk konumda üç, sonra iki) sözlük sırasıyla dizilir ve her adayın altında 2^(kalan konum) tamamlama vardır. k // blok adayı seçer, k blok boyuna göre kalanla güncellenir. Zaman O(n).",
+      "steps": [
+        "Toplam 3·2^(n-1) ile k'yı karşılaştır",
+        "k'yı bir azaltıp 0 tabanlı yap",
+        "Her konumda önceki harften farklı adayları sırala",
+        "Blok boyu 2^(kalan konum) ile adayı seç, k'yı kalanla güncelle"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "code": [
+        {
+          "kod": "def kinci(n, k):\n    if k > 3 * 2 ** (n - 1):\n        return ''\n    k -= 1\n    s = []",
+          "md": "**Sınır:** ilk harf üç, sonraki her harf iki seçenekli olduğundan toplam 3·2^(n-1) dizgi vardır; k 0 tabanlı yapılır."
+        },
+        {
+          "kod": "    for i in range(n):\n        aday = [h for h in 'abc' if not s or h != s[-1]]\n        blok = 2 ** (n - i - 1)",
+          "md": "**Adaylar ve blok:** önceki harften farklı adaylar sözlük sırasındadır; her adayın ardından kalan konumlar 2^(n-i-1) yolla tamamlanır."
+        },
+        {
+          "kod": "        s.append(aday[k // blok])\n        k %= blok\n    return ''.join(s)",
+          "md": "**Seçim:** k'nın düştüğü blok adayı belirler; blok içindeki konum bir sonraki harf için yeni k olur."
+        }
+      ]
+    },
+    {
+      "key": "e6-izgarada-kelime",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Ali Kemal, harflerle dolu bir ızgarada bir kelimenin bulunup bulunmadığını soruyor: kelime komşu (üst, alt, sol, sağ) hücrelerden geçen bir yolla yazılmalı ve aynı hücre bir kelimede iki kez kullanılamaz. Nasıl yaparsın?",
+      "vurgu": [
+        "komşu (üst, alt, sol, sağ)",
+        "iki kez kullanılamaz"
+      ],
+      "beklenen": "Beklenen cevap: Derinlik öncelikli geri izleme. Her hücreden başlanıp harf eşleşirse hücre geçici olarak işaretlenir (kullanılmış), dört komşuya kelimenin sonraki harfiyle gidilir ve dönüşte işaret geri alınır. Kelime bitince ya da bir yol başarılı olunca true döner. Zaman en kötü O(R · C · 3^L) olur.",
+      "steps": [
+        "Her hücreyi başlangıç olarak dene",
+        "Harf eşleşmezse ya da sınır dışıysa dön",
+        "Hücreyi işaretle, komşulara git, işareti geri al",
+        "Kelime bitince başarı döndür"
+      ],
+      "complexity": "O(R · C · 3^L) zaman, O(L) alan",
+      "code": [
+        {
+          "kod": "def var(g, k):\n    R, C = len(g), len(g[0])",
+          "md": "**Boyutlar:** ızgara satır ve sütun sayıları alınır."
+        },
+        {
+          "kod": "    def git(r, c, i):\n        if i == len(k):\n            return True\n        if not (0 <= r < R and 0 <= c < C) or g[r][c] != k[i]:\n            return False",
+          "md": "**Durum:** i harfi yerleşti; kelime bittiyse başarı, hücre sınır dışındaysa ya da harf uymuyorsa başarısızlıktır."
+        },
+        {
+          "kod": "        h = g[r][c]\n        g[r][c] = '*'\n        ok = any(git(r + dr, c + dc, i + 1) for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)))\n        g[r][c] = h\n        return ok",
+          "md": "**İşaretleme:** hücre geçici olarak '*' yapılır ki aynı yolda yeniden kullanılmasın; dönüşte harf geri yazılır."
+        },
+        {
+          "kod": "    return any(git(r, c, 0) for r in range(R) for c in range(C))",
+          "md": "**Başlangıçlar:** her hücre kelimenin ilk harfi için denenir."
+        }
+      ]
+    },
+    {
+      "key": "e6-isaret-hedef",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Mustafa Enes'in elinde negatif olmayan sayılardan oluşan bir liste var. Her sayının önüne + ya da - koyarak toplamı hedefe eşitlemenin kaç yolu olduğunu bulacak (liste en çok 20 elemanlı, toplam en çok 1000). [1, 1, 1, 1, 1] ve hedef 3 için 5 yol var. Nasıl yaparsın?",
+      "vurgu": [
+        "+ ya da -",
+        "kaç yolu"
+      ],
+      "beklenen": "Beklenen cevap: Altküme toplamı sayımına dönüştürme. + alınanların toplamı P, - alınanların toplamı N olsun; P - N = hedef ve P + N = toplam olduğundan P = (toplam + hedef) / 2. Bu değer tamsayı değilse ya da |hedef| > toplam ise yol yoktur. Aksi halde toplamı P olan altküme sayısı, 0/1 sırt çantası sayım tablosuyla bulunur. Zaman O(n · toplam) olur.",
+      "steps": [
+        "P = (toplam + hedef) / 2 dönüşümü",
+        "Tek sayı ya da büyük hedefte sıfır döndür",
+        "dp[s] = toplamı s olan altküme sayısı",
+        "Sayıları döngüde tersten güncelle"
+      ],
+      "complexity": "O(n · toplam) zaman, O(toplam) alan",
+      "code": [
+        {
+          "kod": "def yol(a, hedef):\n    t = sum(a)\n    if abs(hedef) > t or (t + hedef) % 2:\n        return 0",
+          "md": "**Dönüşüm koşulu:** artı alınanların toplamı (toplam + hedef) / 2 olmak zorundadır; tamsayı değilse ya da hedef aralık dışındaysa çözüm yoktur."
+        },
+        {
+          "kod": "    h = (t + hedef) // 2\n    dp = [1] + [0] * h",
+          "md": "**Tablo:** dp[s], toplamı s olan altküme sayısıdır; boş küme toplamı 0 verir."
+        },
+        {
+          "kod": "    for x in a:\n        for s in range(h, x - 1, -1):\n            dp[s] += dp[s - x]",
+          "md": "**Güncelleme:** her sayı en çok bir kez kullanılacağı için s büyükten küçüğe iner; 0 değeri iki işaretle iki kez sayılır."
+        },
+        {
+          "kod": "    return dp[h]",
+          "md": "**Sonuç:** toplamı hedeflenen artı kümesine eşit altküme sayısı yol sayısına eşittir."
+        }
+      ]
+    },
+    {
+      "key": "e6-balon-patlat",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Sabit, sırada dizili balonların her birinin üzerinde bir sayı var. Bir balonu patlatınca soldaki ve sağdaki komşusunun çarpımıyla kendi değerinin çarpımı kadar puan kazanıyor; kenarın ötesi 1 sayılıyor ve patlayan balon sıradan çıkıyor. Hepsini patlatınca en çok kaç puan kazanılır? (n en çok 300; [3, 1, 5, 8] için 167.) Nasıl yaparsın?",
+      "vurgu": [
+        "komşusunun çarpımıyla",
+        "en çok kaç puan"
+      ],
+      "beklenen": "Beklenen cevap: Aralık DP, son patlatılanı seçerek. dp[l][r], l ile r arasındaki (sınırlar hariç) balonların hepsini patlatmanın en iyi puanıdır. k aralıktaki SON patlayan balon ise sol ve sağ parçaların komşuları l ve r sabit kalır; dp[l][r] = max(dp[l][k] + a[l]·a[k]·a[r] + dp[k][r]). Diziye iki uçtan 1 eklenir. Zaman O(n³) olur.",
+      "steps": [
+        "Dizinin iki ucuna 1 ekle",
+        "dp[l][r]: l ve r arasındaki hepsini patlatmanın en iyi puanı",
+        "k son patlayan balon olsun",
+        "Aralık uzunluğuna göre küçükten büyüğe doldur"
+      ],
+      "complexity": "O(n³) zaman, O(n²) alan",
+      "code": [
+        {
+          "kod": "def balon(a):\n    a = [1] + a + [1]\n    n = len(a)\n    dp = [[0] * n for _ in range(n)]",
+          "md": "**Sınırlar:** iki uca 1 eklenir; dp[l][r], l ile r arasında kalan balonların hepsini patlatmanın en iyi puanıdır."
+        },
+        {
+          "kod": "    for u in range(2, n):\n        for l in range(n - u):\n            r = l + u",
+          "md": "**Aralık uzunluğu:** küçük aralıklar önce hesaplanır; böylece bölünmüş parçaların değerleri hazır olur."
+        },
+        {
+          "kod": "            dp[l][r] = max(dp[l][k] + a[l] * a[k] * a[r] + dp[k][r] for k in range(l + 1, r))",
+          "md": "**Son patlayan:** k aralıkta en son patlatılırsa komşuları hâlâ l ve r'dir; iki taraf bağımsız hale gelir."
+        },
+        {
+          "kod": "    return dp[0][n - 1]",
+          "md": "**Sonuç:** bütün aralık için en iyi puan."
+        }
+      ]
+    }
+  ]
+}

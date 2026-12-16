@@ -1,0 +1,232 @@
+[
+  {
+    "type": "text",
+    "md": "En kısa yol ve yayılan ağaç soruları **ağırlıklı graf** üzerinde çalışır; doğru algoritmayı çoğu zaman **kenar ağırlıklarının türü** ve sorunun **tek kaynak mı, tüm çiftler mi, ağaç mı** istediği belirler."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 1: Ne Zaman Aklına Gelmeli\n\nMetinde **ağırlık, maliyet, süre, ücret** taşıyan bağlantılar ve \"en ucuz / en kısa / en az\" kelimeleri varsa bu bölümdesin.\n\n- \"Bir noktadan **diğer bütün** noktalara, ağırlıklar **pozitif**\" → **Dijkstra**.\n- \"Bazı kenarlar **negatif**\", \"indirim\", \"geri ödeme\", \"**negatif döngü var mı**\" → **Bellman-Ford**.\n- \"**Bütün çiftler** arası tablo\", düğüm sayısı **birkaç yüz** → **Floyd-Warshall**.\n- Ağırlıklar **yalnızca 0 ve 1** (ücretsiz geçiş / bir birim ceza) → **0-1 BFS** (genişlik öncelikli arama).\n- \"**En fazla K** aktarma / kenar\" → turu sınırlı Bellman-Ford.\n- \"**Hepsini birbirine bağla**, toplam maliyet en az\" → **Kruskal** ya da **Prim** (yol değil, ağaç).\n- \"Yolun **en büyük kenarı** en küçük olsun\" → darboğaz yolu, Kruskal mantığı.\n- Ağırlıksız graf → bu bölüm değil, düz **BFS** yeter."
+  },
+  {
+    "type": "table",
+    "header": [
+      "Sinyal",
+      "Düşün"
+    ],
+    "rows": [
+      [
+        "Tek kaynak, ağırlıklar ≥ 0",
+        "Dijkstra"
+      ],
+      [
+        "Tek kaynak, negatif kenar var",
+        "Bellman-Ford"
+      ],
+      [
+        "Tüm çiftler, V ≤ ~400",
+        "Floyd-Warshall"
+      ],
+      [
+        "Ağırlıklar 0 ya da 1",
+        "0-1 BFS"
+      ],
+      [
+        "Bütün düğümleri en ucuza bağla",
+        "Kruskal / Prim"
+      ]
+    ],
+    "caption": "Ağırlık türü ve soru biçimi algoritmayı seçer."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 2: Temel Fikir\n\nMustafa bir şehir haritasında başlangıçtan her şehre en kısa yolu arıyor. Elinde iki araç var.\n\n- **Gevşetme**: `u`'ya bildiğim mesafe + `u→v` kenarı, `v` için bildiğimden kısaysa `v`'yi güncelle. Bütün en kısa yol algoritmaları bu tek hamleyi farklı sırayla tekrarlar.\n- **Dijkstra'nın sezgisi**: suya atılan taşın halkaları gibi; en yakın şehir önce **kesinleşir**. Ağırlıklar negatif olmadığı için daha sonra bulunan bir yol onu kısaltamaz.\n- **Bellman-Ford'un sezgisi**: sıra düşünmeden bütün kenarları **tur tur** gevşet. En kısa basit yol en fazla **V-1 kenar** içerdiğinden V-1 tur yeter; sonrasında hâlâ gevşeyen varsa **negatif döngü** vardır.\n- **Floyd-Warshall'ın sezgisi**: \"i'den j'ye giderken **k'ye uğramak** işe yarar mı?\" sorusunu her k için sor.\n- **Yayılan ağaç**: Ali Kemal köydeki evleri kabloyla bağlıyor; kimin kime en kısa yolu önemli değil, **toplam kablo** önemli. En ucuz kenarı al, **döngü** oluşturuyorsa atla."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 3: Adım Adım İz\n\nYönlü graf: `A→B 4`, `A→C 1`, `C→B 2`, `B→D 1`, `C→D 5`. Kaynak `A`, Dijkstra çalışıyor."
+  },
+  {
+    "type": "table",
+    "header": [
+      "Adım",
+      "Kuyruktan çıkan",
+      "Durum (A, B, C, D)",
+      "Karar"
+    ],
+    "rows": [
+      [
+        "0",
+        "—",
+        "0, ∞, ∞, ∞",
+        "Kuyruğa (0, A)"
+      ],
+      [
+        "1",
+        "(0, A)",
+        "0, 4, 1, ∞",
+        "B ve C gevşedi, ikisi de kuyruğa"
+      ],
+      [
+        "2",
+        "(1, C)",
+        "0, 3, 1, 6",
+        "C üzerinden B daha kısa: 4 → 3; D = 6"
+      ],
+      [
+        "3",
+        "(3, B)",
+        "0, 3, 1, 4",
+        "B üzerinden D: 6 → 4"
+      ],
+      [
+        "4",
+        "(4, B)",
+        "0, 3, 1, 4",
+        "4 > 3, **eski kayıt**, atla"
+      ],
+      [
+        "5",
+        "(4, D)",
+        "0, 3, 1, 4",
+        "D kesinleşti, komşusu yok"
+      ],
+      [
+        "6",
+        "(6, D)",
+        "0, 3, 1, 4",
+        "6 > 4, eski kayıt, atla; kuyruk boş"
+      ]
+    ],
+    "caption": "Aynı düğüm kuyruğa birden çok kez girer; eskileri çıkınca yok sayılır."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 4: Şablon Kod\n\nDijkstra, komşuluk listesi `adj[u] = [(v, w), ...]` ile:\n\n```python\nimport heapq\n\ndef dijkstra(n, adj, kaynak):\n    INF = float(\"inf\")\n    dist = [INF] * n\n    dist[kaynak] = 0\n    pq = [(0, kaynak)]\n    while pq:\n        d, u = heapq.heappop(pq)\n        if d > dist[u]:\n            continue\n        for v, w in adj[u]:\n            if d + w < dist[v]:\n                dist[v] = d + w\n                heapq.heappush(pq, (dist[v], v))\n    return dist\n```\n\n- `dist = [INF] * n` → henüz ulaşılmamış her düğüm **sonsuz**; sonunda sonsuz kalan **ulaşılamaz**.\n- `pq = [(0, kaynak)]` → yığın **(mesafe, düğüm)** tutar; en küçük mesafe her zaman önde.\n- `if d > dist[u]: continue` → **eski kayıt** kontrolü. Yığından silme yapılmaz; bayat çift çıkınca atlanır. Bu satır olmazsa düğüm defalarca işlenir.\n- `if d + w < dist[v]` → **gevşetme**; kısalırsa yeni çift yığına itilir.\n- Sonuç: her düğüm için kaynaktan en kısa mesafe."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 5: Negatif Kenar, Negatif Döngü, Sınırlı Tur\n\n**Sinyal:** negatif ağırlık, \"negatif döngü var mı\", \"en fazla K kenar\". Dijkstra burada yanlış sonuç verir; kesinleşen düğüm sonradan kısalabilir.\n\n**Bellman-Ford** kenar listesiyle çalışır, kuyruk kullanmaz:\n\n```python\ndef bellman_ford(n, kenarlar, kaynak):\n    INF = float(\"inf\")\n    dist = [INF] * n\n    dist[kaynak] = 0\n    for _ in range(n - 1):\n        degisti = False\n        for u, v, w in kenarlar:\n            if dist[u] != INF and dist[u] + w < dist[v]:\n                dist[v] = dist[u] + w\n                degisti = True\n        if not degisti:\n            break\n    negatif = any(dist[u] != INF and dist[u] + w < dist[v] for u, v, w in kenarlar)\n    return dist, negatif\n```\n\n- `range(n - 1)` → en fazla **V-1 tur**; bir turda hiçbir şey değişmezse erken çıkılır.\n- `dist[u] != INF` → ulaşılmamış düğümden gevşetme yapma.\n- Son satır → V-1 turdan sonra **hâlâ gevşeyen kenar** varsa negatif döngü vardır."
+  },
+  {
+    "type": "text",
+    "md": "**Eksi sonsuz düğümler:** döngüye ulaşılabilen her düğümün cevabı sınırsız küçülür. V-1 turdan sonra **n tur daha** çalıştırıp gevşeyeni `-INF` yapmak işareti yayar:\n\n```python\ndef eksi_sonsuz(n, kenarlar, kaynak):\n    INF = float(\"inf\")\n    dist = [INF] * n\n    dist[kaynak] = 0\n    for _ in range(n - 1):\n        for u, v, w in kenarlar:\n            if dist[u] != INF and dist[u] + w < dist[v]:\n                dist[v] = dist[u] + w\n    for _ in range(n):\n        for u, v, w in kenarlar:\n            if dist[u] != INF and dist[u] + w < dist[v]:\n                dist[v] = -INF\n    return dist\n```\n\n- `-INF` artı herhangi bir sayı yine `-INF`; işaret kenarlar boyunca kendiliğinden ilerler.\n- Alternatif: gevşeyen düğümlerden **BFS/DFS** (derinlik öncelikli arama) ile ulaşılabilenleri işaretle."
+  },
+  {
+    "type": "text",
+    "md": "**En fazla K kenar:** tur sayısını K ile sınırla ve her turda **önceki turun kopyasından** oku:\n\n```python\ndef en_fazla_k_kenar(n, kenarlar, kaynak, k):\n    INF = float(\"inf\")\n    dist = [INF] * n\n    dist[kaynak] = 0\n    for _ in range(k):\n        yeni = dist[:]\n        for u, v, w in kenarlar:\n            if dist[u] != INF and dist[u] + w < yeni[v]:\n                yeni[v] = dist[u] + w\n        dist = yeni\n    return dist\n```\n\n- `yeni = dist[:]` → bu turda okunan değerler **eski tur**dan gelir; böylece bir turda tam **bir kenar** eklenir.\n- \"K aktarma\" demek **K+1 kenar** demektir; tur sayısını buna göre ver."
+  },
+  {
+    "type": "text",
+    "md": "**Çarpımsal model (kur, olasılık):** çarpım **toplama** dönüşsün diye ağırlık `-log(oran)` yapılır. Çarpımın 1'i aşması, toplamın **negatife** inmesi demektir; yani soru negatif döngü aramaya döner.\n\n```python\nimport math\n\ndef arbitraj_var_mi(kur):\n    n = len(kur)\n    kenarlar = [(i, j, -math.log(kur[i][j])) for i in range(n) for j in range(n) if i != j and kur[i][j] > 0]\n    dist = [0.0] * n\n    for _ in range(n - 1):\n        for u, v, w in kenarlar:\n            if dist[u] + w < dist[v] - 1e-12:\n                dist[v] = dist[u] + w\n    return any(dist[u] + w < dist[v] - 1e-12 for u, v, w in kenarlar)\n```\n\n- `dist = [0.0] * n` → bütün düğümler aynı anda kaynak; döngü nerede olursa olsun bulunur.\n- `1e-12` → kayan nokta **toleransı**; olmazsa yuvarlama hatası sahte döngü üretir."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 6: Tüm Çiftler, 0-1 Ağırlık ve Yayılan Ağaç\n\n**Floyd-Warshall** (sinyal: bütün çiftler, küçük V, negatif kenar olabilir):\n\n```python\ndef floyd_warshall(n, kenarlar):\n    INF = float(\"inf\")\n    d = [[0 if i == j else INF for j in range(n)] for i in range(n)]\n    for u, v, w in kenarlar:\n        d[u][v] = min(d[u][v], w)\n    for k in range(n):\n        for i in range(n):\n            for j in range(n):\n                if d[i][k] + d[k][j] < d[i][j]:\n                    d[i][j] = d[i][k] + d[k][j]\n    return d\n```\n\n- **`k` en dışta** olmalı: k. adımda yalnızca ilk k düğüm ara düğüm sayılır; sıra değişirse tablo eksik dolar.\n- Sonunda `d[i][i] < 0` olan düğüm **negatif döngü** üzerindedir."
+  },
+  {
+    "type": "text",
+    "md": "**0-1 BFS** (sinyal: geçiş ya ücretsiz ya bir birim; ızgara, duvar kırma, yön değiştirme):\n\n```python\nfrom collections import deque\n\ndef sifir_bir_bfs(n, adj, kaynak):\n    INF = float(\"inf\")\n    dist = [INF] * n\n    dist[kaynak] = 0\n    dq = deque([kaynak])\n    while dq:\n        u = dq.popleft()\n        for v, w in adj[u]:\n            if dist[u] + w < dist[v]:\n                dist[v] = dist[u] + w\n                if w == 0:\n                    dq.appendleft(v)\n                else:\n                    dq.append(v)\n    return dist\n```\n\n- Ağırlık **0** → düğüm **öne** (`appendleft`), ağırlık **1** → **arkaya**.\n- Kuyrukta her an en fazla **iki farklı mesafe** bulunur; sıralı kalır, yığına gerek kalmaz. Süre **O(V + E)**."
+  },
+  {
+    "type": "text",
+    "md": "**Kruskal** (sinyal: kenar listesi, seyrek graf, \"hepsini bağla\"):\n\n```python\ndef kruskal(n, kenarlar):\n    ebeveyn = list(range(n))\n    def bul(x):\n        while ebeveyn[x] != x:\n            ebeveyn[x] = ebeveyn[ebeveyn[x]]\n            x = ebeveyn[x]\n        return x\n    toplam, sayi = 0, 0\n    for w, u, v in sorted(kenarlar):\n        ru, rv = bul(u), bul(v)\n        if ru != rv:\n            ebeveyn[ru] = rv\n            toplam += w\n            sayi += 1\n    return toplam if sayi == n - 1 else None\n```\n\n- `sorted(kenarlar)` → kenarlar `(w, u, v)` biçiminde, **ucuzdan pahalıya**.\n- `bul` → **birleşik-küme** kökü; yol sıkıştırma ile neredeyse O(1).\n- `ru != rv` → iki uç **farklı bileşendeyse** kenar döngü kurmaz, eklenir.\n- `sayi == n - 1` değilse graf **bağlı değil**; ağaç yoktur."
+  },
+  {
+    "type": "text",
+    "md": "**Prim** (sinyal: yoğun graf, komşuluk listesi hazır): ağacı tek düğümden büyüt, ağaca değen **en ucuz kenarı** yığından al.\n\n```python\nimport heapq\n\ndef prim(n, adj):\n    goruldu = [False] * n\n    pq = [(0, 0)]\n    toplam, sayi = 0, 0\n    while pq and sayi < n:\n        w, u = heapq.heappop(pq)\n        if goruldu[u]:\n            continue\n        goruldu[u] = True\n        toplam += w\n        sayi += 1\n        for v, c in adj[u]:\n            if not goruldu[v]:\n                heapq.heappush(pq, (c, v))\n    return toplam if sayi == n else None\n```\n\n- Yapı Dijkstra'ya benzer; fark: yığına **kenar ağırlığı** girer, birikmiş mesafe değil.\n\n**Darboğaz yolu** (sinyal: \"yolun en büyük kenarı en küçük olsun\"): Kruskal sırasıyla kenar ekle, iki uç **aynı bileşene düştüğü** anki kenar cevaptır.\n\n```python\ndef darbogaz(n, kenarlar, a, b):\n    ebeveyn = list(range(n))\n    def bul(x):\n        while ebeveyn[x] != x:\n            ebeveyn[x] = ebeveyn[ebeveyn[x]]\n            x = ebeveyn[x]\n        return x\n    for w, u, v in sorted(kenarlar):\n        ebeveyn[bul(u)] = bul(v)\n        if bul(a) == bul(b):\n            return w\n    return None\n```"
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 7: Karmaşıklık ve Karşılaştırma\n\nV düğüm, E kenar sayısıdır."
+  },
+  {
+    "type": "table",
+    "header": [
+      "Yaklaşım",
+      "Zaman",
+      "Alan",
+      "Ne zaman"
+    ],
+    "rows": [
+      [
+        "Dijkstra (ikili yığın)",
+        "O((V + E) log V)",
+        "O(V + E)",
+        "Tek kaynak, ağırlık ≥ 0"
+      ],
+      [
+        "Bellman-Ford",
+        "O(V · E)",
+        "O(V)",
+        "Negatif kenar, döngü tespiti, K kenar sınırı"
+      ],
+      [
+        "Floyd-Warshall",
+        "O(V³)",
+        "O(V²)",
+        "Tüm çiftler, V küçük"
+      ],
+      [
+        "0-1 BFS",
+        "O(V + E)",
+        "O(V)",
+        "Ağırlık yalnız 0 / 1"
+      ],
+      [
+        "BFS",
+        "O(V + E)",
+        "O(V)",
+        "Ağırlıksız graf"
+      ],
+      [
+        "Kruskal",
+        "O(E log E)",
+        "O(V + E)",
+        "Kenar listesi, seyrek graf"
+      ],
+      [
+        "Prim (yığın)",
+        "O(E log V)",
+        "O(V + E)",
+        "Komşuluk listesi, yoğun graf"
+      ]
+    ],
+    "caption": "Tüm çiftler için V kez Dijkstra da seçenektir: O(V · (V + E) log V)."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 8: Sık Hatalar\n\nKod doğru görünüp yanlış ya da yavaş çalışıyorsa önce bunlara bak."
+  },
+  {
+    "type": "hint",
+    "md": "**Negatif kenarla Dijkstra:** kesinleşen düğüm sonradan kısalabilir; sonuç sessizce yanlış çıkar. Tek bir negatif kenar bile Bellman-Ford'a geçirir."
+  },
+  {
+    "type": "hint",
+    "md": "**Eski kayıt kontrolü yok:** `if d > dist[u]: continue` satırı unutulursa aynı düğüm defalarca komşularını gezer; küçük testler geçer, büyükler zaman aşımına düşer."
+  },
+  {
+    "type": "hint",
+    "md": "**Ulaşılamayan düğüm:** sonsuz kalan mesafeyi cevap olarak basma; soru genelde `-1` ister. Bellman-Ford'da `INF + negatif` hâlâ sonsuz olmalı, bu yüzden `dist[u] != INF` kontrolü şart."
+  },
+  {
+    "type": "hint",
+    "md": "**Floyd-Warshall'da döngü sırası:** ara düğüm `k` **en dışta** değilse sonuç eksik çıkar. Paralel kenarlarda başlangıç değerini `min` ile koy."
+  },
+  {
+    "type": "hint",
+    "md": "**K kenar sınırında aynı dizi:** aynı turda güncellenen değeri okursan bir turda birden çok kenar geçersin; her turda kopyadan oku."
+  },
+  {
+    "type": "hint",
+    "md": "**Yayılan ağaçta döngü:** birleşik-küme kontrolü olmadan eklenen kenar ağacı bozar. Graf bağlı değilse `n-1` kenar toplanamaz; bunu ayrıca kontrol et."
+  },
+  {
+    "type": "hint",
+    "md": "**Kayan nokta:** `-log` ağırlıklarında eşitlik karşılaştırmasına küçük **tolerans** bırak."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 9: Mülakatta Nasıl Anlatırsın\n\n30 saniyelik ana hat:\n\n- \"Grafı **ağırlıklı** kurarım; ağırlıklar **negatif değil**, tek kaynak istendiği için **Dijkstra**.\"\n- \"Yığında (mesafe, düğüm) tutarım; çıkan çift **eskiyse atlarım**, değilse komşuları **gevşetirim**.\"\n- \"Süre **O((V+E) log V)**; ulaşılamayan düğüm sonsuz kalır, onu `-1` olarak döndürürüm.\"\n- Negatif kenar varsa: \"Dijkstra'nın kesinleşme varsayımı bozulur, **Bellman-Ford** ile V-1 tur gevşetir, ek turla **negatif döngüyü** yakalarım.\"\n- Ağaç sorusunda: \"Yol değil **toplam maliyet** istendiği için kenarları sıralar, **birleşik-küme** ile döngü kurmayanları eklerim.\""
+  }
+]

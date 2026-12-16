@@ -1,0 +1,171 @@
+[
+  {
+    "type": "text",
+    "md": "Öncelik kuyruğu (heap), **en küçük elemanı her an hazır tutan** kısmen sıralı bir yapıdır. Her şeyi sıralamak gerekmediğinde, yalnızca \"şu an en uçtaki\" lazım olduğunda doğru araçtır."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 1: Ne Zaman Aklına Gelmeli\nProblem metninde şu sinyalleri görürsen heap düşün:\n- **\"Sürekli yeni eleman geliyor\"** ve **\"her seferinde en acil / en küçük / en büyük\"** → heap; her seferinde sıralamak pahalı.\n- **\"k. en büyük\", \"en büyük k\", \"en yakın k\"** → boyutu **k** ile sınırlı heap.\n- **\"k tane sıralı liste\"** → her listenin o anki başını tutan heap (k yollu birleştirme).\n- **\"Aynı anda en fazla kaç tane açık\"**, \"en az oda / makine\" → başlangıca göre sırala, bitişleri heap'te tut.\n- **\"Akan sayıların ortancası\"** → iki heap: alt yarı ve üst yarı.\n- **\"En küçük ikisini birleştir, tekrarla\"** → açgözlü seçim + min-heap.\n- **\"Hazır diziyi heap yap\"** → `heapify`, tek tek eklemekten ucuz."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 2: Temel Fikir\nSabit'in görev masasını düşün:\n- Görevler sıraya dizilmez; yalnızca **en acil görev en üstte** durur. Gerisinin kendi aralarındaki sırası umursanmaz.\n- Yeni görev gelince yığının dibine konur ve kendinden az acil olanla yer değiştirerek **yukarı kabarır**: O(log n).\n- En üstteki alınınca, dipteki görev tepeye çıkar ve doğru yere kadar **aşağı süzülür**: O(log n).\n- Tepeye bakmak O(1): `h[0]`.\n- **Kapı bekçisi fikri:** Ali Kemal yalnızca en büyük k sayıyı tutmak istiyorsa, elindeki k sayının **en küçüğünü** tepede tutar. Yeni sayı bu bekçiden büyük değilse içeri giremez; büyükse bekçiyi kovar.\n- Python'daki `heapq` yalnızca **min-heap**'tir. En büyüğü tepede istiyorsan değerleri **negatifleyerek** koyarsın."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 3: Adım Adım İz\nÖrnek: sayılar 5, 1, 8, 3, 9, 2 sırayla geliyor; her an 3. en büyüğü söyle (k = 3)."
+  },
+  {
+    "type": "table",
+    "header": [
+      "Adım",
+      "Gelen",
+      "Heap (tepe solda)",
+      "Karar",
+      "3. en büyük"
+    ],
+    "rows": [
+      [
+        "1",
+        "5",
+        "[5]",
+        "Heap dolmadı, ekle.",
+        "-"
+      ],
+      [
+        "2",
+        "1",
+        "[1, 5]",
+        "Heap dolmadı, ekle.",
+        "-"
+      ],
+      [
+        "3",
+        "8",
+        "[1, 5, 8]",
+        "Ekle; heap doldu.",
+        "1"
+      ],
+      [
+        "4",
+        "3",
+        "[3, 5, 8]",
+        "3 > tepe 1: tepeyi at, 3'ü koy.",
+        "3"
+      ],
+      [
+        "5",
+        "9",
+        "[5, 9, 8]",
+        "9 > tepe 3: tepeyi at, 9'u koy.",
+        "5"
+      ],
+      [
+        "6",
+        "2",
+        "[5, 9, 8]",
+        "2 ≤ tepe 5: içeri giremez.",
+        "5"
+      ]
+    ],
+    "caption": "Heap hep en büyük 3 sayıyı tutar; tepesi bunların en küçüğü, yani 3. en büyüktür."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 4: Şablon Kod\nBoyutu k ile sınırlı min-heap, bölümün en sık deseni:\n```python\nimport heapq\n\nclass KBuyuk:\n    def __init__(self, k):\n        self.k = k\n        self.h = []\n\n    def ekle(self, x):\n        if len(self.h) < self.k:\n            heapq.heappush(self.h, x)\n        elif x > self.h[0]:\n            heapq.heapreplace(self.h, x)\n        return self.h[0] if len(self.h) == self.k else None\n```\n- `import heapq` → heap ayrı bir sınıf değil, sıradan bir **liste** üzerinde çalışan fonksiyonlardır.\n- `if len(self.h) < self.k` → heap dolana kadar her gelen içeri girer.\n- `elif x > self.h[0]` → `h[0]` her zaman en küçüktür; yeni sayı bekçiden büyükse yer hak eder.\n- `heapq.heapreplace(self.h, x)` → tepeyi atıp yeniyi koymayı tek O(log k) işlemde yapar.\n- `return self.h[0]` → k eleman varsa tepe k. en büyüktür; eksikse henüz cevap yoktur.\n- Bellek O(k): akışın tamamı saklanmaz."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 5: En Büyük, En Yakın ve Heapify\nSinyal: **en büyük**, **en yakın k**, **hazır dizi**. Şablondan farkı: heap'in yönü ve karşılaştırılan anahtar.\n- **Max-heap gerekiyorsa:** değeri eksiyle koy, çıkarırken tekrar eksiyle çevir. Çevirmeyi bir yerde unutmak en sık hatadır.\n```python\nimport heapq\n\ndef en_buyukler(sayilar, adet):\n    h = [-s for s in sayilar]\n    heapq.heapify(h)\n    return [-heapq.heappop(h) for _ in range(min(adet, len(h)))]\n```\n- **Heapify:** hazır bir diziyi yerinde heap yapmak **O(n)** sürer; aynı diziyi tek tek `heappush` ile kurmak O(n log n) olur.\n- **En yakın / en küçük k:** bu sefer bekçi, elindekilerin **en büyüğü** olmalı. Bu yüzden boyutu k olan **max-heap** tutulur (anahtar eksiyle). Uzaklıkta karekök gerekmez; kare toplamı sıralamayı korur.\n```python\nimport heapq\n\ndef en_yakin(noktalar, k):\n    h = []\n    for x, y in noktalar:\n        uzak = x * x + y * y\n        if len(h) < k:\n            heapq.heappush(h, (-uzak, x, y))\n        elif uzak < -h[0][0]:\n            heapq.heapreplace(h, (-uzak, x, y))\n    return [(x, y) for _, x, y in h]\n```\n- **Demet sırası:** heap demetleri ilk alandan başlayarak karşılaştırır. Eşitlikte ikinci alan devreye girer; karşılaştırılamayan nesneler koyacaksan araya bir sıra numarası ekle."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 6: Birleştirme, Kaynak Sayma, İki Heap ve Açgözlü Seçim\nSinyal: **k sıralı liste**, **çakışan aralıklar**, **akan ortanca**, **en küçük ikisini birleştir**.\n- **k yollu birleştirme:** heap'te her listenin yalnızca **o anki başı** durur (değer, liste no, indeks). En küçüğü çıkar, aynı listenin sıradakini koy. Heap boyutu en fazla k.\n```python\nimport heapq\n\ndef k_birlestir(listeler):\n    h = [(l[0], i, 0) for i, l in enumerate(listeler) if l]\n    heapq.heapify(h)\n    sonuc = []\n    while h:\n        deger, i, j = heapq.heappop(h)\n        sonuc.append(deger)\n        if j + 1 < len(listeler[i]):\n            heapq.heappush(h, (listeler[i][j + 1], i, j + 1))\n    return sonuc\n```\n- **En az kaynak (oda, makine):** aralıkları **başlangıca göre** sırala; heap'te kullanımdaki kaynakların **bitiş saatleri** durur. En erken biten, yeni aralık başlamadan bitmişse o kaynak yeniden kullanılır; değilse yeni kaynak açılır. Heap'in son boyu cevaptır.\n```python\nimport heapq\n\ndef en_az_kaynak(araliklar):\n    bitisler = []\n    for bas, son in sorted(araliklar):\n        if bitisler and bitisler[0] <= bas:\n            heapq.heapreplace(bitisler, son)\n        else:\n            heapq.heappush(bitisler, son)\n    return len(bitisler)\n```\n- **Akan ortanca:** küçük yarı bir **max-heap**'te, büyük yarı bir **min-heap**'te. Her eklemede sayı önce bir yarıdan geçirilip öbürüne aktarılır (sıra doğru kalsın), sonra boylar dengelenir (fark en fazla 1). Ortanca tepelerden okunur.\n```python\nimport heapq\n\nclass Orta:\n    def __init__(self):\n        self.alt = []\n        self.ust = []\n\n    def ekle(self, x):\n        heapq.heappush(self.alt, -x)\n        heapq.heappush(self.ust, -heapq.heappop(self.alt))\n        if len(self.ust) > len(self.alt):\n            heapq.heappush(self.alt, -heapq.heappop(self.ust))\n\n    def deger(self):\n        if len(self.alt) > len(self.ust):\n            return -self.alt[0]\n        return (-self.alt[0] + self.ust[0]) / 2\n```\n- **Açgözlü birleştirme:** maliyet birleşen parçaların toplamıysa, her adımda **en küçük iki** parçayı birleştir ve sonucu geri koy. Büyük parçalar böylece en az kez toplanır.\n```python\nimport heapq\n\ndef en_ucuz_birlesim(parcalar):\n    h = list(parcalar)\n    heapq.heapify(h)\n    toplam = 0\n    while len(h) > 1:\n        a = heapq.heappop(h)\n        b = heapq.heappop(h)\n        toplam += a + b\n        heapq.heappush(h, a + b)\n    return toplam\n```"
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 7: Karmaşıklık ve Karşılaştırma\nn eleman sayısı, k sınırlı heap boyutu ya da liste sayısı, N toplam eleman:"
+  },
+  {
+    "type": "table",
+    "header": [
+      "Yaklaşım",
+      "Zaman",
+      "Alan",
+      "Ne zaman"
+    ],
+    "rows": [
+      [
+        "Her seferinde sıralamak",
+        "O(n log n) her sorgu",
+        "O(n)",
+        "Kaçın; akan veride çok pahalı."
+      ],
+      [
+        "Listede en küçüğü aramak",
+        "O(n) her sorgu",
+        "O(n)",
+        "Yalnızca çok küçük girdilerde."
+      ],
+      [
+        "heappush / heappop",
+        "O(log n)",
+        "O(n)",
+        "Sürekli ekle, en uçtakini al."
+      ],
+      [
+        "heapify",
+        "O(n)",
+        "O(1) ek",
+        "Hazır diziden heap kurmak."
+      ],
+      [
+        "Boyutu k olan heap",
+        "O(n log k)",
+        "O(k)",
+        "k. en büyük, en yakın k, akış."
+      ],
+      [
+        "k yollu birleştirme",
+        "O(N log k)",
+        "O(k)",
+        "k sıralı listeyi tek listeye."
+      ],
+      [
+        "İki heap ile ortanca",
+        "O(log n) ekleme, O(1) okuma",
+        "O(n)",
+        "Akan verinin ortancası."
+      ]
+    ],
+    "caption": "k küçükse O(n log k), tümünü sıralamaktan belirgin ucuzdur."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 8: Sık Hatalar\nHeap kodunda hatalar çoğunlukla yön ve uçlarda çıkar:"
+  },
+  {
+    "type": "hint",
+    "md": "**heapq min-heap'tir:** en büyükleri istiyorsan değeri eksiyle koy ve çıkarırken geri çevir; yoksa en küçükleri alırsın."
+  },
+  {
+    "type": "hint",
+    "md": "**Yanlış bekçi:** en büyük k için **min-heap**, en küçük / en yakın k için **max-heap** tutulur. Ters seçersen her elemanı tutmak zorunda kalırsın."
+  },
+  {
+    "type": "hint",
+    "md": "**Boş heap:** `h[0]` ya da `heappop` öncesinde heap'in boş olmadığını kontrol et."
+  },
+  {
+    "type": "hint",
+    "md": "**Heap sıralı liste değildir:** `h[0]` dışında `h[1]`'in ikinci en küçük olduğu garanti edilmez; sıralı çıktı için tek tek `heappop` gerekir."
+  },
+  {
+    "type": "hint",
+    "md": "**Eşit demetler:** `(öncelik, nesne)` koyarken öncelikler eşitse nesneler karşılaştırılır ve hata verebilir; araya artan bir sayaç ekle."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 9: Mülakatta Nasıl Anlatırsın\n30 saniyelik ana hat kalıbı:\n- **Neden heap:** \"Her adımda yalnızca en uçtaki lazım, tam sıralama gereksiz.\"\n- **Yön ve boyut:** \"Boyutu k olan min-heap tutarım; tepe kapı bekçisi.\"\n- **Adım:** \"Yeni eleman bekçiyi geçerse tepeyi değiştiririm, geçemezse atarım.\"\n- **Maliyet:** \"O(n log k) zaman, O(k) alan; tümünü sıralamak O(n log n) olurdu.\""
+  }
+]

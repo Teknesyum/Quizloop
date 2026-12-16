@@ -1,0 +1,170 @@
+[
+  {
+    "type": "text",
+    "md": "İki boyutlu dinamik programlamada her alt problem **iki indeksle** anlatılır: bir ızgara hücresi, iki metnin önekleri ya da (eşya, kapasite) çifti. Tablo satır satır dolar ve her hücre **üst, sol ve sol üst köşegen** gibi yakın komşularından hesaplanır."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 1: Ne Zaman Aklına Gelmeli\n\nŞu sinyallerden birini görürsen iki boyutlu DP (dinamik programlama) düşün:\n\n- **Izgara** var ve hareket **tek yönlü** (yalnızca sağa ve aşağı gibi); \"kaç yol\", \"en ucuz yol\", \"en büyük şekil\".\n- **İki metin ya da iki dizi** karşılaştırılıyor: \"ortak\", \"dönüştür\", \"hizala\", \"en az düzenleme\".\n- **Kapasite** ve **eşya** birlikte: \"W'ye sığacak en değerli seçim\", \"toplamı tam s olan alt küme var mı\".\n- Tek indeks yetmiyor: durumu anlatmak için **iki bilgi** gerekiyor (hangi eşyadayım ve ne kadar yer kaldı gibi).\n- Bir sorunun cevabı **daha önce çözdüğün bir tabloya** benziyor: belki yeni problem eskisine indirgenebilir."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 2: Temel Fikir\n\nMustafa'yı bir mahalle haritasında düşün: her kavşağa **yalnızca kuzeyden ya da batıdan** gelinebiliyor. Bir kavşağın cevabını bulmak için o iki komşunun cevabını bilmesi yeter.\n\n- **Durum**: dp[i][j] tek cümleyle ne demek? (\"(i, j) hücresine varmanın en düşük maliyeti\", \"a'nın ilk i harfi ile b'nin ilk j harfi için en iyi değer\".)\n- **Geçiş**: hücre hangi komşulara bakıyor ve her komşu **hangi seçimi** temsil ediyor? Üst = bir şeyi atla, sol = diğerini atla, köşegen = ikisini birlikte kullan.\n- **Taban**: ilk satır ve ilk sütun (ya da boş önek satırı) ayrıca belirlenir.\n- **Doldurma sırası**: baktığın komşular senden önce hazır olmalı; çoğu zaman satır satır, soldan sağa.\n- **Cevap**: genellikle sağ alt hücre; bazen tablonun en büyük değeri."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 3: Adım Adım İz\n\nÖrnek: 3x3 ızgarada her hücrenin bir geçiş ücreti var, yalnızca sağa ve aşağı gidiliyor. Sol üstten sağ alta en ucuz yol aranıyor.\n\n- Izgara satırları: **[1, 3, 1]**, **[1, 5, 1]**, **[4, 2, 1]**.\n- **Geçiş**: dp[i][j] = min(üst, sol) + ücret."
+  },
+  {
+    "type": "table",
+    "header": [
+      "Adım",
+      "Durum",
+      "Karar"
+    ],
+    "rows": [
+      [
+        "(0,0)",
+        "Başlangıç, ücret 1",
+        "dp = 1"
+      ],
+      [
+        "(0,1), (0,2)",
+        "İlk satırda yalnızca soldan gelinir",
+        "dp = 4, sonra 5"
+      ],
+      [
+        "(1,0), (2,0)",
+        "İlk sütunda yalnızca üstten gelinir",
+        "dp = 2, sonra 6"
+      ],
+      [
+        "(1,1)",
+        "min(üst 4, sol 2) + 5",
+        "dp = 7"
+      ],
+      [
+        "(1,2)",
+        "min(üst 5, sol 7) + 1",
+        "dp = 6"
+      ],
+      [
+        "(2,1)",
+        "min(üst 7, sol 6) + 2",
+        "dp = 8"
+      ],
+      [
+        "(2,2)",
+        "min(üst 6, sol 8) + 1",
+        "dp = 7, cevap"
+      ]
+    ],
+    "caption": "İlk satır ve sütun tek komşudan gelir; geri kalan her hücre iki komşunun ucuzunu seçer."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 4: Şablon Kod\n\nIzgara DP iskeleti; kenarları ayrı ayrı yazmamak için tabloya **bir satır ve bir sütun pay** eklenir:\n\n```python\ndef en_ucuz_yol(g):\n    r, c = len(g), len(g[0])\n    INF = float('inf')\n    dp = [[INF] * (c + 1) for _ in range(r + 1)]\n    dp[0][1] = 0\n    for i in range(1, r + 1):\n        for j in range(1, c + 1):\n            dp[i][j] = min(dp[i - 1][j], dp[i][j - 1]) + g[i - 1][j - 1]\n    return dp[r][c]\n```\n\n- `dp = [[INF] * (c + 1) ...]` → tablo bir satır ve bir sütun **büyük**; dışarıdaki pay hücreleri \"gelinemez\" anlamında sonsuz.\n- `dp[0][1] = 0` → başlangıç hücresine **tek bir kapı** açılır; böylece (1, 1) kendi ücretiyle başlar.\n- `for i ... for j ...` → **satır satır, soldan sağa**; üst ve sol komşu her zaman hazırdır.\n- `g[i - 1][j - 1]` → tablo indeksi ile ızgara indeksi arasında **bir kayma** var; karıştırma.\n- Sayma problemlerinde `min` yerine **toplama**, sonsuz yerine **0** ve başlangıç kapısı **1** olur."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 5: Izgara Varyantları ve Alan İndirme\n\n**A. Yol sayma**: sinyal \"kaç farklı yol\". İlk satır ve ilk sütundaki her hücreye tek bir yol vardır; içerisi üst ile solun toplamıdır.\n\n```python\ndef yol_say(r, c):\n    dp = [[1] * c for _ in range(r)]\n    for i in range(1, r):\n        for j in range(1, c):\n            dp[i][j] = dp[i - 1][j] + dp[i][j - 1]\n    return dp[r - 1][c - 1]\n```\n\n**B. Kapalı hücreler**: sinyal \"bazı hücrelere girilemez\". Girilemeyen hücre **hiçbir yolun parçası olamaz**; o hücre komşularına hiçbir şey taşımamalı. Dikkat: ilk satır ya da sütundaki bir engel, **arkasındaki bütün hücreleri** de etkiler; başlangıç kapalıysa cevap baştan bellidir.\n\n**C. Tek satıra indirme**: sinyal \"ızgara çok büyük, bellek dar\". Her hücre yalnızca **üst ve sol** komşuya bakıyorsa tek bir satır yeter.\n\n```python\ndef yol_tek_satir(r, c):\n    satir = [1] * c\n    for _ in range(1, r):\n        for j in range(1, c):\n            satir[j] += satir[j - 1]\n    return satir[-1]\n```\n\n- `satir[j]` güncellenmeden önce **üst** komşuyu, `satir[j - 1]` ise zaten güncellendiği için **sol** komşuyu tutar.\n- Alan O(r · c) yerine **O(c)**; daha kısa kenarı satır seçersen O(min(r, c)).\n- Köşegen komşu da gerekiyorsa üzerine yazmadan önce eski değeri **ayrı bir değişkende** sakla.\n\n**D. Hücrede biten şekil**: sinyal \"yalnızca 1'lerden oluşan en büyük ... \". Durum, **sağ alt köşesi bu hücre olan** en büyük şekil olur; şekli büyütmek için komşu yönlerin hepsinin desteklemesi gerekir, yani **en zayıf komşu** sınırı belirler."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 6: İki Dizi ve Sırt Çantası Aileleri\n\n**E. İki dizi karşılaştırma**: sinyal \"ikisinde de aynı sırayla görünen\", \"birini ötekine çevir\". dp[i][j] = a'nın **ilk i** ve b'nin **ilk j** elemanı için cevap.\n\n```python\ndef ortak_uzunluk(a, b):\n    n, m = len(a), len(b)\n    dp = [[0] * (m + 1) for _ in range(n + 1)]\n    for i in range(1, n + 1):\n        for j in range(1, m + 1):\n            if a[i - 1] == b[j - 1]:\n                dp[i][j] = dp[i - 1][j - 1] + 1\n            else:\n                dp[i][j] = max(dp[i - 1][j], dp[i][j - 1])\n    return dp[n][m]\n```\n\n- Harfler eşitse **köşegen + 1**: iki harf birlikte kullanılır.\n- Değilse **üst ya da sol**: harflerden biri atlanır, iyisi seçilir.\n- **Dönüştürme** sorularında aynı tablo kurulur ama hücre **en az işlem** tutar: köşegen = harfi değiştir (ya da eşitse bedava geç), üst = birini sil, sol = birini ekle. Taban satır ve sütun: boş metne çevirmek ya da boştan üretmek için **uzunluk kadar** işlem.\n- **İndirgeme**: tek metinde simetri soruluyorsa, metni **kendi tersiyle** iki dizi gibi karşılaştırmayı düşün; yeni tablo yazmadan eski çözüm iş görür."
+  },
+  {
+    "type": "text",
+    "md": "**F. Sırt çantası, her eşyadan tek**: sinyal \"her eşya bir kez\", \"kapasite W\". İki boyutlu tablo dp[eşya][kapasite] **tek satıra** iner; kapasite **büyükten küçüğe** gezilir.\n\n```python\ndef canta_tek(esyalar, W):\n    dp = [0] * (W + 1)\n    for a, d in esyalar:\n        for w in range(W, a - 1, -1):\n            dp[w] = max(dp[w], dp[w - a] + d)\n    return dp[W]\n```\n\n- `range(W, a - 1, -1)` → geriye doğru gidince `dp[w - a]` hâlâ **önceki eşyanın** değeridir; eşya bir kez sayılır.\n\n**G. Sırt çantası, sınırsız adet**: tek fark döngünün yönü. İleri gidince `dp[w - a]` bu eşyayla **zaten güncellenmiş** olur, yani eşya tekrar kullanılabilir.\n\n```python\ndef canta_sinirsiz(esyalar, W):\n    dp = [0] * (W + 1)\n    for a, d in esyalar:\n        for w in range(a, W + 1):\n            dp[w] = max(dp[w], dp[w - a] + d)\n    return dp[W]\n```\n\n- Tek adet istenen bir problemde ileri döngü yazmak, sonucu **beklenenden büyük** çıkarır.\n\n**H. Ulaşılabilir toplam**: sinyal \"toplamı tam s olan alt küme var mı\", \"iki eşit parçaya böl\". Değer yerine **doğru/yanlış** tutulur.\n\n```python\ndef ulasilir(sayilar, hedef):\n    dp = [True] + [False] * hedef\n    for x in sayilar:\n        for s in range(hedef, x - 1, -1):\n            dp[s] = dp[s] or dp[s - x]\n    return dp[hedef]\n```\n\n- Eşit bölme sorularında önce **toplamın paritesine** bak; hedef toplamın yarısıdır."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 7: Karmaşıklık ve Karşılaştırma\n\nTablo boyutu çoğu zaman zamanı da belirler:"
+  },
+  {
+    "type": "table",
+    "header": [
+      "Yaklaşım",
+      "Zaman",
+      "Alan",
+      "Ne zaman"
+    ],
+    "rows": [
+      [
+        "Izgara, tam tablo",
+        "O(r · c)",
+        "O(r · c)",
+        "Yolu geri izlemen gerekiyorsa"
+      ],
+      [
+        "Izgara, tek satır",
+        "O(r · c)",
+        "O(c)",
+        "Yalnızca sayı ya da maliyet isteniyorsa"
+      ],
+      [
+        "İki dizi (ortak, dönüştür)",
+        "O(n · m)",
+        "O(n · m) ya da O(min(n, m))",
+        "İki metin karşılaştırma"
+      ],
+      [
+        "Tek adet sırt çantası",
+        "O(n · W)",
+        "O(W)",
+        "Her eşya bir kez, W makul"
+      ],
+      [
+        "Sınırsız sırt çantası",
+        "O(n · W)",
+        "O(W)",
+        "Her eşyadan istenildiği kadar"
+      ],
+      [
+        "Ulaşılabilir toplam",
+        "O(n · hedef)",
+        "O(hedef)",
+        "Alt küme toplamı, eşit bölme"
+      ],
+      [
+        "Kaba kuvvet alt küme",
+        "O(2^n)",
+        "O(n)",
+        "n çok küçükse ya da kontrol için"
+      ]
+    ],
+    "caption": "W ve hedef büyüdükçe tablo da büyür; bu çözümler sayının kendisine bağlıdır."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 8: Sık Hatalar\n\nİki boyutta hata yapmak tek boyuttan daha kolaydır:"
+  },
+  {
+    "type": "hint",
+    "md": "**Döngü yönü**: tek satıra indirilmiş sırt çantasında yön her şeydir. Tek adet → kapasite **azalarak**; sınırsız → **artarak**."
+  },
+  {
+    "type": "hint",
+    "md": "**İndeks kayması**: dp tablosu n + 1 boyutluysa i. satır **a[i - 1]** harfine karşılık gelir. a[i] yazmak hem yanlış sonuç hem taşma verir."
+  },
+  {
+    "type": "hint",
+    "md": "**Taban satır ve sütun**: boş önek satırını unutma. Dönüştürme sorularında dp[i][0] = i ve dp[0][j] = j'dir, 0 değil."
+  },
+  {
+    "type": "hint",
+    "md": "**Engelli kenar**: ilk satırda bir engel varsa onun sağındaki hücrelere yol **yoktur**; ilk satırı topluca 1 ile doldurmak bunu kaçırır. Başlangıç ya da bitiş kapalıysa cevap 0'dır."
+  },
+  {
+    "type": "hint",
+    "md": "**Köşegeni ezmek**: tek satıra indirirken köşegen komşu gerekiyorsa, üzerine yazmadan önce eski değeri bir değişkende tut."
+  },
+  {
+    "type": "hint",
+    "md": "**Satır kopyalama**: `[[0] * m] * n` aynı listeyi n kez paylaştırır; bir hücre değişince bütün satırlar değişir. Liste üreteci kullan."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 9: Mülakatta Nasıl Anlatırsın\n\n30 saniyelik ana hat kalıbı:\n\n- \"Durum iki bilgiye bağlı (**hücre**, **iki önek** ya da **eşya ve kapasite**), bu yüzden iki boyutlu DP.\"\n- \"**dp[i][j]** = ... (tek cümle).\"\n- \"**Geçiş**: köşegen şunu, üst şunu, sol şunu temsil ediyor; en iyisini seçiyorum.\"\n- \"**Taban**: ilk satır ve sütun şöyle; boş girdi şunu döndürür.\"\n- \"**Karmaşıklık**: O(n · m) zaman; her satır yalnızca bir öncekine baktığı için alanı tek satıra indirebilirim.\""
+  }
+]

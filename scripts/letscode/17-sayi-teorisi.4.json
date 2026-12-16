@@ -1,0 +1,1014 @@
+{
+  "questions": [
+    {
+      "key": "e4-ardisik-toplam",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa, verilen bir n sayısını art arda gelen pozitif tamsayıların toplamı olarak kaç farklı biçimde yazabileceğini merak ediyor (tek terimli yazım da sayılır; örneğin 15 için 15, 7+8, 4+5+6 ve 1+2+3+4+5 olmak üzere dört yol var). n sayısı 10^12'ye kadar çıkıyor. Hangi gözlem çözümü hızlandırır?",
+      "vurgu": [
+        "10^12'ye kadar"
+      ],
+      "choices": [
+        "Yol sayısı n'nin tek bölenlerinin sayısıdır; ikileri atıp kalanın bölenlerini saymak yeter",
+        "Kaydırmalı pencereyle 1'den n'ye kadar bütün başlangıçları gezip toplamı n olan aralıkları saymak",
+        "Yol sayısı n'nin bütün bölenlerinin sayısıdır; bölen sayısını çarpanlara ayırarak bulmak yeter",
+        "Yol sayısı n'nin farklı asal çarpanlarının sayısıdır; her asal çarpan tam bir toplam biçimi verir"
+      ],
+      "why": [
+        "n bu büyüklükteyken doğrusal tarama bitmez; sayı kuramından gelen kısa bir yol varken döngünün işi yok.",
+        "Bölen sayısı fazla sayar: 8'in dört böleni var ama 8 yalnızca tek biçimde, kendisi olarak, yazılabilir.",
+        "15 = 3·5 iki farklı asal verir ama dört yazım vardır; farklı asal sayısı üsleri hesaba katmaz."
+      ],
+      "steps": [
+        "k terimli toplam, k ile ortanca değerin çarpımı biçimine döner",
+        "Bu eşleme n'nin tek bölenleriyle birebir uyuşur",
+        "n'den ikinin kuvvetlerini at, kalan sayının bölen sayısını çarpanlara ayırarak bul"
+      ],
+      "complexity": "O(√n) zaman, O(1) alan",
+      "hint": "Tek terimli yazım da sayılır; n = 1 için cevap 1, n ikinin kuvvetiyse yine 1 çıkar.",
+      "code": [
+        {
+          "kod": "def yol(n):\n    while n % 2 == 0:\n        n //= 2",
+          "md": "**İkileri at:** çift bölenler ardışık toplam üretmez; tek bölenleri saymak için önce ikinin kuvvetleri atılır."
+        },
+        {
+          "kod": "    sayi = 1\n    p = 3\n    while p * p <= n:\n        e = 0\n        while n % p == 0:\n            n //= p\n            e += 1\n        sayi *= e + 1\n        p += 2",
+          "md": "**Bölen sayısı:** her tek asal için üs artı bir çarpılır; karekökten ileri gidilmez, çünkü geri kalan en çok tek bir asaldır."
+        },
+        {
+          "kod": "    if n > 1:\n        sayi *= 2\n    return sayi",
+          "md": "**Artan asal:** döngüden sonra 1'den büyük kalan değer bir asaldır ve bölen sayısını ikiyle çarpar."
+        }
+      ]
+    },
+    {
+      "key": "e4-mukemmel-sayi",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan, 1'den 10^7'ye kadar bütün mükemmel sayıları listelemek istiyor (bir sayı, kendisi hariç bölenlerinin toplamına eşitse mükemmeldir; 6 ve 28 gibi). Her sayının bölenlerini tek tek aramak çok yavaş kalıyor. Hangi yaklaşım uygundur?",
+      "vurgu": [
+        "kendisi hariç"
+      ],
+      "choices": [
+        "Her d için d'nin 2d'den başlayan katlarına d ekleyen bir elek kurup toplamı kendisine eşit olanları almak",
+        "Her sayı için 1'den kendisine kadar bütün adayları bölme denemesine sokup bölen toplamını ayrı ayrı hesaplamak",
+        "Elekte her d için d'nin d dahil bütün katlarına d ekleyip tablodaki toplamı n'ye eşit olan sayıları aramak",
+        "Her sayıyı karekök sınırına kadar bölüp bulunan küçük bölenleri toplayıp sonucu kendisiyle karşılaştırmak"
+      ],
+      "why": [
+        "Bu yol N² mertebesinde işlem ister; 10^7 için yüz trilyon adım demektir.",
+        "Kendisi de toplandığı için tablo her n > 1 için n'den büyük çıkar; eşitlik 1 dışında hiçbir sayıda sağlanmaz.",
+        "Toplamda N·√N işlem olur ve eşleşen büyük bölenler eklenmezse toplam eksik kalır."
+      ],
+      "steps": [
+        "Bölen toplamı dizisini sıfırla doldur",
+        "d = 1..N/2 için 2d, 3d, ... katlarına d ekle",
+        "Toplamı kendisine eşit olan sayıları listele"
+      ],
+      "complexity": "O(N log N) zaman, O(N) alan",
+      "hint": "Kendisini hariç tutmak için katlara 2d'den başlanır; 1 için toplam 0 olduğundan o kendiliğinden elenir.",
+      "code": [
+        {
+          "kod": "def mukemmel(N):\n    s = [0] * (N + 1)",
+          "md": "**Tablo:** s[k], k'nin kendisi hariç bölenlerinin toplamını biriktirir."
+        },
+        {
+          "kod": "    for d in range(1, N // 2 + 1):\n        for k in range(2 * d, N + 1, d):\n            s[k] += d",
+          "md": "**Elek:** her d, kendisinin 2d'den başlayan katlarına eklenir; böylece k'nin kendisi toplamda yer almaz."
+        },
+        {
+          "kod": "    return [n for n in range(2, N + 1) if s[n] == n]",
+          "md": "**Tara:** toplamı kendisine eşit olan sayılar mükemmeldir; 1 dışarıda bırakılır çünkü toplamı 0'dır."
+        }
+      ],
+      "devam": "e4-dost-sayilar"
+    },
+    {
+      "key": "e4-dost-sayilar",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan, 2'den 10^6'ya kadar bütün dost sayı çiftlerini bulacak. Birbirinden farklı iki sayı, her birinin kendisi hariç bölenlerinin toplamı diğerine eşitse dosttur (220 ile 284 gibi). Bölen toplamları s dizisinde hazır. Çiftleri tekrarsız ve doğru biçimde nasıl çıkarırsın?",
+      "vurgu": [
+        "Birbirinden farklı"
+      ],
+      "choices": [
+        "Her a için b = s[a] al; a < b ≤ N olup s[b] == a ise çifti yaz",
+        "s[s[a]] == a koşulunu sağlayan her a değerini tek tek yazmak, çünkü koşul çifti zaten tanımlar",
+        "Her a için b = s[a] bulup b'nin bölenlerini döngüyle yeniden hesaplayarak toplamı a ile karşılaştırmak",
+        "Yalnızca s[a] > a olan sayıları alıp b = s[a] eşleşmesini kabul etmek, dönüş denetimi gereksiz"
+      ],
+      "why": [
+        "Mükemmel sayılar da s[s[a]] == a sağlar ve her çift, a ile b için, iki kez yazılır.",
+        "Hazır dizi varken her çift için bölenleri yeniden saymak, elek kazancını boşa harcar.",
+        "s[a] > a olması çifti kanıtlamaz; b'nin bölen toplamı a'ya dönmüyorsa eşleşme yoktur."
+      ],
+      "steps": [
+        "Bölen toplamı dizisini elekle hazırla",
+        "Her a için b = s[a] değerine bak",
+        "a < b ≤ N ve s[b] == a koşulunu birlikte denetle"
+      ],
+      "complexity": "O(N log N) zaman, O(N) alan",
+      "hint": "s[a] dizi sınırını aşabilir; indekslemeden önce b ≤ N denetlenmeli.",
+      "code": [
+        {
+          "kod": "def dost(N):\n    s = [0] * (N + 1)\n    for d in range(1, N // 2 + 1):\n        for k in range(2 * d, N + 1, d):\n            s[k] += d",
+          "md": "**Bölen toplamları:** elekle her sayının kendisi hariç bölen toplamı hazırlanır."
+        },
+        {
+          "kod": "    sonuc = []\n    for a in range(2, N + 1):\n        b = s[a]",
+          "md": "**Aday:** her a için eşi b = s[a] olmalıdır."
+        },
+        {
+          "kod": "        if a < b <= N and s[b] == a:\n            sonuc.append((a, b))\n    return sonuc",
+          "md": "**Denetim:** a < b şartı hem mükemmel sayıları (a == b) hem de çiftin ikinci kez yazılmasını eler; b ≤ N dizi sınırını korur."
+        }
+      ]
+    },
+    {
+      "key": "e4-rakam-kuvvet",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit, bir n sayısının Armstrong (narsist) sayı olup olmadığını denetliyor: rakamlarının, rakam sayısı kadar kuvvetlerinin toplamı n'ye eşitse sayı özeldir (153 = 1³ + 5³ + 3³ gibi). Doğru denetim hangisidir?",
+      "vurgu": [
+        "rakam sayısı kadar"
+      ],
+      "choices": [
+        "Rakam sayısı k bulunur, her rakamın k. kuvveti toplanıp n ile karşılaştırılır",
+        "Rakamların kareleri toplanır ve çıkan değer n ile karşılaştırılır, kuvvet hep sabit tutulur",
+        "Rakamların toplamı rakam sayısıyla çarpılır ve sonucun n'ye eşit olup olmadığına bakılır",
+        "Rakamların çarpımı rakam sayısı kuvvetine yükseltilir ve çıkan değer n ile karşılaştırılır"
+      ],
+      "why": [
+        "153 için 1 + 25 + 9 = 35 çıkar; kuvvet rakam sayısına bağlı olmalı, sabit olamaz.",
+        "153 için 9·3 = 27 çıkar; rakamların kuvvetlerinin toplamı hiç alınmıyor.",
+        "Çarpım 1·5·3 = 15'tir ve 15³ = 3375 olur; toplamın yerini çarpım almış durumda."
+      ],
+      "steps": [
+        "n'nin rakam sayısı k'yı bul",
+        "Her rakamı k. kuvvete yükselt",
+        "Toplamı n ile karşılaştır"
+      ],
+      "complexity": "O(k) zaman, O(k) alan",
+      "hint": "Tek basamaklı sayıların hepsi Armstrong sayısıdır.",
+      "code": [
+        {
+          "kod": "def armstrong(n):\n    rakamlar = [int(c) for c in str(n)]",
+          "md": "**Rakamlar:** sayı rakam listesine ayrılır."
+        },
+        {
+          "kod": "    k = len(rakamlar)",
+          "md": "**Kuvvet:** üs, rakam sayısıdır; 153 için 3."
+        },
+        {
+          "kod": "    return sum(r ** k for r in rakamlar) == n",
+          "md": "**Karşılaştır:** kuvvetlerin toplamı n'ye eşitse sayı Armstrong sayısıdır."
+        }
+      ]
+    },
+    {
+      "key": "e4-mutlu-sayi",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes, bir sayının mutlu olup olmadığını bulacak: sayı yerine rakamlarının karelerinin toplamı konur ve bu işlem 1'e ulaşana ya da sonsuz döngüye girene dek sürer (19 mutludur, 4 değildir). Döngüye girdiğini nasıl anlarsın?",
+      "vurgu": [
+        "sonsuz döngüye girene"
+      ],
+      "choices": [
+        "Görülen değerleri kümede tutmak: 1'e varırsan mutlu, daha önce görülen değere dönersen mutsuzdur",
+        "Değer ilk kez başlangıç sayısından küçüğe düşünce durup sayıyı mutsuz ilan etmek",
+        "Değer bir adımda artarsa süreci kesip sayıyı mutsuz ilan etmek, çünkü artış büyümenin başlangıcıdır",
+        "Karelerin ilk toplamı tek çıkarsa sayıyı mutlu, çift çıkarsa mutsuz saymak"
+      ],
+      "why": [
+        "7 mutludur ama 7 → 49 → 97 → 130 → 10 → 1 yolunun sonunda 7'den küçük 1'e ulaşır; kural yanlış karar verir.",
+        "7'de değer 49, 97, 130'a çıkıp sonra düşer; artışta kesmek mutlu sayıyı yanlış eler.",
+        "7 ile 19 ikisi de mutludur ama ilk toplamları 49 ve 82'dir, biri tek biri çift; eşlik bir şey söylemez."
+      ],
+      "steps": [
+        "Kare toplamı fonksiyonunu tanımla",
+        "Görülen değerleri bir kümeye ekle",
+        "1'e varınca mutlu, tekrar görülen değere varınca mutsuz de"
+      ],
+      "complexity": "O(log n) zaman, O(log n) alan",
+      "hint": "Mutsuz sayılar hep 4 → 16 → 37 → 58 → 89 → 145 → 42 → 20 → 4 döngüsüne girer; kümeye gerek kalmadan bu döngü de denetlenebilir.",
+      "code": [
+        {
+          "kod": "def mutlu(n):\n    gorulen = set()",
+          "md": "**Hafıza:** daha önce görülen değerler burada tutulur."
+        },
+        {
+          "kod": "    while n != 1 and n not in gorulen:\n        gorulen.add(n)",
+          "md": "**Döngü:** 1'e varılana ya da tekrar eden bir değere rastlanana dek sürer."
+        },
+        {
+          "kod": "        n = sum(int(c) ** 2 for c in str(n))\n    return n == 1",
+          "md": "**Adım:** rakamların kareleri toplanır; sonuçta 1 mutlu, tekrar mutsuz demektir."
+        }
+      ]
+    },
+    {
+      "key": "e4-palindrom-sayi",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal, bir tamsayının palindrom olup olmadığını dizgiye çevirmeden denetlemek istiyor (121 palindromdur; -121 ve 10 değildir). Tamsayıyı tümden ters çevirmek taşma riski taşıyor. Güvenli ve kısa yol hangisi?",
+      "vurgu": [
+        "dizgiye çevirmeden"
+      ],
+      "choices": [
+        "Yalnızca son yarıyı ters çevirip ilk yarıyla karşılaştırmak; eksi ve 0 ile biten sayıları elemek",
+        "Sayının tamamını ters çevirip aynı sayıyla karşılaştırmak; negatif sayılarda işareti yok sayarak devam etmek",
+        "Yalnızca en soldaki ve en sağdaki rakamları karşılaştırmak; eşitse sayının palindrom olduğunu söylemek",
+        "Sayıyı ortadan sayısal olarak ikiye bölüp sol ve sağ parçaları aynen karşılaştırmak, ters çevirmeden"
+      ],
+      "why": [
+        "Tam ters çevirme 32 bitte taşabilir; ayrıca -121 işaret yok sayılınca yanlışlıkla palindrom çıkar.",
+        "1231 bu denetimi geçer ama palindrom değildir; uçlar eşleşse de iç rakamlar bakılmadan kalır.",
+        "Sağ parça ters yazılmadığı için 1221 gibi sayılar bile 12 ve 21 diye eşleşmez."
+      ],
+      "steps": [
+        "Negatif ve 0 ile biten (0 dışı) sayıları ele",
+        "Sayının son rakamlarını ters yarıya taşı, yarıya ulaşana dek",
+        "Yarıları karşılaştır; tek basamak sayıda ortadaki rakamı at"
+      ],
+      "complexity": "O(log n) zaman, O(1) alan",
+      "hint": "Ters yarı, kalan yarıdan büyük ya da eşit olunca durulur; tek basamaklı uzunlukta ters yarı 10'a bölünerek karşılaştırılır.",
+      "code": [
+        {
+          "kod": "def palindrom(x):\n    if x < 0 or (x % 10 == 0 and x != 0):\n        return False",
+          "md": "**Eleme:** negatif sayı palindrom olamaz; 0 ile biten sayının tersi 0 ile başlayacağından o da olamaz (0'ın kendisi hariç)."
+        },
+        {
+          "kod": "    yarim = 0\n    while x > yarim:\n        yarim = yarim * 10 + x % 10\n        x //= 10",
+          "md": "**Ters yarı:** son rakamlar tersine dizilerek yarıma taşınır; yarım büyüyüp x'e yetişince durulur, taşma olmaz."
+        },
+        {
+          "kod": "    return x == yarim or x == yarim // 10",
+          "md": "**Karşılaştır:** çift basamakta iki yarı eşit olmalı; tek basamakta ortadaki rakam yarımdan atılır."
+        }
+      ]
+    },
+    {
+      "key": "e4-sayi-ters-tasma",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa, 32 bit işaretli bir tamsayının rakamlarını ters çeviriyor; sonuç [-2^31, 2^31-1] aralığının dışına çıkarsa 0 döndürmesi gerekiyor. Elinde 64 bitlik tür yok. Taşmayı nasıl önlersin?",
+      "vurgu": [
+        "64 bitlik tür yok"
+      ],
+      "choices": [
+        "Çarpmadan önce sonucu sınırın 10'a bölümüyle kıyaslamak, eşitse eklenecek rakamı da denetlemek",
+        "Çarpma ve ekleme bittikten sonra sonucun işaretinin değişip değişmediğine bakmak, değiştiyse 0 yazmak",
+        "Sayıyı dizgiye çevirip ters yazmak ve çıkan değer için ayrıca hiçbir sınır denetimi yapmamak",
+        "Sonucu kayan noktalı türde tutup sonda tam sayıya çevirmek, çünkü kayan nokta taşmayı kendisi önler"
+      ],
+      "why": [
+        "İşaretli taşma çoğu dilde tanımsızdır; taşan değer sonradan denetlenemeyebilir ve aralık içinde bile görünebilir.",
+        "Dizgi ters yazımı taşma sorununu çözmez; çıkan değer yine sınırı aşıp yanlış döner.",
+        "Kayan nokta taşmayı kendiliğinden önlemez, bu büyüklükte yuvarlama hatası da ekler."
+      ],
+      "steps": [
+        "Sınır olarak 2^31-1 değerini al",
+        "Her adımda sonuç, sınırın 10'a bölümünden büyükse 0 dön",
+        "Eşitse eklenecek rakamın 7'yi geçip geçmediğine bak"
+      ],
+      "complexity": "O(log x) zaman, O(1) alan",
+      "hint": "İşareti ayrı tutup mutlak değerle çalışmak denetimi sadeleştirir.",
+      "code": [
+        {
+          "kod": "def ters(x):\n    SINIR = 2 ** 31 - 1\n    isaret = -1 if x < 0 else 1\n    x = abs(x)\n    s = 0",
+          "md": "**Hazırlık:** işaret ayrılır, mutlak değerle çalışılır."
+        },
+        {
+          "kod": "    while x:\n        r = x % 10\n        x //= 10",
+          "md": "**Rakam al:** son rakam çekilir."
+        },
+        {
+          "kod": "        if s > SINIR // 10 or (s == SINIR // 10 and r > 7):\n            return 0\n        s = s * 10 + r",
+          "md": "**Önceden denetle:** çarpma yapılmadan önce sonucun sınırı aşıp aşmayacağına bakılır; 7, sınırın son basamağıdır."
+        },
+        {
+          "kod": "    return isaret * s",
+          "md": "**Sonuç:** işaret geri verilir."
+        }
+      ]
+    },
+    {
+      "key": "e4-asal-sayma-genel",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Serkan, 10^11'e kadar kaç asal sayı bulunduğunu soruyor. 10^11 uzunluğunda elek belleğe sığmaz, doğrusal elek de süreyi aşar. Yalnızca sayıyı bilmek yeterliyse, floor(n/i) biçimindeki değerler üzerinde çalışan hangi yaklaşım işe yarar? Durum tanımını ve her asal için yapılan güncellemeyi anlat.",
+      "vurgu": [
+        "floor(n/i)"
+      ],
+      "beklenen": "Beklenen: Lucy_Hedgehog elek (asal sayma). S(v) = 2..v arasında henüz elenmemiş sayıların sayısı olsun; v yalnızca n//i biçimindeki O(√n) değerdir ve S(v) başlangıçta v−1'dir. Her asal p için, p² ≤ v olan v'ler büyükten küçüğe giderek S(v) −= S(v//p) − S(p−1) yapılır; v//p yine n//i biçiminde bir değerdir. Sonda S(n) asal sayısıdır.",
+      "steps": [
+        "√n kadar küçük ve √n kadar büyük değerin tablosunu kur",
+        "S(v) = v − 1 ile başla",
+        "Her asal p için p² ≤ v olan v'lerde S(v) −= S(v//p) − S(p−1)",
+        "Büyükten küçüğe güncelle, S(n)'yi oku"
+      ],
+      "complexity": "O(n^(3/4)) zaman, O(√n) alan",
+      "hint": "Güncellemede S(v//p) eski değerle okunmalıdır; bu yüzden v büyükten küçüğe ilerler.",
+      "code": [
+        {
+          "kod": "from math import isqrt\n\n\ndef asal_say(n):\n    r = isqrt(n)\n    kucuk = [0] * (r + 2)\n    buyuk = [0] * (r + 2)\n    for i in range(1, r + 1):\n        kucuk[i] = i - 1\n        buyuk[i] = n // i - 1",
+          "md": "**Tablolar:** kucuk[v], v ≤ √n için; buyuk[i], n//i değeri için sayacı tutar. İkisi de başta v − 1'dir, yani 1 hariç herkes aday."
+        },
+        {
+          "kod": "    for p in range(2, r + 1):\n        if kucuk[p] == kucuk[p - 1]:\n            continue\n        onceki = kucuk[p - 1]\n        p2 = p * p",
+          "md": "**Asal seç:** sayaç p'de artmadıysa p daha önce elenmiştir, asal değildir; asal ise ondan küçük asal sayısı saklanır."
+        },
+        {
+          "kod": "        for i in range(1, min(r, n // p2) + 1):\n            d = i * p\n            if d <= r:\n                buyuk[i] -= buyuk[d] - onceki\n            else:\n                buyuk[i] -= kucuk[n // d] - onceki",
+          "md": "**Büyük değerler:** n//i ≥ p² olanlardan p'nin katları çıkarılır; n//i//p = n//(i·p) hangi tabloda duruyorsa oradan okunur."
+        },
+        {
+          "kod": "        for v in range(r, p2 - 1, -1):\n            kucuk[v] -= kucuk[v // p] - onceki\n    return buyuk[1]",
+          "md": "**Küçük değerler:** aynı güncelleme küçük değerlere büyükten küçüğe uygulanır; buyuk[1] = S(n) asal sayısıdır."
+        }
+      ]
+    },
+    {
+      "key": "e4-kinci-asal",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan, n. asal sayıyı soruyor (1. asal 2'dir); n sayısı 5 milyona kadar çıkabiliyor. Elek kurmak için önce bir üst sınır gerekiyor. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "üst sınır"
+      ],
+      "choices": [
+        "n ≥ 6 için n(ln n + ln ln n) sınırına kadar elek kurup asalları sayarak n. asalda durmak",
+        "Üst sınırı 2n alıp elek kurmak, çünkü n. asal her zaman 2n'nin altında kalır ve bu aralık yeterince geniştir",
+        "Üst sınırı n·n alıp o kadar büyük bir elek kurmak, çünkü n. asal n²'yi hiç geçmez ve sınır güvenlidir",
+        "1'den başlayıp her sayıyı 2'den kendisine kadar bölerek sınamak, sayaç n'ye gelince durmak"
+      ],
+      "why": [
+        "n = 10 için 10. asal 29'dur, 2n = 20'yi aşar; sınır küçük kalırsa elekte n. asal bulunamaz.",
+        "n² 5 milyon için 2,5·10^13 eder; bu boyutta elek belleğe sığmaz, oysa çok daha dar bir sınır yeter.",
+        "Her aday için doğrusal sayıda bölme yapılır; 5 milyonuncu asala varmak günlerce sürer."
+      ],
+      "steps": [
+        "n < 6 için küçük asalları doğrudan ver",
+        "Üst sınırı n(ln n + ln ln n) olarak hesapla",
+        "Eleği kur ve asalları sırayla say"
+      ],
+      "complexity": "O(n log n log log n) zaman, O(n log n) alan",
+      "hint": "Sınır formülü n ≥ 6 için geçerlidir; küçük n'lerde ilk beş asal elle yazılır.",
+      "code": [
+        {
+          "kod": "from math import log\n\n\ndef kinci_asal(n):\n    if n < 6:\n        return [2, 3, 5, 7, 11][n - 1]",
+          "md": "**Küçük n:** formül n ≥ 6 için güvenlidir; ilk beş asal sabittir."
+        },
+        {
+          "kod": "    sinir = int(n * (log(n) + log(log(n)))) + 1\n    elek = bytearray([1]) * (sinir + 1)\n    elek[0] = elek[1] = 0",
+          "md": "**Sınır ve elek:** n. asal bu sınırın altındadır; tablo başta her sayıyı asal sayar."
+        },
+        {
+          "kod": "    for i in range(2, int(sinir ** 0.5) + 1):\n        if elek[i]:\n            elek[i * i::i] = bytearray(len(range(i * i, sinir + 1, i)))",
+          "md": "**Ele:** her asalın karesinden başlayan katları elenir."
+        },
+        {
+          "kod": "    sayac = 0\n    for i in range(sinir + 1):\n        if elek[i]:\n            sayac += 1\n            if sayac == n:\n                return i",
+          "md": "**Say:** asalları sırayla sayar, n. asalda döner."
+        }
+      ]
+    },
+    {
+      "key": "e4-yarim-asal",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit, 1 ile N (N en çok 10^7) arasında tam iki asal çarpanı olan sayıları, yani yarım asalları sayıyor (çarpanlar aynı olabilir: 4, 6, 9, 10 yarım asaldır). En küçük asal bölen dizisini elekle hazırlamış durumda. Her sayı için hangi denetim doğrudur?",
+      "vurgu": [
+        "tam iki asal çarpanı"
+      ],
+      "choices": [
+        "x / spf[x] değerinin 1'den büyük ve kendisinin de asal olup olmadığına bakmak",
+        "Farklı asal çarpanlarının sayısının tam iki olup olmadığına bakmak, üsleri hesaba katmadan",
+        "Bölen sayısının tam dört olup olmadığına bakmak, çünkü yarım asalın dört böleni vardır",
+        "Yalnızca p < q koşuluyla iki farklı asalın çarpımı olan sayıları sayıp kareleri dışarıda bırakmak"
+      ],
+      "why": [
+        "4 = 2·2 ve 9 = 3·3 tek farklı asaldan oluşur ama yarım asaldır; 12 = 2²·3 ise iki farklı asal içerdiği hâlde değildir.",
+        "8 = 2³ dört bölenli ama üç asal çarpanlıdır; 4'ün ise üç böleni var ve yarım asaldır. Denetim ikisinde de yanılır.",
+        "4, 9, 25 gibi kareler de iki asal çarpanlıdır; onları atmak sayıyı eksik bırakır."
+      ],
+      "steps": [
+        "En küçük asal bölen dizisini elekle kur",
+        "Her x için q = x // spf[x] hesapla",
+        "q asalsa x yarım asaldır, say"
+      ],
+      "complexity": "O(N log log N) zaman, O(N) alan",
+      "hint": "x asalsa q = 1 olur ve elenir; q > 1 koşulu bunun içindir.",
+      "code": [
+        {
+          "kod": "def yarim(N):\n    spf = list(range(N + 1))",
+          "md": "**Başlangıç:** her sayının en küçük asal böleni başta kendisidir."
+        },
+        {
+          "kod": "    for i in range(2, int(N ** 0.5) + 1):\n        if spf[i] == i:\n            for j in range(i * i, N + 1, i):\n                if spf[j] == j:\n                    spf[j] = i",
+          "md": "**Elek:** her asal, katlarının en küçük asal bölenini ilk karşılaştığında yazar."
+        },
+        {
+          "kod": "    sayi = 0\n    for x in range(4, N + 1):\n        q = x // spf[x]\n        if q > 1 and spf[q] == q:\n            sayi += 1\n    return sayi",
+          "md": "**Say:** x'in küçük asalı atılınca kalan q asalsa x tam iki asal çarpanlıdır."
+        }
+      ]
+    },
+    {
+      "key": "e4-ucgen-bolen",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Mustafa Enes, bölen sayısı 500'ü aşan ilk üçgen sayıyı arıyor (n. üçgen sayı n(n+1)/2). Üçgen sayıları sırayla üretip her birinin bölenlerini doğrudan saymak yavaş kalıyor. Bölen sayısını hesaplarken üçgen sayının yapısından nasıl yararlanırsın?",
+      "vurgu": [
+        "yapısından"
+      ],
+      "beklenen": "Beklenen: T = n(n+1)/2 ve n ile n+1 aralarında asaldır; çift olanı ikiye bölünce iki çarpan yine aralarında asal kalır. Bölen sayısı çarpımsal olduğundan d(T) = d(a)·d(b) olur. Her küçük çarpanın bölen sayısı çarpanlara ayırmayla bulunur; n artırılır ve d(T) > 500 olunca durulur.",
+      "steps": [
+        "T = a·b yaz: a, b çift olanı ikiye bölünmüş n ve n+1",
+        "a ile b aralarında asaldır",
+        "d(T) = d(a)·d(b)",
+        "n'i artır, eşik aşılınca üçgen sayıyı ver"
+      ],
+      "complexity": "O(n√n) zaman, O(1) alan; n cevaba kadar artar",
+      "hint": "Bölen sayısı yalnızca aralarında asal çarpanlar için çarpılabilir; bu yüzden n ve n+1 ayrı ayrı ele alınır.",
+      "code": [
+        {
+          "kod": "def bolen(x):\n    s = 1\n    p = 2\n    while p * p <= x:\n        e = 0\n        while x % p == 0:\n            x //= p\n            e += 1\n        s *= e + 1\n        p += 1\n    if x > 1:\n        s *= 2\n    return s",
+          "md": "**Bölen sayısı:** asal üslerine bir ekleyip çarparak bölen sayısı bulunur; kalan büyük asal ikiyle çarpar."
+        },
+        {
+          "kod": "def ilk_ucgen(esik):\n    n = 1\n    while True:\n        a, b = n, n + 1",
+          "md": "**Çarpanlar:** üçgen sayı n·(n+1)/2'dir; iki çarpan ayrı tutulur."
+        },
+        {
+          "kod": "        if a % 2 == 0:\n            a //= 2\n        else:\n            b //= 2",
+          "md": "**İkiye böl:** çift olanı ikiye bölmek tam bölme olur ve çarpanlar aralarında asal kalır."
+        },
+        {
+          "kod": "        if bolen(a) * bolen(b) > esik:\n            return n * (n + 1) // 2\n        n += 1",
+          "md": "**Eşik:** bölen sayıları çarpılır; eşik aşıldıysa üçgen sayı döndürülür."
+        }
+      ]
+    },
+    {
+      "key": "e4-collatz-uzun",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal, 10^6'dan küçük hangi başlangıç değerinin en uzun Collatz zincirini verdiğini arıyor (çift ise yarıya böl, tek ise 3x+1 al, 1'e varınca dur). Her başlangıcı baştan yürütmek tekrar iş çıkarıyor. Hangisi doğru yoldur?",
+      "vurgu": [
+        "tekrar iş"
+      ],
+      "choices": [
+        "Uzunlukları saklamak: zincir daha önce hesaplanmış bir değere varınca kalanı önbellekten almak",
+        "Her başlangıç için zinciri önbelleksiz sonuna kadar yürütüp uzunluğu her seferinde yeniden saymak",
+        "Yalnızca tek sayıları sınamak, çünkü çift sayıların zinciri komşu tek sayıdan hep kısadır",
+        "Zincir uzunluğunu log2(x) ile tahmin edip en büyük tahmini veren başlangıcı seçmek"
+      ],
+      "why": [
+        "Çalışır ama aynı kuyruk parçaları milyonlarca kez baştan yürünür; çalışma süresi ortalama zincir uzunluğuyla çarpılır.",
+        "Çift sayılar da başlangıç olabilir; 2x zinciri x'inkinden bir adım uzun olduğundan çiftler elenemez.",
+        "log2 yalnızca bir alt sınırdır; 3x+1 adımlarının sayısı sayıya düzgün bağlı değildir ve tahmin sıralamayı bozar."
+      ],
+      "steps": [
+        "Zincirleri bir önbelleğe yaz",
+        "Bilinmeyen değerleri bir yığına koyarak yürü",
+        "Bilinen değere varınca yığını geri sararak uzunlukları doldur"
+      ],
+      "complexity": "Pratikte O(N) zaman, O(N) alan",
+      "hint": "Zincir değerleri başlangıcın üstüne çıkar; önbelleği dizi yerine sözlükte tutmak taşmayı önler.",
+      "code": [
+        {
+          "kod": "def en_uzun(N):\n    onbellek = {1: 1}\n    en, en_u = 1, 1",
+          "md": "**Önbellek:** uzunluklar sözlükte saklanır; 1'in zinciri tek adımdır."
+        },
+        {
+          "kod": "    def uzunluk(x):\n        yol = []\n        while x not in onbellek:\n            yol.append(x)\n            x = x // 2 if x % 2 == 0 else 3 * x + 1",
+          "md": "**İlerle:** bilinen bir değere varana dek zincir yürünür, geçilen değerler yola yazılır."
+        },
+        {
+          "kod": "        d = onbellek[x]\n        for y in reversed(yol):\n            d += 1\n            onbellek[y] = d\n        return d",
+          "md": "**Geri doldur:** yol geriye doğru gezilir; her değerin uzunluğu bir sonrakinden bir fazladır."
+        },
+        {
+          "kod": "    for i in range(2, N):\n        u = uzunluk(i)\n        if u > en_u:\n            en, en_u = i, u\n    return en",
+          "md": "**En uzunu seç:** her başlangıç için uzunluk alınır; büyük olan kazanır, eşitlikte küçük başlangıç kalır."
+        }
+      ]
+    },
+    {
+      "key": "e4-pisagor-uclu",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Mustafa, hipotenüsü N'yi (N en çok 10^7) aşmayan ilkel Pisagor üçlülerini sayıyor. Üçlü, üç kenarın ortak böleni yoksa ilkeldir (3-4-5 gibi). Her (a, b) çiftini denemek çok yavaş. Üçlüleri tekrarsız üretecek yöntem nedir?",
+      "vurgu": [
+        "ilkel"
+      ],
+      "beklenen": "Beklenen: Öklid formülü. m > n > 0, EBOB(m, n) = 1 ve m ile n zıt eşlikli (biri tek, biri çift) iken (m²−n², 2mn, m²+n²) her ilkel üçlüyü tam bir kez üretir. Hipotenüs c = m²+n² ≤ N olan (m, n) çiftleri sayılır; m, √N'ye kadar gider ve her m için n zıt eşlikle taranır.",
+      "steps": [
+        "Üçlüyü (m, n) çiftine eşle",
+        "m > n, EBOB(m, n) = 1 ve zıt eşlik koşullarını koy",
+        "c = m² + n² ≤ N olanları say"
+      ],
+      "complexity": "O(N log N) zaman, O(1) alan",
+      "hint": "İkisi de tekse üçlü ilkel olmaz, çünkü tüm kenarlar çift çıkar.",
+      "code": [
+        {
+          "kod": "from math import gcd\n\n\ndef ilkel(N):\n    sayi = 0\n    m = 2",
+          "md": "**Başlangıç:** m en az 2'dir, çünkü n < m ve n ≥ 1."
+        },
+        {
+          "kod": "    while m * m + 1 <= N:\n        for n in range(1 + m % 2, m, 2):",
+          "md": "**Zıt eşlik:** m çiftse n tek, m tekse n çift olacak biçimde ikişer ikişer taranır."
+        },
+        {
+          "kod": "            if gcd(m, n) == 1 and m * m + n * n <= N:\n                sayi += 1",
+          "md": "**Koşullar:** ortak bölen yoksa ve hipotenüs sınırdaysa üçlü ilkeldir ve sayılır."
+        },
+        {
+          "kod": "        m += 1\n    return sayi",
+          "md": "**İlerle:** m, en küçük hipotenüs bile N'yi aşana dek artar."
+        }
+      ]
+    },
+    {
+      "key": "e4-ebob-ekok-cift",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan, EBOB'u g ve EKOK'u l olan sıralı (a, b) pozitif tamsayı çiftlerinin kaç tane olduğunu soruyor (g ve l 10^12'ye kadar). (2, 3) ile (3, 2) farklı sayılır. Çözüm hangi gözleme dayanır?",
+      "vurgu": [
+        "sıralı"
+      ],
+      "choices": [
+        "l, g'ye bölünmeli; t = l/g sayısının farklı asal çarpanı k tane ise cevap 2^k, bölünmüyorsa 0",
+        "l, g'ye bölünmeli; cevap t = l/g sayısının bölen sayısıdır, her bölen bir a değeri belirler",
+        "l, g'ye bölünmeli; cevap t'nin tekrarlı sayılan asal çarpan sayısının iki üssüdür, üsler de sayılır",
+        "l, g'ye bölünmeli; cevap g ile l sayılarının bölen sayılarının birbiriyle çarpımına eşittir"
+      ],
+      "why": [
+        "g = 1, l = 12 için bölen sayısı 6 çıkar ama gerçek çift sayısı 4'tür: (1,12), (12,1), (3,4), (4,3).",
+        "12 = 2²·3 için tekrarlı sayı 3 olur ve 2³ = 8 çıkar; gerçek çift sayısı 4'tür.",
+        "g = 1, l = 12 için 1·6 = 6 çıkar, oysa dört çift vardır."
+      ],
+      "steps": [
+        "l % g != 0 ise hiç çift yok, 0 dön",
+        "t = l / g için her asal p'de ya a ya b p'nin tam üssünü alır",
+        "Her farklı asal iki seçenek verir: sonuç 2^k"
+      ],
+      "complexity": "O(√t) zaman, O(1) alan",
+      "hint": "t = 1 için cevap 1'dir: a = b = g.",
+      "code": [
+        {
+          "kod": "def cift_say(g, l):\n    if l % g:\n        return 0\n    t = l // g",
+          "md": "**Önkoşul:** EKOK, EBOB'a bölünmüyorsa çift yoktur."
+        },
+        {
+          "kod": "    k = 0\n    p = 2\n    while p * p <= t:\n        if t % p == 0:\n            k += 1\n            while t % p == 0:\n                t //= p\n        p += 1",
+          "md": "**Farklı asallar:** her asal bir kez sayılır, üsleri önemli değildir."
+        },
+        {
+          "kod": "    if t > 1:\n        k += 1\n    return 2 ** k",
+          "md": "**Sonuç:** kalan büyük asal da bir asaldır; her asalda tam üs a'ya ya da b'ye gider, bu yüzden 2^k."
+        }
+      ]
+    },
+    {
+      "key": "e4-kesir-sadelestir",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan, a/b ve c/d kesirlerini toplayıp sonucu en sade kesir olarak yazdıracak. Sayılar 10^9'a kadar çıkıyor ve ara çarpımların taşması istenmiyor. Hangi yol hem doğru hem güvenlidir?",
+      "vurgu": [
+        "taşması"
+      ],
+      "choices": [
+        "g = EBOB(b, d) alıp pay a·(d/g) + c·(b/g), payda (b/g)·d yazmak, sonda ortak EBOB'a bölmek",
+        "Payı a·d + c·b, paydayı b·d yazıp sadeleştirmeden bırakmak, çünkü sonuç zaten doğrudur",
+        "Payları ve paydaları ayrı ayrı toplayıp a+c ve b+d kesrini yazmak, sonra bunu sadeleştirmek",
+        "İki kesri kayan noktaya çevirip toplamak ve sonucu en yakın sade kesre yuvarlamak"
+      ],
+      "why": [
+        "Sade olmaz: 1/2 + 1/2 için 4/4 çıkar; ayrıca b·d büyük girdilerde gereksiz büyür.",
+        "1/2 + 1/2 için 2/4 çıkar, oysa doğrusu 1'dir; kesirler böyle toplanmaz.",
+        "Ondalık yaklaşım kesin değildir; payı ve paydayı hatasız geri kazanmak mümkün olmaz."
+      ],
+      "steps": [
+        "Paydaların EBOB'unu bul",
+        "Ortak paydayı EKOK olarak kur: (b/g)·d",
+        "Payı yaz ve payla paydayı ortak EBOB'a böl"
+      ],
+      "complexity": "O(log(b + d)) zaman, O(1) alan",
+      "hint": "Paydayı b·d yerine EKOK alırsan ara değerler küçük kalır.",
+      "code": [
+        {
+          "kod": "from math import gcd\n\n\ndef topla(a, b, c, d):\n    g = gcd(b, d)",
+          "md": "**Ortak bölen:** paydaların EBOB'u, ortak payda için gereken en küçük genişlemeyi belirler."
+        },
+        {
+          "kod": "    pay = a * (d // g) + c * (b // g)\n    payda = b // g * d",
+          "md": "**Ortak payda:** payda EKOK olur; bölmeler çarpmadan önce yapıldığı için ara değerler küçük kalır."
+        },
+        {
+          "kod": "    k = gcd(pay, payda)\n    return pay // k, payda // k",
+          "md": "**Sadeleştir:** pay ve paydanın ortak böleni atılır; sonuç en sade kesirdir."
+        }
+      ],
+      "devam": "e4-tekrar-eden-ondalik"
+    },
+    {
+      "key": "e4-tekrar-eden-ondalik",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Sabit, iki tamsayının bölümünü ondalık dizgi olarak yazdırmak istiyor; tekrar eden kısım parantez içine alınacak (1/3 için 0.(3), 1/6 için 0.1(6), 1/4 için 0.25). Bölme uzun bölmeyle yapılacak. Tekrarın nerede başlayıp bittiğini nasıl bulursun? İşaret ve sıfır gibi kenar durumları da söyle.",
+      "vurgu": [
+        "parantez"
+      ],
+      "beklenen": "Beklenen: Uzun bölme + kalan→konum sözlüğü. Tam kısım yazılır; kalan 0 ise biter. Aksi hâlde virgülden sonra her adımda kalan 10 ile çarpılır, basamak yazılır, yeni kalan alınır. Aynı kalan ikinci kez görülürse kesir tekrar etmeye başlamıştır; sözlükte saklanan konuma '(' konur ve sona ')' eklenir. Kalan en çok payda kadar farklı değer alır. İşaret ayrı ele alınır (eksilerin sayısı tekse '-'), mutlak değerlerle çalışılır, pay 0 ise sonuç '0'.",
+      "steps": [
+        "İşareti ayır, tam kısmı yaz",
+        "Kalan 0 ise bitir, değilse '.' ekle",
+        "Her kalanın dizgideki konumunu sözlükte tut",
+        "Kalan tekrar edince o konuma '(' koy, sona ')' ekle"
+      ],
+      "complexity": "O(payda) zaman, O(payda) alan",
+      "hint": "Konumu, kalanla birlikte ve basamak yazılmadan önceki uzunlukla sakla; parantez o konumdan başlar.",
+      "code": [
+        {
+          "kod": "def ondalik(pay, payda):\n    if pay == 0:\n        return \"0\"\n    sonuc = []\n    if (pay < 0) != (payda < 0):\n        sonuc.append(\"-\")\n    pay, payda = abs(pay), abs(payda)",
+          "md": "**İşaret:** sıfır ayrı ele alınır, işaret baştan yazılır ve sonrası mutlak değerlerle yürür."
+        },
+        {
+          "kod": "    sonuc.append(str(pay // payda))\n    kalan = pay % payda\n    if kalan == 0:\n        return \"\".join(sonuc)\n    sonuc.append(\".\")",
+          "md": "**Tam kısım:** kalan yoksa bölüm tamdır; aksi hâlde ondalık nokta konur."
+        },
+        {
+          "kod": "    konum = {}\n    while kalan and kalan not in konum:\n        konum[kalan] = len(sonuc)\n        kalan *= 10\n        sonuc.append(str(kalan // payda))\n        kalan %= payda",
+          "md": "**Uzun bölme:** her kalan, o anki konumuyla saklanır; kalan sıfırlanırsa ya da tekrar ederse döngü biter."
+        },
+        {
+          "kod": "    if kalan:\n        sonuc.insert(konum[kalan], \"(\")\n        sonuc.append(\")\")\n    return \"\".join(sonuc)",
+          "md": "**Parantez:** kalan tekrar ettiyse tekrar eden kısım, kalanın ilk görüldüğü konumdan sona kadardır."
+        }
+      ]
+    },
+    {
+      "key": "e4-blok-bolme",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Mustafa Enes, i = 1..n için floor(n/i) değerlerinin toplamını soruyor (n en çok 10^12). Doğrudan döngü n adım sürer. Bölüm sonucunun nasıl davrandığından yararlanıp kaç adımda çözersin? Bloğun sonunu nasıl bulursun?",
+      "vurgu": [
+        "floor(n/i)"
+      ],
+      "beklenen": "Beklenen: Blok (bölüm ayrıştırma) tekniği. floor(n/i) en fazla 2√n farklı değer alır ve aynı değeri veren i'ler ardışık bir blok oluşturur. i bloğun başıysa q = n//i, bloğun sonu j = n//q'dur. Toplama q·(j−i+1) eklenir, sonra i = j+1 olur. Toplam O(√n) adım.",
+      "steps": [
+        "i bloğun başındayken q = n // i al",
+        "Aynı q'yu veren son i: j = n // q",
+        "Toplama q·(j − i + 1) ekle",
+        "i = j + 1 ile sıradaki bloğa geç"
+      ],
+      "complexity": "O(√n) zaman, O(1) alan",
+      "hint": "Aynı fikir, bölenlerin toplamı ve benzeri toplamlarda da işe yarar.",
+      "code": [
+        {
+          "kod": "def bolum_toplam(n):\n    t = 0\n    i = 1",
+          "md": "**Başlangıç:** toplam ve blok başı hazırlanır."
+        },
+        {
+          "kod": "    while i <= n:\n        q = n // i\n        j = n // q",
+          "md": "**Blok sınırı:** q bloğun ortak bölümüdür; j, aynı bölümü veren son i'dir."
+        },
+        {
+          "kod": "        t += q * (j - i + 1)\n        i = j + 1\n    return t",
+          "md": "**Toplu ekle:** blok uzunluğu kadar q eklenir ve sonraki bloğa geçilir; toplam adım sayısı O(√n)'dir."
+        }
+      ]
+    },
+    {
+      "key": "e4-sonraki-asal",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal, 10^12'ye kadar verilen bir n sayısından büyük ya da ona eşit en küçük asalı bulmak istiyor. Hangi yaklaşım yeterlidir?",
+      "vurgu": [
+        "büyük ya da ona eşit"
+      ],
+      "choices": [
+        "n'den ileri giderek her adayı karekök sınırına kadar bölerek sınamak; asallar arası boşluk küçüktür",
+        "n'den 2n'ye kadar bir elek kurup ilk asalı almak, çünkü bu aralıkta mutlaka bir asal vardır",
+        "Her adayı 2'den kendisinin bir eksiğine kadar bütün sayılara bölerek sınamak, ilk asalda durmak",
+        "n'nin en büyük asal çarpanını bulup ona bir eklemek, çünkü sonraki asal çarpanların hemen ötesindedir"
+      ],
+      "why": [
+        "Aralıkta asal vardır ama 10^12 uzunluğunda elek belleğe sığmaz.",
+        "Tek bir adayda bile 10^12 bölme gerekir; bu yöntem yetişmez.",
+        "n = 30 için en büyük asal çarpan 5'tir ve 6 asal değildir; çarpanların sonraki asalla ilgisi yoktur."
+      ],
+      "steps": [
+        "n 2'den küçükse 2 dön",
+        "Adayı karekökünün altındaki sayılarla sına",
+        "Asal değilse adayı bir artır"
+      ],
+      "complexity": "O(boşluk · √n) zaman, O(1) alan",
+      "hint": "10^12 civarında ardışık asallar arasındaki boşluk yüzlerce adımı geçmez.",
+      "code": [
+        {
+          "kod": "def sonraki_asal(n):\n    def asal(x):\n        if x < 2:\n            return False\n        if x % 2 == 0:\n            return x == 2",
+          "md": "**Asallık testi:** 2'den küçükler asal değildir; çiftlerden yalnızca 2 asaldır."
+        },
+        {
+          "kod": "        i = 3\n        while i * i <= x:\n            if x % i == 0:\n                return False\n            i += 2\n        return True",
+          "md": "**Bölme denemesi:** karekökün altındaki tek sayılar denenir; bölen yoksa x asaldır."
+        },
+        {
+          "kod": "    while not asal(n):\n        n += 1\n    return n",
+          "md": "**İlerle:** asal bulunana dek aday bir artırılır; asallar sık olduğundan döngü kısa sürer."
+        }
+      ]
+    },
+    {
+      "key": "e4-iki-kare",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa, bir n sayısının (n en çok 10^12) iki tam karenin toplamı olarak yazılıp yazılamayacağını soruyor (0 da kare sayılır; 5 = 1 + 4 yazılır, 3 yazılamaz). Hangisi doğru ve hızlı bir denetimdir?",
+      "vurgu": [
+        "iki tam karenin"
+      ],
+      "choices": [
+        "n'yi asal çarpanlarına ayırıp 4k+3 biçimli her asalın üssünün çift olduğunu denetlemek",
+        "n'yi asal çarpanlarına ayırıp 4k+1 biçimli asalların üssünün çift olmasını aramak, 4k+3 olanlara bakmamak",
+        "n mod 4 değeri 3 değilse sayının her zaman iki karenin toplamı olduğunu söyleyip denetimi bitirmek",
+        "a'yı 0'dan n'ye kadar deneyip n − a² değerinin tam kare olup olmadığına bakmak"
+      ],
+      "why": [
+        "3·7 = 21 hiçbir iki karenin toplamı değildir, oysa bu kural 4k+1 asalı içermeyen sayıyı kabul eder.",
+        "21 mod 4 = 1'dir ama 21 iki karenin toplamı değildir; mod 4 koşulu gerekli ama yeterli değildir.",
+        "n = 10^12 için 10^12 adım gerekir; yalnızca karekök kadar adımda bitmesi gerekir."
+      ],
+      "steps": [
+        "n'yi asal çarpanlarına ayır",
+        "4k+3 biçimli her asalın üssüne bak",
+        "Hepsi çiftse evet, biri tekse hayır; kalan büyük asal da bu kurala tabidir"
+      ],
+      "complexity": "O(√n) zaman, O(1) alan",
+      "hint": "Kalan büyük asal 4k+3 biçimliyse üssü 1'dir, yani cevap hayır olur.",
+      "code": [
+        {
+          "kod": "def iki_kare(n):\n    p = 2\n    while p * p <= n:\n        if n % p == 0:\n            e = 0\n            while n % p == 0:\n                n //= p\n                e += 1",
+          "md": "**Çarpan bul:** p asalının n içindeki üssü e bulunur."
+        },
+        {
+          "kod": "            if p % 4 == 3 and e % 2:\n                return False\n        p += 1",
+          "md": "**Kural:** 4k+3 biçimli bir asal tek üsle geçiyorsa sayı iki karenin toplamı olamaz."
+        },
+        {
+          "kod": "    return n % 4 != 3",
+          "md": "**Kalan asal:** geriye 1 ya da bir asal kalır; 4k+3 biçimliyse üssü 1 olduğundan hayır, değilse evet."
+        }
+      ]
+    },
+    {
+      "key": "e4-dort-kare",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan, bir n sayısını toplayan en az sayıda tam kareyi soruyor (n en çok 10^9; 13 = 4 + 9 için 2, 12 = 4 + 4 + 4 için 3). Dinamik programlama bu büyüklükte yetişmez. Hangi sonuç çözümü belirler?",
+      "vurgu": [
+        "10^9"
+      ],
+      "choices": [
+        "Cevap en çok 4'tür: kare ise 1, 4^a(8b+7) biçimliyse 4, iki karenin toplamıysa 2, değilse 3",
+        "Cevap en çok 3'tür: kare ise 1, iki karenin toplamıysa 2, değilse 3; dördüncü kareye hiç gerek kalmaz",
+        "Her adımda n'den küçük en büyük kareyi çıkarıp kalanla devam etmek, adımları saymak",
+        "Sayının asal çarpanlarını bulup çarpan sayısı kadar kare gerektiğini söylemek"
+      ],
+      "why": [
+        "7 = 4 + 1 + 1 + 1 en az dört kare gerektirir; üst sınır 3 olamaz.",
+        "12'de 9 alınırsa 1 + 1 + 1 kalır ve dört kare çıkar, oysa 4 + 4 + 4 üç karedir; açgözlü yol en iyi olmayabilir.",
+        "16 = 2·2·2·2 dört çarpanlıdır ama zaten kare olduğundan tek kare yeter."
+      ],
+      "steps": [
+        "n tam kare mi: cevap 1",
+        "4'e bölünebildiği kadar böl, kalan 8'e bölününce 7 kalıyorsa cevap 4",
+        "İki karenin toplamı mı denetle: cevap 2",
+        "Hiçbiri değilse 3"
+      ],
+      "complexity": "O(√n) zaman, O(1) alan",
+      "hint": "Lagrange teoremi her sayının en çok dört kareyle yazılabileceğini söyler; 4^a(8b+7) biçimliler tam dört ister.",
+      "code": [
+        {
+          "kod": "from math import isqrt\n\n\ndef en_az_kare(n):\n    if isqrt(n) ** 2 == n:\n        return 1",
+          "md": "**Tek kare:** n tam kareyse cevap 1'dir."
+        },
+        {
+          "kod": "    m = n\n    while m % 4 == 0:\n        m //= 4\n    if m % 8 == 7:\n        return 4",
+          "md": "**Dört kare:** 4^a(8b+7) biçimli sayılar üç kareyle yazılamaz; dördüne ihtiyaç vardır."
+        },
+        {
+          "kod": "    a = 1\n    while a * a <= n:\n        b = n - a * a\n        if isqrt(b) ** 2 == b:\n            return 2\n        a += 1\n    return 3",
+          "md": "**İki ya da üç:** n − a² tam kareyse iki yeter; hiçbir a için olmuyorsa Lagrange gereği üç kare yeter."
+        }
+      ]
+    },
+    {
+      "key": "e4-ncr-bilesik-mod",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Furkan, C(n, r) değerini bileşik bir m modülünde istiyor (n 10^18'e kadar, m 10^6'ya kadar ve asal değil). Faktöriyellerin tersini almak için gereken koşul sağlanmıyor. Çözümü adım adım anlat: m'yi ne yaparsın, her parçada p'nin üssünü nasıl yönetirsin, parçaları nasıl birleştirirsin?",
+      "vurgu": [
+        "bileşik"
+      ],
+      "beklenen": "Beklenen: m'yi asal kuvvetlerine p^e ayır. Her p^e için Legendre formülüyle p'nin C(n, r) içindeki üssü v = v_p(n!) − v_p(r!) − v_p((n−r)!) bulunur; v ≥ e ise sonuç 0'dır. Aksi hâlde faktöriyellerin p çarpanlarından arındırılmış hâli p^e modülünde hesaplanır: p'ye aralarında asal sayıların bir blok çarpımı üst alınır ve kalan parça elle çarpılır, sonra n/p için özyineleme yapılır. Bu değerler p^e ile aralarında asaldır, tersi alınır, sonuç p^v ile çarpılır. Son olarak Çin kalan teoremi ile parçalar m modülünde birleştirilir.",
+      "steps": [
+        "m = ∏ p^e ayrıştır",
+        "Her p^e için Legendre ile üssü v bul, v ≥ e ise 0",
+        "Faktöriyeli p'den arındırıp p^e modülünde hesapla, tersle çarp",
+        "Sonucu p^v ile çarp, parçaları Çin kalan teoremiyle birleştir"
+      ],
+      "complexity": "O(Σ p^e · log n) zaman, O(p^e) alan",
+      "hint": "Arındırılmış faktöriyel için her p^e uzunluğundaki blokta çarpım aynıdır; bloğun kuvveti alınır.",
+      "code": [
+        {
+          "kod": "def carpanlar(m):\n    sonuc = []\n    p = 2\n    while p * p <= m:\n        if m % p == 0:\n            e = 0\n            while m % p == 0:\n                m //= p\n                e += 1\n            sonuc.append((p, e))\n        p += 1\n    if m > 1:\n        sonuc.append((m, 1))\n    return sonuc",
+          "md": "**Asal kuvvetler:** m, p üzeri e parçalarına ayrılır."
+        },
+        {
+          "kod": "def legendre(n, p):\n    s = 0\n    while n:\n        n //= p\n        s += n\n    return s",
+          "md": "**Üs sayımı:** n! içindeki p üssü, n//p + n//p² + ... toplamıdır."
+        },
+        {
+          "kod": "def fakt(n, p, pe):\n    if n == 0:\n        return 1\n    tam = 1\n    for i in range(1, pe):\n        if i % p:\n            tam = tam * i % pe\n    s = pow(tam, n // pe, pe)\n    for i in range(1, n % pe + 1):\n        if i % p:\n            s = s * i % pe\n    return s * fakt(n // p, p, pe) % pe",
+          "md": "**Arındırılmış faktöriyel:** p'ye bölünmeyen sayıların çarpımı bloklar hâlinde, kalan elle alınır; p'nin katları n//p için özyinelemeyle hesaplanır."
+        },
+        {
+          "kod": "def ncr_mod(n, r, m):\n    if r < 0 or r > n:\n        return 0\n    cevap, mod = 0, 1",
+          "md": "**Hazırlık:** geçersiz r için 0; birleştirilen cevap ve modül başlatılır."
+        },
+        {
+          "kod": "    for p, e in carpanlar(m):\n        pe = p ** e\n        v = legendre(n, p) - legendre(r, p) - legendre(n - r, p)\n        if v >= e:\n            a = 0\n        else:\n            u = fakt(n, p, pe) * pow(fakt(r, p, pe) * fakt(n - r, p, pe) % pe, -1, pe) % pe\n            a = u * pow(p, v, pe) % pe",
+          "md": "**Parça sonucu:** üs yeterince büyükse parça 0, değilse arındırılmış kısım ile p^v çarpılır."
+        },
+        {
+          "kod": "        k = (a - cevap) * pow(mod, -1, pe) % pe\n        cevap += mod * k\n        mod *= pe\n    return cevap % m",
+          "md": "**Çin kalan teoremi:** parçalar modülleri aralarında asal olduğu için tek bir kalana birleştirilir."
+        }
+      ]
+    },
+    {
+      "key": "e4-kempner",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit, n! değerinin k sayısına tam bölündüğü en küçük n'i arıyor (k 10^12'ye kadar; örneğin k = 8 için n = 4). n! hesaplamak imkânsız. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "en küçük n"
+      ],
+      "choices": [
+        "k'yı p^e kuvvetlerine ayırıp her birinde p'nin katlarını yürüyerek n bulmak, en büyüğünü seçmek",
+        "k'nın en büyük asal çarpanını cevap almak, çünkü n! o çarpanı içeren ilk n'de k'ya da bölünmüş olur",
+        "Her p^e için p·e değerini alıp en büyüğünü seçmek, çünkü p'nin her katı yalnızca bir p çarpanı getirir",
+        "n = 1'den başlayıp n! değerini büyük sayıyla çarparak k'ya bölünene dek ilerleyip ilk bölünen n'yi vermek"
+      ],
+      "why": [
+        "k = 8 için en büyük asal çarpan 2'dir ama 2! = 2, 8'e bölünmez; asalın üssü hesaba katılmalıdır.",
+        "16 = 2⁴ için p·e = 8 çıkar ama 6! = 720 zaten 16'ya bölünür; 4, 8, 12 gibi katlar birden fazla çarpan taşır.",
+        "n! devasa büyür; k asal ve 10^12 civarındaysa adım sayısı da o kadar olur."
+      ],
+      "steps": [
+        "k'yı asal kuvvetlerine ayır",
+        "Her p^e için n = p, 2p, ... diye yürü ve p üslerini topla",
+        "Üs toplamı e'ye ulaşınca dur",
+        "Bütün asallardaki n'lerin en büyüğünü al"
+      ],
+      "complexity": "O(√k + Σ p·e) zaman, O(1) alan",
+      "hint": "k asal ise cevap k'nın kendisidir, çünkü k! içinde k ilk kez k'da görünür.",
+      "code": [
+        {
+          "kod": "def asal_kuvvet(p, e):\n    n = 0\n    say = 0\n    while say < e:\n        n += p\n        m = n\n        while m % p == 0:\n            m //= p\n            say += 1\n    return n",
+          "md": "**Asal kuvveti için n:** p'nin katları sırayla gezilir ve her katın taşıdığı p üsleri toplanır; toplam e'ye varınca dur."
+        },
+        {
+          "kod": "def kempner(k):\n    en = 1\n    p = 2\n    while p * p <= k:\n        if k % p == 0:\n            e = 0\n            while k % p == 0:\n                k //= p\n                e += 1\n            en = max(en, asal_kuvvet(p, e))\n        p += 1",
+          "md": "**Asallara ayır:** her p^e için gereken en küçük n bulunur ve en büyüğü saklanır."
+        },
+        {
+          "kod": "    if k > 1:\n        en = max(en, k)\n    return en",
+          "md": "**Kalan asal:** geriye kalan büyük asal ancak kendi katında n! içine girer, yani n en az o asaldır."
+        }
+      ]
+    },
+    {
+      "key": "e4-dongu-uzunluk",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes, x(i+1) = (a·x(i) + c) mod m kuralıyla üretilen dizinin, başlangıç değerinden sonra sonsuza dek tekrarlayan döngüsünün uzunluğunu soruyor (m 10^9'a kadar, bellek az). Kümeye değer atmak belleği doldurur. Hangi yaklaşım uygundur?",
+      "vurgu": [
+        "bellek az"
+      ],
+      "choices": [
+        "Tavşan-kaplumbağa: iki işaretçi buluşunca birini döngüde bir tur gezdirip adımları saymak",
+        "İki işaretçinin buluştuğu adım sayısını doğrudan döngü uzunluğu olarak yazmak, ek bir tura gerek duymadan",
+        "Değerleri bir kümede tutup ilk tekrar edilen değere gelindiğinde küme boyutunu cevap olarak vermek",
+        "Dizi ilk kez başlangıç değerine dönene dek adım saymak, çünkü döngü her zaman başlangıçtan başlar"
+      ],
+      "why": [
+        "Buluşma adımı kuyruk uzunluğunu da taşır ve döngü uzunluğunun katı olabilir; bu değer döngü uzunluğu değildir.",
+        "Küme boyutu kuyruk ile döngüyü birlikte sayar, bellek de m kadar büyür.",
+        "Başlangıç değeri döngüde olmayabilir; o zaman hiç dönmez ve bu yöntem sonsuza dek sürer."
+      ],
+      "steps": [
+        "Yavaş ve hızlı işaretçi aynı noktadan başlar",
+        "Buluşana dek yavaş bir, hızlı iki adım atar",
+        "Buluşunca birini döngüde gezdirip yeniden aynı noktaya gelene dek sayar"
+      ],
+      "complexity": "O(kuyruk + döngü) zaman, O(1) alan",
+      "hint": "Buluşma noktası daima döngünün içindedir; başlangıç noktası içinde olmak zorunda değildir.",
+      "code": [
+        {
+          "kod": "def dongu(a, c, m, x0):\n    f = lambda x: (a * x + c) % m",
+          "md": "**Adım fonksiyonu:** dizinin bir sonraki değerini verir."
+        },
+        {
+          "kod": "    yavas = f(x0)\n    hizli = f(f(x0))\n    while yavas != hizli:\n        yavas = f(yavas)\n        hizli = f(f(hizli))",
+          "md": "**Buluştur:** hızlı işaretçi iki, yavaş bir adım atar; döngüde mutlaka buluşurlar."
+        },
+        {
+          "kod": "    uz = 1\n    x = f(yavas)\n    while x != yavas:\n        x = f(x)\n        uz += 1\n    return uz",
+          "md": "**Say:** buluşma noktasından başlayıp yeniden oraya gelene dek adımlar sayılır; bu döngü uzunluğudur."
+        }
+      ]
+    },
+    {
+      "key": "e4-us-sinir",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal, x üzeri y değerinin 10^18'i aşıp aşmadığını bilmek istiyor; x ve y 10^18'e kadar çıkabilir. Gerçek kuvveti hesaplamak imkânsız ve çarpma 64 bitte taşar. Nasıl denetlersin?",
+      "vurgu": [
+        "64 bitte taşar"
+      ],
+      "choices": [
+        "x = 1 ya da y = 0 durumunu ayırıp her çarpmadan önce şimdiki değerin L // x değerini aşıp aşmadığına bakmak",
+        "Kuvveti hesaplayıp sonucun L'den büyük olup olmadığına bakmak, taşan sayı negatif çıkarsa aştı demektir",
+        "y·log(x) değerini log(L) ile kayan noktada kıyaslamak ve eşitliğe yakın durumları da kayan noktayla çözmek",
+        "x'in basamak sayısını y ile çarpıp bulunan değeri L'nin basamak sayısıyla kıyaslamak ve ona göre karar vermek"
+      ],
+      "why": [
+        "Taşan değer negatif olmak zorunda değildir; rastgele bir pozitif sayıya da dönüşebilir ve ardışık çarpmalar bunu gizler.",
+        "Kayan nokta hatası sınıra çok yakın değerlerde yanlış karar verir.",
+        "Basamak sayısı eşit olan iki sayı sınırın iki yanına düşebilir; yaklaşık ölçüt kesin cevap vermez."
+      ],
+      "steps": [
+        "x ≤ 1 ya da y = 0 ise hiç aşmaz, yanlış dön",
+        "Değeri 1'den başlat",
+        "Her adımda değer > L // x ise aştı de, değilse x ile çarp",
+        "x ≥ 2 için en çok 60 çarpma yapılır"
+      ],
+      "complexity": "O(log L) zaman, O(1) alan",
+      "hint": "Döngüyü y kez çalıştırma; x ≥ 2 iken değer 60 adımda sınırı aşar, döngü o zaman biter.",
+      "code": [
+        {
+          "kod": "def asar_mi(x, y, L=10 ** 18):\n    if x <= 1 or y == 0:\n        return False",
+          "md": "**Özel durumlar:** 1'in ya da 0'ın kuvveti büyümez; y = 0 ise sonuç 1'dir. Bunlar ayrılmazsa döngü boşuna uzar."
+        },
+        {
+          "kod": "    s = 1\n    for _ in range(y):\n        if s > L // x:\n            return True\n        s *= x",
+          "md": "**Taşmasız denetim:** s·x > L ile s > L // x aynı şeydir; böylece çarpmayı yapmadan karar verilir."
+        },
+        {
+          "kod": "    return False",
+          "md": "**Aşılmadı:** y çarpmanın hiçbirinde sınır aşılmadıysa sonuç sınırın altında kalmıştır."
+        }
+      ]
+    },
+    {
+      "key": "e4-sifir-bir-kat",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Mustafa, verilen n için yalnızca 0 ve 1 rakamlarından oluşan, n'e bölünen en küçük pozitif tamsayıyı arıyor (n = 7 için 1001). Cevap 64 bite sığmayabilir. Aday sayıları doğrudan üretmek çok büyür. Durumu nasıl tanımlar, hangi taramayla en küçük sayıyı garanti edersin?",
+      "vurgu": [
+        "yalnızca 0 ve 1"
+      ],
+      "beklenen": "Beklenen: Kalan düğümlü BFS. Durum, o ana kadar kurulan sayının n'e göre kalanıdır (n tane durum). Başlangıç '1' sayısıdır. Her durumdan sağa '0' ya da '1' eklemek kalanı (10k + rakam) mod n yapar. Önce '0', sonra '1' denenerek kuyrukta katman katman ilerlenir; ilk kez kalan 0'a varılan yol en küçük sayıdır. Daha önce görülen kalan tekrar kuyruğa alınmaz; her durum için ata ve rakam saklanıp sayı sondan başa kurulur.",
+      "steps": [
+        "Durum: sayının n'e göre kalanı",
+        "Başlangıç: '1' (kalan 1 mod n)",
+        "Kuyrukta önce 0, sonra 1 ekleyerek ilerle, görülen kalanı bir daha alma",
+        "Kalan 0'a ilk varışta yolu geri izleyip sayıyı kur"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "Aynı kalana ikinci kez varan sayı birincisinden büyüktür, o yüzden atılabilir; BFS sırası en küçük sayıyı garanti eder.",
+      "code": [
+        {
+          "kod": "from collections import deque\n\n\ndef sifir_bir_kat(n):\n    ilk = 1 % n\n    ata = {ilk: (None, \"1\")}\n    kuyruk = deque([ilk])",
+          "md": "**Başlangıç:** durum kalandır; ata sözlüğü her kalan için nereden ve hangi rakamla gelindiğini saklar."
+        },
+        {
+          "kod": "    while kuyruk:\n        k = kuyruk.popleft()\n        if k == 0:\n            break",
+          "md": "**BFS:** katman katman ilerlendiği için kalan 0'a ilk varış en kısa, dolayısıyla en küçük sayıdır."
+        },
+        {
+          "kod": "        for r in \"01\":\n            y = (k * 10 + int(r)) % n\n            if y not in ata:\n                ata[y] = (k, r)\n                kuyruk.append(y)",
+          "md": "**Genişlet:** önce 0, sonra 1 eklenir; görülmüş kalan atılır."
+        },
+        {
+          "kod": "    dizi = []\n    k = 0\n    while k is not None:\n        onceki, r = ata[k]\n        dizi.append(r)\n        k = onceki\n    return int(\"\".join(reversed(dizi)))",
+          "md": "**Geri kur:** sıfır kalandan başlayıp ata zinciri izlenir, rakamlar ters çevrilerek sayı oluşur."
+        }
+      ]
+    }
+  ]
+}

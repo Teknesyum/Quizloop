@@ -1,0 +1,414 @@
+{
+  "chapter": "Sıralama ve Seçim",
+  "concept": "siralama",
+  "tell": "Sıralama soruları, \"hangi sıralama\" kadar \"ne zaman sıralamaya hiç gerek yok\" sorusunu da sorar. Amaca göre tam sıralama, kısmi sıralama ya da özel bir karşılaştırma yeterli olabilir.\n\n- **Birleştirme sıralaması**: böl, sırala, iki işaretçiyle birleştir; her durumda O(n log n), kararlı.\n- **Hızlı sıralama**: pivot etrafında böl; kötü pivot O(n²) yapar, tekrarlı değerlerde üçlü bölüştürme yardımcı olur.\n- **Quickselect**: yalnızca k. elemanı içeren tarafa inilir, ortalama O(n).\n- **Sayma sıralaması**: değer aralığı küçükse karşılaştırmasız O(n + k).\n- **Özel karşılaştırıcı**: iki öğenin hangisinin önce gelmesi gerektiğini tanımlar; tutarlı bir sıra olmalı.\n- **Kararlılık**: eşit anahtarlı öğelerin giriş sırasının korunması.",
+  "questions": [
+    {
+      "key": "sirali-birlestir",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan'ın elinde zaten sıralı iki liste var ve bunları tek bir sıralı listede birleştirmek istiyor. Listeler uzun. Hangi yaklaşım en uygundur?",
+      "vurgu": [
+        "zaten sıralı"
+      ],
+      "choices": [
+        "İki işaretçi: her adımda listelerin başındaki küçük olanı sonuca alıp o listede ilerlemek",
+        "İkinci listeyi birinci listenin sonuna ekleyip bütün listeye baştan kabarcık sıralaması uygulamak",
+        "İki listeden sırayla dönüşümlü birer eleman alıp sonuç listesine bu sırayla arka arkaya yazmak",
+        "İkinci listeyi ters çevirip birinci listenin sonuna ekleyerek tek liste elde etmek, ek sıralama yapmadan"
+      ],
+      "why": [
+        "Sıralı olma bilgisini kullanmaz ve işlem sayısı uzunluğun karesiyle büyür.",
+        "Elemanların değerine bakmadığı için sonuç sıralı çıkmaz.",
+        "Ters çevirmek sonucu sıralı yapmaz; iki liste arasında sıra kurulmaz."
+      ],
+      "steps": [
+        "Her listeye bir işaretçi koy",
+        "Başlardaki küçüğü sonuca ekle, o işaretçiyi ilerlet",
+        "Biri bitince diğerinin kalanını ekle"
+      ],
+      "complexity": "O(n + m) zaman, O(n + m) alan",
+      "hint": "Eşit değerlerde soldakini önce almak kararlılığı korur.",
+      "code": [
+        {
+          "kod": "def birlestir(a, b):\n    sonuc = []\n    i = j = 0",
+          "md": "**Hazırlık:** sonuç listesi boş, iki işaretçi iki listenin başında; işaretçiler hiç geri gitmez."
+        },
+        {
+          "kod": "    while i < len(a) and j < len(b):\n        if a[i] <= b[j]:\n            sonuc.append(a[i])\n            i += 1\n        else:\n            sonuc.append(b[j])\n            j += 1",
+          "md": "**Karşılaştırma:** iki başın küçüğü alınır; `<=` eşit değerlerde soldakini önce alır ve kararlılığı korur."
+        },
+        {
+          "kod": "    sonuc.extend(a[i:])\n    sonuc.extend(b[j:])\n    return sonuc",
+          "md": "**Artıklar:** döngü bir liste bitince durur; kalan liste zaten sıralıdır, doğrudan eklenir."
+        }
+      ]
+    },
+    {
+      "key": "not-sayma",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit'in elinde bir milyon öğrencinin 0 ile 100 arasındaki notları var ve notları küçükten büyüğe sıralamak istiyor. Hangi yaklaşım bu durumda en uygundur?",
+      "vurgu": [
+        "0 ile 100 arasındaki"
+      ],
+      "choices": [
+        "Sayma sıralaması: 101 hücrelik sayaçta her notun kaç kez geçtiğini sayıp sırayla yazmak",
+        "Birleştirme sıralaması; karşılaştırmaya dayalı sıralamanın alt sınırı n log n olduğundan daha hızlısı olamaz",
+        "Hızlı sıralama; ortalamada doğrusal zamanda çalıştığı için bu veri boyutunda yeterince hızlıdır",
+        "Kabarcık sıralaması; değerler küçük aralıkta olduğu için karşılaştırma sayısı da küçük kalır"
+      ],
+      "why": [
+        "Değer aralığı küçükken karşılaştırma tabanlı alt sınır geçerli değildir; daha hızlı yol vardır.",
+        "Hızlı sıralamanın ortalaması n log n mertebesindedir, doğrusal değildir.",
+        "Eleman sayısı bir milyon olduğundan karesel işlem bu boyutta çok yavaştır."
+      ],
+      "steps": [
+        "Notlar için 0..100 sayaç dizisi aç",
+        "Her notun sayacını artır",
+        "Sayaçları sırayla gezip her değeri sayısı kadar yaz"
+      ],
+      "complexity": "O(n + k) zaman, O(k) alan",
+      "hint": "Değer aralığı n'den çok büyükse sayma sıralaması uygun değildir.",
+      "code": [
+        {
+          "kod": "def say_sirala(a, k):\n    sayac = [0] * (k + 1)",
+          "md": "**Sayaç:** en büyük değer k ise k+1 hücre gerekir; bellek, eleman sayısına değil değer aralığına bağlıdır."
+        },
+        {
+          "kod": "    for x in a:\n        sayac[x] += 1",
+          "md": "**Sayma:** her eleman kendi hücresini bir artırır; karşılaştırma gerekmez."
+        },
+        {
+          "kod": "    sonuc = []\n    for d, s in enumerate(sayac):\n        sonuc.extend([d] * s)\n    return sonuc",
+          "md": "**Yazma:** sayaç küçükten büyüğe gezilir ve her değer sayısı kadar yazılır; sıra, hücre sırasından gelir."
+        }
+      ]
+    },
+    {
+      "key": "kotu-pivot",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal ilk elemanı pivot seçen basit bir hızlı sıralama yazdı. Bu kodu zaten küçükten büyüğe sıralı bir dizi üzerinde çalıştırırsa zaman karmaşıklığı ne olur ve neden?",
+      "vurgu": [
+        "zaten küçükten büyüğe sıralı"
+      ],
+      "choices": [
+        "O(n²): her bölüştürmede yalnızca pivot ayrılır, geriye n-1 eleman kalır",
+        "O(n log n): bölüştürme her seferinde diziyi iki yaklaşık eşit parçaya ayırır",
+        "O(n): dizi zaten sıralı olduğu için bölüştürme tek taramayla biter ve yinelemeye gerek kalmaz",
+        "O(log n): pivot dizinin ortasında kaldığı için özyineleme derinliği küçük kalır"
+      ],
+      "why": [
+        "Dengeli bölünme ilk eleman pivot olduğunda sıralı dizide gerçekleşmez.",
+        "Algoritma sıralı olduğunu bilmez, her bölüştürme için yine geçiş yapar.",
+        "Pivot ilk elemandır, ortada değildir ve derinlik doğrusaldır."
+      ],
+      "steps": [
+        "Pivot en küçük eleman olur",
+        "Küçük taraf boş, büyük taraf n-1 elemanlı kalır",
+        "Derinlik n olur, toplam işlem n²'ye yakın"
+      ],
+      "complexity": "En kötü O(n²) zaman, O(n) özyineleme derinliği",
+      "hint": "Rastgele pivot ya da ortanca üçlü seçimi bu durumu önler.",
+      "code": [
+        {
+          "kod": "def hizli(a):\n    if len(a) <= 1:\n        return a",
+          "md": "**Taban durumu:** bir ya da sıfır elemanlı dizi zaten sıralıdır; özyineleme burada biter."
+        },
+        {
+          "kod": "    p = a[0]\n    kucuk = [x for x in a[1:] if x < p]\n    buyuk = [x for x in a[1:] if x >= p]",
+          "md": "**Pivot ve bölüştürme:** ilk eleman pivot seçilir; sıralı dizide hep `kucuk` boş kalır, tuzak buradadır."
+        },
+        {
+          "kod": "    return hizli(kucuk) + [p] + hizli(buyuk)",
+          "md": "**Birleştirme:** pivot iki tarafın arasına konur; taraflar dengeli değilse derinlik n'e çıkar."
+        }
+      ]
+    },
+    {
+      "key": "k-inci-eleman",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa, değerleri 10^9'a kadar çıkabilen bir milyon sayılık dizide, küçükten büyüğe sıralanınca k. sırada gelecek elemanı arıyor; k ortalarda. Dizinin tamamını sıralamak istemiyor ve ortalama doğrusal zaman hedefliyor. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "ortalama doğrusal zaman"
+      ],
+      "choices": [
+        "Quickselect: pivotla bölüp yalnızca k. elemanı içeren tarafla devam etmek",
+        "Birleştirme sıralamasıyla bütün diziyi sıralayıp k. sıradaki elemanı doğrudan okumak",
+        "Minimum elemanı k kez bulup diziden çıkarmak ve k. bulunan değeri cevap yapmak",
+        "Değerler üzerinden sayma sıralaması uygulayıp k. sıradaki değeri sayaçtan bulmak"
+      ],
+      "why": [
+        "Bu yöntem n log n mertebesindedir, doğrusal ortalamayı sağlamaz.",
+        "k büyükken bu yöntem n çarpı k kadar iş yapar ve yavaşlar.",
+        "Değerler çok büyük olduğundan sayaç dizisi gerekli belleğe sığmaz."
+      ],
+      "steps": [
+        "Bir pivot seç ve diziyi küçük, eşit, büyük olarak ayır",
+        "k. eleman hangi taraftaysa yalnızca oraya in",
+        "Eşit grupta ise pivotu döndür"
+      ],
+      "complexity": "Ortalama O(n), en kötü O(n²) zaman",
+      "hint": "Her adımda bir taraf atıldığı için toplam iş geometrik seri gibi toplanır.",
+      "code": [
+        {
+          "kod": "def sec(a, k):\n    p = a[len(a) // 2]",
+          "md": "**Pivot:** ortadaki eleman seçilir; sıralı girişlerde ilk elemandan daha az tuzaklıdır."
+        },
+        {
+          "kod": "    kucuk = [x for x in a if x < p]\n    esit = [x for x in a if x == p]\n    buyuk = [x for x in a if x > p]",
+          "md": "**Üç grup:** eşitler ayrı grupta tutulur; tekrarlı değerlerde özyineleme sonsuza kadar gitmez."
+        },
+        {
+          "kod": "    if k < len(kucuk):\n        return sec(kucuk, k)",
+          "md": "**Sol taraf:** k küçük grubun içinde kalıyorsa yalnızca orası aranır, diğer iki grup atılır."
+        },
+        {
+          "kod": "    if k < len(kucuk) + len(esit):\n        return p\n    return sec(buyuk, k - len(kucuk) - len(esit))",
+          "md": "**Eşit veya sağ:** k eşit grubun içindeyse cevap pivottur; yoksa sağ tarafta, atılan elemanlar kadar kaydırılmış k ile aranır."
+        }
+      ]
+    },
+    {
+      "key": "kararli-sirala",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan yarışmacıları puana göre sıralayacak; puanı aynı olanların listeye giriş sıraları korunmalı. Hangi yaklaşım bu isteği sağlar?",
+      "vurgu": [
+        "giriş sıraları korunmalı"
+      ],
+      "choices": [
+        "Kararlı bir sıralama kullanmak; örneğin eşitlerde soldakini önce alan birleştirme sıralaması",
+        "Hızlı sıralama kullanmak; bölüştürme sırasında eşit elemanları yerinde bıraktığı için sıra korunur",
+        "Yığın sıralaması kullanmak; eşit puanlı elemanlar ağaçta yan yana kalır ve giriş sırasını korur",
+        "Seçmeli sıralama kullanmak; her turda en küçüğü başa takas eder ve eşitler yerinde kalır"
+      ],
+      "why": [
+        "Bölüştürme eşitleri pivotun iki yanına dağıtabilir ve sıra bozulur.",
+        "Yığındaki yer değiştirmeler giriş sırasını korumaz.",
+        "Takas, aradaki eşit elemanların göreli sırasını değiştirebilir."
+      ],
+      "steps": [
+        "Kararlılık: eşit anahtarlı elemanların göreli sırası korunur",
+        "Birleştirmede eşitliğe karşılık soldaki elemanı önce al",
+        "Karşılaştırmayı yalnızca anahtar üzerinden yap"
+      ],
+      "complexity": "O(n log n) zaman, O(n) alan",
+      "hint": "Python'daki sorted de kararlıdır.",
+      "code": [
+        {
+          "kod": "def kararli_birlestir(a, anahtar):\n    if len(a) <= 1:\n        return a",
+          "md": "**Taban durumu:** tek elemanlı liste kendi başına sıralıdır."
+        },
+        {
+          "kod": "    m = len(a) // 2\n    sol = kararli_birlestir(a[:m], anahtar)\n    sag = kararli_birlestir(a[m:], anahtar)",
+          "md": "**Bölme:** liste sırayı bozmadan ikiye ayrılır; her yarı kararlı sıralanır."
+        },
+        {
+          "kod": "    sonuc = []\n    i = j = 0\n    while i < len(sol) and j < len(sag):\n        if anahtar(sol[i]) <= anahtar(sag[j]):\n            sonuc.append(sol[i])\n            i += 1\n        else:\n            sonuc.append(sag[j])\n            j += 1",
+          "md": "**Birleştirme:** `<=` eşit anahtarda soldakini önce koyar; kararlılık tam olarak bu tek karşılaştırmaya bağlıdır."
+        },
+        {
+          "kod": "    return sonuc + sol[i:] + sag[j:]",
+          "md": "**Artık:** kalan parça zaten sıralıdır; sonuca eklenir."
+        }
+      ]
+    },
+    {
+      "key": "en-buyuk-sayi",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes bir sayı listesindeki sayıları art arda yazarak elde edilebilecek en büyük sayıyı arıyor; örneğin 3, 30, 34, 5 ve 9 sayıları için sonuç 9534330 olur. Sayıların hangi sırada yazılacağını nasıl belirlersin?",
+      "vurgu": [
+        "art arda yazarak"
+      ],
+      "choices": [
+        "Sayıları dizgiye çevirip a+b birleşimi b+a'dan büyükse a'yı öne alacak şekilde sıralamak",
+        "Sayıları sayısal değerine göre büyükten küçüğe sıralayıp sıralı hâlleriyle art arda yazmak",
+        "Sayıları dizgiye çevirip karakter karakter sözlük sırasına göre büyükten küçüğe sıralayıp yazmak",
+        "Basamak sayısı çok olanı öne alıp, eşit uzunluklarda sayısal değere göre büyükten küçüğe sıralamak"
+      ],
+      "why": [
+        "9 ile 34 gibi sayılarda değer sırası, birleşimin büyüklüğünü doğru yansıtmaz.",
+        "3 ile 30 gibi bir ön ek ilişkisi olduğunda yanlış sıra üretir.",
+        "Uzun sayı her zaman önce yazılırsa daha büyük sonuç vermez; 9 ile 98 buna örnektir."
+      ],
+      "steps": [
+        "Sayıları dizgiye çevir",
+        "İki dizgiyi iki farklı sırada birleştirip büyük çıkanı öne al",
+        "Sıralanan dizgileri art arda yaz"
+      ],
+      "complexity": "O(n log n · L) zaman, L en uzun sayının basamak sayısı",
+      "hint": "Karşılaştırıcının geçişken olması gerekir; burada olduğu bilinen bir sonuçtur.",
+      "code": [
+        {
+          "kod": "from functools import cmp_to_key\ndef kars(a, b):\n    if a + b > b + a:\n        return -1\n    if a + b < b + a:\n        return 1\n    return 0",
+          "md": "**Karşılaştırıcı:** iki dizgiyi iki sırada birleştirip büyük olanı öne alır; negatif dönüş, birinci argümanın önce gelmesi demektir."
+        },
+        {
+          "kod": "def en_buyuk(sayilar):\n    s = sorted(map(str, sayilar), key=cmp_to_key(kars))",
+          "md": "**Sıralama:** sayılar dizgi olur çünkü birleştirme sayıyla değil dizgiyle yapılır; özel karşılaştırıcı sıralamaya cmp_to_key ile bağlanır."
+        },
+        {
+          "kod": "    return ''.join(s)",
+          "md": "**Birleştirme:** sıralanmış dizgiler art arda yazılır; sonuç dizgi olarak kalır, çünkü sayı çok büyük olabilir."
+        }
+      ],
+      "devam": "sifir-kenar"
+    },
+    {
+      "key": "sifir-kenar",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit, sayıları art arda yazıp en büyük sayıyı kuran fonksiyonunu test ederken liste yalnızca sıfırlardan oluşunca (örneğin 0, 0, 0) çıktının \"000\" olduğunu görüyor. Doğru bir sonuç ne olmalı ve nasıl düzeltilir?",
+      "vurgu": [
+        "yalnızca sıfırlardan"
+      ],
+      "choices": [
+        "Sonuç tek \"0\" olmalı; sıralamadan sonra baştaki dizgi \"0\" ise \"0\" döndürmek",
+        "Birleştirilmiş sonucun başındaki sıfırları atıp geriye hiçbir şey kalırsa boş dizgi döndürmek",
+        "Sıfır olan sayıları listeden çıkarıp sonuca hiç yazmamak, böylece başta sıfır kalmaz",
+        "Karşılaştırıcıda sıfırlı birleşimleri eşit sayıp sıralamayı değiştirmeden bırakmak"
+      ],
+      "why": [
+        "Boş dizgi geçerli bir sayı değildir; sonuç yine hatalıdır.",
+        "Liste yalnızca sıfırlardan oluşuyorsa sonuç boş kalır, oysa tek bir \"0\" beklenir.",
+        "Birleşimleri eşit saymak sıralamayı bozar ve en büyük sonucu garanti etmez."
+      ],
+      "steps": [
+        "Sıralamadan sonra ilk dizgiye bak",
+        "İlk dizgi \"0\" ise bütün sayılar sıfırdır",
+        "Bu durumda yalnızca \"0\" döndür"
+      ],
+      "complexity": "Ek maliyet O(1)",
+      "hint": "Sıfırlar yalnızca bütün sayılar sıfırsa baştadır; biri sıfır değilse o önde olur.",
+      "code": [
+        {
+          "kod": "from functools import cmp_to_key\ndef kars(a, b):\n    if a + b > b + a:\n        return -1\n    if a + b < b + a:\n        return 1\n    return 0",
+          "md": "**Karşılaştırıcı:** önceki sorudaki ile aynıdır; eşit birleşim, eşit sıra demektir."
+        },
+        {
+          "kod": "def en_buyuk(sayilar):\n    s = sorted(map(str, sayilar), key=cmp_to_key(kars))",
+          "md": "**Sıralama:** en büyük sonucu verecek sıra kurulur; sıfırlar yalnızca hepsi sıfırsa başa gelebilir."
+        },
+        {
+          "kod": "    if s[0] == '0':\n        return '0'",
+          "md": "**Kenar durum:** ilk dizgi \"0\" ise tüm sayılar sıfırdır; art arda yazmak yerine tek sıfır döndürülür."
+        },
+        {
+          "kod": "    return ''.join(s)",
+          "md": "**Normal durum:** diğer girdilerde birleşim doğrudan sonuçtur."
+        }
+      ]
+    },
+    {
+      "key": "uclu-bolustur",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Mustafa'nın bir milyon elemanlı dizisinde değerlerin çoğu aynı ve ilk elemanı pivot seçen hızlı sıralaması bu dizide çok yavaş kalıyor. Zaman karmaşıklığı neden bozuluyor ve nasıl düzeltirsin?",
+      "beklenen": "Beklenen cevap: Eşit elemanlar tek tarafa yığıldığından bölüştürme dengesiz kalır ve derinlik doğrusala çıkar. Düzeltme: diziyi küçük, eşit, büyük olarak üçe bölmek (eşitler özyinelemeye girmez) ve pivotu rastgele ya da ortanca seçmek.",
+      "steps": [
+        "Pivotu rastgele ya da ortancadan seç",
+        "Diziyi pivottan küçük, pivota eşit ve pivottan büyük olarak üçe ayır",
+        "Yalnızca küçük ve büyük gruplar için özyinele, eşitleri olduğu gibi sonuca koy"
+      ],
+      "complexity": "Beklenen O(n log n), çok tekrarda O(n) 'e yaklaşır",
+      "code": [
+        {
+          "kod": "import random\ndef hizli3(a):\n    if len(a) <= 1:\n        return a",
+          "md": "**Taban durumu:** tek elemanlı dizi sıralıdır; random kütüphanesi pivot seçimi için çağrılır."
+        },
+        {
+          "kod": "    p = random.choice(a)\n    kucuk = [x for x in a if x < p]\n    esit = [x for x in a if x == p]\n    buyuk = [x for x in a if x > p]",
+          "md": "**Üçlü bölüştürme:** rastgele pivot kötü girdiyi etkisiz kılar; eşitler ayrı grupta toplanır."
+        },
+        {
+          "kod": "    return hizli3(kucuk) + esit + hizli3(buyuk)",
+          "md": "**Birleştirme:** eşit grup özyinelemeye girmez, bu yüzden tekrarlı elemanlar ek maliyet getirmez."
+        }
+      ]
+    },
+    {
+      "key": "akis-en-buyuk",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal'e milyarlarca sayı tek tek akıyor ve belleğe sığmıyor. Akış bittiğinde en büyük k sayıyı bilmek istiyor; k küçük. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "belleğe sığmıyor"
+      ],
+      "choices": [
+        "Boyutu k olan min-yığın tutup yeni sayı yığının en küçüğünden büyükse onunla değiştirmek",
+        "Bütün akışı bir dizide biriktirip sıralayıp sondan k tanesini cevap yapmak",
+        "Boyutu k olan bir max-yığın tutup yığın dolunca her yeni sayı için yığının en büyüğünü atmak",
+        "Akışı bir dizide biriktirip quickselect ile k. büyüğü bulup ondan büyükleri almak"
+      ],
+      "why": [
+        "Akış belleğe sığmadığı için bütün sayıları saklamak mümkün değildir.",
+        "En büyüğü atmak, en küçük k sayıyı korumak anlamına gelir.",
+        "Quickselect de bütün veriyi bellekte ister."
+      ],
+      "steps": [
+        "Yığının en küçüğü, o ana kadarki k büyüğün eşiği olur",
+        "Yeni sayı eşikten büyükse eşiği çıkar, yeni sayıyı ekle",
+        "Akış sonunda yığın en büyük k sayıyı tutar"
+      ],
+      "complexity": "O(n log k) zaman, O(k) alan",
+      "hint": "Yığının kökünde en küçük eleman durmalı; \"en büyük k\" için min-yığın.",
+      "code": [
+        {
+          "kod": "import heapq\ndef en_buyuk_k(akis, k):\n    yigin = []",
+          "md": "**Yığın:** boş bir yığın; boyutu hiçbir zaman k'yi aşmaz, bellek k ile sınırlı kalır."
+        },
+        {
+          "kod": "    for x in akis:\n        if len(yigin) < k:\n            heapq.heappush(yigin, x)",
+          "md": "**Doldurma:** ilk k sayı doğrudan eklenir; henüz atılacak bir şey yoktur."
+        },
+        {
+          "kod": "        elif x > yigin[0]:\n            heapq.heapreplace(yigin, x)",
+          "md": "**Değiştirme:** kök, k büyüğün en küçüğüdür; yeni sayı ondan büyükse kök çıkarılıp yenisi eklenir, tek adımda."
+        },
+        {
+          "kod": "    return sorted(yigin, reverse=True)",
+          "md": "**Sonuç:** yığın yalnızca k elemanlıdır, sıralamak ucuzdur."
+        }
+      ]
+    },
+    {
+      "key": "taban-siralama",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Furkan'ın bir milyon tam sayısı var ve değerler 10^9'a kadar çıkabiliyor. Sayma sıralaması bir milyar hücre istiyor, karşılaştırmalı sıralama ise yeterince hızlı değil. Nasıl bir yol izlersin ve neden çalışır?",
+      "beklenen": "Beklenen cevap: Taban sıralaması. Sayıları en düşük basamaktan en yükseğe doğru, her basamakta kararlı bir sayma sıralamasıyla sırala. Kararlılık sayesinde önceki basamağın sırası eşit basamaklarda korunur ve son turda sayılar tam sıralı olur. Maliyet basamak sayısı çarpı (n + taban).",
+      "steps": [
+        "Her basamak için taban kadar hücreli bir sayaç kur",
+        "En düşük basamaktan başlayıp her basamakta kararlı sayma sıralaması uygula",
+        "En yüksek basamak bittiğinde dizi tam sıralıdır"
+      ],
+      "complexity": "O(d · (n + b)) zaman, d basamak sayısı, b taban",
+      "code": [
+        {
+          "kod": "def taban_sirala(a):\n    if not a:\n        return a\n    basamak = 1",
+          "md": "**Hazırlık:** boş dizi atlanır; basamak, o anki basamağın değerini (1, 10, 100...) tutar."
+        },
+        {
+          "kod": "    en = max(a)\n    while en // basamak > 0:",
+          "md": "**Basamak sayısı:** en büyük sayının basamağı bitene kadar döngü sürer; fazlası gereksizdir."
+        },
+        {
+          "kod": "        sayac = [0] * 10\n        for x in a:\n            sayac[x // basamak % 10] += 1\n        for d in range(1, 10):\n            sayac[d] += sayac[d - 1]",
+          "md": "**Sayma ve birikim:** o basamağın değerleri sayılır ve birikimli toplamla her değerin çıktıdaki son konumu bulunur."
+        },
+        {
+          "kod": "        cikti = [0] * len(a)\n        for x in reversed(a):\n            d = x // basamak % 10\n            sayac[d] -= 1\n            cikti[sayac[d]] = x",
+          "md": "**Kararlı yerleştirme:** dizi sondan başa gezilir ki eşit basamaklı elemanlar giriş sırasını korusun; radix'in doğruluğu buna dayanır."
+        },
+        {
+          "kod": "        a = cikti\n        basamak *= 10\n    return a",
+          "md": "**Sonraki basamak:** çıktı yeni girdi olur ve bir üst basamağa geçilir."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,984 @@
+{
+  "questions": [
+    {
+      "key": "e3-mod-toplam-formul",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa, 1'den n'ye kadar bütün tam sayıların toplamını 10^9+7 modülünde istiyor; n sayısı 10^18'e kadar çıkabiliyor. Toplam formülü n·(n+1)/2 biçiminde, ama bölme mod altında dikkat istiyor. Nasıl hesaplarsın?",
+      "vurgu": [
+        "10^18'e kadar"
+      ],
+      "choices": [
+        "Çift olanı ikiye bölüp iki çarpanı ayrı ayrı mod alarak çarpmak",
+        "n·(n+1) çarpımını mod alıp sonucu sıradan tam bölmeyle ikiye bölmek",
+        "1'den n'ye kadar döngüyle toplayıp her adımda mod almak",
+        "n·(n+1)/2 değerini kayan noktayla bulup sonda mod almak"
+      ],
+      "why": [
+        "Mod alınmış bir sayı ikiye bölününce kalan bozulur; tek sayı çıkarsa sonuç yanlış olur.",
+        "n bu büyüklükte olunca döngü yüz yıllarca sürer.",
+        "Kayan nokta bu büyüklükte rakamları kaybeder, çıkan kalan anlamsız olur."
+      ],
+      "steps": [
+        "n ve n+1'den birinin çift olduğunu fark et",
+        "Çift olanı tam sayı olarak ikiye böl",
+        "İki çarpanı ayrı ayrı mod al ve çarpımı tekrar mod al"
+      ],
+      "complexity": "O(1) zaman ve alan",
+      "hint": "Python'da ara değer büyür ama sorun olmaz; sabit genişlikli dillerde n·(n+1) 64 bite sığmaz, bu yüzden bölmeyi çarpmadan önce yap.",
+      "code": [
+        {
+          "kod": "def toplam(n, p):\n    a, b = n, n + 1",
+          "md": "**Çarpanlar:** ardışık iki sayıdan biri mutlaka çifttir; bölmeyi mod almadan önce yapmak için ikisini ayrı tutarız."
+        },
+        {
+          "kod": "    if a % 2 == 0:\n        a //= 2\n    else:\n        b //= 2",
+          "md": "**Önce böl:** çift olan çarpan tam sayı olarak ikiye bölünür; bölme tam çıktığı için hiçbir bilgi kaybolmaz."
+        },
+        {
+          "kod": "    return a % p * (b % p) % p",
+          "md": "**Sonra mod:** artık sadece çarpma kaldı; çarpma mod altında güvenle yapılır, ara değer p'nin karesini geçmez."
+        }
+      ],
+      "devam": "e3-geometrik-seri"
+    },
+    {
+      "key": "e3-geometrik-seri",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Serkan, 1 + a + a² + ... + a^(n-1) toplamını asal bir p modülünde istiyor. n sayısı 10^18'e kadar, a ise p'ye bölünse de bölünmese de herhangi bir sayı olabilir. Kapalı formülün bölmesinde bir tuzak var. Hangi yaklaşımla, hangi özel durumu ayırarak çözersin?",
+      "vurgu": [
+        "bölmesinde bir tuzak"
+      ],
+      "beklenen": "Beklenen: Kapalı formül (a^n - 1)/(a - 1). Bölme, (a-1)'in modüler tersiyle çarpmaktır; ters ancak a mod p ≠ 1 iken vardır. a ≡ 1 (mod p) ise her terim 1'dir ve toplam n mod p olur. Ters Fermat ile pow(a-1, p-2, p) alınır, a^n hızlı üs ile hesaplanır. Alternatif: bölme-fethet ile S(n) = S(n/2)·(1 + a^(n/2)) kullanmak, böylece ters hiç gerekmez.",
+      "steps": [
+        "a'yı p ile mod al",
+        "a ≡ 1 ise sonuç n mod p",
+        "Değilse (a^n - 1) ile (a-1)'in tersini çarp",
+        "Terse gerek duymayan bölme-fethet de olur"
+      ],
+      "complexity": "O(log n + log p) zaman, O(1) alan",
+      "hint": "a ≡ 1 durumunu atlayan çözüm, sıfırın tersini alır ve sessizce 0 üretir.",
+      "code": [
+        {
+          "kod": "def seri(a, n, p):\n    a %= p",
+          "md": "**Küçült:** tuzak kontrolünün doğru yapılması için önce a, mod p'ye indirilir."
+        },
+        {
+          "kod": "    if a == 1:\n        return n % p",
+          "md": "**Özel durum:** a ≡ 1 iken (a-1) sıfırdır, ters yoktur; ama her terim 1 olduğundan toplam n kopya 1'dir."
+        },
+        {
+          "kod": "    return (pow(a, n, p) - 1) * pow(a - 1, p - 2, p) % p",
+          "md": "**Kapalı formül:** pay hızlı üsle, bölme Fermat tersiyle yapılır; p asal olduğu ve a-1 sıfır olmadığı için ters vardır."
+        }
+      ]
+    },
+    {
+      "key": "e3-fibonacci-mod",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan, n. Fibonacci sayısını 10^9+7 modülünde istiyor (F(0)=0, F(1)=1). n değeri 10^18'e kadar çıkabiliyor. Hangi yaklaşım hem hızlı hem doğrudur?",
+      "vurgu": [
+        "10^18'e kadar"
+      ],
+      "choices": [
+        "2x2 matrisi hızlı üsle n. kuvvete yükseltmek ya da hızlı katlama kullanmak",
+        "İlk iki terimden başlayıp n adım boyunca her terimi mod alarak toplamak",
+        "Altın oran formülünü kayan noktayla hesaplayıp en yakın tam sayıya yuvarlamak",
+        "Tanım gereği özyinelemeyi bellek tutmadan doğrudan çağırmak"
+      ],
+      "why": [
+        "n adım bu büyüklükte hiç bitmez; sadece küçük n için işe yarar.",
+        "Kayan nokta, ilk yirmi otuz basamaktan sonra doğruluğunu kaybeder ve mod alınamaz.",
+        "Çağrı sayısı n ile üstel büyür; küçük n'de bile yavaştır."
+      ],
+      "steps": [
+        "F(2k) ve F(2k+1) değerleri F(k) ve F(k+1)'den formülle çıkar",
+        "n'yi ikili basamaklarına göre yarıya indir",
+        "Her adımda mod al"
+      ],
+      "complexity": "O(log n) zaman, O(log n) özyineleme derinliği",
+      "hint": "Matris üssü de aynı derecede doğru; hızlı katlama sadece sabit çarpanı küçültür.",
+      "code": [
+        {
+          "kod": "def fib(n, p):\n    def f(k):\n        if k == 0:\n            return 0, 1",
+          "md": "**Taban:** f(k), (F(k), F(k+1)) çiftini döndürür; k=0 için (0, 1)."
+        },
+        {
+          "kod": "        a, b = f(k >> 1)\n        c = a * ((2 * b - a) % p) % p\n        d = (a * a + b * b) % p",
+          "md": "**Katlama:** F(2m) = F(m)(2F(m+1) - F(m)) ve F(2m+1) = F(m)² + F(m+1)² özdeşlikleriyle yarıdan çifti üretiriz; çıkarmada eksiye düşmemek için mod alınır."
+        },
+        {
+          "kod": "        if k & 1:\n            return d, (c + d) % p\n        return c, d\n    return f(n)[0]",
+          "md": "**Tek ya da çift:** k tekse çift bir adım ileri kayar; sonuçta çiftin ilk elemanı istenen terimdir."
+        }
+      ]
+    },
+    {
+      "key": "e3-bolen-elek",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit, 1'den 5 milyona kadar bütün sayıların bölen sayılarını bir dizide hazır tutmak istiyor. Her sayıyı tek tek çarpanlara ayırmak yavaş kalıyor. Hangi yaklaşım uygundur?",
+      "vurgu": [
+        "5 milyona kadar"
+      ],
+      "choices": [
+        "Her d için d'nin katlarına birer ekleyen elek: toplam işlem N·ln N civarındadır",
+        "Her sayı için 1'den karekökünün altına kadar bütün sayıları deneyerek bölenleri saymak",
+        "Her sayı için 1'den kendisine kadar bütün sayıları deneyip bölenleri saymak",
+        "Yalnızca asal sayıların bölen sayısını tutup diğerlerini 4 kabul etmek"
+      ],
+      "why": [
+        "Her sayı için karekök kadar iş toplamda N·√N işlem eder; bu N'de çok yavaştır.",
+        "Bu deneme yöntemi N² mertebesinde işlem ister ve süreye sığmaz.",
+        "Bileşik sayıların bölen sayısı değişkendir; sabit bir değer varsaymak yanlış sonuç verir."
+      ],
+      "steps": [
+        "Bölen sayaç dizisini sıfırla doldur",
+        "d = 1..N için d'nin her katında sayacı artır",
+        "Dizi hazır: sorgular O(1)"
+      ],
+      "complexity": "O(N log N) zaman, O(N) alan",
+      "hint": "Tek sayıyı çarpanlarken karekök yöntemi yeter; tablo gerektiğinde elek kazandırır.",
+      "code": [
+        {
+          "kod": "def bolen_say(N):\n    c = [0] * (N + 1)",
+          "md": "**Sayaçlar:** c[k], k'nin kaç böleni olduğunu tutar."
+        },
+        {
+          "kod": "    for d in range(1, N + 1):\n        for k in range(d, N + 1, d):\n            c[k] += 1",
+          "md": "**Katları gez:** d sayısı, kendi katlarının bölenidir; bu yüzden d'nin her katına 1 eklenir. Toplam işlem N/1 + N/2 + ... ≈ N ln N."
+        },
+        {
+          "kod": "    return c",
+          "md": "**Sonuç:** tablo hazır; her sorgu tek okumayla cevaplanır."
+        }
+      ],
+      "devam": "e3-karesiz-sayi"
+    },
+    {
+      "key": "e3-karesiz-sayi",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal, 1'den 10^7'ye kadar kaç sayının hiçbir asal sayının karesine (4, 9, 25, ...) bölünmediğini bulmak istiyor. Hangi yaklaşım uygundur?",
+      "vurgu": [
+        "asal sayının karesine"
+      ],
+      "choices": [
+        "i·i ≤ N olan her i için i·i'nin katlarını eleyip kalanları saymak",
+        "Her sayının bölen sayısını hesaplayıp bölen sayısı iki olanları seçmek",
+        "1'den N'ye kadar her sayıyı asallık testinden geçirip geçenleri saymak",
+        "Her sayının karekökünün tam sayı olup olmadığına bakmak"
+      ],
+      "why": [
+        "Bölen sayısı iki olanlar asallardır; karesiz sayıların çoğu bileşiktir ve bu yolla kaçırılır.",
+        "Asal olmayan karesiz sayılar (6, 10, 15 gibi) bu yolla hiç sayılmaz.",
+        "Yalnızca tam kare sayılar bulunur; 8 gibi karesi bölen ama kendisi tam kare olmayan sayılar atlanır."
+      ],
+      "steps": [
+        "Boolean dizisini doğru ile doldur",
+        "i·i'den başlayarak i·i adımlarla işaretle",
+        "Doğru kalanları say"
+      ],
+      "complexity": "O(N) civarı zaman (Σ N/i² yakınsar), O(N) alan",
+      "hint": "Yalnızca asal i'lere bakmak da yeter ama hepsini denemek kodu sadeleştirir.",
+      "code": [
+        {
+          "kod": "def karesiz(N):\n    k = [True] * (N + 1)\n    i = 2",
+          "md": "**Hazırlık:** k[j] sayının karesiz kalıp kalmadığını tutar."
+        },
+        {
+          "kod": "    while i * i <= N:\n        for j in range(i * i, N + 1, i * i):\n            k[j] = False\n        i += 1",
+          "md": "**Kare katları:** i asal olmasa bile i² katlarını elemek zararsızdır; zaten bir asal karesinin katıdır. Toplam iş N·Σ1/i² ile sınırlıdır."
+        },
+        {
+          "kod": "    return sum(k[1:])",
+          "md": "**Say:** 1'den başlayarak kalanlar karesizdir; 0 sayılmaz."
+        }
+      ]
+    },
+    {
+      "key": "e3-ebob-toplam",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Mustafa Enes, n ≤ 10^12 için Σ EBOB(i, n) (i = 1..n) değerini hesaplamak istiyor. n'e kadar döngü yapmak olanaksız. Toplamı bölenler üzerinden nasıl yazarsın ve hangi çarpımsal özelliği kullanırsın?",
+      "vurgu": [
+        "10^12"
+      ],
+      "beklenen": "Beklenen: EBOB(i,n) = d olan i sayısı phi(n/d)'dir; bu yüzden toplam n'nin bölenleri d üzerinden Σ d·phi(n/d). Fonksiyon çarpımsaldır: n = ∏ p^k ise her asal kuvvet için Σ_{j=0..k} p^j·phi(p^(k-j)) hesaplanıp çarpılır. n, karekökün altındaki asallarla çarpanlarına ayrılır; geriye kalan 1'den büyük sayı q için çarpan 2q-1 olur. O(√n) zaman.",
+      "steps": [
+        "EBOB değerine göre i'leri grupla",
+        "Her d için phi(n/d) tane i vardır",
+        "Çarpımsal olduğu için asal kuvvetlerin çarpımına indir",
+        "Kalan büyük asalı unutma"
+      ],
+      "complexity": "O(√n) zaman, O(1) alan",
+      "hint": "phi(p^m) = p^m - p^(m-1) ve phi(1) = 1; j = k durumunu ayrı yazmayı unutma.",
+      "code": [
+        {
+          "kod": "def pillai(n):\n    s = 1\n    p = 2",
+          "md": "**Çarpım:** sonuç, her asal kuvvetin katkısının çarpımıdır."
+        },
+        {
+          "kod": "    while p * p <= n:\n        if n % p == 0:\n            k = 0\n            while n % p == 0:\n                n //= p\n                k += 1",
+          "md": "**Çarpan bul:** p asalının n içindeki üssü k bulunur ve n küçültülür."
+        },
+        {
+          "kod": "            t = 0\n            for j in range(k + 1):\n                f = 1 if j == k else p ** (k - j) - p ** (k - j - 1)\n                t += p ** j * f\n            s *= t\n        p += 1",
+          "md": "**Asal kuvvet katkısı:** EBOB p^j olan sayıların adedi phi(p^(k-j)); p^j ile çarpılıp toplanır."
+        },
+        {
+          "kod": "    if n > 1:\n        s *= 2 * n - 1\n    return s",
+          "md": "**Artık asal:** karekökün ötesinde kalan q için katkı (q-1) + q = 2q - 1 olur."
+        }
+      ]
+    },
+    {
+      "key": "e3-ekok-aralik",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan, EKOK(1, 2, ..., n) değerini 10^9+7 modülünde bulacak; n en fazla 10^6. Sayıları ikişer ikişer EKOK ile birleştirmek mod altında bozuluyor. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "EKOK(1, 2, ..., n)"
+      ],
+      "choices": [
+        "Her asalın n'i aşmayan en büyük kuvvetini bulup hepsini mod altında çarpmak",
+        "Sayıları sırayla birleştirip her adımda a·b değerini EBOB'a bölerek sonucu mod almak",
+        "n! değerini mod alıp sonucu 1'den n'ye kadar EBOB'larla bölmek",
+        "Her sayının asal çarpan üslerini toplayıp çarpıma katmak"
+      ],
+      "why": [
+        "Mod alınmış değerlerde EBOB gerçek sayılarla aynı çıkmaz, bölme de yanlış sonuç verir.",
+        "n! her asalı gereğinden fazla üsle içerir; bölmek hem tersi hem de EBOB değerlerini yanlış belirler.",
+        "Üsleri toplamak çarpımı verir; EKOK ise her asal için en büyük üsle kurulur."
+      ],
+      "steps": [
+        "Eleği çalıştırıp asalları bul",
+        "Her asal p için q = p·p·... dur, q·p > n olana kadar",
+        "Sonuca q'yu çarp ve mod al"
+      ],
+      "complexity": "O(n log log n) zaman, O(n) alan",
+      "code": [
+        {
+          "kod": "def ekok_aralik(n, p):\n    elek = [True] * (n + 1)\n    r = 1",
+          "md": "**Hazırlık:** elek dizisi asalları verir; r, çarpıma biriken sonuçtur."
+        },
+        {
+          "kod": "    for i in range(2, n + 1):\n        if elek[i]:\n            for j in range(i * i, n + 1, i):\n                elek[j] = False",
+          "md": "**Elek:** asal i bulununca katları elenir."
+        },
+        {
+          "kod": "            q = i\n            while q * i <= n:\n                q *= i\n            r = r * q % p\n    return r",
+          "md": "**En büyük kuvvet:** EKOK'ta her asal, aralıktaki en büyük üsle yer alır; q bu kuvvettir ve mod altında çarpılır."
+        }
+      ]
+    },
+    {
+      "key": "e3-lucas",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan, C(n, r) değerini küçük bir asal olan p = 1009 modülünde istiyor; n ve r sayıları 10^18'e kadar çıkabiliyor. n! mod p tablosu p'den büyük n için sıfırlarla dolduğundan olağan faktöriyel yöntemi bozuluyor. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "p = 1009"
+      ],
+      "choices": [
+        "n ve r'yi p tabanında yazıp basamakların kombinasyonlarını çarpmak",
+        "n!, r! ve (n-r)! değerlerini mod p alıp bölmeyi Fermat tersiyle yapmak",
+        "Pascal üçgenini n. satıra kadar satır satır toplayarak doldurmak",
+        "Yalnızca C(n mod p, r mod p) değerini hesaplayıp cevap saymak"
+      ],
+      "why": [
+        "n! değeri p'den büyük n için sıfırdır; sıfırın tersi yoktur ve sonuç anlamsızlaşır.",
+        "n bu büyüklükte olunca satır sayısı ve bellek hiçbir şekilde yetmez.",
+        "Üst basamakların katkısı atlanır; sonuç yalnızca n < p iken doğru olur."
+      ],
+      "steps": [
+        "0..p-1 için faktöriyel tablosunu çıkar",
+        "n ve r'nin p tabanındaki en düşük basamaklarını al",
+        "Basamak kombinasyonlarını çarp, bir basamakta r > n ise 0 döndür",
+        "Hepsini p'ye bölerek devam et"
+      ],
+      "complexity": "O(p + log_p n · log p) zaman, O(p) alan",
+      "hint": "Basamaklardan biri sıfır sonuç verirse, tüm kombinasyon p'ye bölünür.",
+      "code": [
+        {
+          "kod": "def lucas(n, r, p):\n    f = [1] * p\n    for i in range(1, p):\n        f[i] = f[i - 1] * i % p",
+          "md": "**Küçük tablo:** yalnızca 0..p-1 faktöriyelleri gerekir; hepsi sıfırdan farklı olduğundan ters alınabilir."
+        },
+        {
+          "kod": "    def c(a, b):\n        if b > a:\n            return 0\n        return f[a] * pow(f[b] * f[a - b] % p, p - 2, p) % p",
+          "md": "**Basamak kombinasyonu:** her iki sayı da p'den küçük olduğu için olağan formül çalışır; b > a ise çarpım sıfıra gider."
+        },
+        {
+          "kod": "    s = 1\n    while n or r:\n        s = s * c(n % p, r % p) % p\n        n //= p\n        r //= p\n    return s",
+          "md": "**Lucas:** C(n, r) ≡ ∏ C(n_i, r_i) (mod p), burada n_i ve r_i p tabanındaki basamaklardır; sıradaki basamağa geçmek için p'ye bölünür."
+        }
+      ]
+    },
+    {
+      "key": "e3-ncr-tasma",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit, C(60, 30) gibi bir kombinasyonun tam değerini (mod olmadan) 64 bitlik işaretli tam sayılarla bulmak istiyor; sonucun kendisi sığıyor ama 60! sığmaz. Hangi hesap düzeni güvenlidir?",
+      "vurgu": [
+        "60! sığmaz"
+      ],
+      "choices": [
+        "r'yi küçültüp sonucu her adımda (n-r+i) ile çarpıp i'ye bölmek",
+        "n!, r! ve (n-r)! değerlerini ayrı ayrı hesaplayıp son adımda bölmek",
+        "Önce r tane çarpımı toplayıp en sonda r!'a bölmek",
+        "Bölmeleri en başa taşıyıp tam bölünmeyen kısımları atmak"
+      ],
+      "why": [
+        "n! tek başına 64 biti aşar; bölme sonuçtan önce taşma olur.",
+        "Çarpımın kendisi taşar; r! ile bölmek taşmayı geri almaz.",
+        "Tam bölünmeyen kısmı atmak sonucu kalıcı olarak bozar."
+      ],
+      "steps": [
+        "r'yi küçük olana indir (simetri)",
+        "s = 1 ile başla",
+        "i = 1..r için s = s·(n-r+i)/i yap",
+        "Her adımda s bir kombinasyondur, bölme tam çıkar"
+      ],
+      "complexity": "O(r) zaman, O(1) alan",
+      "hint": "Çarpmayı önce, bölmeyi sonra yapmak kalansızlığı korur; sırayı ters çevirme.",
+      "code": [
+        {
+          "kod": "def comb(n, r):\n    r = min(r, n - r)\n    s = 1",
+          "md": "**Simetri:** C(n, r) = C(n, n-r) olduğundan küçük olanı seçmek adım sayısını azaltır."
+        },
+        {
+          "kod": "    for i in range(1, r + 1):\n        s = s * (n - r + i) // i",
+          "md": "**Her adımda tam bölme:** i adım sonrası s = C(n-r+i, i) olur; ardışık i sayının çarpımı i!'e bölünür, bu yüzden bölme kalansızdır."
+        },
+        {
+          "kod": "    return s",
+          "md": "**Sonuç:** ara değerlerin en büyüğü bile sonucun r katını geçmez; taşma riski azalır."
+        }
+      ]
+    },
+    {
+      "key": "e3-pascal-satir",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes, Pascal üçgeninin n. satırındaki bütün sayıları (C(n,0)..C(n,n)) 10^9+7 modülünde bir dizi olarak istiyor; n en fazla 10^6. Hangi yaklaşım doğrusal sürede çalışır?",
+      "vurgu": [
+        "n. satırındaki"
+      ],
+      "choices": [
+        "C(n,0) = 1'den başlayıp C(n,k+1) = C(n,k)·(n-k)·ters(k+1) ile ilerlemek",
+        "İlk satırdan başlayıp her satırı bir öncekinden toplayarak n satır üretmek",
+        "Her eleman için faktöriyelleri baştan çarparak hesaplamak",
+        "Her kombinasyonu tam sayı bölmesiyle bulup en sonda mod almak"
+      ],
+      "why": [
+        "Her satır bir öncekinin tamamını gezer; toplam iş n² olur ve süreye sığmaz.",
+        "Her eleman için doğrusal çarpma, toplamda yine n² mertebesinde işlem demektir.",
+        "Ara değerler çok büyür; mod almadan hesap sayıları yüzlerce basamağa çıkarır."
+      ],
+      "steps": [
+        "Satırı [1] ile başlat",
+        "k = 0..n-1 için bir sonraki elemanı bağıntıyla üret",
+        "Çarpmayı ve ters çarpımı mod altında yap"
+      ],
+      "complexity": "O(n log p) zaman, O(n) alan",
+      "hint": "Ters için p > n gereklidir; aksi halde k+1 sıfıra düşebilir.",
+      "code": [
+        {
+          "kod": "def satir(n, p):\n    row = [1]",
+          "md": "**Başlangıç:** C(n, 0) her zaman 1'dir."
+        },
+        {
+          "kod": "    for k in range(n):\n        row.append(row[-1] * (n - k) % p * pow(k + 1, p - 2, p) % p)",
+          "md": "**Oran bağıntısı:** C(n,k+1) = C(n,k)·(n-k)/(k+1); bölme, Fermat tersiyle çarpmaya çevrilir. k+1 ≤ n < p olduğundan ters vardır."
+        },
+        {
+          "kod": "    return row",
+          "md": "**Sonuç:** tek geçişte bütün satır elde edilir."
+        }
+      ]
+    },
+    {
+      "key": "e3-yol-sayisi-grid",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal, m satır n sütunluk bir ızgarada sol üst köşeden sağ alt köşeye yalnızca sağa ve aşağı giderek kaç farklı yol olduğunu 10^9+7 modülünde bulacak; m ve n 10^6'ya kadar çıkıyor. Hangi yaklaşım uygundur?",
+      "vurgu": [
+        "10^6'ya kadar"
+      ],
+      "choices": [
+        "Adımların hangi m-1 tanesinin aşağı olduğunu seçmek: C(m+n-2, m-1) kombinasyonu",
+        "m×n boyutlu tablo kurup her hücreye üstündeki ve solundaki hücrelerin toplamını yazmak",
+        "m ile n'yi çarpıp sonucu ikiye bölerek yol sayısını bulmak",
+        "m üzeri n değerini hızlı üsle mod altında hesaplamak"
+      ],
+      "why": [
+        "Tablo 10^12 hücre ister; bellek ve süre yetmez.",
+        "Bu çarpım yol sayısını değil, ızgaradaki hücre sayısını verir.",
+        "Üs alma, her adımda bağımsız seçim yapılan başka bir sayma problemidir; burada seçimler birbirine bağlıdır."
+      ],
+      "steps": [
+        "Yolun toplam uzunluğunu bul: m+n-2",
+        "Aşağı adımların yerlerini seç",
+        "Faktöriyel tablosu ve Fermat tersiyle kombinasyonu hesapla"
+      ],
+      "complexity": "O(m + n) zaman, O(m + n) alan",
+      "hint": "m=1 ya da n=1 ise yol tektir; formül bunu kendiliğinden verir.",
+      "code": [
+        {
+          "kod": "def yollar(m, n, p):\n    N = m + n - 2\n    f = [1] * (N + 1)",
+          "md": "**Uzunluk:** her yolda tam N adım vardır; f faktöriyel tablosu için ayrılır."
+        },
+        {
+          "kod": "    for i in range(1, N + 1):\n        f[i] = f[i - 1] * i % p",
+          "md": "**Tablo:** faktöriyeller sırayla mod altında üretilir."
+        },
+        {
+          "kod": "    return f[N] * pow(f[m - 1] * f[n - 1] % p, p - 2, p) % p",
+          "md": "**Kombinasyon:** C(N, m-1) = N! / ((m-1)!(n-1)!) ve bölme tersle yapılır."
+        }
+      ]
+    },
+    {
+      "key": "e3-katalan-dp",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa, n çift parantezle kurulabilen doğru parantez dizilerinin sayısını 1000 modülünde istiyor; n en fazla 2000. Modül asal olmadığından Fermat tersi kullanılamıyor. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "1000 modülünde"
+      ],
+      "choices": [
+        "C[0] = 1 alıp C[i] değerini C[j]·C[i-1-j] toplamıyla kurmak",
+        "C(2n, n) / (n+1) formülünü, n+1'in Fermat tersini alarak mod altında hesaplamak",
+        "Bütün 2n uzunluklu parantez dizilerini üretip geçerli olanları saymak",
+        "İki önceki terimi toplayan Fibonacci benzeri bir bağıntı kullanmak"
+      ],
+      "why": [
+        "Fermat tersi yalnızca asal modülde çalışır; 1000 bileşiktir ve ters bulunmayabilir.",
+        "Dizi sayısı 4^n mertebesindedir; n = 2000 için hiçbir zaman bitmez.",
+        "Katalan sayıları bu bağıntıyı sağlamaz; ilk terimler 1, 1, 2, 5, 14 diye gider."
+      ],
+      "steps": [
+        "Boş dizi için C[0] = 1",
+        "İlk parantezin kapanışını seç: iç ve dış parçalar ayrı doğru dizidir",
+        "Bütün j için C[j]·C[i-1-j] toplamı"
+      ],
+      "complexity": "O(n²) zaman, O(n) alan",
+      "hint": "Mod bileşikse bölme içeren formülden uzak dur; çarpma ve toplamayla kur.",
+      "code": [
+        {
+          "kod": "def katalan(n, m):\n    c = [1] + [0] * n",
+          "md": "**Başlangıç:** boş dizinin tek yolu vardır."
+        },
+        {
+          "kod": "    for i in range(1, n + 1):\n        for j in range(i):\n            c[i] = (c[i] + c[j] * c[i - 1 - j]) % m",
+          "md": "**Bölme:** ilk '(' ile eşleşen ')' dizinin içini j, dışını i-1-j çift parantez olarak ayırır; toplam bütün j için alınır."
+        },
+        {
+          "kod": "    return c[n]",
+          "md": "**Sonuç:** mod yalnızca toplama ve çarpmada kullanıldığı için bileşik modül de sorun olmaz."
+        }
+      ]
+    },
+    {
+      "key": "e3-negatif-taban",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Sabit, bir tam sayıyı -2 tabanında (rakamları yalnızca 0 ve 1 olan) yazmak istiyor; sayı negatif de olabilir. Sıradan taban dönüşümü kalan ile bölümü kullanıyor; burada negatif taban kalanın işaretini bozuyor. Nasıl çözersin?",
+      "vurgu": [
+        "-2 tabanında"
+      ],
+      "beklenen": "Beklenen: Her adımda kalan 0 ya da 1 olacak biçimde seçilir (k = n mod 2, hep negatif olmayan), sonra n yerine (n - k) / (-2) alınır; bölme tam çıkar. Kalanlar sırayla yazılıp ters okunur. n = 0 için '0'. Negatif sayılarda bölmenin işareti dile göre değişir; kalan negatif çıkarsa 1 ekleyip bölümü düzeltmek gerekir. Sonuç, rakamların (-2)^i ile çarpılıp toplanmasıyla doğrulanır.",
+      "steps": [
+        "Kalanı her zaman 0 ya da 1 seç",
+        "n yerine (n - kalan) / (-2) koy",
+        "Sayı sıfırlanana kadar tekrarla",
+        "Kalanları ters okuyarak yaz"
+      ],
+      "complexity": "O(log |n|) zaman, O(log |n|) alan",
+      "hint": "-2 tabanında her sayının tek ve eksiksiz bir yazılışı vardır, işaret ayrı tutulmaz.",
+      "code": [
+        {
+          "kod": "def negikili(n):\n    if n == 0:\n        return '0'\n    r = []",
+          "md": "**Sıfır:** boş dizgi vermemek için ayrı ele alınır."
+        },
+        {
+          "kod": "    while n:\n        k = n % 2\n        r.append(str(k))",
+          "md": "**Negatif olmayan kalan:** n % 2 daima 0 ya da 1'dir; C++'ta negatif n için işaret düzeltmesi gerekir."
+        },
+        {
+          "kod": "        n = (n - k) // (-2)\n    return ''.join(reversed(r))",
+          "md": "**Bölme:** n - k çift olduğu için bölme tamdır; basamaklar düşükten yükseğe üretildiğinden sonda ters çevrilir."
+        }
+      ]
+    },
+    {
+      "key": "e3-excel-sutun",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan, bir tablo programındaki sütun adlarını (A, B, ..., Z, AA, AB, ..., ZY, ...) sütun numarasına, numaraları da ada çevirecek. Sütun 27'nin adı AA. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "AA"
+      ],
+      "choices": [
+        "Harfleri 1..26 sayıp 26'lık sistem kurmak; ada giderken önce 1 çıkarmak",
+        "Harflere A=0, B=1, ..., Z=25 değeri verip olağan 26 tabanı kurallarıyla çevirmek",
+        "Her harfin sırasını adın uzunluğuyla çarpıp tüm harfler için toplamak",
+        "Numarayı 26'ya bölüp bölümü ve kalanı doğrudan harfe çevirmek"
+      ],
+      "why": [
+        "A=0 yapılırsa AA ile A aynı sayıya düşer; ad uzunluğu bilgisi kaybolur.",
+        "Bu toplam farklı adlara aynı sayıyı verir ve ad geri çıkarılamaz.",
+        "Kalan sıfır olduğunda harf bulunamaz; Z'li adlar yanlış çıkar."
+      ],
+      "steps": [
+        "Ad → sayı: r = r·26 + (harf - 'A' + 1)",
+        "Sayı → ad: n -= 1, kalan harfi bul, n //= 26",
+        "Harfler düşükten yükseğe üretildiğinden başa eklenir"
+      ],
+      "complexity": "O(log n) zaman, O(1) alan",
+      "hint": "Sıfır rakamı olmadığı için bu sistem 'bijective' (birebir) 26 tabanıdır.",
+      "code": [
+        {
+          "kod": "def ad(n):\n    s = ''",
+          "md": "**Sayıdan ada:** harfler sağdan sola, yani en düşük basamaktan üretilir."
+        },
+        {
+          "kod": "    while n:\n        n -= 1\n        s = chr(65 + n % 26) + s\n        n //= 26\n    return s",
+          "md": "**1 çıkarma:** rakam 0 olmadığı için 1..26 değerlerini 0..25'e kaydırır; 26 → Z, 27 → AA doğru çıkar."
+        },
+        {
+          "kod": "def numara(s):\n    r = 0\n    for h in s:\n        r = r * 26 + ord(h) - 64\n    return r",
+          "md": "**Adan sayıya:** her harf 1..26 değerlidir; Horner kuralıyla 26'lık basamaklar birleştirilir."
+        }
+      ]
+    },
+    {
+      "key": "e3-rakam-toplam-say",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Serkan, 1'den N'ye kadar (N en fazla 10^18) rakamları toplamı tam olarak S olan kaç sayı olduğunu bulmak istiyor. N'e kadar saymak mümkün değil. Hangi tekniği kullanırsın ve durumu nasıl tanımlarsın?",
+      "vurgu": [
+        "rakamları toplamı"
+      ],
+      "beklenen": "Beklenen: Basamak DP. Durum (konum, kalan toplam, üst sınıra yapışık mı). N'nin rakamları soldan sağa işlenir; her konumda 0'dan (yapışıksa N'nin o rakamı, değilse 9) kadar rakam seçilir. Yapışıklık ancak seçilen rakam sınıra eşitse sürer. Sonda kalan toplam 0 ise 1 sayılır. 0 sayısı da sayıldığı için S = 0 iken 1 çıkarılır. Durum sayısı 19·(9·19+1)·2, her biri 10 geçiş.",
+      "steps": [
+        "N'nin rakamlarını listele",
+        "Durum: konum, kalan toplam, sınır bayrağı",
+        "Her rakamı dene, sınır bayrağını güncelle",
+        "Önbellek ile tekrar hesaplamayı kes"
+      ],
+      "complexity": "O(basamak · S · 10) zaman ve alan",
+      "hint": "Sınır bayrağını yanlış sürdürmek (her zaman açık bırakmak) N'nin üstündeki sayıları da sayar.",
+      "code": [
+        {
+          "kod": "from functools import lru_cache\ndef say(N, S):\n    d = list(map(int, str(N)))",
+          "md": "**Rakamlar:** N'nin rakamları üst sınırı tanımlar."
+        },
+        {
+          "kod": "    @lru_cache(None)\n    def f(i, kalan, sinir):\n        if kalan < 0:\n            return 0\n        if i == len(d):\n            return 1 if kalan == 0 else 0",
+          "md": "**Durum ve taban:** i basamağa kadar işlendi; kalan toplam eksiye düşerse yol geçersiz, sonda tam sıfırlanırsa tek sayı bulunmuştur."
+        },
+        {
+          "kod": "        ust = d[i] if sinir else 9\n        return sum(f(i + 1, kalan - x, sinir and x == ust) for x in range(ust + 1))",
+          "md": "**Geçiş:** sınıra yapışıkken rakam N'nin rakamını aşamaz; serbest kalınca 9'a kadar gidilir."
+        },
+        {
+          "kod": "    return f(0, S, True) - (1 if S == 0 else 0)",
+          "md": "**Sıfırı çıkar:** 0 sayısı da bu sayımda yer alır; yalnızca S = 0 iken sonuca girdiği için o durumda düşülür."
+        }
+      ]
+    },
+    {
+      "key": "e3-faktoriyel-rakam",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal, 100! sayısının rakamları toplamını bulmak istiyor; kullandığı dilde sınırsız büyüklükte tam sayı yok. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "100!"
+      ],
+      "choices": [
+        "Rakamları dizide tutup her i için tüm rakamları i ile çarpıp elde taşımak",
+        "Her çarpımı 64 bitlik tam sayıda tutup sonunda rakamlarına ayırmak",
+        "Faktöriyeli kayan noktayla hesaplayıp dizgiye çevirmek",
+        "Her çarpımdan sonra elde edilen sayının rakam toplamını alıp toplamlara eklemek"
+      ],
+      "why": [
+        "100! yaklaşık 158 basamaklıdır; 64 bite sığmaz.",
+        "Kayan nokta yalnızca ilk on beş on altı basamağı korur, kalan rakamlar kaybolur.",
+        "Rakam toplamı çarpma ile uyumlu değildir; çarpanın rakam toplamıyla sonuç bulunamaz."
+      ],
+      "steps": [
+        "Sayıyı rakam listesi olarak başlat: [1]",
+        "Her i için her rakamı i ile çarp, elde ekle",
+        "Dizinin sonuna kalan elde rakamlarını ekle",
+        "Sonda rakamları topla"
+      ],
+      "complexity": "O(n · basamak sayısı) zaman, O(basamak sayısı) alan",
+      "hint": "Daha hızlısı için her hücrede 10^9'a kadar bir parça tutup 64 bitte çarpmaktır.",
+      "code": [
+        {
+          "kod": "def fakt_rakam(n):\n    r = [1]",
+          "md": "**Gösterim:** r[0] birler basamağıdır; çarpım rakam rakam yapılır."
+        },
+        {
+          "kod": "    for i in range(2, n + 1):\n        elde = 0\n        for k in range(len(r)):\n            v = r[k] * i + elde\n            r[k] = v % 10\n            elde = v // 10",
+          "md": "**Basamakla çarpma:** her rakam i ile çarpılır, eldeli kısım bir sonraki basamağa taşınır."
+        },
+        {
+          "kod": "        while elde:\n            r.append(elde % 10)\n            elde //= 10\n    return sum(r)",
+          "md": "**Kalan elde:** çarpım yeni basamaklar açabilir; kalan elde rakamlarına ayrılarak dizi büyütülür."
+        }
+      ]
+    },
+    {
+      "key": "e3-tam-kuvvet",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Mustafa Enes'e 10^18'e kadar bir n sayısı veriliyor. n'nin, b ≥ 2 olmak üzere bir a tam sayısının b. kuvveti olup olmadığını (a^b = n) anlamak istiyor. Üssü ve tabanı nasıl ararsın, taşmayı nasıl önlersin?",
+      "vurgu": [
+        "b ≥ 2"
+      ],
+      "beklenen": "Beklenen: Üs b en fazla log2(n) (yaklaşık 60) olabileceğinden her b = 2..60 için a = n'in b. kökü aranır. Kök, ikili aramayla [1, n] aralığında bulunur; orta nokta m için m^b ile n kıyaslanır ve taşmayı önlemek için çarpım n'i aşınca erken durulur (C++'ta bölerek ya da 128 bit). a^b = n bulunursa cevap evet. Kayan nokta kök yerine tamsayı kök tercih edilir.",
+      "steps": [
+        "b için üst sınır log2 n",
+        "Her b için ikili aramayla b. kökü bul",
+        "Kuvveti hesaplarken taşmayı denetle",
+        "a^b == n ise evet"
+      ],
+      "complexity": "O(log² n · log b) zaman, O(1) alan",
+      "hint": "1 sayısı her kuvvettir; problemin tanımına göre ayrı ele al.",
+      "code": [
+        {
+          "kod": "def tam_kuvvet(n):\n    for b in range(2, n.bit_length() + 1):",
+          "md": "**Üs aralığı:** 2^b ≤ n olmalı; b en çok bit uzunluğu kadar olabilir."
+        },
+        {
+          "kod": "        lo, hi = 1, 1 << (n.bit_length() // b + 1)\n        while lo < hi:\n            m = (lo + hi) // 2\n            if m ** b < n:\n                lo = m + 1\n            else:\n                hi = m",
+          "md": "**İkili arama:** m^b, n'den küçükse kök daha büyüktür; yoksa aday olarak tutulur. Üst sınır 2^(bit/b + 1) yeter."
+        },
+        {
+          "kod": "        if lo ** b == n:\n            return True\n    return False",
+          "md": "**Kontrol:** sınırın alt ucu tam kökse n bir tam kuvvettir; hiçbir b işe yaramazsa hayır."
+        }
+      ]
+    },
+    {
+      "key": "e3-buyuk-bolunme",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit'in elinde 10^5 rakamlı bir sayı dizgi olarak duruyor. Bu sayının m = 97'ye bölünüp bölünmediğini bilmek istiyor. Sayıyı tek bir tam sayıya sığdırmak olanaksız. Hangi yaklaşım uygundur?",
+      "vurgu": [
+        "10^5 rakamlı"
+      ],
+      "choices": [
+        "Kalanı (kalan·10 + rakam) mod m ile soldan sağa güncelleyip sonda sıfıra bakmak",
+        "Rakamları toplayıp toplamın m'ye bölünüp bölünmediğine bakmak",
+        "Yalnızca son iki rakamın oluşturduğu sayıyı m'ye bölmeyi denemek",
+        "Dizgiyi sayıya çevirip kayan noktayla bölerek kalanın sıfır olup olmadığına bakmak"
+      ],
+      "why": [
+        "Rakam toplamı yalnızca 3 ve 9 için bölünebilirlik verir; 97 için geçerli değildir.",
+        "Son iki rakam yalnızca 4 ve 25 gibi sayılara bakar; 97 bu kurala uymaz.",
+        "Kayan nokta bu uzunlukta rakamları taşıyamaz; kalan bilgisi tamamen kaybolur."
+      ],
+      "steps": [
+        "Kalanı 0 ile başlat",
+        "Her rakamda yeni kalan = (kalan·10 + rakam) mod m",
+        "Sondaki kalan sıfırsa sayı bölünür"
+      ],
+      "complexity": "O(rakam sayısı) zaman, O(1) alan",
+      "hint": "Önemli olan kalanı her adımda küçük tutmaktır; k hiçbir zaman m·10'u aşmaz.",
+      "code": [
+        {
+          "kod": "def bolunur(s, m):\n    k = 0",
+          "md": "**Kalan:** o ana kadar okunan öneğin m'ye bölümünden kalan tek bir sayıda tutulur."
+        },
+        {
+          "kod": "    for h in s:\n        k = (k * 10 + int(h)) % m",
+          "md": "**Rakam ekleme:** sayının sonuna rakam eklemek 10 ile çarpıp rakamı toplamaktır; bu işlem kalan üzerinde de aynen geçerlidir."
+        },
+        {
+          "kod": "    return k == 0",
+          "md": "**Karar:** tüm sayı okununca kalan sıfırsa bölünme vardır."
+        }
+      ]
+    },
+    {
+      "key": "e3-ters-tablo",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan, 1'den n'ye kadar bütün sayıların modüler terslerini asal p modülünde (p > n, n ≤ 3·10^6) tek bir tabloda ve toplam doğrusal sürede hazırlamak istiyor. Her sayı için ayrı üs almak, log çarpanı yüzünden istenen süreyi aşıyor. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "doğrusal sürede"
+      ],
+      "choices": [
+        "inv[1] = 1 alıp inv[i] = (p - p//i)·inv[p mod i] bağıntısıyla ilerlemek",
+        "Her i için Fermat tersini pow(i, p-2, p) ile ayrı ayrı hesaplayıp diziye yazmak",
+        "inv[i] = inv[i-1] · inv[1] bağıntısını kullanıp diziyi doldurmak",
+        "Her i için genişletilmiş Öklid'i sıfırdan çalıştırıp ters bulmak"
+      ],
+      "why": [
+        "Her biri doğru olsa da toplam n·log p işlem eder ve doğrusal süre şartını sağlamaz.",
+        "Bu bağıntı doğru değildir; sonuç i ile çarpılınca 1 vermez.",
+        "Bu yol da n·log p iş demektir; toplam süre doğrusal kalmaz."
+      ],
+      "steps": [
+        "inv[0] kullanılmaz, inv[1] = 1",
+        "p = (p//i)·i + (p mod i) ayrıştırmasını mod p'de düşün",
+        "Bağıntıdan inv[i] hesapla",
+        "Tüm diziyi sırayla doldur"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "p mod i, her zaman i'den küçüktür; bu yüzden tablo soldan sağa doldurulabilir.",
+      "code": [
+        {
+          "kod": "def ters_tablo(n, p):\n    inv = [0, 1] + [0] * (n - 1)",
+          "md": "**Başlangıç:** 1'in tersi 1'dir; 0'ın tersi yoktur."
+        },
+        {
+          "kod": "    for i in range(2, n + 1):\n        inv[i] = (p - p // i) * inv[p % i] % p",
+          "md": "**Bağıntı:** p = (p//i)·i + (p mod i) denkliğinden i·inv[p mod i] ... çıkarımıyla inv[i] = -(p//i)·inv[p mod i] bulunur. p mod i < i olduğundan değer önceden hesaplanmıştır."
+        },
+        {
+          "kod": "    return inv",
+          "md": "**Tablo:** her sorgu tek okumayla yanıtlanır."
+        }
+      ]
+    },
+    {
+      "key": "e3-cin-kalan-genel",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan, x ≡ a1 (mod m1) ve x ≡ a2 (mod m2) denklem çiftini çözmek istiyor; m1 ve m2 aralarında asal olmak zorunda değil. Çin kalan teoremi bu hâlde doğrudan uygulanamıyor. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "aralarında asal olmak zorunda değil"
+      ],
+      "choices": [
+        "EBOB g'yi bul; (a2-a1) g'ye bölünmüyorsa çözüm yok, bölünüyorsa EKOK modülünde tek çözüm var",
+        "Modülleri çarpıp m1·m2 modülünde klasik Çin kalan formülünü doğrudan uygulamak, çözüm var saymak",
+        "Her zaman çözüm vardır deyip a1 ile a2'nin ortalamasını modüllerin ortalamasına bölmek",
+        "a1 ve a2'nin EBOB'una bakıp iki denklemi tek bir denklemmiş gibi birleştirmek"
+      ],
+      "why": [
+        "Bu formül yalnızca aralarında asal modüllerde kurulur; aksi halde ters mevcut olmayabilir.",
+        "Bazı çiftlerde çözüm yoktur; örneğin x ≡ 0 (mod 4) ile x ≡ 1 (mod 2) bir arada sağlanamaz.",
+        "a değerlerinin EBOB'u modüllerle ilişkisi olmayan bir niceliktir."
+      ],
+      "steps": [
+        "g = EBOB(m1, m2); (a2-a1) % g kontrolü",
+        "x = a1 + m1·t biçiminde ara",
+        "m1/g · t ≡ (a2-a1)/g (mod m2/g) denklemini tersle çöz",
+        "Yeni modül EKOK"
+      ],
+      "complexity": "O(log m) zaman, O(1) alan",
+      "hint": "Çözüm varsa ardışık çözümler EKOK kadar uzaktadır; modülü EKOK almak bu yüzden doğrudur.",
+      "code": [
+        {
+          "kod": "def cin2(a1, m1, a2, m2):\n    from math import gcd\n    g = gcd(m1, m2)",
+          "md": "**Ortak bölen:** ortak bölen yoksa klasik teorem yeter; varsa uyumluluk koşulu gerekir."
+        },
+        {
+          "kod": "    if (a2 - a1) % g:\n        return None\n    l = m1 // g * m2",
+          "md": "**Çözüm var mı:** iki denklemin ortak bölende aynı kalanı vermesi şarttır. Yeni modül EKOK'tur."
+        },
+        {
+          "kod": "    m = m2 // g\n    t = (a2 - a1) // g * pow(m1 // g, -1, m) % m\n    return (a1 + m1 * t) % l, l",
+          "md": "**Çözüm:** x = a1 + m1·t yerine koyulur, indirgenmiş denklem (m1/g)·t ≡ (a2-a1)/g (mod m2/g) tersle çözülür."
+        }
+      ]
+    },
+    {
+      "key": "e3-dogrusal-uyum",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Ali Kemal, a·x ≡ b (mod m) denkliğinin 0..m-1 aralığındaki bütün çözümlerini bulmak istiyor; a ile m aralarında asal olmak zorunda değil. Çözüm var mı, varsa kaç tane ve nasıl bulunur?",
+      "vurgu": [
+        "bütün çözümlerini"
+      ],
+      "beklenen": "Beklenen: g = EBOB(a, m) hesaplanır. b, g'ye bölünmüyorsa çözüm yoktur. Bölünüyorsa a/g, b/g, m/g ile denklem sadeleşir; a/g ile m/g aralarında asaldır, ters alınarak x0 = (b/g)·ters(a/g) mod (m/g) bulunur. Çözümler x0 + k·(m/g), k = 0..g-1 olmak üzere tam g tanedir.",
+      "steps": [
+        "g = EBOB(a, m) bul",
+        "b % g ≠ 0 ise çözüm yok",
+        "Üçünü g'ye böl, tersi al",
+        "g tane çözümü m/g aralıkla listele"
+      ],
+      "complexity": "O(log m + g) zaman, O(g) alan",
+      "hint": "m/g aralığı unutulursa çözümlerin g-1 tanesi kaçırılır.",
+      "code": [
+        {
+          "kod": "def uyum(a, b, m):\n    from math import gcd\n    g = gcd(a, m)",
+          "md": "**Ortak bölen:** çözüm sayısını ve varlığını bu sayı belirler."
+        },
+        {
+          "kod": "    if b % g:\n        return []\n    a1, b1, m1 = a // g, b // g, m // g",
+          "md": "**Sadeleştirme:** g, b'yi bölmüyorsa soldaki her değer g'nin katıdır; b'ye ulaşılamaz. Bölüyorsa denklem g'ye bölünür."
+        },
+        {
+          "kod": "    x = b1 * pow(a1, -1, m1) % m1\n    return [x + k * m1 for k in range(g)]",
+          "md": "**Ters ve çoğaltma:** a1 ile m1 aralarında asal olduğundan ters vardır; esas çözüm m1 modülünde tektir, m aralığında g kopyası bulunur."
+        }
+      ]
+    },
+    {
+      "key": "e3-bozuk-para",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan'ın cüzdanında yalnızca a liralık ve b liralık sınırsız sayıda banknot var (a, b, c ≤ 10^9). Para üstü vermeden tam c lira ödeyebilir mi? Kaç tane kullandığı önemli değil ama sayılar eksi olamaz. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "tam c lira"
+      ],
+      "choices": [
+        "EBOB(a,b) c'yi bölmeli; ayrıca a·x ≡ c (mod b) için en küçük x bulunup a·x ≤ c olmalı",
+        "EBOB(a, b) c'yi bölüyorsa her zaman ödenebilir kabul edip başka koşul aramamak",
+        "c ≤ a + b ise her zaman ödenebilir, değilse hiç ödenemez demek",
+        "c'yi a ve b'nin EKOK'una bölüp kalanın sıfır olmasını şart koşmak ve başka bir şey aramamak"
+      ],
+      "why": [
+        "Bölünme gereklidir ama yetmez; a = 6, b = 9, c = 3 için EBOB 3'tür ama ödeme olanaksızdır.",
+        "Küçük c değerleri için bile bu yanlıştır; a = 5, b = 7 ile c = 6 ödenemez.",
+        "EKOK'un katları ödenir ama başka birçok tutar da ödenebilir; bu koşul gereksiz kısıtlayıcıdır."
+      ],
+      "steps": [
+        "g = EBOB(a, b); c % g kontrolü",
+        "Üçünü g'ye böl; a·x ≡ c (mod b) için en küçük x'i bul",
+        "y = (c - a·x)/b için y ≥ 0 şartını bak"
+      ],
+      "complexity": "O(log b) zaman, O(1) alan",
+      "hint": "x'i b/g ile sınırlamak yeterlidir; daha büyük x yalnızca y'yi eksiltir.",
+      "code": [
+        {
+          "kod": "def odenir(a, b, c):\n    from math import gcd\n    g = gcd(a, b)",
+          "md": "**Ortak bölen:** ödenebilen her tutar g'nin katıdır."
+        },
+        {
+          "kod": "    if c % g:\n        return False\n    a //= g\n    b //= g\n    c //= g",
+          "md": "**Sadeleştir:** tutar g'nin katı değilse işlem biter; değilse üç sayı g'ye bölünerek aralarında asal hâle getirilir."
+        },
+        {
+          "kod": "    x = c * pow(a, -1, b) % b\n    return a * x <= c",
+          "md": "**En küçük x:** x, a·x ≡ c (mod b) çözümünün en küçüğüdür; y = (c - a·x)/b ancak a·x ≤ c ise negatif olmaz."
+        }
+      ]
+    },
+    {
+      "key": "e3-su-kovasi",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa, x litrelik ve y litrelik iki boş kovayla elinde sınırsız su var; kovalar doldurulup boşaltılabilir, birinden diğerine dökülebilir. Toplamda tam z litre su ölçebilir mi? Hangi koşulu kullanırsın?",
+      "vurgu": [
+        "tam z litre"
+      ],
+      "choices": [
+        "z ≤ x + y olmalı ve z, EBOB(x, y)'nin katı olmalı",
+        "z, x ile y'nin toplamına ya da farkına eşit olmalı",
+        "z ≤ max(x, y) olmalı ve z çift sayı olmalı",
+        "z, EKOK(x, y)'yi bölmeli ve z ≤ x + y olmalı"
+      ],
+      "why": [
+        "Daha pek çok tutar (örneğin x = 3, y = 5 ile 4) ölçülebilir; bu koşul çok dardır.",
+        "Çiftlik, ölçülebilirlikle ilgisi olmayan bir özelliktir.",
+        "EKOK büyük bir sayıdır; kovalarla ölçülebilen tutarları bölen bir sayı değildir."
+      ],
+      "steps": [
+        "Kovalara ancak EBOB'un katları kadar su konabileceğini düşün",
+        "Toplam su iki kovadan fazlasını sığdıramaz",
+        "İki koşulu birlikte denetle"
+      ],
+      "complexity": "O(log min(x, y)) zaman, O(1) alan",
+      "hint": "Gerçek kovada ölçü, iki kovanın toplamında olur; tek kovada ölçmek istenirse z ≤ max(x, y) şartı gerekir.",
+      "code": [
+        {
+          "kod": "def olcer(x, y, z):\n    from math import gcd",
+          "md": "**Ortak bölen:** ölçülebilir her tutar x ve y'nin doğrusal birleşimidir; bunların en küçük pozitif değeri EBOB'dur."
+        },
+        {
+          "kod": "    if z > x + y:\n        return False",
+          "md": "**Kapasite:** iki kovaya toplam x + y litreden fazla su sığmaz."
+        },
+        {
+          "kod": "    return z % gcd(x, y) == 0",
+          "md": "**Katlar:** Bezout kimliği, EBOB'un her katının ölçülebileceğini garanti eder."
+        }
+      ]
+    },
+    {
+      "key": "e3-ugly-sayi",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes, asal çarpanları yalnızca 2, 3 ve 5 olan sayıları (1, 2, 3, 4, 5, 6, 8, 9, 10, 12, ...) küçükten büyüğe sıralıyor. n. sayıyı bulmak istiyor; n en fazla 10^6 ve cevap çok büyüyebiliyor. Hangi yaklaşım uygundur?",
+      "vurgu": [
+        "asal çarpanları yalnızca 2, 3 ve 5"
+      ],
+      "choices": [
+        "Üç gösterge tutup 2·u[i2], 3·u[i3], 5·u[i5] adaylarının en küçüğünü almak, eşitleri ilerletmek",
+        "1'den başlayıp her sayıyı 2, 3 ve 5'e bölerek 1'e inip inmediğine bakmak ve n tane bulana kadar sürmek",
+        "2'nin, 3'ün ve 5'in katlarından üç sıralı liste kurup tekrarları silmeden birleştirmek",
+        "Her adımda yalnızca 2 ile çarpıp sonucu diziye eklemeyi sürdürmek"
+      ],
+      "why": [
+        "Aranan sayı 10^17 civarına çıkar; her sayıyı denemek mümkün değildir.",
+        "Tekrar silinmezse 6 gibi sayılar birden fazla kez gelir ve sıralamadaki n. terim kayar.",
+        "Yalnızca 2'nin katları üretilir; 3 ve 5 çarpanlı sayılar hiç yer almaz."
+      ],
+      "steps": [
+        "Diziye 1 ile başla, üç gösterge sıfırda",
+        "Adayların en küçüğünü ekle",
+        "Eşit olan her göstergeyi bir ilerlet (tekrarları böyle önlersin)"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "Sayı büyüdükçe 64 bit sınırına dikkat; Python'da sorun olmaz.",
+      "code": [
+        {
+          "kod": "def ugly(n):\n    u = [1]\n    i2 = i3 = i5 = 0",
+          "md": "**Dizi ve göstergeler:** her göstergenin gösterdiği terim, kendi çarpanıyla bir sonraki adayı üretir."
+        },
+        {
+          "kod": "    while len(u) < n:\n        s = min(u[i2] * 2, u[i3] * 3, u[i5] * 5)\n        u.append(s)",
+          "md": "**En küçük aday:** üç adaydan en küçüğü bir sonraki terimdir; dizi sıralı kalır."
+        },
+        {
+          "kod": "        if s == u[i2] * 2:\n            i2 += 1\n        if s == u[i3] * 3:\n            i3 += 1\n        if s == u[i5] * 5:\n            i5 += 1\n    return u[-1]",
+          "md": "**Tekrarları ele:** 6 hem 2·3 hem 3·2'dir; eşit olan her gösterge ilerlediği için aynı terim bir daha üretilmez."
+        }
+      ]
+    },
+    {
+      "key": "e3-matris-us",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Serkan'ın bir dizisi var: a(0)=0, a(1)=0, a(2)=1 ve a(n) = a(n-1) + a(n-2) + a(n-3). a(n) değerini 10^9+7 modülünde istiyor; n 10^18'e kadar çıkabiliyor. Doğrudan döngü olanaksız. Hangi yaklaşımı kullanırsın ve durumu nasıl kurarsın?",
+      "vurgu": [
+        "a(n) = a(n-1) + a(n-2) + a(n-3)"
+      ],
+      "beklenen": "Beklenen: Matris üssü. Durum vektörü (a(k+2), a(k+1), a(k)) ve dönüşüm matrisi M = [[1,1,1],[1,0,0],[0,1,0]]; vektörü bir adım ilerletmek M ile çarpmaktır. n adım ilerlemek için M^n hızlı üsle alınır, başlangıç vektörü (1, 0, 0) ile çarpılıp son bileşen okunur. Mod her çarpmada alınır. 3×3 çarpma sabit maliyetlidir.",
+      "steps": [
+        "Son üç terimi vektörde tut",
+        "Geçişi 3×3 matris olarak yaz",
+        "Matrisi n. kuvvete hızlı üsle yükselt",
+        "Başlangıç vektörüyle çarp ve istenen bileşeni oku"
+      ],
+      "complexity": "O(27 · log n) zaman, O(1) alan",
+      "hint": "Başlangıç vektörünün sırası (en yeni terim üstte) matrisin satır düzeniyle uyumlu olmalı.",
+      "code": [
+        {
+          "kod": "def carp(A, B, p):\n    return [[sum(A[i][k] * B[k][j] for k in range(3)) % p for j in range(3)] for i in range(3)]",
+          "md": "**Matris çarpımı:** 3×3 boyutunda; her hücrede toplam alınır ve mod uygulanır."
+        },
+        {
+          "kod": "def tekrar(n, p):\n    M = [[1, 1, 1], [1, 0, 0], [0, 1, 0]]\n    R = [[1, 0, 0], [0, 1, 0], [0, 0, 1]]",
+          "md": "**Dönüşüm ve birim:** M üst satırda toplamı, alt satırlarda kaydırmayı yapar; R birim matristir."
+        },
+        {
+          "kod": "    while n:\n        if n & 1:\n            R = carp(R, M, p)\n        M = carp(M, M, p)\n        n >>= 1",
+          "md": "**Hızlı üs:** n'nin ikili basamaklarına göre M'in kuvvetleri çarpılır, her adımda M'in karesi alınır."
+        },
+        {
+          "kod": "    return R[2][0]",
+          "md": "**Okuma:** başlangıç vektörü (1, 0, 0) olduğu için sonuç, R'nin son satırının ilk elemanıdır."
+        }
+      ]
+    }
+  ]
+}

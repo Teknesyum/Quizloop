@@ -83,11 +83,13 @@ function whenLabel(iso: string): string {
 export function Session({
   moduleId,
   chapter,
-  partial
+  partial,
+  hyper
 }: {
   moduleId: string
   chapter: string | null
   partial: boolean
+  hyper: boolean
 }): React.JSX.Element {
   const s = useSession()
   const settings = useApp((x) => x.settings)
@@ -138,9 +140,9 @@ export function Session({
   )
 
   useEffect(() => {
-    s.start(moduleId, chapter, partial)
+    s.start(moduleId, chapter, partial, hyper)
     return () => s.reset()
-  }, [moduleId, chapter, partial])
+  }, [moduleId, chapter, partial, hyper])
 
   useEffect(() => {
     let dead = false
@@ -235,6 +237,7 @@ export function Session({
         e.preventDefault()
         if (state.phase === 'stem') s.reveal()
         else if (state.phase === 'graded') s.next()
+        else if (hyper && state.phase === 'solved') s.grade(3)
       },
       [KEYS.next]: (e) => {
         if (e.target instanceof Element && e.target.closest('button')) return
@@ -257,9 +260,6 @@ export function Session({
       [KEYS.grade[1]]: () => {
         if (state.phase === 'solved') s.grade(1)
       },
-      [KEYS.grade[2]]: () => {
-        if (state.phase === 'solved') s.grade(2)
-      },
       [KEYS.grade[3]]: () => {
         if (state.phase === 'solved') s.grade(3)
       },
@@ -269,14 +269,14 @@ export function Session({
       },
       [KEYS.end]: () => void finish()
     })
-  }, [state, flagging, book, toggleBook])
+  }, [state, flagging, book, toggleBook, hyper])
 
   if (state.phase === 'summary') {
     return (
       <Summary
         summary={state.summary}
         onBack={() => go({ name: 'chapters', moduleId })}
-        onAgain={() => s.start(moduleId, chapter, partial)}
+        onAgain={() => s.start(moduleId, chapter, partial, hyper)}
       />
     )
   }
@@ -302,7 +302,7 @@ export function Session({
             <button
               type="button"
               className="tk-btn tk-btn-primary"
-              onClick={() => s.start(moduleId, chapter, partial)}
+              onClick={() => s.start(moduleId, chapter, partial, hyper)}
             >
               {t('session.failed.retry')}
             </button>
@@ -365,7 +365,7 @@ export function Session({
           ]
         : state.phase === 'solved'
           ? [
-              ['1 2 3', 'session.hint.grade'],
+              ['1 3', hyper ? 'session.hint.hyper' : 'session.hint.grade'],
               ['F', 'session.hint.flag'],
               ['Esc', 'session.hint.end']
             ]
@@ -770,9 +770,11 @@ export function Session({
               }}
             />
             <div className="ql-grade">
-              <span className="tk-label">{t('session.grade.title')}</span>
+              <span className="tk-label">
+                {t(hyper ? 'session.hyper.title' : 'session.grade.title')}
+              </span>
               <div className="ql-grade-row">
-                {([1, 2, 3] as SelfAssess[]).map((g) => (
+                {([1, 3] as SelfAssess[]).map((g) => (
                   <button
                     key={g}
                     type="button"
@@ -833,7 +835,7 @@ export function Session({
           onPick={(next) => {
             setPicking(false)
             if (next === (chapter ?? null)) return
-            go({ name: 'session', moduleId, chapter: next })
+            go({ name: 'session', moduleId, chapter: next, hyper })
           }}
         />
       )}

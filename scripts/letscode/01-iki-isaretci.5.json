@@ -1,0 +1,1095 @@
+{
+  "questions": [
+    {
+      "key": "e5-orta-dugum",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa'nın tek yönlü bağlı vagon zincirinde her vagon yalnızca bir sonrakini gösteriyor ve uzunluk bilinmiyor. Zinciri tek geçişte ve ek bellek ayırmadan gezerek ortadaki vagonu bulman isteniyor (çift sayıda vagon varsa ortadaki ikisinin ikincisi). Hangi yaklaşımı seçersin?",
+      "vurgu": [
+        "tek geçişte",
+        "ek bellek ayırmadan"
+      ],
+      "choices": [
+        "Yavaş işaretçi bir, hızlı işaretçi iki vagon ilerler; hızlı sona varınca yavaş ortadadır",
+        "Önce zinciri baştan sona sayarak uzunluğu öğren, sonra baştan uzunluğun yarısı kadar ilerleyip dur",
+        "Gördüğün her vagonu bir listeye yaz ve uzunluğun yarısına denk gelen sıradaki elemanı oku",
+        "İki işaretçiyi zincirin baştan ve sondan uçlarına koy, buluştukları vagonu ortadaki olarak al"
+      ],
+      "why": [
+        "Zinciri iki ayrı kez gezmeyi gerektirir; tek geçiş koşulunu bozar.",
+        "Vagon sayısı kadar ek bellek harcar; ek bellek yasağını çiğner.",
+        "Tek yönlü bağlantıda sondan geriye gidilemez; ikinci işaretçi sondan başlayamaz."
+      ],
+      "steps": [
+        "İki işaretçi de baştan başlar",
+        "Hızlı iki, yavaş bir adım atar",
+        "Hızlı sona ya da sondan bir öncesine varınca durulur",
+        "Yavaşın gösterdiği vagon ortadır"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "hint": "Hızlı işaretçi iki kat hızlıysa sona vardığında yavaş yarı yoldadır.",
+      "code": [
+        {
+          "kod": "class Dugum:\n    def __init__(self, deger, sonraki=None):\n        self.deger = deger\n        self.sonraki = sonraki",
+          "md": "**Düğüm:** Her vagon bir değer ve bir sonraki vagona bağlantı taşır; zincir yalnızca bu bağlantılarla gezilir."
+        },
+        {
+          "kod": "def orta(bas):\n    yavas = hizli = bas",
+          "md": "**Aynı çıkış:** İki işaretçi de zincirin başından yola çıkar."
+        },
+        {
+          "kod": "    while hizli and hizli.sonraki:\n        yavas = yavas.sonraki\n        hizli = hizli.sonraki.sonraki",
+          "md": "**İki kat hız:** Hızlı işaretçi her turda iki, yavaş bir vagon gider; hızlı bittiğinde yavaş tam yarıdadır. Koşuldaki iki denetim hem tek hem çift uzunlukta sona taşmayı önler."
+        },
+        {
+          "kod": "    return yavas",
+          "md": "**Ortayı ver:** Çift uzunlukta döngü bir tur daha attığı için ikinci orta vagon döner."
+        }
+      ],
+      "devam": "e5-liste-orta-sil"
+    },
+    {
+      "key": "e5-kisa-kelime-mesafe",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit'in elinde bir kelime listesi var ve içinde birbirinden farklı iki kelime (a ve b) en az bir kez geçiyor. Serkan, bu iki kelimenin listedeki konumları arasındaki en küçük farkı soruyor. Liste tek geçişte taranacak ve konumlar ayrı bir listeye kaydedilmeyecek. Hangi yaklaşım doğru?",
+      "vurgu": [
+        "tek geçişte",
+        "kaydedilmeyecek"
+      ],
+      "choices": [
+        "Her iki kelimenin son görüldüğü konumu tut; yeni eşleşmede iki konumun farkıyla en iyiyi güncelle",
+        "İki kelimenin tüm konumlarını ayrı listelere topla, sonra iç içe iki döngüyle her çiftin farkını dene",
+        "Yalnızca her kelimenin ilk görüldüğü konumu kaydet ve ikisinin farkını sonuç olarak ver",
+        "İki kelimenin ilk ve son görüldüğü konumlardan birbirine en uzak çifti seçip farkını al"
+      ],
+      "why": [
+        "Konum listeleri kurmak ek bellek ister ve çift sayısı kadar karşılaştırma yapar.",
+        "Sonraki tekrarlar daha yakın bir çift oluşturabilir; ilk konumlar yetmez.",
+        "Bu çiftin farkı en büyük olandır; sorulan en küçük farktır."
+      ],
+      "steps": [
+        "son_a ve son_b başlangıçta yok",
+        "Her kelimede ilgili son konumu güncelle",
+        "Diğer konum varsa farkı hesapla",
+        "En küçük farkı tut"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "hint": "Yeni gördüğün kelimenin eşi için en yakın aday her zaman en son görülendir.",
+      "code": [
+        {
+          "kod": "def mesafe(k, a, b):\n    son_a = son_b = None\n    en = len(k)",
+          "md": "**Hazırlık:** İki kelimenin son görüldüğü konum ve en iyi fark tutulur; en iyi fark listeden büyük bir değerle başlar."
+        },
+        {
+          "kod": "    for i, w in enumerate(k):\n        if w == a:\n            son_a = i\n        elif w == b:\n            son_b = i",
+          "md": "**Son konum:** Her kelime görüldükçe yalnızca en yeni konumu saklanır; eski konum hiçbir zaman daha iyi bir çift veremez."
+        },
+        {
+          "kod": "        if son_a is not None and son_b is not None:\n            en = min(en, abs(son_a - son_b))",
+          "md": "**Fark:** İki konum da biliniyorsa aralarındaki uzaklık en iyiyle karşılaştırılır."
+        },
+        {
+          "kod": "    return en",
+          "md": "**Sonuç:** Tek taramanın sonunda en küçük fark elde kalır."
+        }
+      ]
+    },
+    {
+      "key": "e5-liste-ters",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan'ın tek yönlü bağlı kart zinciri baştan sona okunuyor ve onu ters sırada okunacak hâle getirmek istiyor. Yeni düğüm üretilmeyecek, bellek sabit kalacak. Aşağıdakilerden hangisi uygun yaklaşımdır?",
+      "vurgu": [
+        "Yeni düğüm üretilmeyecek"
+      ],
+      "choices": [
+        "Üç işaretçi (önceki, şimdiki, sonraki) tut; her düğümün bağlantısını geriye çevirerek ilerle",
+        "Tüm değerleri geçici bir diziye al, sonra zinciri baştan gezip değerleri ters sırayla geri yaz",
+        "Son düğümü bulup başa bağla, bunu zincirdeki her düğüm için ardı ardına tekrarla",
+        "Baştan ve sondan iki işaretçi yürüt, buluşana kadar karşılıklı düğümlerin değerlerini takas et"
+      ],
+      "why": [
+        "Düğüm sayısı kadar yardımcı bellek ayırır; sabit bellek koşulunu bozar.",
+        "Her düğüm için sona kadar gezmek gerekir; zaman karesel büyür.",
+        "Tek yönlü bağlantıda sondaki düğümden geriye ilerlenemez."
+      ],
+      "steps": [
+        "onceki başta boş",
+        "sonraki'ni kaydet",
+        "bağlantıyı onceki'ye çevir",
+        "iki işaretçiyi bir adım ilerlet",
+        "onceki yeni baş olur"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "hint": "Bağlantıyı çevirmeden önce sonrakini saklamayı unutursan zincirin kalanı kaybolur.",
+      "code": [
+        {
+          "kod": "class Dugum:\n    def __init__(self, deger, sonraki=None):\n        self.deger = deger\n        self.sonraki = sonraki",
+          "md": "**Düğüm:** Her vagon bir değer ve bir sonraki vagona bağlantı taşır; zincir yalnızca bu bağlantılarla gezilir."
+        },
+        {
+          "kod": "def ters(bas):\n    onceki = None\n    simdiki = bas",
+          "md": "**İki işaretçi:** `onceki` tersine çevrilmiş kısmın başıdır ve boş başlar; `simdiki` henüz çevrilmemiş kısmın başını gösterir."
+        },
+        {
+          "kod": "    while simdiki:\n        sonraki = simdiki.sonraki",
+          "md": "**Yedek:** Bağlantıyı çevirmeden önce bir sonraki düğüm saklanır, aksi hâlde zincirin kalanı kaybolur."
+        },
+        {
+          "kod": "        simdiki.sonraki = onceki\n        onceki = simdiki\n        simdiki = sonraki",
+          "md": "**Çevir ve ilerle:** Düğüm geriye bağlanır, iki işaretçi bir adım kayar; her düğüm yalnızca bir kez işlenir."
+        },
+        {
+          "kod": "    return onceki",
+          "md": "**Yeni baş:** Döngü bitince `onceki` eski zincirin son düğümünü, yani yeni başı gösterir."
+        }
+      ],
+      "devam": "e5-liste-aralik-ters"
+    },
+    {
+      "key": "e5-alternatif-birlestir",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan iki kelimeyi birleştiriyor: ilk kelimeden bir harf, ikinci kelimeden bir harf diye sırayla alıyor. Kelimelerden biri bitince diğerinin kalan harflerini olduğu gibi sona ekliyor. Ali Kemal bunu iki işaretçiyle yapmak istiyor. Hangi kurgu doğru?",
+      "vurgu": [
+        "sırayla"
+      ],
+      "choices": [
+        "Her kelimeye bir işaretçi ver; turda birer harf al, biten kelimeyi atla, ikisi bitene dek sürdür",
+        "İki kelimeyi art arda ekle, sonra çift ve tek konumlardaki harfleri yer değiştirerek karıştır",
+        "Kısa kelimenin uzunluğu kadar sırayla birleştir, uzun kelimenin kalan harflerini sonuca hiç katma",
+        "Her harf için diğer kelimede aynı harfi ara, bulunan konumlara göre sırala ve tekrar eden harfleri ayıkla"
+      ],
+      "why": [
+        "Birleşmiş dizgide harflerin ait olduğu kelime kaybolur; sıra bu yolla kurulamaz.",
+        "Uzun kelimenin artan harfleri kaybolur; soru onları sona eklemeyi istiyor.",
+        "Harf eşleştirme konuma değil içeriğe bakar ve tekrar eden harflerde yanlış sonuç verir."
+      ],
+      "steps": [
+        "i ve j sıfırdan başlar",
+        "i uzunluk içindeyse a[i]'yi yaz",
+        "j uzunluk içindeyse b[j]'yi yaz",
+        "İkisi de bitince çık"
+      ],
+      "complexity": "O(n + m) zaman, O(n + m) alan",
+      "code": [
+        {
+          "kod": "def birlestir(a, b):\n    i = j = 0\n    s = []",
+          "md": "**Hazırlık:** Her kelime için bir okuma işaretçisi ve sonucu biriktirecek bir liste kurulur."
+        },
+        {
+          "kod": "    while i < len(a) or j < len(b):",
+          "md": "**Veya koşulu:** Kelimelerden biri bitse bile diğeri bitene kadar döngü sürer; böylece kalan harfler kendiliğinden sona eklenir."
+        },
+        {
+          "kod": "        if i < len(a):\n            s.append(a[i])\n            i += 1\n        if j < len(b):\n            s.append(b[j])\n            j += 1",
+          "md": "**Sırayla al:** Her turda önce ilk, sonra ikinci kelimeden birer harf alınır; biri bitmişse yalnızca o adım atlanır."
+        },
+        {
+          "kod": "    return ''.join(s)",
+          "md": "**Birleştir:** Harfler tek dizgide toplanıp döndürülür."
+        }
+      ]
+    },
+    {
+      "key": "e5-liste-orta-sil",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan'ın tek yönlü bağlı vagon zincirinden ortadaki vagon çıkarılacak (çift sayıda vagon varsa ortadaki ikisinin ikincisi). Zincirin uzunluğu bilinmiyor ve yalnızca tek geçişe izin var. Önceki soruda ortayı bulmuştun; şimdi onu zincirden nasıl çıkarırsın?",
+      "vurgu": [
+        "tek geçişe"
+      ],
+      "choices": [
+        "Yavaşın bir gerisinde önceki işaretçi tut; hızlı bitince önceki vagonu ortanın sonrasına bağla",
+        "Ortadaki vagona varınca değerini sonrakinin değeriyle ez ve sonraki vagonu zincirden çıkar",
+        "Önce uzunluğu say, sonra baştan uzunluğun yarısı kadar ilerleyip bulduğun vagonu zincirden çıkar",
+        "Baştan ve sondan iki işaretçi yürüt, birbirine rastladıkları vagonu zincirden çıkararak devam et"
+      ],
+      "why": [
+        "Ortadaki vagon zincirin sonuncusuysa (bir ya da iki vagon) ezilecek bir sonraki vagon yoktur.",
+        "Uzunluğu saymak ayrı bir geçiş ister; tek geçiş koşulu bozulur.",
+        "Tek yönlü zincirde sondan geriye ilerlenemez."
+      ],
+      "steps": [
+        "Başa kukla düğüm ekle",
+        "Yavaşın bir gerisinde önceki işaretçi tut",
+        "Hızlı bitince önceki.sonraki'ni yavaşın sonrasına bağla",
+        "Kukla düğümün sonrasını döndür"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "hint": "Ortadaki düğümün değerini ezmek son düğümde çalışmaz; bir önceki işaretçi tutmak gerekir.",
+      "code": [
+        {
+          "kod": "class Dugum:\n    def __init__(self, deger, sonraki=None):\n        self.deger = deger\n        self.sonraki = sonraki",
+          "md": "**Düğüm:** Her vagon bir değer ve bir sonraki vagona bağlantı taşır; zincir yalnızca bu bağlantılarla gezilir."
+        },
+        {
+          "kod": "def orta_sil(bas):\n    kukla = Dugum(0, bas)\n    once, yavas, hizli = kukla, bas, bas",
+          "md": "**Kukla baş ve gerideki işaretçi:** Silmek için ortadan bir önceki vagon gerekir; kukla düğüm tek vagonlu zincirde silinen düğümün başta olması durumunu da çözer."
+        },
+        {
+          "kod": "    while hizli and hizli.sonraki:\n        once = yavas\n        yavas = yavas.sonraki\n        hizli = hizli.sonraki.sonraki",
+          "md": "**Birlikte yürüt:** Her turda `once` yavaşın bir önceki yerine geçer; hızlı bittiğinde yavaş ortada, `once` ondan bir geridedir."
+        },
+        {
+          "kod": "    once.sonraki = yavas.sonraki\n    return kukla.sonraki",
+          "md": "**Atlat:** Ortadaki vagon bağlantı zincirinin dışında kalır; kukla düğümün sonrası güncel başı verir."
+        }
+      ]
+    },
+    {
+      "key": "e5-artieksi-sirala",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal'in sayı kartlarının yarısı pozitif, yarısı negatif ve sıfır yok. Kartlar öyle dizilecek ki işaretler artı, eksi, artı, eksi diye sırayla gitsin; pozitiflerin kendi aralarındaki sırası ile negatiflerin kendi aralarındaki sırası bozulmayacak. Hangi yaklaşım doğru?",
+      "vurgu": [
+        "kendi aralarındaki sırası"
+      ],
+      "choices": [
+        "Ayrı sonuç dizisi aç; bir işaretçi pozitifleri 0, 2, 4, öbürü negatifleri 1, 3, 5 konumlarına yazsın",
+        "Diziyi mutlak değerlerine göre sıralayıp çift konumlara pozitifleri, tek konumlara negatifleri sırayla dağıt",
+        "Yanlış işaretli ilk kartı bulunca sağındaki ilk zıt işaretli kartla yer değiştirerek ilerle",
+        "Diziyi sırala, ortadan ikiye böl ve iki yarıdan sırayla birer kart alarak birleştir"
+      ],
+      "why": [
+        "Mutlak değere göre sıralama, her işaret grubunun özgün sırasını bozar.",
+        "Yer değiştirme araya giren kartların göreli sırasını bozar.",
+        "Değere göre sıralama özgün sırayı yok eder ve işaretleri birbirine karıştırabilir."
+      ],
+      "steps": [
+        "Sonuç dizisini ayır",
+        "Pozitif için 0, negatif için 1 konumundan başla",
+        "Okunan kartı kendi işaret işaretçisine yaz",
+        "İşaretçiyi 2 ilerlet"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "Sonucu aynı dizi üzerinde yerinde kurmaya çalışırsan göreli sıra kolayca bozulur.",
+      "code": [
+        {
+          "kod": "def ayir(a):\n    s = [0] * len(a)\n    p, n = 0, 1",
+          "md": "**İki yazma işaretçisi:** `p` çift konumları, `n` tek konumları gösterir; sonuç dizisi ayrı açıldığı için okuma sırası bozulmaz."
+        },
+        {
+          "kod": "    for x in a:\n        if x > 0:\n            s[p] = x\n            p += 2",
+          "md": "**Pozitif:** Pozitif kart sıradaki çift konuma yazılır, işaretçi iki adım atlar."
+        },
+        {
+          "kod": "        else:\n            s[n] = x\n            n += 2",
+          "md": "**Negatif:** Negatif kart sıradaki tek konuma yazılır; iki grup da gelişi sırasıyla yerleşir."
+        },
+        {
+          "kod": "    return s",
+          "md": "**Sonuç:** Yarısı yarısına eşit olduğu için iki işaretçi de dizi sınırında biter."
+        }
+      ]
+    },
+    {
+      "key": "e5-liste-aralik-ters",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Furkan'ın bağlı vagon zincirinde yalnızca m. ile n. vagonlar arası (uçlar dahil) ters çevrilecek; kalan vagonlar yerinde kalacak ve zincir bir kez gezilerek, yeni düğüm üretmeden yapılacak. Bağlantıları nasıl kurarsın?",
+      "beklenen": "Kukla baş + aralığın önündeki düğümü tut + başa ekleme: aralığın başındaki düğüm sabit kalır, ondan sonraki her düğüm aralığın önüne taşınır. m-1 adım ilerleyip önceki düğümü yakala, sonra n-m kez sıradaki düğümü çıkarıp önceki düğümün hemen arkasına yerleştir.",
+      "steps": [
+        "Başa kukla düğüm ekle",
+        "m-1 adım ilerleyip aralığın öncesini yakala",
+        "Aralığın ilk düğümü sabit kalsın",
+        "n-m kez sonraki düğümü çıkarıp aralığın başına yerleştir"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "hint": "Başa ekleme yönteminde aralığın ilk düğümü hiç hareket etmez; yer değiştiren hep ondan sonraki düğümdür.",
+      "code": [
+        {
+          "kod": "class Dugum:\n    def __init__(self, deger, sonraki=None):\n        self.deger = deger\n        self.sonraki = sonraki",
+          "md": "**Düğüm:** Her vagon bir değer ve bir sonraki vagona bağlantı taşır; zincir yalnızca bu bağlantılarla gezilir."
+        },
+        {
+          "kod": "def aralik_ters(bas, m, n):\n    kukla = Dugum(0, bas)\n    once = kukla\n    for _ in range(m - 1):\n        once = once.sonraki",
+          "md": "**Aralığın öncesi:** Kukla düğüm m=1 durumunu da sorunsuz kılar; `once` ters çevrilecek aralıktan hemen önceki düğümde durur."
+        },
+        {
+          "kod": "    sabit = once.sonraki",
+          "md": "**Sabit düğüm:** Aralığın ilk düğümü artık aralığın son düğümü olacaktır; her tur onun sonrası önceki düğümün arkasına taşınır."
+        },
+        {
+          "kod": "    for _ in range(n - m):\n        t = sabit.sonraki\n        sabit.sonraki = t.sonraki\n        t.sonraki = once.sonraki\n        once.sonraki = t",
+          "md": "**Başa taşı:** Sıradaki düğüm `t` yerinden çıkarılır ve aralığın başına eklenir; her tur aralığın yeni başı o olur, n-m turdan sonra aralık tersine dönmüş olur."
+        },
+        {
+          "kod": "    return kukla.sonraki",
+          "md": "**Baş:** Kukla düğüm sayesinde güncel baş her durumda doğru döner."
+        }
+      ],
+      "devam": "e5-liste-k-grup-ters"
+    },
+    {
+      "key": "e5-k-toplam-cift",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal'in karışık sıralı sayı kartları var. Her adımda toplamı tam k olan iki kartı masadan kaldırıyor; bir kart yalnızca bir kez kullanılabiliyor ve aynı değerden birden çok kart bulunabiliyor. En fazla kaç adım atabileceğini hesaplıyorsun. Hangi yaklaşım doğru?",
+      "vurgu": [
+        "bir kart yalnızca bir kez"
+      ],
+      "choices": [
+        "Sırala; iki uçtan işaretçi yürüt, toplam k ise çifti say ve ikisini ilerlet, değilse bir ucu oynat",
+        "Her kart için kalan dizide eşini baştan sona ara, bulursan ikisini de diziden silip sayacı bir artır",
+        "Her kartı sırayla kümeye ekle; k eksi kart kümede zaten varsa adımı say ve eşi kümeden çıkarma",
+        "Yalnızca bulunan ilk eşleşmeyi say ve diziyi baştan tara; sonraki eşleşmelere hiç bakma"
+      ],
+      "why": [
+        "Her kart için ayrı bir tarama yapar; kart sayısı arttıkça zaman karesel büyür.",
+        "Küme aynı değerin kopyalarını saklamaz; tekrar eden değerlerde çiftlerin bir kısmı kaçar.",
+        "Tek eşleşme sayısını sonuç yapar; diğer çiftler hiç sayılmaz."
+      ],
+      "steps": [
+        "Diziyi sırala",
+        "l=0, r=son",
+        "Toplam k ise sayacı artır, ikisini ilerlet",
+        "Küçükse l, büyükse r oynar"
+      ],
+      "complexity": "O(n log n) zaman, O(1) ek alan",
+      "hint": "Küme yaklaşımı tekrar eden kartlarda çiftleri eksik sayabilir.",
+      "code": [
+        {
+          "kod": "def cift_say(a, k):\n    a = sorted(a)\n    l, r, sayi = 0, len(a) - 1, 0",
+          "md": "**Sırala ve uçları kur:** Sıralı dizide en küçük ve en büyük kart iki uçta durur; sayaç kaç çift alındığını tutar."
+        },
+        {
+          "kod": "    while l < r:\n        s = a[l] + a[r]",
+          "md": "**Toplam:** İki işaretçi birleşene kadar iki ucun toplamına bakılır."
+        },
+        {
+          "kod": "        if s == k:\n            sayi += 1\n            l += 1\n            r -= 1",
+          "md": "**Eşleşme:** İki kart da kullanıldığı için ikisi birden ilerler; aynı kart ikinci kez seçilemez."
+        },
+        {
+          "kod": "        elif s < k:\n            l += 1\n        else:\n            r -= 1\n    return sayi",
+          "md": "**Ayarla:** Toplam küçükse daha büyük bir sol kart, büyükse daha küçük bir sağ kart gerekir."
+        }
+      ]
+    },
+    {
+      "key": "e5-uc-pisagor",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan'ın elinde uzunlukları pozitif tam sayı olan çubuklar var ve çok sayıda çubuk bulunuyor. Mustafa, a² + b² = c² sağlayan üç farklı çubuk seçilip seçilemeyeceğini soruyor. Küp zamanlı denemeyi aşan, kısa bir ana hat arıyorsun. Hangisi doğru?",
+      "vurgu": [
+        "Küp zamanlı"
+      ],
+      "choices": [
+        "Kareleri sırala; her c² için kalanlarda iki uçlu işaretçiyle a² + b² ara",
+        "Her üçlüyü üç iç içe döngüyle dene ve iki karenin toplamını üçüncünün karesiyle karşılaştır",
+        "Karesel bir döngüyle her a, b çiftini seç ve c² değerini sıralı karelerde ikili aramayla bul",
+        "En büyük iki çubuğun karelerinin toplamını en büyük çubuğun karesiyle karşılaştır"
+      ],
+      "why": [
+        "Üç iç içe döngü küp zamanlıdır; soru bunu aşmayı istiyor.",
+        "Her çift için ayrı bir arama yapar ve logaritmik bir çarpan ekler.",
+        "Bu bir üçgen eşitsizliği denetimidir; üç çubuğun dik üçgen oluşturması başka bir koşuldur."
+      ],
+      "steps": [
+        "Karelerini al ve sırala",
+        "En büyük kareyi c olarak sabitle",
+        "Kalan karelerde uçlardan iki işaretçi yürüt",
+        "Toplam c² ise var, küçükse sol, büyükse sağ oynar"
+      ],
+      "complexity": "O(n²) zaman",
+      "hint": "Karelerle çalışmak, kök alma sorunlarını ve ondalık hatalarını ortadan kaldırır.",
+      "code": [
+        {
+          "kod": "def pisagor(a):\n    k = sorted(x * x for x in a)",
+          "md": "**Kare ve sırala:** Sıralı kareler üzerinde toplam aramak iki işaretçiye uyar."
+        },
+        {
+          "kod": "    for c in range(len(k) - 1, 1, -1):\n        l, r = 0, c - 1",
+          "md": "**En büyüğü sabitle:** Hipotenüs üçlünün en büyüğüdür; her aday için aranan çift ondan küçük karelerin arasındadır."
+        },
+        {
+          "kod": "        while l < r:\n            s = k[l] + k[r]\n            if s == k[c]:\n                return True",
+          "md": "**Çift ara:** İki ucun toplamı hedef kareye eşitse üçlü bulunmuştur."
+        },
+        {
+          "kod": "            if s < k[c]:\n                l += 1\n            else:\n                r -= 1\n    return False",
+          "md": "**Ayarla:** Toplam küçükse daha büyük bir sol kare, büyükse daha küçük bir sağ kare gerekir."
+        }
+      ]
+    },
+    {
+      "key": "e5-liste-bol-esik",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit'in bağlı zincirinde sayılar var ve x eşiği verilmiş. Eşikten küçük değerli düğümler öne, geri kalanlar arkaya alınacak; her grubun içinde düğümlerin özgün sırası korunacak ve yeni düğüm üretilmeyecek. Hangi yaklaşım doğru?",
+      "vurgu": [
+        "özgün sırası korunacak"
+      ],
+      "choices": [
+        "İki zincir kur; düğümleri geliş sırasıyla ait olduğu zincirin sonuna ekle, sonra birleştir",
+        "Küçük değerli bir düğüm gördükçe onu zincirin en başına taşıyarak tek geçişte ilerle",
+        "Zinciri değerlerine göre sırala ve x'in ilk geçtiği yerden ikiye böl, böylece iki grup oluşur",
+        "Baştan ve sondan iki işaretçi yürüt, yanlış tarafta kalan düğümlerin değerlerini takas et"
+      ],
+      "why": [
+        "Başa ekleme küçük düğümlerin sırasını tersine çevirir.",
+        "Sıralama özgün düzeni bozar ve gereksiz yere logaritmik bir çarpan getirir.",
+        "Tek yönlü zincirde sondan geriye gidilemez ve takas sırayı da bozar."
+      ],
+      "steps": [
+        "İki kukla düğümle küçük ve büyük zincirleri başlat",
+        "Her düğümü uygun zincirin sonuna bağla",
+        "Büyük zincirin sonunu boşalt",
+        "Küçüğün sonunu büyüğün başına bağla"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "hint": "Büyük zincirin son düğümü hâlâ eski bir düğümü gösterebilir; sonunu boşaltmayı unutma.",
+      "code": [
+        {
+          "kod": "class Dugum:\n    def __init__(self, deger, sonraki=None):\n        self.deger = deger\n        self.sonraki = sonraki",
+          "md": "**Düğüm:** Her vagon bir değer ve bir sonraki vagona bağlantı taşır; zincir yalnızca bu bağlantılarla gezilir."
+        },
+        {
+          "kod": "def bol(bas, x):\n    kk, bk = Dugum(0), Dugum(0)\n    k, b = kk, bk",
+          "md": "**İki kukla baş:** Küçükler ve büyükler ayrı zincirlerde toplanır; kukla düğümler boş zincir durumunu ayrıca ele alma derdini ortadan kaldırır."
+        },
+        {
+          "kod": "    while bas:\n        if bas.deger < x:\n            k.sonraki = bas\n            k = bas\n        else:\n            b.sonraki = bas\n            b = bas\n        bas = bas.sonraki",
+          "md": "**Dağıt:** Her düğüm değerine göre bir zincirin sonuna eklenir; gelişi sırasıyla eklendiği için göreli sıra korunur."
+        },
+        {
+          "kod": "    b.sonraki = None\n    k.sonraki = bk.sonraki\n    return kk.sonraki",
+          "md": "**Birleştir:** Büyük zincirin sonu boşaltılmazsa eski bağlantı döngü oluşturabilir; sonra küçüklerin ardına büyükler bağlanır."
+        }
+      ]
+    },
+    {
+      "key": "e5-liste-ikili-takas",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes'in bağlı zincirinde komşu düğüm çiftlerinin yeri değişecek (1-2-3-4 zinciri 2-1-4-3 olacak, tek kalan son düğüm yerinde kalır). Düğümlerin değerleri değiştirilemez, yalnızca bağlantılar yeniden kurulabilir. Hangi kurgu doğru?",
+      "vurgu": [
+        "yalnızca bağlantılar"
+      ],
+      "choices": [
+        "Kukla baş koy; çiftten önceki düğümü tutarak üç bağlantıyı sırayla yeniden kurup çifti çevir",
+        "Her düğümün değerini sonrakiyle takas ederek zincir boyunca ikişer ikişer ilerle ve bağlantılara dokunma",
+        "Değerleri diziye alıp çiftleri çevir, sonra yeni düğümlerle zinciri baştan kur",
+        "Her çiftte yalnızca ilk düğümün sonraki bağlantısını değiştir, ikinciye dokunma"
+      ],
+      "why": [
+        "Değer değiştirmek soruda yasaklanmıştır.",
+        "Yeni düğüm üretmek ve ek dizi açmak hem yasağı bozar hem bellek harcar.",
+        "Çiftin ikinci düğümü ve öncesindeki bağlantı güncellenmeyince zincir kopar."
+      ],
+      "steps": [
+        "Kukla düğüm başa eklenir",
+        "Çiftin iki düğümünü a ve b olarak adlandır",
+        "a b'nin sonrasını, b a'yı, önceki b'yi göstersin",
+        "Önceki işaretçiyi a'ya taşı"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "hint": "Üç bağlantıyı yanlış sırayla kurarsan zincirin kalanını kaybedersin.",
+      "code": [
+        {
+          "kod": "class Dugum:\n    def __init__(self, deger, sonraki=None):\n        self.deger = deger\n        self.sonraki = sonraki",
+          "md": "**Düğüm:** Her vagon bir değer ve bir sonraki vagona bağlantı taşır; zincir yalnızca bu bağlantılarla gezilir."
+        },
+        {
+          "kod": "def takas(bas):\n    kukla = Dugum(0, bas)\n    once = kukla",
+          "md": "**Kukla baş:** İlk çift çevrilince baş değişir; kukla düğüm bu durumu özel işlemeden çözer."
+        },
+        {
+          "kod": "    while once.sonraki and once.sonraki.sonraki:\n        a = once.sonraki\n        b = a.sonraki",
+          "md": "**Çifti yakala:** Çevrilecek çiftin iki düğümü de varsa devam edilir; tek kalan son düğüm döngüye girmez."
+        },
+        {
+          "kod": "        a.sonraki = b.sonraki\n        b.sonraki = a\n        once.sonraki = b\n        once = a\n    return kukla.sonraki",
+          "md": "**Üç bağlantı:** `a` artık çiftten sonrasına, `b` `a`'ya, öncesi `b`'ye bağlanır; sıra bozulursa zincir kaybolur. `a` bir sonraki çiftin öncesi olur."
+        }
+      ]
+    },
+    {
+      "key": "e5-sifir-cogalt",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Ali Kemal'in sabit uzunluklu sayı dizisinde her sıfır, hemen arkasına bir sıfır daha eklenecek şekilde çoğaltılacak; sağa kayan elemanlardan dizinin dışına taşanlar atılacak. Yeni dizi açmadan yerinde nasıl yaparsın?",
+      "beklenen": "Sağdan sola iki işaretçi: önce sıfırları sayarak çoğaltılmış hayali dizinin uzunluğunu bul, sonra hem okuma işaretçisini (özgün son eleman) hem yazma işaretçisini (hayali son konum) sondan başa yürüt; yazma konumu dizinin içindeyse yaz, sıfırda bir kez daha yaz.",
+      "steps": [
+        "Sıfırları say",
+        "Okuma işaretçisi özgün sonda, yazma işaretçisi hayali sonda",
+        "Yazma dizi içindeyse eleman yaz",
+        "Sıfırsa bir kez daha sıfır yaz",
+        "İkisini geri çek"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "hint": "Soldan yazarsan henüz okunmamış elemanları ezersin; sağdan başla.",
+      "code": [
+        {
+          "kod": "def cogalt(a):\n    n = len(a)\n    i = n - 1\n    j = n + a.count(0) - 1",
+          "md": "**İki işaretçi:** `i` özgün diziyi, `j` çoğaltılmış hayali diziyi sondan okur; hayali dizi taşan kısımlarla birlikte düşünülür."
+        },
+        {
+          "kod": "    while i >= 0 and i < j:\n        if j < n:\n            a[j] = a[i]",
+          "md": "**Yaz:** Yazma konumu gerçek dizinin içindeyse eleman oraya kopyalanır; taşanlar yazılmadan atılır."
+        },
+        {
+          "kod": "        if a[i] == 0:\n            j -= 1\n            if j < n:\n                a[j] = 0",
+          "md": "**Sıfırı çoğalt:** Sıfır bir kez daha yazılır; yazma işaretçisi ek bir adım geri gelir."
+        },
+        {
+          "kod": "        i -= 1\n        j -= 1\n    return a",
+          "md": "**Geri çek:** İşaretçiler birlikte geri gelir; `i < j` olduğu sürece sağdaki konumlar soldan okunmadan ezilmez."
+        }
+      ]
+    },
+    {
+      "key": "e5-hedef-uc-kucuk",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan'ın fiyat listesinde, konumları birbirinden farklı üç fiyatın toplamı Sabit'in verdiği hedeften kesinlikle küçük olan kaç üçlü bulunduğu soruluyor. Aynı değerli farklı konumlar ayrı üçlü sayılıyor. Hangi yaklaşım doğru?",
+      "vurgu": [
+        "kesinlikle küçük",
+        "ayrı üçlü sayılıyor"
+      ],
+      "choices": [
+        "Sırala; sabite iki uçlu işaretçi yürüt, toplam küçükse aradaki çiftleri say, solu artır",
+        "Her sabit eleman için kalan elemanlarda tüm çiftleri iç içe iki döngüyle tek tek dene ve say",
+        "Toplam hedeften küçük çıkınca yalnızca o (sol, sağ) çiftini say ve sol işaretçiyi bir artır",
+        "Bulunan üçlüleri sıralanmış bir kümeye ekle ve sonunda kümenin eleman sayısını sonuç olarak ver"
+      ],
+      "why": [
+        "Üç iç içe döngü küp zaman harcar.",
+        "Aynı sol için daha küçük sağlar da hedefin altında kalır; hepsini saymak gerekir.",
+        "Küme aynı değerli farklı konumları tek sayar; sorunun istediği sayıdan eksik çıkar."
+      ],
+      "steps": [
+        "Diziyi sırala",
+        "Her i için sol=i+1, sag=son",
+        "Toplam küçükse sag-sol üçlü sayılır, sol artar",
+        "Değilse sag azalır"
+      ],
+      "complexity": "O(n²) zaman",
+      "hint": "Eşitlik hedefi sağlamaz; toplam yalnızca küçükse sayılır.",
+      "code": [
+        {
+          "kod": "def kucuk_uclu(a, hedef):\n    a = sorted(a)\n    sayi = 0",
+          "md": "**Sırala:** Sıralı dizi, toplam küçüldüğünde bir aralıktaki tüm çiftlerin de küçük olacağını garanti eder."
+        },
+        {
+          "kod": "    for i in range(len(a) - 2):\n        l, r = i + 1, len(a) - 1",
+          "md": "**Sabitle ve uçları kur:** Her i için sağında kalan elemanlar arasında iki ucu işaretleriz."
+        },
+        {
+          "kod": "        while l < r:\n            if a[i] + a[l] + a[r] < hedef:\n                sayi += r - l\n                l += 1",
+          "md": "**Toplu say:** Toplam küçükse `a[l]` ile `l+1..r` arasındaki her eleman da küçük kalır; hepsi birden sayılır, sonra sol ilerler."
+        },
+        {
+          "kod": "            else:\n                r -= 1\n    return sayi",
+          "md": "**Küçült:** Toplam hedefe eşit ya da büyükse daha küçük bir sağ eleman denenir."
+        }
+      ]
+    },
+    {
+      "key": "e5-liste-k-grup-ters",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Sabit'in bağlı zincirinde vagonlar k'şarlı gruplar hâlinde ters çevrilecek. Sondaki grup k'dan kısaysa olduğu gibi kalacak. Değer değiştirmek yasak, ek bellek sabit. Bunu nasıl yaparsın?",
+      "beklenen": "Kukla baş ve her grup için üç adım: önce k vagon ileride mi diye bak (yoksa dur); varsa grubu yerinde ters çevir ve bağlantıyı sonraki grubun başına kapat; grubun eski ilk düğümü artık son olduğu için yeni 'önceki' işaretçi o olur.",
+      "steps": [
+        "Kukla baş ve önceki işaretçi",
+        "k vagon var mı diye ileri bak",
+        "Grubu yerinde ters çevir",
+        "Önceki ve sonraki grubu bağla",
+        "Önceki işaretçiyi grubun eski ilk düğümüne taşı"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "hint": "Grubun yeterince uzun olduğunu ters çevirmeden önce denetle; yoksa yarım ters çevrilmiş grup kalır.",
+      "code": [
+        {
+          "kod": "class Dugum:\n    def __init__(self, deger, sonraki=None):\n        self.deger = deger\n        self.sonraki = sonraki",
+          "md": "**Düğüm:** Her vagon bir değer ve bir sonraki vagona bağlantı taşır; zincir yalnızca bu bağlantılarla gezilir."
+        },
+        {
+          "kod": "def grup_ters(bas, k):\n    kukla = Dugum(0, bas)\n    once = kukla",
+          "md": "**Kukla baş:** İlk grup ters çevrilince baş değişir; kukla düğüm bunu özel işlemeden çözer."
+        },
+        {
+          "kod": "    while True:\n        son = once\n        for _ in range(k):\n            son = son.sonraki\n            if son is None:\n                return kukla.sonraki",
+          "md": "**Grup tam mı:** `son` grubun k. düğümüne yürür; yetmezse kalan grup k'dan kısadır ve olduğu gibi bırakılır."
+        },
+        {
+          "kod": "        ilk = once.sonraki\n        sonraki_grup = son.sonraki\n        onceki, d = sonraki_grup, ilk",
+          "md": "**Grubu tanımla:** Ters çevirmeye başlamadan grubun ilkini ve ondan sonraki grubun başını sakla; `onceki` sonraki grubun başıyla başlar, böylece ters grubun sonu doğrudan oraya bağlanır."
+        },
+        {
+          "kod": "        while d is not sonraki_grup:\n            t = d.sonraki\n            d.sonraki = onceki\n            onceki = d\n            d = t",
+          "md": "**Tersle:** Klasik üç işaretçili ters çevirme yalnızca grubun içinde döner."
+        },
+        {
+          "kod": "        once.sonraki = son\n        once = ilk",
+          "md": "**Bağla ve ilerle:** Grup artık `son` ile başlar; eski ilk düğüm grubun sonudur ve bir sonraki grubun öncesi olur."
+        }
+      ]
+    },
+    {
+      "key": "e5-uc-sonu-sil",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan'ın dizgisi yalnızca a, b ve c harflerinden oluşuyor. Bir adımda aynı harften oluşan boş olmayan bir ön öbek ile aynı harften oluşan boş olmayan bir son öbek (iki öbek çakışmaz) birlikte silinebiliyor. Adımlar istenildiği kadar yinelenebiliyor ve sorulan en küçük kalan uzunluk. Hangi yaklaşım doğru?",
+      "vurgu": [
+        "en küçük kalan uzunluk"
+      ],
+      "choices": [
+        "Uçlar eşit oldukça o harfin iki uçtaki öbeklerini tamamen at; farklılaşınca kalan uzunluğu ver",
+        "Uç harfler eşitse yalnızca bir kez ön ve son öbeği silip kalan uzunluğu hemen sonuç olarak ver",
+        "Dizginin tersini çıkarıp özgün dizgiyle birebir aynı olup olmadığına bak, aynıysa sıfır, değilse uzunluğu ver",
+        "Eşit uç harf görünce yalnızca sağdaki tek harfi at ve soldaki öbeği olduğu gibi koru"
+      ],
+      "why": [
+        "İşlem istenildiği kadar yinelenebilir; tek silme çoğu zaman en küçük sonucu vermez.",
+        "Palindrom olmak yeterli değildir; ortada kalan farklı harfler silinemez ve sonuç sıfır olmayabilir.",
+        "Sol uç korunursa iki ucun eşitliği bozulur ve silme sürdürülemez."
+      ],
+      "steps": [
+        "l ve r uçlara konur",
+        "Uçlar eşit ve l<r ise harfi sakla",
+        "Soldan ve sağdan o harfi tamamen at",
+        "Aralık uzunluğunu ver"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "hint": "Dizgi tek harften oluşuyorsa iki ucun çakışmasını ayrıca düşün.",
+      "code": [
+        {
+          "kod": "def kalan(s):\n    l, r = 0, len(s) - 1",
+          "md": "**Uçlar:** Silmeler yalnızca iki uçtan yapıldığı için aralığın başı ve sonu yeterli bilgidir."
+        },
+        {
+          "kod": "    while l < r and s[l] == s[r]:\n        h = s[l]",
+          "md": "**Eşit uçlar:** Uç harfler farklıysa hiçbir silme mümkün değildir ve döngü biter."
+        },
+        {
+          "kod": "        while l <= r and s[l] == h:\n            l += 1\n        while l <= r and s[r] == h:\n            r -= 1",
+          "md": "**Öbekleri at:** O harfin iki uçtaki tüm öbeği silinir; hepsini silmek daha fazla fırsat bırakır. `l <= r` denetimi tüm dizgi aynı harfse taşmayı önler."
+        },
+        {
+          "kod": "    return r - l + 1",
+          "md": "**Kalan:** Tamamı silindiyse sıfır, değilse aralığın uzunluğu döner."
+        }
+      ]
+    },
+    {
+      "key": "e5-liste-ikiz-toplam",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes'in bağlı zincirinin vagon sayısı çift. Baştan i. vagonla sondan i. vagon birbirinin ikizi sayılıyor. İkiz çiftlerinin toplamları arasında en büyüğü isteniyor. Zincir tek yönlü ve ek dizi kullanılmayacak. Hangi yaklaşım doğru?",
+      "vurgu": [
+        "ek dizi kullanılmayacak"
+      ],
+      "choices": [
+        "Ortayı bul, ikinci yarıyı yerinde tersle; iki yarıyı birlikte yürüyüp en büyük toplamı tut",
+        "Zincirin iki ucundan birbirine yürüyen iki işaretçi kullan; her adımda iki vagonun toplamını al",
+        "Her vagon için sondan aynı uzaklıktaki vagonu, zinciri baştan yeniden sayarak bulup toplamı al",
+        "Zincirdeki en büyük iki değeri bul ve toplamlarını sonuç olarak ver"
+      ],
+      "why": [
+        "Tek yönlü zincirde sondan geriye yürünemez.",
+        "Her vagon için ayrı gezinti gerekir; zaman karesel büyür.",
+        "İkizler konumla belirlenir; en büyük iki değer ikiz olmayabilir."
+      ],
+      "steps": [
+        "Yavaş-hızlı ile ortayı bul",
+        "İkinci yarıyı tersle",
+        "Bir işaretçi baştan, biri tersine çevrilen yarının başından yürüsün",
+        "Toplamların en büyüğünü güncelle"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "hint": "İkinci yarıyı tersine çevirmeden yürürsen ikizlere ulaşamazsın.",
+      "code": [
+        {
+          "kod": "class Dugum:\n    def __init__(self, deger, sonraki=None):\n        self.deger = deger\n        self.sonraki = sonraki",
+          "md": "**Düğüm:** Her vagon bir değer ve bir sonraki vagona bağlantı taşır; zincir yalnızca bu bağlantılarla gezilir."
+        },
+        {
+          "kod": "def ikiz(bas):\n    yavas = hizli = bas\n    while hizli and hizli.sonraki:\n        yavas = yavas.sonraki\n        hizli = hizli.sonraki.sonraki",
+          "md": "**İkinci yarının başı:** Hızlı ve yavaş işaretçi zincirin tam ortasını bulur; çift uzunluk olduğu için yavaş ikinci yarının ilk vagonunda biter."
+        },
+        {
+          "kod": "    onceki = None\n    while yavas:\n        sonraki = yavas.sonraki\n        yavas.sonraki = onceki\n        onceki = yavas\n        yavas = sonraki",
+          "md": "**İkinci yarıyı tersle:** Sondan geriye gidilemediği için ikinci yarı yerinde ters çevrilir; artık sondaki vagon ilk okunur."
+        },
+        {
+          "kod": "    en = 0\n    sol, sag = bas, onceki",
+          "md": "**İki okuyucu:** `sol` ilk yarıyı baştan, `sag` ikinci yarıyı sondan başlayarak okur."
+        },
+        {
+          "kod": "    while sag:\n        en = max(en, sol.deger + sag.deger)\n        sol = sol.sonraki\n        sag = sag.sonraki\n    return en",
+          "md": "**Eşleştir:** Aynı turdaki iki vagon ikizdir; toplamlarının en büyüğü tutulur. Ters yarı bitince ilk yarı da biter."
+        }
+      ]
+    },
+    {
+      "key": "e5-dairesel-toplam",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa'nın benzersiz sayılardan oluşan artan sıralı dizisi bir noktadan döndürülmüş (ör. 11, 15, 6, 8, 9, 10). Ali Kemal, toplamı verilen hedefe eşit iki sayı olup olmadığını soruyor. Diziyi sıralayamaz, kopyalayamaz ve yeniden yazamazsın. Hangi yaklaşım doğru?",
+      "vurgu": [
+        "sıralayamaz, kopyalayamaz"
+      ],
+      "choices": [
+        "En büyüğün konumunu bul; en küçük ve en büyükten başlayan iki işaretçiyi dairesel ilerlet",
+        "Soldaki ve sağdaki uç elemanlardan başla; toplam küçükse solu, büyükse sağı oynat",
+        "Dönme noktasında diziyi ikiye ayır ve iki parçanın her birinde ayrı ayrı klasik iki uçlu işaretçi yürüt",
+        "Diziyi sırala ve klasik iki uçlu yöntemi uygula; sıralama O(n log n) zaman harcar"
+      ],
+      "why": [
+        "Uçtaki elemanlar en küçük ve en büyük değerler değildir; ilerleme kuralı artık geçerli olmaz.",
+        "Hedefi oluşturan iki sayı farklı parçalarda olabilir ve bu çiftler kaçar.",
+        "Sıralamak ya da kopyalamak yasaklanmıştır; yöntem diziyi değiştiremez."
+      ],
+      "steps": [
+        "En büyük elemanın konumunu bul",
+        "Sol en küçüğün, sağ en büyüğün konumunda başlar",
+        "Toplam küçükse sol dairesel ileri, büyükse sağ dairesel geri",
+        "İşaretçiler karşılaşınca dur"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "hint": "Konum hesabını uzunluğa göre dairesel yapmazsan dizi sonunu aşarsın.",
+      "code": [
+        {
+          "kod": "def dairesel(a, h):\n    n = len(a)\n    p = max(range(n), key=lambda i: a[i])",
+          "md": "**Döndürme noktası:** En büyük elemanın konumu bilinince bir sonraki konum en küçük elemandır."
+        },
+        {
+          "kod": "    l, r = (p + 1) % n, p",
+          "md": "**Dairesel uçlar:** `l` en küçük, `r` en büyük elemanı gösterir; dizi mantıksal olarak sıralı bir halka gibi okunur."
+        },
+        {
+          "kod": "    while l != r:\n        s = a[l] + a[r]\n        if s == h:\n            return True",
+          "md": "**Toplam:** İki işaretçi karşılaşana kadar uçların toplamına bakılır."
+        },
+        {
+          "kod": "        if s < h:\n            l = (l + 1) % n\n        else:\n            r = (r - 1) % n\n    return False",
+          "md": "**Dairesel adım:** Konumlar `% n` ile sarılır; böylece sıralı dizideki klasik ilerleme kuralı aynen işler."
+        }
+      ]
+    },
+    {
+      "key": "e5-bir-duzenleme",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit'in iki dizgisi var. Bir dizgiye tam olarak bir harf eklenerek, bir harf silinerek ya da bir harf değiştirilerek ötekine ulaşılabiliyorsa dizgiler bir düzenleme uzakta sayılıyor (aynı dizgiler sayılmıyor). Uzunlukları 100 000'i bulabilir; tablo kurulmadan doğrusal sürede karar verilecek. Hangi yaklaşım doğru?",
+      "vurgu": [
+        "doğrusal sürede"
+      ],
+      "choices": [
+        "Uzunluk farkı 1'den büyükse hayır de; ilk uyuşmazlığa kadar ilerle, sonra kalan parçaları kıyasla",
+        "İki dizginin harf çoklu kümelerini 26'lık sayaçlarla karşılaştır ve farkı ölç",
+        "Uyuşmazlık veren konumların sayısını say, birden fazlaysa hayır de",
+        "Düzenleme uzaklığı tablosunu satır satır doldur ve sağ alt hücrenin değerinin tam 1 olup olmadığına bak"
+      ],
+      "why": [
+        "Anagram denetimidir; harflerin sırası kaybolur.",
+        "Araya harf eklenmiş dizgilerde sonraki tüm konumlar kayar ve uyuşmazlık sayısı yanıltır.",
+        "Tablo karesel zaman ve bellek ister; uzunluk 100 000 iken gerçekçi değildir."
+      ],
+      "steps": [
+        "Uzunluk farkı 1'den büyükse hayır",
+        "Kısa olan ilk dizgi olsun",
+        "İlk uyuşmazlığa kadar ilerle",
+        "Eşit uzunlukta kalanı, değilse uzunun bir sonrasını karşılaştır"
+      ],
+      "complexity": "O(n) zaman",
+      "hint": "Uzunluk farkı 1 ise uyuşmazlık sonrası uzun dizgiyi bir adım atlayarak kıyasla.",
+      "code": [
+        {
+          "kod": "def bir(a, b):\n    if abs(len(a) - len(b)) > 1 or a == b:\n        return False\n    if len(a) > len(b):\n        a, b = b, a",
+          "md": "**Eleme:** Uzunluk farkı 1'den fazlaysa ya da dizgiler aynıysa cevap hayırdır; `a` hep kısa olan olsun diye gerekirse yer değiştirilir."
+        },
+        {
+          "kod": "    i = 0\n    while i < len(a) and a[i] == b[i]:\n        i += 1",
+          "md": "**İlk fark:** Ortak önek bitene kadar ilerlenir; fark noktası `i` olur."
+        },
+        {
+          "kod": "    if len(a) == len(b):\n        return a[i + 1:] == b[i + 1:]\n    return a[i:] == b[i + 1:]",
+          "md": "**Kalanı kıyasla:** Eşit uzunlukta değiştirilen harf atlanır; farklı uzunlukta uzun dizgideki fazla harf atlanır. Kalan parçalar birebir olmalıdır."
+        }
+      ]
+    },
+    {
+      "key": "e5-ikinci-derece-sirala",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Furkan'ın küçükten büyüğe sıralı bir sayı dizisi var. Her x elemanı A·x² + B·x + C ile değiştirilecek ve sonuç dizisi yine sıralı olmalı. Yeniden sıralamadan, doğrusal sürede nasıl yaparsın?",
+      "beklenen": "İki uçlu işaretçi: ikinci derece fonksiyon parabol olduğu için en uçlar aynı yönde en büyük (A>0) ya da en küçük (A<0) değerleri verir. A>=0 ise iki uçtan büyük olanı sonuç dizisinin sonundan başlayarak yaz; A<0 ise küçük olanı sonuç dizisinin başından yaz.",
+      "steps": [
+        "Parabolün yönüne bak: A>=0 uçlar büyük, A<0 uçlar küçük",
+        "Sol ve sağ uçta fonksiyon değerlerini hesapla",
+        "A>=0 ise büyüğü sondan, A<0 ise küçüğü baştan yaz",
+        "Seçilen işaretçiyi ilerlet"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "A sıfırsa fonksiyon doğrusaldır; B negatifse sonuç tersine sıralı gelir, kural yine de çalışır.",
+      "code": [
+        {
+          "kod": "def donustur(a, A, B, C):\n    f = lambda x: A * x * x + B * x + C\n    l, r = 0, len(a) - 1\n    s = [0] * len(a)\n    i = r if A >= 0 else 0",
+          "md": "**Hazırlık:** Parabol A>=0 ise uçlara doğru büyür, değilse uçlara doğru küçülür; yazma konumu buna göre sondan ya da baştan başlar."
+        },
+        {
+          "kod": "    while l <= r:\n        x, y = f(a[l]), f(a[r])",
+          "md": "**Uç değerleri:** Her turda iki uçtaki sonuçlar hesaplanır; sıralı girdi sayesinde uçlar parabolün en uç davranan noktalarıdır."
+        },
+        {
+          "kod": "        if A >= 0:\n            if x > y:\n                s[i] = x\n                l += 1\n            else:\n                s[i] = y\n                r -= 1\n            i -= 1",
+          "md": "**Yukarı açılan:** Büyük olan uç sonucun sonuna yazılır ve ilgili işaretçi içeri alınır."
+        },
+        {
+          "kod": "        else:\n            if x < y:\n                s[i] = x\n                l += 1\n            else:\n                s[i] = y\n                r -= 1\n            i += 1\n    return s",
+          "md": "**Aşağı açılan:** Küçük olan uç sonucun başına yazılır ve ilgili işaretçi içeri alınır."
+        }
+      ]
+    },
+    {
+      "key": "e5-liste-parcalar",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit'in bağlı zinciri k parçaya bölünecek. Parçaların uzunlukları en fazla 1 fark edecek ve uzun parçalar öne gelecek; zincir k'den kısaysa son parçalar boş kalacak. Düğümler yeniden üretilmeyecek. Hangi yaklaşım doğru?",
+      "vurgu": [
+        "en fazla 1 fark"
+      ],
+      "choices": [
+        "Uzunluğu say; parçalara taban boyutu ver, ilk kalan kadarına bir düğüm ekle, sonunu kopar",
+        "Her parçaya uzunluk bölü k düğüm ver ve artan düğümlerin hepsini sondaki son parçaya ekle",
+        "Zinciri ortadan ikiye böl, her yarıyı özyinelemeli olarak aynı yöntemle böl ve k parça olunca dur",
+        "Yavaş ve hızlı işaretçiyle k kez ortayı bulup zinciri o noktalardan kes"
+      ],
+      "why": [
+        "Son parça diğerlerinden fazla uzar; en fazla bir fark koşulu bozulur.",
+        "İkiye bölme yalnızca k ikinin kuvveti olduğunda eşit parçalar verir.",
+        "Ortadan kesmek k parçayı dengeli yapmaz; uzunluklar farklı bölünür."
+      ],
+      "steps": [
+        "Uzunluğu say",
+        "Taban boyutu ve kalanı hesapla",
+        "Her parçanın boyunu belirle",
+        "Parçanın sonuna gelince bağlantıyı koparıp sonrakine geç"
+      ],
+      "complexity": "O(n + k) zaman, O(1) ek alan",
+      "hint": "Boş parçalarda düğüm kalmadığı için sınır denetimini unutma.",
+      "code": [
+        {
+          "kod": "class Dugum:\n    def __init__(self, deger, sonraki=None):\n        self.deger = deger\n        self.sonraki = sonraki",
+          "md": "**Düğüm:** Her vagon bir değer ve bir sonraki vagona bağlantı taşır; zincir yalnızca bu bağlantılarla gezilir."
+        },
+        {
+          "kod": "def bol(bas, k):\n    n, d = 0, bas\n    while d:\n        n += 1\n        d = d.sonraki\n    q, r = divmod(n, k)",
+          "md": "**Boyutlar:** Uzunluk sayılır; her parça `q` düğüm alır, ilk `r` parça bir düğüm fazla taşır."
+        },
+        {
+          "kod": "    sonuc, d = [], bas\n    for i in range(k):\n        parca = d",
+          "md": "**Parça başı:** Her parçanın ilk düğümü o anki konumdur; zincir kısaysa boş kalır."
+        },
+        {
+          "kod": "        for _ in range(q + (1 if i < r else 0) - 1):\n            d = d.sonraki",
+          "md": "**Parça sonuna git:** Parçanın boyundan bir eksik adım ilerlenir, böylece `d` parçanın son düğümünde durur."
+        },
+        {
+          "kod": "        if d:\n            sonraki = d.sonraki\n            d.sonraki = None\n            d = sonraki\n        sonuc.append(parca)\n    return sonuc",
+          "md": "**Kopar:** Son düğümün bağlantısı boşaltılır ve bir sonraki parçanın başına geçilir; sıra bozulmaz."
+        }
+      ]
+    },
+    {
+      "key": "e5-unlu-bulma",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Mustafa Enes'in grubunda n kişi var. Bir 'ünlü' varsa herkes onu tanır ama o kimseyi tanımaz. Elinde yalnızca 'a, b'yi tanıyor mu?' diye soran bir işlev var ve en fazla doğrusal sayıda soru sorabilirsin. Ünlüyü (varsa) nasıl bulursun?",
+      "beklenen": "Eleme + doğrulama: tek aday tut; her yeni kişiyi aday ile karşılaştır, aday kişiyi tanıyorsa aday ünlü olamaz, yeni aday o kişi olur. Tek geçişin sonunda kalan aday için herkesin onu tanıdığını ve onun kimseyi tanımadığını ikinci geçişte doğrula; sağlanmıyorsa ünlü yoktur.",
+      "steps": [
+        "Aday 0",
+        "Her kişi için aday kişiyi tanıyorsa adayı değiştir",
+        "İkinci geçişte aday kimseyi tanımamalı",
+        "Herkes adayı tanımalı, değilse -1"
+      ],
+      "complexity": "O(n) soru, O(1) alan",
+      "hint": "Eleme turundan sonra doğrulamayı atlarsan ünlü olmayan bir adayı yanlışlıkla döndürürsün.",
+      "code": [
+        {
+          "kod": "def unlu(n, tani):\n    aday = 0\n    for i in range(1, n):\n        if tani(aday, i):\n            aday = i",
+          "md": "**Eleme:** `aday` i'yi tanıyorsa aday ünlü olamaz, i devralır; tanımıyorsa i ünlü olamaz (ünlüyü herkes tanır) ve aday kalır. Böylece her soruda biri elenir."
+        },
+        {
+          "kod": "    for i in range(n):\n        if i == aday:\n            continue",
+          "md": "**Doğrulama için gez:** Eleme yalnızca tek bir aday bırakır; adayın gerçekten ünlü olup olmadığı ayrıca denenir."
+        },
+        {
+          "kod": "        if tani(aday, i) or not tani(i, aday):\n            return -1",
+          "md": "**İki koşul:** Aday birini tanıyorsa ya da biri adayı tanımıyorsa ünlü yoktur."
+        },
+        {
+          "kod": "    return aday",
+          "md": "**Sonuç:** İki koşul tüm kişiler için sağlandıysa aday ünlüdür."
+        }
+      ]
+    },
+    {
+      "key": "e5-matris-sarmal",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal'in n satırlı, m sütunlu sayı tablosu dıştan içe saat yönünde sarmal sırayla okunacak. Ek bir ziyaret tablosu açılmayacak ve tablo tek satır ya da tek sütun da olabilir. Hangi yaklaşım doğru?",
+      "vurgu": [
+        "ziyaret tablosu açılmayacak"
+      ],
+      "choices": [
+        "Dört sınır tut; her kenarı okuyunca sınırı içeri çek, ters yöndeki kenarlardan önce sınırı denetle",
+        "Ziyaret edilen hücreleri başka bir tabloda işaretle ve sınıra çarpınca yön değiştir",
+        "Halka sayısını ikiye bölerek hesapla ve her halkanın dört kenarını sınır denetimi yapmadan sırayla oku",
+        "Her turdan sonra ilk satırı sil ve kalan tabloyu saat yönünün tersine döndür"
+      ],
+      "why": [
+        "Ek tablo açmak soruda yasaklanmıştır.",
+        "Tek satır ya da sütunlu halkalarda aynı hücreler iki kez okunur.",
+        "Her turda tabloyu yeniden kurmak toplam işi hücre sayısıyla orantılı bırakmaz."
+      ],
+      "steps": [
+        "Dört sınırı kur",
+        "Üst satırı sağa oku, üstü indir",
+        "Sağ sütunu aşağı oku, sağı daralt",
+        "Sınırlar hâlâ geçerliyse alt satırı sola, sol sütunu yukarı oku"
+      ],
+      "complexity": "O(n·m) zaman, O(1) ek alan",
+      "hint": "Tek satır ya da tek sütun kaldığında alt ve sol kenarlardan önce sınır denetimi şarttır.",
+      "code": [
+        {
+          "kod": "def sarmal(m):\n    u, a = 0, len(m) - 1\n    s, d = 0, len(m[0]) - 1\n    o = []",
+          "md": "**Sınırlar:** Dört sınır hâlâ okunmamış dikdörtgeni tanımlar; çıktı listesi dışında ek yapı yoktur."
+        },
+        {
+          "kod": "    while u <= a and s <= d:\n        for j in range(s, d + 1):\n            o.append(m[u][j])\n        u += 1\n        for i in range(u, a + 1):\n            o.append(m[i][d])\n        d -= 1",
+          "md": "**Üst ve sağ:** Üst satır soldan sağa, sağ sütun yukarıdan aşağıya okunur; her okumadan sonra ilgili sınır içeri çekilir."
+        },
+        {
+          "kod": "        if u <= a:\n            for j in range(d, s - 1, -1):\n                o.append(m[a][j])\n            a -= 1",
+          "md": "**Alt:** Tek satır kaldıysa alt satır üst satırla aynıdır; sınır denetimi aynı hücreyi ikinci kez okumayı engeller."
+        },
+        {
+          "kod": "        if s <= d:\n            for i in range(a, u - 1, -1):\n                o.append(m[i][s])\n            s += 1\n    return o",
+          "md": "**Sol:** Tek sütun kaldıysa sol sütun sağ sütunla aynıdır; denetim burada da tekrarı önler."
+        }
+      ]
+    },
+    {
+      "key": "e5-iyi-alt-dizi",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal'in sayı dizisinde ardışık bir parçanın puanı, parçadaki en küçük sayı çarpı parçanın uzunluğu. Verilen k konumundaki eleman parçanın içinde olmak zorunda. Furkan bu koşulu sağlayan en yüksek puanı istiyor. Hangi yaklaşım doğru?",
+      "vurgu": [
+        "k konumundaki eleman parçanın içinde"
+      ],
+      "choices": [
+        "k'den aralığı iki yana genişlet; değeri büyük komşuya git, en küçüğü güncelleyip puanı hesapla",
+        "Tüm başlangıç ve bitiş çiftlerini deneyip her parçanın minimumunu ayrıca hesaplayarak en iyiyi seç",
+        "Dizinin en büyük elemanından başla ve k'yi kapsayana kadar genişlet",
+        "Tüm diziden başla ve uçlardan küçük olanı atarak aralığı daralt"
+      ],
+      "why": [
+        "Çok sayıda parçayı ve her biri için ayrı minimumu hesaplar; zaman çok büyür.",
+        "Başlangıç noktasını k yerine en büyük elemandan almak, k'yi kapsamayan parçalara yol açabilir.",
+        "Uçtan atmak k'yi dışarıda bırakabilir ve genişleme yönü değer kararına dayanmaz."
+      ],
+      "steps": [
+        "l=r=k ile başla",
+        "İki komşudan büyük olana doğru genişlet",
+        "En küçük değeri güncelle",
+        "Puanı hesapla ve en iyiyi tut"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "hint": "Genişleme yönünü komşunun büyüklüğüne göre seç, yoksa en küçük değer erken düşer.",
+      "code": [
+        {
+          "kod": "def puan(a, k):\n    l = r = k\n    m = en = a[k]",
+          "md": "**Başlangıç:** Aralık yalnızca `k` konumundan oluşur; en küçük değer ve puan ona eşittir."
+        },
+        {
+          "kod": "    while l > 0 or r < len(a) - 1:",
+          "md": "**Genişleme:** Aralık diziyi tamamen kaplayana kadar sürer."
+        },
+        {
+          "kod": "        if l == 0:\n            r += 1\n        elif r == len(a) - 1:\n            l -= 1\n        elif a[l - 1] > a[r + 1]:\n            l -= 1\n        else:\n            r += 1",
+          "md": "**Yön seç:** Sınırdaysa tek yön kalır; değilse değeri büyük olan komşu seçilir, böylece en küçük değer mümkün olduğunca geç düşer."
+        },
+        {
+          "kod": "        m = min(m, a[l], a[r])\n        en = max(en, m * (r - l + 1))\n    return en",
+          "md": "**Puanla:** Aralığın en küçüğü güncellenir ve uzunluk çarpımıyla en iyi puan korunur."
+        }
+      ]
+    },
+    {
+      "key": "e5-liste-sirala",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Mustafa'nın bağlı sayı zincirini küçükten büyüğe sıralaman gerekiyor. Zincirde dizi gibi doğrudan konuma erişemezsin ve en kötü durumda n log n zamanın altına inmek istemiyorsun. Hangi yöntemi seçersin ve ana hattı nedir?",
+      "beklenen": "Birleştirme sıralaması: yavaş-hızlı işaretçiyle zinciri ortadan ikiye ayır, her yarıyı özyinelemeli sırala, sonra iki sıralı zinciri iki işaretçiyle (her adımda küçük başı seçerek) birleştir. Bağlı listede erişim yavaş olduğu için hızlı sıralama yerine bu seçilir.",
+      "steps": [
+        "Zincir tek ya da boşsa döndür",
+        "Yavaş-hızlı ile ortayı bul ve zinciri kes",
+        "İki yarıyı özyinelemeli sırala",
+        "İki sıralı zinciri küçük başı seçerek birleştir"
+      ],
+      "complexity": "O(n log n) zaman, O(log n) özyineleme alanı",
+      "hint": "Ortayı bulurken hızlı işaretçiyi ikinci düğümden başlatmazsan iki düğümlü zincirde özyineleme bitmez.",
+      "code": [
+        {
+          "kod": "class Dugum:\n    def __init__(self, deger, sonraki=None):\n        self.deger = deger\n        self.sonraki = sonraki",
+          "md": "**Düğüm:** Her vagon bir değer ve bir sonraki vagona bağlantı taşır; zincir yalnızca bu bağlantılarla gezilir."
+        },
+        {
+          "kod": "def birlestir(a, b):\n    kukla = Dugum(0)\n    s = kukla\n    while a and b:\n        if a.deger <= b.deger:\n            s.sonraki = a\n            a = a.sonraki\n        else:\n            s.sonraki = b\n            b = b.sonraki\n        s = s.sonraki\n    s.sonraki = a or b\n    return kukla.sonraki",
+          "md": "**Birleştirme:** İki sıralı zincir iki işaretçiyle yürür, her adımda küçük baş bağlanır; biri bitince kalan zincir olduğu gibi eklenir. `<=` eşitlikte sırayı korur."
+        },
+        {
+          "kod": "def sirala(bas):\n    if not bas or not bas.sonraki:\n        return bas",
+          "md": "**Taban durum:** Boş ya da tek düğümlü zincir zaten sıralıdır."
+        },
+        {
+          "kod": "    yavas, hizli = bas, bas.sonraki\n    while hizli and hizli.sonraki:\n        yavas = yavas.sonraki\n        hizli = hizli.sonraki.sonraki",
+          "md": "**Ortayı bul:** Hızlı işaretçi ikinci düğümden başlar ki yavaş ilk yarının son düğümünde dursun; bu, iki düğümlü zincirde sonsuz özyinelemeyi önler."
+        },
+        {
+          "kod": "    sag = yavas.sonraki\n    yavas.sonraki = None\n    return birlestir(sirala(bas), sirala(sag))",
+          "md": "**Kes ve sırala:** Zincir ortadan koparılır, iki yarı özyinelemeli sıralanır ve birleştirilir."
+        }
+      ]
+    },
+    {
+      "key": "e5-dairesel-dongu",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Serkan'ın a dizisinde a[i] kadar ileri (pozitifse) ya da geri (negatifse) dairesel atlanıyor. Aynı yönde ilerleyen ve uzunluğu 1'den büyük kapalı bir döngü var mı? Hiçbir değer sıfır değil ve her başlangıç noktası denenebilir. Ek küme tutmadan nasıl karar verirsin?",
+      "beklenen": "Yavaş-hızlı işaretçi: her başlangıç için yön sabit tutularak iki işaretçi yürütülür (yön değişirse ya da kendine atlarsa o yol biter). Buluşurlarsa uzunluğu 1'den büyük aynı yönlü döngü vardır. Yolu çürütülen düğümleri sıfırlayarak bir daha denenmesini önle.",
+      "steps": [
+        "Başlangıç düğümünün yönünü sabitle",
+        "Yavaş bir, hızlı iki adım at; yön değişimi ve kendine atlama yolu bitirir",
+        "Buluşurlarsa döngü var",
+        "Çürüyen yol üzerindeki düğümleri sıfırla"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "hint": "Tek düğümlük kendine atlamalar döngü sayılmaz; yön değişimi yolu keser.",
+      "code": [
+        {
+          "kod": "def dongu_var(a):\n    a = list(a)\n    n = len(a)\n\n    def adim(i, yon):\n        s = (i + a[i]) % n\n        if s == i or a[s] == 0 or (a[s] > 0) != yon:\n            return -1\n        return s",
+          "md": "**Adım işlevi:** Bir sonraki konum `% n` ile dairesel hesaplanır; kendine atlama, ziyaret edilmiş (sıfır) ya da yön değiştiren düğüm yolu bitirir."
+        },
+        {
+          "kod": "    for i in range(n):\n        if a[i] == 0:\n            continue\n        yon = a[i] > 0\n        yavas, hizli = i, i",
+          "md": "**Her başlangıç:** Yön başlangıç düğümünden alınır ve yol boyunca sabit kalır."
+        },
+        {
+          "kod": "        while yavas != -1 and hizli != -1:\n            yavas = adim(yavas, yon)\n            hizli = adim(hizli, yon)\n            if hizli != -1:\n                hizli = adim(hizli, yon)\n            if yavas == hizli and yavas != -1:\n                return True",
+          "md": "**Yavaş ve hızlı:** Yavaş bir, hızlı iki adım atar; yol kopmadan buluşurlarsa uzunluğu 1'den büyük aynı yönlü bir döngü vardır."
+        },
+        {
+          "kod": "        j = i\n        while a[j] != 0 and (a[j] > 0) == yon:\n            s = (j + a[j]) % n\n            a[j] = 0\n            j = s\n    return False",
+          "md": "**Çürüt:** Döngüye ulaşmayan yoldaki düğümler sıfırlanır; sonraki başlangıçlar bu düğümlere takılınca zaman kaybetmez, toplam iş doğrusal kalır."
+        }
+      ]
+    }
+  ]
+}

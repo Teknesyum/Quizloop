@@ -130,6 +130,14 @@ export function Chapters({ moduleId }: { moduleId: string }): React.JSX.Element 
           </button>
           <button
             type="button"
+            className="tk-btn tk-btn-ghost"
+            title={t('library.hyperHelp')}
+            onClick={() => go({ name: 'session', moduleId, chapter: null, hyper: true })}
+          >
+            {t('library.hyper')}
+          </button>
+          <button
+            type="button"
             className="tk-btn tk-btn-primary"
             onClick={() => go({ name: 'session', moduleId, chapter: null })}
           >
@@ -208,7 +216,7 @@ export function Chapters({ moduleId }: { moduleId: string }): React.JSX.Element 
                 <CardCover src={chapterCover(c)} name={chapterName(c)} foot />
                 <CardInfo c={c} />
               </div>
-              <CardMeter total={c.total} retired={c.retired} partial={c.partial} />
+              <CardMeter total={c.total} retired={c.retired} />
               {c.goal && <GoalMeter done={c.retiredToday} goal={c.goal} />}
               <footer className="ql-card-foot">
                 <CardMenu label={t('library.more')}>
@@ -232,18 +240,14 @@ export function Chapters({ moduleId }: { moduleId: string }): React.JSX.Element 
                 >
                   {goalLabel(c)}
                 </button>
-                {c.partial > 0 && (
-                  <button
-                    type="button"
-                    className="tk-btn tk-btn-ghost ql-btn-sm ql-partial-go"
-                    title={t('chapters.partialHelp')}
-                    onClick={() =>
-                      go({ name: 'session', moduleId, chapter: c.chapter, partial: true })
-                    }
-                  >
-                    {t('chapters.partial', { count: c.partial })}
-                  </button>
-                )}
+                <button
+                  type="button"
+                  className="tk-btn tk-btn-ghost ql-btn-sm"
+                  title={t('library.hyperHelp')}
+                  onClick={() => go({ name: 'session', moduleId, chapter: c.chapter, hyper: true })}
+                >
+                  {t('library.hyper')}
+                </button>
                 <button
                   type="button"
                   className="tk-btn tk-btn-primary ql-btn-sm"

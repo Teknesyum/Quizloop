@@ -1,0 +1,412 @@
+{
+  "chapter": "Önek Toplamı ve Bit İşlemleri",
+  "concept": "onek-bit",
+  "tell": "Önek toplamı bir dizinin başından her noktaya kadar olan toplamı önceden hesaplar; böylece herhangi bir aralık toplamı iki önekin farkıyla bulunur. Bit işlemleri ise sayıları küçük ikilik kümeler gibi kullanmamıza izin verir.\n\n- **Önek toplamı**: P[0] = 0 olacak şekilde n + 1 uzunlukta kur; aralık toplamı P[r+1] - P[l] olur.\n- Önek değerlerini **sözlükle** birleştirmek, belirli toplamlı alt dizileri tek geçişte sayar.\n- İki boyutta aralık toplamı için kesişen bölgeyi bir kez geri eklemeyi unutma.\n- **XOR** kendisiyle sıfırlanır: çiftleri silmek ve tekil değeri bulmak için kullanılır.\n- Bir sayının **bit maskesi** bir alt kümeyi temsil eder; n küçükken tüm alt kümeler gezilebilir.",
+  "questions": [
+    {
+      "key": "gunluk-satis-sorgu",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan'ın dükkânında n günlük satış listesi var ve ona 100000 tane 'l. günden r. güne toplam satış kaçtı?' sorusu soruluyor. n de yaklaşık 100000. Her sorguyu hızlı cevaplamak için ne yaparsın?",
+      "vurgu": [
+        "100000 tane"
+      ],
+      "choices": [
+        "Önek toplamı dizisini bir kez kur; her sorguyu P[r+1] - P[l] ile O(1)'de cevapla",
+        "Her sorguda l'den r'ye döngüyle topla; döngü kısa tutulduğu için toplam süre yeterli kalır",
+        "Tüm (l, r) çiftleri için toplamları bir tabloda önceden hesapla, sorguda tablodan oku",
+        "Satışları sıralayıp her sorgunun toplamını ikili aramayla sıralı dizi üzerinde bul"
+      ],
+      "why": [
+        "Her sorgu O(n) sürer, toplam yaklaşık 10^10 işlem olur",
+        "Bellek kullanımı n² ile büyür, 100000 için sığmaz",
+        "Sıralama günlerin konum bilgisini yok eder; aralık toplamı verilemez"
+      ],
+      "steps": [
+        "Toplamları soldan sağa biriktir",
+        "Aralık toplamını iki birikimin farkı olarak yaz",
+        "Sorguları tek tek cevapla"
+      ],
+      "complexity": "O(n + q) zaman, O(n) alan",
+      "hint": "Önek dizisini bir kez kurmak sorgu başına maliyeti sabitler.",
+      "code": [
+        {
+          "kod": "def sorgular(a, q):\n    P = [0]",
+          "md": "**Önek dizisi:** `P[i]` ilk i günün toplamıdır; `P[0] = 0` boş öneki temsil eder ve sınır kontrolünü ortadan kaldırır."
+        },
+        {
+          "kod": "    for x in a:\n        P.append(P[-1] + x)",
+          "md": "**Bir kez hazırla:** her gün toplamı bir öncekine eklenir, böylece 100000 sorgudan önce tüm hazırlık O(n)'de biter."
+        },
+        {
+          "kod": "    return [P[r + 1] - P[l] for l, r in q]",
+          "md": "**Sorgu O(1):** `l` ile `r` arası (iki uç dahil) toplam, `P[r+1] - P[l]` farkıdır; sorgu başına döngü gerekmez."
+        }
+      ]
+    },
+    {
+      "key": "onek-sifir",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal aralık toplamı için P[i] = ilk i elemanın toplamı olacak şekilde önek dizisi kuruyor. l = 0 ile başlayan sorgularda hata almamak için P'yi nasıl kurmalı?",
+      "vurgu": [
+        "l = 0"
+      ],
+      "choices": [
+        "P'nin uzunluğu n + 1 olsun ve P[0] = 0 olsun; sorgu P[r+1] - P[l] olur",
+        "P'ye arkadan P[-1] ile eriş; l = 0 olduğunda P[l-1] yerine bu değeri kullan",
+        "P'yi n uzunluğunda tut ve l = 0 için sonucu doğrudan P[r] olarak döndür",
+        "İlk elemanı P'ye iki kez ekle ve sorguda her indeksi bir kaydırarak oku"
+      ],
+      "why": [
+        "Negatif indeks dizinin sonuna gider ve yanlış değer verir",
+        "Bu çözüm de çalışabilir ama l = 0 için ayrı bir dal gerektirir ve indeksler kayar",
+        "İkinci ekleme tüm sonraki toplamları kaydırır"
+      ],
+      "steps": [
+        "Boş önekin toplamını düşün",
+        "Uzunluğu n + 1 yap",
+        "Sorgudaki indekslere dikkat et"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "Sıfır tabanlı önek dizisi, sınır durumlarını ortadan kaldırır.",
+      "code": [
+        {
+          "kod": "def aralik(a, l, r):\n    P = [0] * (len(a) + 1)",
+          "md": "**Bir fazla uzunluk:** `P`, `len(a) + 1` uzunluğundadır ve `P[0] = 0` olarak kalır; böylece `l = 0` sorgusu da ayrı bir koşula gerek duymaz."
+        },
+        {
+          "kod": "    for i, x in enumerate(a):\n        P[i + 1] = P[i] + x",
+          "md": "**Toplamı doldur:** `P[i+1] = P[i] + a[i]` ilk i elemanın toplamı kuralını uygular."
+        },
+        {
+          "kod": "    return P[r + 1] - P[l]",
+          "md": "**Fark al:** `r` dahil olduğu için `P[r+1]`, `l`den önceki kısım `P[l]`dir; farkları tam `l..r` aralığını bırakır."
+        }
+      ]
+    },
+    {
+      "key": "tek-kalan-bilet",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa'nın sinemasında bilet numaraları okutuluyor. Her numara tam iki kez okutulmuş, yalnızca bir numara bir kez okutulmuş. Ek bellek kullanmadan o tek numarayı O(n) sürede bulmak için ne yaparsın?",
+      "vurgu": [
+        "bir kez okutulmuş"
+      ],
+      "choices": [
+        "Tüm numaraları XOR ile birleştir; çiftler birbirini siler, tek numara kalır",
+        "Tüm numaraların toplamını bul ve ikiye bölerek tek kalan numarayı elde et",
+        "Numaraları bir sözlükte say, sayacı 1 kalan numarayı seç; bu O(1) alan kullanır",
+        "En büyük numarayı bul; tek okutulan numara listedeki en büyük numaradır"
+      ],
+      "why": [
+        "Toplam, çiftlerin sıfırlanmasını sağlamaz",
+        "Sözlük n ile büyüyen ek bellek kullanır",
+        "En büyük numara tekil numara olmak zorunda değil"
+      ],
+      "steps": [
+        "Bir sayının kendisiyle XOR'unun sonucunu düşün",
+        "Sıfırla XOR sayıyı değiştirmez",
+        "Hepsini tek değişkende birleştir"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "hint": "XOR hem değişmeli hem birleşmelidir, sıra önemli değil.",
+      "code": [
+        {
+          "kod": "def tek(a):\n    r = 0",
+          "md": "**Sıfırdan başla:** 0, XOR'un etkisiz elemanıdır (`x ^ 0 = x`)."
+        },
+        {
+          "kod": "    for x in a:\n        r ^= x",
+          "md": "**Hepsini XOR'la:** aynı sayı iki kez gelirse birbirini siler (`x ^ x = 0`); işlem sırası değişmeli ve birleşmeli olduğundan numaraların hangi sırada okutulduğu önemsizdir."
+        },
+        {
+          "kod": "    return r",
+          "md": "**Kalan:** çiftler yok olunca yalnızca tek kalan bilet numarası kalır; ekstra bellek kullanılmaz."
+        }
+      ]
+    },
+    {
+      "key": "toplam-k-alt-dizi",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit'in elinde negatif sayılar da içerebilen bir dizi var. Toplamı tam k olan bitişik alt dizilerin sayısını bulmak istiyor. Dizi 100000 elemanlı. Hangi yaklaşımı seçersin?",
+      "vurgu": [
+        "negatif sayılar da"
+      ],
+      "choices": [
+        "Önek toplamını yürüt; P - k değeri sözlükte kaç kez varsa o kadar say",
+        "İki işaretçiyle pencere kaydır; toplam k'yı aşınca soldan kısalt, k'ya eşit olduğunda alt diziyi say",
+        "Her başlangıçtan sağa doğru topla ve k'ya eşitleneni say; n² işlem yeter",
+        "Diziyi sırala ve ikili aramayla toplamı k olan elemanlardan oluşan çiftleri bul"
+      ],
+      "why": [
+        "Negatif sayılar pencerenin tek yönlü kısalmasını bozar",
+        "100000 için n² süre sınırını aşar",
+        "Sıralama bitişiklik bilgisini yok eder"
+      ],
+      "steps": [
+        "Aralık toplamını iki önekin farkı yaz",
+        "Aranan önek değerini sözlükte say",
+        "Güncel önek değerini sözlüğe ekle"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "Sözlüğe başlangıçta 0 değerini bir kez koy; yoksa baştan başlayan alt diziler kaçar.",
+      "code": [
+        {
+          "kod": "def say(a, k):\n    s, g, r = 0, {0: 1}, 0",
+          "md": "**Sözlük ve toplam:** `s` o ana kadarki toplam, `g` her önek toplamının kaç kez görüldüğünü sayar; boş önek (0) bir kez sayılır, böylece baştan başlayan alt diziler de yakalanır."
+        },
+        {
+          "kod": "    for x in a:\n        s += x",
+          "md": "**Önek toplamını ilerlet:** alt dizi toplamı iki önek toplamının farkıdır; negatif sayı olsa da bu eşitlik geçerlidir, kayan pencereden farkı budur."
+        },
+        {
+          "kod": "        r += g.get(s - k, 0)",
+          "md": "**Eşleşenleri say:** toplamı k olan bir alt dizi, `s - k` değerinde bir önekle bitiş noktası arasında kalır; önceden kaç kez görüldüyse o kadar alt dizi bulunur."
+        },
+        {
+          "kod": "        g[s] = g.get(s, 0) + 1",
+          "md": "**Sonra kaydet:** mevcut `s` sayımı sorgudan sonra eklenir ki eleman kendisiyle eşleşmesin (k = 0 durumunda)."
+        },
+        {
+          "kod": "    return r",
+          "md": "**Cevap:** biriken sayaç toplamı k olan tüm alt dizilerin sayısıdır."
+        }
+      ],
+      "devam": "esit-sifir-bir"
+    },
+    {
+      "key": "bit-say",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan çok sayıda 64 bitlik sayı için içlerindeki 1 bitlerinin sayısını hesaplayacak. Sayıların çoğunda yalnızca birkaç bit 1. Hangi yöntem 1 bitlerinin sayısına bağlı sürede çalışır?",
+      "vurgu": [
+        "1 bitlerinin sayısına bağlı"
+      ],
+      "choices": [
+        "n &= n - 1 en sağdaki 1'i siler; sıfır olana dek kaç kez yapıldığını say",
+        "n ^ (n - 1) sonucunun bit uzunluğunu ölç ve bunu 1 bitlerinin sayısı olarak yaz",
+        "n & 1 değerini kontrol et, n'i bir bit sağa kaydır ve 64 kez tekrarla",
+        "n'in ondalık hane sayısını say ve bunu bit sayısına çevirmek için 3,3 ile çarp"
+      ],
+      "why": [
+        "Bu ifade en sağdaki 1'e kadar olan biti işaretler, toplam sayıyı vermez",
+        "Yalnızca en sağdaki bite bakar",
+        "Ondalık hane sayısı ikilik bit içeriğini taşımaz"
+      ],
+      "steps": [
+        "Bir bitin silinmesini düşün",
+        "n - 1 sayının sağ ucunu nasıl değiştirir?",
+        "Sıfıra kadar tekrarla"
+      ],
+      "complexity": "O(1 bit sayısı) zaman, O(1) alan",
+      "hint": "Her tekrar tam bir 1 bitini yok eder.",
+      "code": [
+        {
+          "kod": "def bit(n):\n    c = 0",
+          "md": "**Sayaç:** sayıdaki 1 bitleri sırayla sayılacak, `c` başlangıçta 0."
+        },
+        {
+          "kod": "    while n:\n        n &= n - 1\n        c += 1",
+          "md": "**En sağdaki 1'i sil:** `n &= n - 1` en düşük 1 bitini kapatır; döngü bit sayısı kadar döner, 64 bit boyunca değil. Her tur tam bir 1 bitini yok ettiği için sayaç artırılır."
+        },
+        {
+          "kod": "    return c",
+          "md": "**Sonuç:** n sıfıra inince sayaç 1 bitlerinin sayısını verir."
+        }
+      ]
+    },
+    {
+      "key": "dikdortgen-toplam-hata",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan iki boyutlu önek toplamı P ile (r1, c1)-(r2, c2) dikdörtgeninin toplamını bulmak için şu sorguyu yazdı ama sonuçlar küçük çıkıyor:\n\ndef sorgu(P, r1, c1, r2, c2):\n    return P[r2+1][c2+1] - P[r1][c2+1] - P[r2+1][c1]\n\nHata nedir?",
+      "vurgu": [
+        "P[r2+1][c1]"
+      ],
+      "choices": [
+        "İki bölgenin kesişimi iki kez çıkarıldı; sonuca P[r1][c1] eklenmeli",
+        "P[r2+1][c2+1] yerine P[r2][c2] kullanılmalı; indeksler bir fazla kaydırılmış",
+        "Satır ve sütun indeksleri yer değiştirmeli; P[c][r] biçiminde okunmalı",
+        "Tüm terimler toplanmalı, hiçbiri çıkarılmamalı; dikdörtgen dört bölgenin birleşimidir"
+      ],
+      "why": [
+        "Bu terim zaten doğru köşeyi alıyor",
+        "Satır ve sütunlar doğru yerde, hata başka bir terimde",
+        "Toplam bölgeleri üst üste bindirir ve sonuç çok büyür"
+      ],
+      "steps": [
+        "Büyük dikdörtgenden iki şeridi çıkar",
+        "Çıkarılan şeritlerin kesiştiği yeri düşün",
+        "Kesişimi bir kez geri koy"
+      ],
+      "complexity": "O(1) sorgu, O(r*c) kurulum",
+      "hint": "Dahil etme-dışlama: iki kez çıkarılan bölge bir kez geri eklenir.",
+      "code": [
+        {
+          "kod": "def sorgu(g, r1, c1, r2, c2):\n    n, m = len(g), len(g[0])\n    P = [[0] * (m + 1) for _ in range(n + 1)]",
+          "md": "**Hazırlık:** (n+1) x (m+1) boyutlu tablo ekstra sıfır satır ve sütunla başlar; böylece sınırdaki sorgular özel durum istemez."
+        },
+        {
+          "kod": "    for i in range(n):\n        for j in range(m):\n            P[i + 1][j + 1] = g[i][j] + P[i][j + 1] + P[i + 1][j] - P[i][j]",
+          "md": "**İki boyutlu önek:** `P[i+1][j+1]` hücre, üstteki ve soldaki toplamların toplamıdır; ikisinin ortak kesişimi iki kez sayıldığından `P[i][j]` çıkarılır. Çıkarmayı unutmak kesişimi iki kez sayar."
+        },
+        {
+          "kod": "    return P[r2 + 1][c2 + 1] - P[r1][c2 + 1] - P[r2 + 1][c1] + P[r1][c1]",
+          "md": "**Dahil-hariç:** dikdörtgen, büyük toplamdan üst ve sol şeritler çıkarılıp köşe bir kez geri eklenerek bulunur; köşe iki şeritte de çıkarıldığı için tekrar eklenir."
+        }
+      ]
+    },
+    {
+      "key": "alt-kume-maske",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Mustafa Enes'in en fazla 15 tane farklı sayısı var ve toplamı tam olarak h olan alt kümelerin kaç tane olduğunu bilmek istiyor. Bit işlemleriyle nasıl yaparsın? Karmaşıklığı da söyle.",
+      "vurgu": [
+        "en fazla 15"
+      ],
+      "beklenen": "Her alt küme 0 ile 2^n - 1 arasındaki bir tam sayı maskesiyle gösterilir; maskenin i. biti 1 ise i. eleman alt kümededir. Tüm maskeler gezilir, her maskede açık bitlerin elemanları toplanır ve toplam h ise sayaç artar. Zaman O(2^n * n).",
+      "steps": [
+        "Alt kümeleri maske olarak temsil et",
+        "Maskelerin hepsini gez",
+        "Açık bitleri toplayıp h ile karşılaştır"
+      ],
+      "complexity": "O(2^n * n) zaman, O(1) alan",
+      "hint": "n küçükken tam arama kabul edilebilir; büyükse başka bir yöntem düşün.",
+      "code": [
+        {
+          "kod": "def say(a, h):\n    n, r = len(a), 0",
+          "md": "**Her alt küme bir maske:** n sayının her alt kümesi 0 ile 2^n-1 arasında bir tam sayıyla gösterilir; n en fazla 15 olduğundan 32768 alt küme taranabilir."
+        },
+        {
+          "kod": "    for m in range(1 << n):\n        t = 0",
+          "md": "**Toplamı sıfırla:** her maske için alt kümenin toplamı baştan hesaplanır."
+        },
+        {
+          "kod": "        for i in range(n):\n            if m >> i & 1:\n                t += a[i]",
+          "md": "**Seçili elemanlar:** `m >> i & 1` i. bitin açık olup olmadığını söyler; açıksa eleman toplama girer."
+        },
+        {
+          "kod": "        if t == h:\n            r += 1\n    return r",
+          "md": "**Hedefle karşılaştır:** toplamı h olan her alt küme sayaca eklenir. Tüm elemanlar farklı olduğundan hiçbir alt küme iki kez sayılmaz."
+        }
+      ]
+    },
+    {
+      "key": "esit-sifir-bir",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Önceki soruda önek toplamını bir sözlükle birleştirmiştik. Şimdi Mustafa yalnızca 0 ve 1 içeren bir dizide, 0 ve 1 sayılarının eşit olduğu en uzun bitişik alt dizinin uzunluğunu arıyor. Aynı fikri nasıl uyarlarsın?",
+      "vurgu": [
+        "en uzun bitişik alt dizinin"
+      ],
+      "beklenen": "0'ları -1'e çevir. 0 ve 1 sayıları eşit olan alt dizi, toplamı 0 olan alt dizidir. Önek toplamını yürüt ve her önek değerinin ilk görüldüğü indeksi sakla. Aynı değer tekrar görülürse aradaki parçanın toplamı 0'dır ve uzunluğu indeks farkıdır. En büyük fark cevaptır.",
+      "steps": [
+        "0'ları -1 yap",
+        "Önek toplamı ve ilk görülme indeksi sözlüğü",
+        "Tekrar eden değerde uzunluğu güncelle"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "Önceki soruda sayıyordun, burada en uzunu istiyorsun: ilk indeksi sakla, ezme.",
+      "code": [
+        {
+          "kod": "def en_uzun(a):\n    ilk, s, en = {0: -1}, 0, 0",
+          "md": "**Sözlük ve sayaç:** `ilk` her önek değerinin ilk görüldüğü indeksi saklar; boş önek (değer 0) -1 indeksinde sayılır ki baştan başlayan diziler de yakalansın."
+        },
+        {
+          "kod": "    for i, x in enumerate(a):\n        s += 1 if x else -1",
+          "md": "**1'i +1, 0'ı -1 say:** eşit sayıda sıfır ve bir olan alt dizinin toplamı 0'dır; bu yüzden problem toplam sıfır olan en uzun alt diziye iner."
+        },
+        {
+          "kod": "        if s in ilk:\n            en = max(en, i - ilk[s])\n        else:\n            ilk[s] = i",
+          "md": "**Aynı değer tekrarlanırsa:** aynı değeri iki farklı noktada görmek aradaki toplamın 0 olması demektir ve uzunluk indeks farkıdır; yalnızca ilk görülen indeks saklanır çünkü en uzun uzunluk en eski indeksten çıkar."
+        },
+        {
+          "kod": "    return en",
+          "md": "**Cevap:** bulunan en uzun uzunluk."
+        }
+      ]
+    },
+    {
+      "key": "iki-tekil-sayi",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit'in dizisinde tam iki sayı bir kez, diğer bütün sayılar iki kez geçiyor. O(n) zamanda ve O(1) ek alanla o iki sayıyı bulmak istiyor. Hangi yaklaşım çalışır?",
+      "vurgu": [
+        "tam iki sayı bir kez"
+      ],
+      "choices": [
+        "Hepsini XOR'la; bir 1 bitine göre diziyi ikiye bölüp grupları ayrı XOR'la",
+        "Hepsini XOR'la; sonuç iki tekil sayıdan biridir, diğerini toplamdan çıkararak bul",
+        "Toplamı al ve ikiye böl; sonucun iki yanındaki sayılar tekil sayılardır",
+        "Diziyi sırala ve komşu çiftleri karşılaştır; bu O(n) zaman sağlar"
+      ],
+      "why": [
+        "Sonuç iki sayının birleşimidir, tek bir sayıyı vermez",
+        "Toplamdan iki bilinmeyeni ayıramazsın",
+        "Sıralama O(n log n) sürer, istenen sınırı aşar"
+      ],
+      "steps": [
+        "Hepsinin XOR'unda iki sayının farkı ne gösterir?",
+        "İki sayının farklı olduğu bir bit seç",
+        "Bu bite göre gruplayınca iki sayı ayrı gruplara düşer"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "hint": "x & -x en sağdaki 1 bitini verir; iki sayıyı ayırmak için yeterlidir.",
+      "code": [
+        {
+          "kod": "def iki(a):\n    x = 0\n    for v in a:\n        x ^= v",
+          "md": "**Hepsini XOR'la:** çiftler birbirini siler, geriye `p ^ q` kalır (iki tekil sayının XOR'u)."
+        },
+        {
+          "kod": "    b = x & -x",
+          "md": "**Ayıran bit:** `x & -x` XOR'un en düşük 1 bitini verir; bu bitte p ile q farklıdır, yani biri 1 biri 0'dır."
+        },
+        {
+          "kod": "    p = q = 0\n    for v in a:\n        if v & b:\n            p ^= v\n        else:\n            q ^= v",
+          "md": "**İki gruba böl:** sayılar bu bitin 1 ya da 0 olmasına göre ayrılır ve her grubun XOR'u ayrı alınır. Çiftler aynı gruba düştüğünden silinir, p ve q ayrı gruplara düşer."
+        },
+        {
+          "kod": "    return sorted((p, q))",
+          "md": "**Sıralı dön:** çıktının sırası belirsiz olmasın diye (p, q) küçükten büyüğe döndürülür."
+        }
+      ]
+    },
+    {
+      "key": "kendisi-haric-carpim",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Serkan'ın n elemanlı bir sayı dizisi var. Her konum için, o konumdaki eleman hariç diğer bütün elemanların çarpımını bulmak istiyor; ama bölme işlemini kullanamıyor. Çözümü O(n) zamanda nasıl yaparsın?",
+      "vurgu": [
+        "bölme işlemini kullanamıyor"
+      ],
+      "beklenen": "Her konum için sol taraftaki elemanların çarpımı ile sağ taraftaki elemanların çarpımını çarp. İlk geçişte soldan sağa önek çarpımlarını sonuç dizisine yaz, ikinci geçişte sağdan sola giderek sonek çarpımını tek bir değişkende biriktirip sonuçla çarp.",
+      "steps": [
+        "Önek çarpımlarını sonuç dizisine yaz",
+        "Sağdan sola sonek çarpımını değişkende tut",
+        "Her konumda iki çarpımı birleştir"
+      ],
+      "complexity": "O(n) zaman, O(1) ek alan (çıktı hariç)",
+      "hint": "Bölme kullanmak sıfır içeren dizilerde kırılır; önek ve sonek bu sorunu taşımaz.",
+      "code": [
+        {
+          "kod": "def carpim(a):\n    n = len(a)\n    r = [1] * n\n    s = 1",
+          "md": "**Sol çarpımlar:** `r[i]` başlangıçta i'nin solundaki tüm elemanların çarpımı olur; bölme kullanılmaz, bu yüzden sıfır içeren dizilerde de doğru çalışır."
+        },
+        {
+          "kod": "    for i in range(n):\n        r[i] = s\n        s *= a[i]",
+          "md": "**Soldan yaz:** `s` birikmiş çarpımdır; önce `r[i]`ye yazılır, sonra `a[i]` ile çarpılır ki eleman kendisini içermesin."
+        },
+        {
+          "kod": "    s = 1\n    for i in range(n - 1, -1, -1):\n        r[i] *= s\n        s *= a[i]",
+          "md": "**Sağdan çarp:** ters yönde sağdaki çarpımlar biriktirilip `r[i]`yle çarpılır; sol ve sağ çarpım birleşince kendisi hariç tüm elemanlar çıkar. Ek bir dizi gerekmez."
+        },
+        {
+          "kod": "    return r",
+          "md": "**Sonuç:** `r` O(n) zamanda ve O(1) ek bellekle hazırdır."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1018 @@
+{
+  "questions": [
+    {
+      "kind": "coktan-secmeli",
+      "key": "e2-agac-mi",
+      "difficulty": "kolay",
+      "stem": "Mustafa'nın elinde 0'dan n-1'e numaralı n şehir ve aralarındaki yol listesi var. Bu yolların şehirleri bir ağaç biçiminde, yani hem eksiksiz bağlı hem de döngüsüz birleştirip birleştirmediğini kontrol etmek istiyor. Hangi yaklaşım doğru ve yeterli?",
+      "vurgu": [
+        "hem eksiksiz bağlı hem de döngüsüz"
+      ],
+      "choices": [
+        "Yol sayısı n-1 değilse hayır de; değilse yolları Union-Find'a ekle, iki ucu aynı kökteyse hayır de",
+        "Yalnızca yol sayısının n-1 olduğuna bak; n-1 yol varsa şehirlerin bağlı ve döngüsüz olduğunu varsay",
+        "Yolları Union-Find'a ekleyip yalnızca döngü çıkmadığını doğrula; döngü yoksa tüm şehirler bağlıdır",
+        "Her şehrin tam iki yolu olup olmadığını say, tüm şehirlerde iki yol varsa yapıyı ağaç olarak kabul edip yanıtla"
+      ],
+      "why": [
+        "n-1 yol, döngülü ve kopuk bir yapıda da bulunabilir; tek başına yetmez",
+        "Döngüsüz ama kopuk bir orman da bu testi geçer; bağlılık kanıtlanmaz",
+        "Bir ağaçta yapraklar tek yollu olur; bu koşul ağacı tanımlamaz"
+      ],
+      "steps": [
+        "Yol sayısını n-1 ile karşılaştır",
+        "Her yolda iki ucun kökünü bul",
+        "Kökler aynıysa döngü vardır, değilse birleştir",
+        "n-1 yol ve döngüsüzlük birlikte bağlılığı da getirir"
+      ],
+      "complexity": "O(n α(n)) zaman, O(n) alan",
+      "hint": "Sayı denetimi bağlılığı, kök denetimi döngüsüzlüğü garanti eder; ikisi birlikte gerekir.",
+      "code": [
+        {
+          "kod": "def agac_mi(n, yollar):\n    if len(yollar) != n - 1:\n        return False\n    p = list(range(n))",
+          "md": "**Sayı denetimi:** n-1 dışındaki her yol sayısı ya döngü ya kopukluk demektir, bu yüzden erkenden elenir."
+        },
+        {
+          "kod": "    def bul(x):\n        while p[x] != x:\n            p[x] = p[p[x]]\n            x = p[x]\n        return x",
+          "md": "**Kök bulma:** yol yarılama ile zinciri kısaltır, böylece sonraki sorgular hızlanır."
+        },
+        {
+          "kod": "    for a, b in yollar:\n        ra, rb = bul(a), bul(b)\n        if ra == rb:\n            return False\n        p[ra] = rb\n    return True",
+          "md": "**Birleştirme:** aynı kökteki iki ucu bağlamak döngü kurar; n-1 yolda döngü yoksa yapı bağlıdır."
+        }
+      ]
+    },
+    {
+      "kind": "coktan-secmeli",
+      "key": "e2-yol-var-mi",
+      "difficulty": "kolay",
+      "stem": "Serkan'ın ağında yüz bin makine ve elli bin kablo var. Ardından yüz bin sorgu geliyor ve her sorguda iki makinenin kablolar üzerinden birbirine ulaşıp ulaşamayacağı soruluyor. Kablolar sorgular sırasında değişmiyor. En uygun yaklaşım hangisi?",
+      "vurgu": [
+        "Kablolar sorgular sırasında değişmiyor"
+      ],
+      "choices": [
+        "Kabloları bir kez Union-Find ile birleştir; her sorguda iki makinenin kökünü karşılaştır",
+        "Her sorguda ilk makineden BFS başlat; ikinci makineye ulaşılırsa evet, ulaşılamazsa hayır de",
+        "Tüm makine çiftleri için ulaşılabilirlik tablosu kur ve her sorguda tablodaki ilgili hücreyi oku",
+        "Kabloları uç numaralarına göre sırala ve her sorguda iki makine numarasını bu listede ikili arayarak bul"
+      ],
+      "why": [
+        "Her sorgu O(n + m) sürer; sorgu sayısıyla çarpılınca çok yavaşlar",
+        "Çift sayısı n kareyle büyür; bellek ve süre taşar",
+        "Kablolar sıralı bir arama anahtarı değil, ulaşılabilirlik sıralamadan çıkmaz"
+      ],
+      "steps": [
+        "Hazırlıkta her kabloyu birleştir",
+        "Sorguda iki kökü bul",
+        "Kökler eşitse ulaşılabilir",
+        "Hazırlık bir kez yapılır"
+      ],
+      "complexity": "O((m + q) α(n)) zaman, O(n) alan",
+      "hint": "Değişmeyen bir yapıda çok sayıda bağlılık sorusu geliyorsa bir kez kur, hep oku.",
+      "code": [
+        {
+          "kod": "def ulasilir(n, kablolar, sorgular):\n    p = list(range(n))",
+          "md": "**Başlangıç:** her makine kendi kümesinde başlar."
+        },
+        {
+          "kod": "    def bul(x):\n        while p[x] != x:\n            p[x] = p[p[x]]\n            x = p[x]\n        return x",
+          "md": "**Kök bulma:** yol yarılama sorguları hızlı tutar."
+        },
+        {
+          "kod": "    for a, b in kablolar:\n        p[bul(a)] = bul(b)",
+          "md": "**Hazırlık:** tüm kablolar tek turda birleştirilir; sonradan değişmediği için bir kez yeter."
+        },
+        {
+          "kod": "    return [bul(a) == bul(b) for a, b in sorgular]",
+          "md": "**Cevap:** aynı kökte olan makineler birbirine ulaşır."
+        }
+      ]
+    },
+    {
+      "kind": "coktan-secmeli",
+      "key": "e2-ozyineleme-derinligi",
+      "difficulty": "kolay",
+      "stem": "Furkan'ın Union-Find'ı bul işlevini özyinelemeli yazıyor ve her birleştirmede ilk elemanın kökünü ikincinin altına koyuyor. Bir milyon elemanı sırayla birleştirince program yığın taşması hatasıyla çöktü. Kalıcı ve en az riskli düzeltme hangisi?",
+      "vurgu": [
+        "yığın taşması"
+      ],
+      "choices": [
+        "Bul işlevini döngüyle yaz (yol yarılama) ve birleştirmeyi boyuta göre yap; özyineleme de uzun zincir de kalkar",
+        "Özyineleme sınırını sonsuza yakın bir değere çıkar ve yığın boyutunu işletim sisteminden olabildiğince büyük iste",
+        "Her birleştirmede küçük kümenin elemanlarını tek tek büyük kümenin köküne taşı ve etiketleri güncelle",
+        "Elemanları karıştırıp rastgele sırayla birleştir; zincirin kısa kalması olasılığa bırakılır, bul özyinelemeli kalır"
+      ],
+      "why": [
+        "Derin zincir yine kalır; bellek tükenip işlem yine çökebilir",
+        "Her birleştirme doğrusal maliyetli olur ve toplam süre karesel büyür",
+        "Girdiyi kontrol edemezsin; en kötü durum yine zincir üretir"
+      ],
+      "steps": [
+        "Zincir tek yönlü birleştirmeden doğar",
+        "Boyuta göre birleştirince derinlik logaritmik kalır",
+        "Döngülü bul özyinelemeyi tamamen kaldırır"
+      ],
+      "complexity": "O(α(n)) amorti bul, O(1) ek yığın",
+      "hint": "Sınırı büyütmek belirtiyi saklar; derinliği küçültmek nedeni çözer.",
+      "code": [
+        {
+          "kod": "def kur(n):\n    return list(range(n)), [1] * n",
+          "md": "**Durum:** ebeveyn ve küme boyutu dizileri tutulur."
+        },
+        {
+          "kod": "def bul(p, x):\n    while p[x] != x:\n        p[x] = p[p[x]]\n        x = p[x]\n    return x",
+          "md": "**Döngülü bul:** yol yarılama özyineleme yığınına ihtiyaç duymaz ve yolu kısaltır."
+        },
+        {
+          "kod": "def birlestir(p, boy, a, b):\n    a, b = bul(p, a), bul(p, b)\n    if a == b:\n        return False\n    if boy[a] < boy[b]:\n        a, b = b, a\n    p[b] = a\n    boy[a] += boy[b]\n    return True",
+          "md": "**Boyuta göre:** küçük küme büyüğün altına girer; ağaç yüksekliği log n'i geçmez."
+        }
+      ]
+    },
+    {
+      "kind": "coktan-secmeli",
+      "key": "e2-trie-ekle-ara",
+      "difficulty": "kolay",
+      "stem": "Sabit bir sözlük için harf harf ilerleyen bir ağaç yapısı yazıyor. İki işlem istiyor: ara(kelime) yalnızca eklenmiş tam kelimelerde doğru dönsün, onekVar(onek) ise o önekle başlayan en az bir kelime varsa doğru dönsün. Düğümleri nasıl tasarlamalı?",
+      "vurgu": [
+        "yalnızca eklenmiş tam kelimelerde"
+      ],
+      "choices": [
+        "Her düğümde harf-çocuk eşlemesi ve kelime sonu bayrağı tut; ara bayrağı ister, onekVar yolun varlığıyla yetinir",
+        "Biri tam kelimeler, biri önekler için iki ayrı ağaç kur ve her ekleme işleminde kelimeyi ikisine birden yaz",
+        "Her düğümde yalnızca çocukları tut; ara da onekVar da yol sonuna kadar inilebiliyorsa doğru dönsün, bayrak gerekmez",
+        "ara için yol üzerindeki her düğümde kelime bayrağı iste, onekVar için yalnızca yolun var olmasına bak"
+      ],
+      "why": [
+        "Çift yapı gereksiz bellek harcar ve eşitliği korumak güçleşir",
+        "Eklenmiş kelimenin öneki ile kelimenin kendisi ayırt edilemez",
+        "Kelimenin ortasındaki düğümler bayraksız olabilir; doğru kelimeler de reddedilir"
+      ],
+      "steps": [
+        "Her harf için çocuk düğüme in",
+        "Düğüm yoksa yanıt yok",
+        "Yol bittiğinde bayrağa bak",
+        "Önek sorgusunda bayrak aranmaz"
+      ],
+      "complexity": "O(L) zaman ekleme ve sorgu, O(toplam harf) alan",
+      "hint": "Bayrak, bir yolun hem kelime hem önek olabildiğini ayırt eden tek bilgidir.",
+      "code": [
+        {
+          "kod": "class Trie:\n    def __init__(self):\n        self.cocuk = {}\n        self.son = False",
+          "md": "**Düğüm:** çocuk tablosu yolu, son bayrağı kelimenin burada bittiğini taşır."
+        },
+        {
+          "kod": "    def ekle(self, kelime):\n        d = self\n        for h in kelime:\n            d = d.cocuk.setdefault(h, Trie())\n        d.son = True",
+          "md": "**Ekleme:** eksik düğümler kurulur, son harfte bayrak açılır."
+        },
+        {
+          "kod": "    def yol(self, s):\n        d = self\n        for h in s:\n            d = d.cocuk.get(h)\n            if d is None:\n                return None\n        return d",
+          "md": "**Yol izleme:** iki sorgu da aynı yürüyüşü kullanır; yol koparsa boş döner."
+        },
+        {
+          "kod": "    def ara(self, kelime):\n        d = self.yol(kelime)\n        return d is not None and d.son\n\n    def onek_var(self, onek):\n        return self.yol(onek) is not None",
+          "md": "**Fark:** ara bayrağı ister, önek sorgusu yalnızca yolun varlığına bakar."
+        }
+      ],
+      "devam": "e2-trie-sil"
+    },
+    {
+      "kind": "coktan-secmeli",
+      "key": "e2-trie-sil",
+      "difficulty": "orta",
+      "stem": "Önceki sorudaki ağaca silme işlemi eklenecek. 'elma' ve 'elmas' birlikte eklenmişken 'elma' silinirse 'elmas' sağlam kalmalı, sildikten sonra hiçbir kullanılmayan düğüm de kalmamalı. Hangi yöntem bu iki şartı sağlar?",
+      "vurgu": [
+        "hiçbir kullanılmayan düğüm de kalmamalı"
+      ],
+      "choices": [
+        "Kelimenin yoluna in, sondaki bayrağı kapat; dönüşte çocuğu ve bayrağı olmayan düğümleri üstten sil",
+        "Kelimenin yolundaki tüm düğümleri baştan sona sil ve kökün çocuk tablosundan kelimenin ilk harfini de çıkar",
+        "Sondaki harfin düğümünü ebeveyninden kopar ve üst düğümlere dokunma; kalan boş yolun temizliği sonraya bırakılsın",
+        "Kelimeyi sözlük listesinden çıkarıp ağacı kalan tüm kelimelerle sıfırdan yeniden kur, eski ağacı at"
+      ],
+      "why": [
+        "Ortak yol başka kelimelere de aittir; onlar da kaybolur",
+        "Alt dalda başka kelime varsa o da kopar; ayrıca boş yol kalabilir",
+        "Her silme tüm sözlük kadar sürer; amaç yol uzunluğu kadar iş yapmaktı"
+      ],
+      "steps": [
+        "Yol boyunca in ve sondaki bayrağı kapat",
+        "Geri dönerken düğümün çocuğu kalmadıysa ve bayrağı yoksa sil",
+        "Başka kelimeye ait düğümler doğal olarak kalır"
+      ],
+      "complexity": "O(L) zaman, O(L) özyineleme yığını",
+      "hint": "Düğümü silme kararı hep çocukları bittikten sonra, geri dönüşte verilir.",
+      "code": [
+        {
+          "kod": "class Trie:\n    def __init__(self):\n        self.cocuk = {}\n        self.son = False\n\n    def ekle(self, kelime):\n        d = self\n        for h in kelime:\n            d = d.cocuk.setdefault(h, Trie())\n        d.son = True",
+          "md": "**Temel yapı:** ekleme öncekiyle aynıdır; budama için bayrak ve çocuk tablosu yeterlidir."
+        },
+        {
+          "kod": "    def sil(self, kelime, i=0):\n        if i == len(kelime):\n            if not self.son:\n                return False\n            self.son = False\n            return not self.cocuk",
+          "md": "**İniş:** yol bittiğinde bayrak kapanır; kelime yoksa silme başarısızdır, geri bildirim true ise bu düğüm de atılabilir."
+        },
+        {
+          "kod": "        c = self.cocuk.get(kelime[i])\n        if c is None:\n            return False\n        if c.sil(kelime, i + 1):\n            del self.cocuk[kelime[i]]\n            return not self.cocuk and not self.son\n        return False",
+          "md": "**Budama:** alt düğüm atılabilir dediyse çıkarılır; bu düğüm de boşsa ve bayrağı yoksa karar yukarı taşınır."
+        }
+      ]
+    },
+    {
+      "kind": "coktan-secmeli",
+      "key": "e2-ortak-onek",
+      "difficulty": "kolay",
+      "stem": "Ali Kemal'in elinde n tane dosya adı var ve hepsinin ortak başlangıcını bulmak istiyor. Örneğin 'rapor-ocak', 'rapor-subat' ve 'rapor-mart' için ortak başlangıç 'rapor-' olmalı. Hangi yaklaşım doğru ve basit?",
+      "vurgu": [
+        "hepsinin ortak başlangıcını"
+      ],
+      "choices": [
+        "İlk adı referans al; her sütunda tüm adların harfini karşılaştır, ilk uyuşmazlıkta dur",
+        "Adları sırala ve yalnızca sıralamadaki ilk iki adın ortak başlangıcını al, diğerlerini denetleme",
+        "Her ad çiftinin ortak başlangıcını hesapla ve bu çiftler arasındaki en uzun ortak başlangıcı seç",
+        "En uzun adı bul ve onun başlangıç parçalarını sırayla diğer adlarda ara, bulunan en uzununu al"
+      ],
+      "why": [
+        "İkinci ad ile üçüncü ad ilkiyle bağdaşmayabilir; ilk ile sonuncuyu karşılaştırmak gerekirdi",
+        "Bu, hepsinin değil, bazı çiftlerin ortak başlangıcıdır",
+        "En uzun ad, ortak başlangıcı olmayan bir adla gelebilir"
+      ],
+      "steps": [
+        "Referans adın sütun sütun ilerle",
+        "Her sütunda tüm adları karşılaştır",
+        "Uyuşmazlıkta durup şimdiye kadarki parçayı döndür"
+      ],
+      "complexity": "O(toplam harf) zaman, O(1) ek alan",
+      "hint": "Yanıt hiçbir zaman en kısa addan uzun olamaz.",
+      "code": [
+        {
+          "kod": "def ortak_onek(adlar):\n    if not adlar:\n        return ''\n    ilk = adlar[0]",
+          "md": "**Referans:** ilk ad başlangıç adayıdır; boş listede yanıt boştur."
+        },
+        {
+          "kod": "    for i in range(len(ilk)):\n        for a in adlar[1:]:\n            if i == len(a) or a[i] != ilk[i]:\n                return ilk[:i]",
+          "md": "**Sütun denetimi:** bir ad bittiğinde ya da harf uyuşmadığında ortak başlangıç tam o noktada biter."
+        },
+        {
+          "kod": "    return ilk",
+          "md": "**Tam eşleşme:** ilk ad kısaysa hepsi onunla başlıyordur; kendisi yanıttır."
+        }
+      ]
+    },
+    {
+      "kind": "coktan-secmeli",
+      "key": "e2-iletisim-sayac",
+      "difficulty": "kolay",
+      "stem": "Sabit'in rehberine isim ekleniyor ve 'bu önekle başlayan kaç isim var' diye sorgular geliyor. İsim ve sorgu sayısı yüz binleri buluyor. Sorgu başına süre yalnızca önek uzunluğuna bağlı olsun istiyor. Ne yapmalı?",
+      "vurgu": [
+        "yalnızca önek uzunluğuna bağlı"
+      ],
+      "choices": [
+        "Harf ağacında her düğümde geçen isim sayısını tut; eklerken yol boyunca artır, sorguda önek yolunun sonundaki sayıyı oku",
+        "Her sorguda rehberdeki tüm isimleri baştan sona tara ve başlangıcı sorgu önekiyle eşleşenleri sayarak yanıtla",
+        "İsimleri bir karma sözlükte sakla, önekin sözlükte anahtar olarak bulunup bulunmadığına bak ve bulunan değeri sayı olarak yaz",
+        "Sorguda önek yolunun sonuna in, oradan başlayarak bütün alt ağacı gez ve kelime bayrağı açık düğümleri say"
+      ],
+      "why": [
+        "Sorgu başına isim sayısı kadar iş çıkar",
+        "Sözlük yalnızca tam anahtar eşleştirir; önekle çalışmaz",
+        "Alt ağaç büyüdükçe süre öneğe değil ağaç boyuna bağlı olur"
+      ],
+      "steps": [
+        "Ekleme sırasında geçilen her düğümün sayacını artır",
+        "Sorguda önek kadar harf in",
+        "Düğümdeki sayaç yanıttır, yol yoksa sıfır"
+      ],
+      "complexity": "O(L) zaman ekleme ve sorgu, O(toplam harf) alan",
+      "hint": "Sayaç yalnızca son düğümde değil, yol boyunca her düğümde tutulan bir özettir.",
+      "code": [
+        {
+          "kod": "class Rehber:\n    def __init__(self):\n        self.kok = {'say': 0, 'c': {}}",
+          "md": "**Düğüm:** her düğüm 'say' ve çocuk tablosu taşır."
+        },
+        {
+          "kod": "    def ekle(self, isim):\n        d = self.kok\n        for h in isim:\n            d = d['c'].setdefault(h, {'say': 0, 'c': {}})\n            d['say'] += 1",
+          "md": "**Ekleme:** geçilen her düğümün sayacı artırılır; böylece sayaç o önekle başlayan isim sayısıdır."
+        },
+        {
+          "kod": "    def say(self, onek):\n        d = self.kok\n        for h in onek:\n            d = d['c'].get(h)\n            if d is None:\n                return 0\n        return d['say']",
+          "md": "**Sorgu:** yol yoksa sıfır, varsa sayaç yanıttır; alt ağaç gezilmez."
+        }
+      ]
+    },
+    {
+      "kind": "coktan-secmeli",
+      "key": "e2-esitlik-denklemleri",
+      "difficulty": "orta",
+      "stem": "Mustafa Enes'in elinde 'a==b' ve 'c!=a' gibi küçük harfli değişkenler arasında eşitlik ve eşitsizlik denklemleri var. Hepsini aynı anda sağlayan bir atama bulunup bulunmadığını soruyor. Hangi yaklaşım doğru?",
+      "vurgu": [
+        "aynı anda sağlayan"
+      ],
+      "choices": [
+        "Önce tüm eşitlikleri Union-Find'da birleştir; sonra bir eşitsizlikte iki değişkenin kökü aynıysa çelişki vardır",
+        "Denklemleri verilen sırayla işle; eşitlik gelince birleştir, eşitsizlik gelince o anki kökleri karşılaştır",
+        "Eşitsizlikleri de birleştir ve en sonda kalan kök sayısına bakarak çelişki olup olmadığına karar ver; sıra önemsizdir",
+        "Yalnızca eşitsizlikleri bir grafiğe koy ve iki renkle boyamayı dene; boyama başarılıysa atama vardır"
+      ],
+      "why": [
+        "Sonradan gelen eşitlik, daha önce geçilen eşitsizliği bozabilir; sıraya bağımlı olur",
+        "Eşitsizlik iki değişkenin aynı kümede olmaması demektir; birleştirmek anlamı tersine çevirir",
+        "Eşitlikler yok sayılırsa dolaylı eşitlikler kaçar"
+      ],
+      "steps": [
+        "Eşitlikler kümeleri kurar",
+        "Eşitsizlikler yalnızca kümelere karşı denetlenir",
+        "Aynı kümedeki bir eşitsizlik çelişkidir"
+      ],
+      "complexity": "O(n α(26)) zaman, O(26) alan",
+      "hint": "Sıra bağımlılığı, iki aşamalı çözümün nedenidir: önce tüm gerçekleri kur, sonra yasakları sına.",
+      "code": [
+        {
+          "kod": "def tutarli(denklemler):\n    p = list(range(26))",
+          "md": "**Kümeler:** yalnızca 26 küçük harf vardır."
+        },
+        {
+          "kod": "    def bul(x):\n        while p[x] != x:\n            p[x] = p[p[x]]\n            x = p[x]\n        return x",
+          "md": "**Kök bulma:** yol yarılamalı standart bul."
+        },
+        {
+          "kod": "    for d in denklemler:\n        if d[1] == '=':\n            p[bul(ord(d[0]) - 97)] = bul(ord(d[3]) - 97)",
+          "md": "**Eşitlikler önce:** tüm '==' denklemleri kümeleri kurar; sıra önemsizleşir."
+        },
+        {
+          "kod": "    for d in denklemler:\n        if d[1] == '!':\n            if bul(ord(d[0]) - 97) == bul(ord(d[3]) - 97):\n                return False\n    return True",
+          "md": "**Eşitsizlikler sonra:** aynı kümedeki iki harf farklı olamaz; bunu gören denklem sistemi çelişkilidir."
+        }
+      ],
+      "devam": "e2-en-kucuk-esdeger"
+    },
+    {
+      "kind": "coktan-secmeli",
+      "key": "e2-en-kucuk-esdeger",
+      "difficulty": "orta",
+      "stem": "Önceki soruda harfler arasındaki eşitliklerle uğraşan Serkan'ın şimdi iki eş uzunlukta dizisi var: ilk dizinin i. harfi ile ikincinin i. harfi eşdeğer; eşdeğerlik dolaylı olarak da geçerli. Verilen bir metnin her harfini, kendi eşdeğerlik sınıfındaki alfabetik olarak en küçük harfle değiştirmek istiyor. Union-Find'ı nasıl kurmalı?",
+      "vurgu": [
+        "alfabetik olarak en küçük harfle"
+      ],
+      "choices": [
+        "Birleştirirken iki kökten alfabetik olarak küçük olanı yeni kök yap; metindeki her harfin kökünü yaz",
+        "Boyuta göre birleştir, büyük küme kökü kalsın; metindeki her harfi kendi kümesinin köküyle değiştir",
+        "Harfleri alfabetik sırayla gez ve her harfi ilk eşleştiği harfle değiştir; dolaylı eşleşmelere hiç bakma",
+        "Her eşdeğerlik sınıfında metinde en sık geçen harfi seç ve sınıf üyelerini bu harfle değiştir"
+      ],
+      "why": [
+        "Kök, sınıfın en küçük harfi olmak zorunda değildir",
+        "Eşleşme sırasına bakmak dolaylı eşdeğerliği kaçırır",
+        "İstenen harfin sıklıkla ilgisi yoktur"
+      ],
+      "steps": [
+        "Kök harf her zaman sınıfın en küçüğüdür",
+        "Birleştirmede iki kökten küçüğü kazanır",
+        "Metni tek geçişle çevir"
+      ],
+      "complexity": "O((n + |metin|) α(26)) zaman, O(26) alan",
+      "hint": "En küçük harf kökte tutulursa ayrıca bir tarama gerekmez.",
+      "code": [
+        {
+          "kod": "def cevir(a, b, metin):\n    p = list(range(26))",
+          "md": "**Başlangıç:** her harf kendi sınıfının tek üyesi ve kökü."
+        },
+        {
+          "kod": "    def bul(x):\n        while p[x] != x:\n            p[x] = p[p[x]]\n            x = p[x]\n        return x",
+          "md": "**Kök bulma:** yol yarılamalı standart bul."
+        },
+        {
+          "kod": "    for x, y in zip(a, b):\n        rx, ry = bul(ord(x) - 97), bul(ord(y) - 97)\n        if rx < ry:\n            p[ry] = rx\n        else:\n            p[rx] = ry",
+          "md": "**Küçük olan kök:** birleştirmede küçük indeks kazanır; böylece her sınıfın kökü en küçük harftir."
+        },
+        {
+          "kod": "    return ''.join(chr(bul(ord(h) - 97) + 97) for h in metin)",
+          "md": "**Çeviri:** her harfin kökü zaten sınıfın en küçük harfidir."
+        }
+      ]
+    },
+    {
+      "kind": "coktan-secmeli",
+      "key": "e2-fazla-kenar-son",
+      "difficulty": "orta",
+      "stem": "Ali Kemal'in ağı 1'den n'e numaralı n düğümlü bir ağaçtı; sonra araya bir fazladan bağlantı eklendi. Bağlantı listesi verilmiş ve ağ yeniden ağaç olacak şekilde silinebilecek birden çok bağlantı varsa listede en son geleni istiyor. Hangi yöntem bunu bulur?",
+      "vurgu": [
+        "listede en son geleni"
+      ],
+      "choices": [
+        "Bağlantıları sırayla Union-Find'a ekle; iki ucu zaten aynı kümede olan ilk bağlantı döngüyü kapatır",
+        "Bağlantıları listenin sonundan başa doğru Union-Find'a ekle ve ilk döngü kapatanı yanıt olarak döndür",
+        "Derecesi en yüksek düğümü bul ve ona bağlı bağlantılar arasından listede en son gelen olanı yanıt yap",
+        "Her bağlantıyı sırayla silip kalan yapının ağaç olup olmadığına bak ve ilk başarılı silmeyi döndür"
+      ],
+      "why": [
+        "Bu, listede en son gelen değil, ilk gelen adaydır",
+        "Derece ile döngü arasında bir bağ yoktur",
+        "Soldan sağa ilk başarı en erken geleni verir, ayrıca her deneme doğrusal sürer"
+      ],
+      "steps": [
+        "Listeyi baştan sona gez",
+        "Aynı kökteki uçlar döngüyü kapatır",
+        "Döngüyü kapatan bağlantı tam sondaki adaydır"
+      ],
+      "complexity": "O(n α(n)) zaman, O(n) alan",
+      "hint": "Döngüdeki bağlantıların hepsi silinebilir; sırayla kuran sonuncusunda yakalar.",
+      "code": [
+        {
+          "kod": "def fazla_kenar(kenarlar):\n    p = list(range(len(kenarlar) + 1))",
+          "md": "**Başlangıç:** düğümler 1'den n'e numaralı olduğu için bir fazla yer ayrılır."
+        },
+        {
+          "kod": "    def bul(x):\n        while p[x] != x:\n            p[x] = p[p[x]]\n            x = p[x]\n        return x",
+          "md": "**Kök bulma:** yol yarılamalı standart bul."
+        },
+        {
+          "kod": "    for a, b in kenarlar:\n        ra, rb = bul(a), bul(b)\n        if ra == rb:\n            return [a, b]\n        p[ra] = rb",
+          "md": "**Döngü kapanışı:** aynı kümeye ait iki ucu bağlamak döngüdeki son halkadır; listede sonra gelen halka bu olur."
+        }
+      ],
+      "devam": "e2-yonlu-fazla-kenar"
+    },
+    {
+      "kind": "coktan-secmeli",
+      "key": "e2-yonlu-fazla-kenar",
+      "difficulty": "zor",
+      "stem": "Önceki soruya benzer ama bu kez Furkan'ın yapısı bir kökten çıkan yönlü ağaçtı ve araya yönlü bir bağlantı eklendi. Yani bir düğümün iki ebeveyni olabilir ya da bir döngü oluşmuş olabilir. Birden çok aday varsa listede en son geleni istiyor. Hangi yöntem tüm durumları kapsar?",
+      "vurgu": [
+        "yönlü bir bağlantı eklendi"
+      ],
+      "choices": [
+        "İkinci adayı atlayıp Union-Find çalıştır; döngü varsa birinciyi, yoksa ikinciyi döndür; iki ebeveynli düğüm yoksa döngü kapatanı",
+        "Yönsüz sürümdeki gibi yalnızca döngü kapatan ilk bağlantıyı döndür; düğümlerin kaç ebeveyni olduğuna hiç bakma, yönleri yok say",
+        "İki ebeveynli düğüm varsa ilk gelen bağlantıyı sil ve onu yanıt yap; döngü olup olmadığını araştırmaya hiç gerek görme, ikinci adaya dokunma",
+        "İki ebeveynli düğüm varsa ikinci gelen bağlantıyı sil ve onu yanıt yap; Union-Find ile döngü denetimi yapma, birinci adayı da hiç düşünme"
+      ],
+      "why": [
+        "Döngü olmadan iki ebeveynli bir düğüm de geçersizdir; bu durum kaçar",
+        "Ebeveynlerden biri silinince döngü kalabiliyor; hangisinin silineceği döngüye bağlıdır",
+        "İkinci adayı silmek döngüyü çözmeyen durumlarda yanlış bağlantıyı gösterir"
+      ],
+      "steps": [
+        "Önce her düğümün ebeveynini kaydet",
+        "İki ebeveyn bulursan iki adayı not et",
+        "İkinci adaysız yapıda döngü kalıyorsa birinci adaydır",
+        "Döngü yoksa ikinci aday fazladır"
+      ],
+      "complexity": "O(n α(n)) zaman, O(n) alan",
+      "hint": "Yalnızca üç durum vardır: yalnız iki ebeveyn, yalnız döngü ya da ikisi birlikte.",
+      "code": [
+        {
+          "kod": "def fazla_yonlu(kenarlar):\n    n = len(kenarlar)\n    ebeveyn = [0] * (n + 1)\n    aday1 = aday2 = None\n    for u, v in kenarlar:\n        if ebeveyn[v]:\n            aday1, aday2 = [ebeveyn[v], v], [u, v]\n        else:\n            ebeveyn[v] = u",
+          "md": "**İki ebeveyn taraması:** ikinci kez ebeveyn gören düğümde iki aday kaydedilir."
+        },
+        {
+          "kod": "    p = list(range(n + 1))",
+          "md": "**Küme dizisi:** düğümler 1'den başladığı için bir fazla yer ayrılır."
+        },
+        {
+          "kod": "    def bul(x):\n        while p[x] != x:\n            p[x] = p[p[x]]\n            x = p[x]\n        return x",
+          "md": "**Kök bulma:** yol yarılamalı standart bul."
+        },
+        {
+          "kod": "    for u, v in kenarlar:\n        if [u, v] == aday2:\n            continue\n        ru, rv = bul(u), bul(v)\n        if ru == rv:\n            return aday1 if aday1 else [u, v]\n        p[rv] = ru\n    return aday2",
+          "md": "**İkinci adaysız sına:** döngü sürüyorsa suçlu birinci adaydır ya da iki ebeveyn yoksa döngü bağlantısıdır; döngü yoksa ikinci aday fazladır."
+        }
+      ]
+    },
+    {
+      "kind": "coktan-secmeli",
+      "key": "e2-tas-kaldir",
+      "difficulty": "orta",
+      "stem": "Sabit bir ızgarada tam sayı koordinatlı taşlar duruyor. Bir taş, aynı satırda ya da aynı sütunda başka bir taş kaldıysa kaldırılabiliyor. En fazla kaç taş kaldırılabilir?",
+      "vurgu": [
+        "aynı satırda ya da aynı sütunda"
+      ],
+      "choices": [
+        "Her satırı ve sütunu bir düğüm say, taşın satırı ile sütununu birleştir; yanıt taş sayısı eksi bağlı bileşen sayısıdır",
+        "Taş sayısından farklı satır sayısını çıkar; her satırda tek bir taş kalacağından sütunları ayrıca incelemeye gerek yoktur",
+        "Önce her satırda birden fazla olan taşları, sonra her sütunda birden fazla olanları açgözlüce kaldır; sayıyı yanıt ver",
+        "Bağlı bileşen sayısını bul ve bileşen sayısı kadar taş kaldır; her bağlı bileşenden bir taşı çıkarmak yeterli olur"
+      ],
+      "why": [
+        "Sütun bağlantıları hesaba katılmadığı için fazla ya da eksik sayar",
+        "Açgözlü silme taşları birbirine bağlayan köprüleri koparıp yanıtı düşürür",
+        "Her bileşende bir taş kalacağı için kaldırılan sayısı bileşen değil taş eksi bileşen sayısıdır"
+      ],
+      "steps": [
+        "Satır ve sütunlara ayrı numara ver",
+        "Taş, satırı ile sütununu birleştirir",
+        "Her bileşenden bir taş kalır"
+      ],
+      "complexity": "O(n α(n)) zaman, O(n) alan",
+      "hint": "Her bağlı taş kümesinde bir taş sonuna kadar kalabilir; gerisi sırayla kaldırılır.",
+      "code": [
+        {
+          "kod": "def tas_kaldir(taslar):\n    p = {}",
+          "md": "**Sözlüklü küme:** koordinatlar büyük olabileceği için dizi yerine sözlük kullanılır."
+        },
+        {
+          "kod": "    def bul(x):\n        p.setdefault(x, x)\n        while p[x] != x:\n            p[x] = p[p[x]]\n            x = p[x]\n        return x",
+          "md": "**Tembel kök bulma:** düğüm ilk görüldüğünde kendi köküdür."
+        },
+        {
+          "kod": "    for r, c in taslar:\n        p[bul(('r', r))] = bul(('c', c))",
+          "md": "**Satır-sütun birleşimi:** aynı satırdaki ya da aynı sütundaki taşlar aynı bileşene düşer."
+        },
+        {
+          "kod": "    kokler = {bul(('r', r)) for r, c in taslar}\n    return len(taslar) - len(kokler)",
+          "md": "**Yanıt:** her bileşenden bir taş kalır; geri kalanı kaldırılır."
+        }
+      ]
+    },
+    {
+      "kind": "coktan-secmeli",
+      "key": "e2-rutbe-tek-basina",
+      "difficulty": "orta",
+      "stem": "Mustafa Enes'in Union-Find'ında yol sıkıştırma yok; yalnızca birleştirmede kök seçimi için rütbe (ağaç yüksekliği) kullanılıyor. n elemanlık yapıda tek bir bul işleminin en kötü durum maliyeti nedir?",
+      "vurgu": [
+        "yol sıkıştırma yok"
+      ],
+      "choices": [
+        "O(log n): rütbeyle birleştirilen ağacın yüksekliği en çok log₂ n olur",
+        "O(1): rütbe kökü her zaman her elemana doğrudan bağlı tutar, bul tek adımda biter",
+        "O(n): birleştirme sırasına göre ağaç zincire dönüşebilir ve bul zinciri baştan sona yürür",
+        "O(α(n)): ters Ackermann sınırı rütbeyle birleştirmede tek başına da geçerlidir"
+      ],
+      "why": [
+        "Ağaçta derinlik vardır ve yalnızca birleştirmeyle düzleşmez",
+        "Rütbeli birleştirme zincir oluşmasını engeller",
+        "Ters Ackermann sınırı yol sıkıştırma ile birlikte kazanılır"
+      ],
+      "steps": [
+        "Yükseklik yalnızca iki ağaç eşit boyda iken artar",
+        "Yükseklik h olan bir ağaçta en az 2^h eleman vardır",
+        "Yüksekliği h olan ağaç için bul O(h)"
+      ],
+      "complexity": "O(log n) zaman bul/birleştir, O(n) alan",
+      "hint": "Sıkıştırma olmadan en iyi garanti logaritmiktir; sıkıştırma eklenirse amorti ters Ackermann olur.",
+      "code": [
+        {
+          "kod": "def kur(n):\n    return list(range(n)), [0] * n",
+          "md": "**Durum:** ebeveyn ve rütbe dizileri."
+        },
+        {
+          "kod": "def bul(p, x):\n    d = 0\n    while p[x] != x:\n        x = p[x]\n        d += 1\n    return x, d",
+          "md": "**Sıkıştırmasız bul:** yolu kısaltmaz; derinliği ölçmek için sayaç da döndürür."
+        },
+        {
+          "kod": "def birlestir(p, r, a, b):\n    a, b = bul(p, a)[0], bul(p, b)[0]\n    if a == b:\n        return\n    if r[a] < r[b]:\n        a, b = b, a\n    p[b] = a\n    if r[a] == r[b]:\n        r[a] += 1",
+          "md": "**Rütbeli birleştirme:** yüksekliği ancak eşit yükseklikli iki ağaç birleşince artar; bu yüzden yükseklik log n ile sınırlı kalır."
+        }
+      ]
+    },
+    {
+      "kind": "coktan-secmeli",
+      "key": "e2-kok-degistir",
+      "difficulty": "orta",
+      "stem": "Furkan'ın elinde bir kök sözlüğü ('kitap', 'kit' gibi) ve bir cümle var. Cümledeki her kelimeyi, kendisini önek olarak içeren en kısa kökle değiştirmek istiyor; kelimenin kökü yoksa kelime aynen kalır. Kök ve kelime sayısı çok. Hangi yöntem uygun?",
+      "vurgu": [
+        "en kısa kökle"
+      ],
+      "choices": [
+        "Kökleri harf ağacına ekle; kelimede baştan inip ilk kelime sonu bayrağında o öneki yaz, yoksa kelimeyi bırak",
+        "Her kelimeyi tüm köklerle tek tek karşılaştır, kelimeye önek olan kökler arasından en uzununu seçip kelimenin yerine cümleye yaz",
+        "Kökleri azalan uzunluğa göre sırala, her kelime için listeyi baştan tara ve ilk eşleşen kökle kelimeyi değiştir",
+        "Cümledeki kelimeleri harf ağacına ekle ve her kök için bu ağaçta önek sorgula, bulunan kökle kelimeyi değiştir"
+      ],
+      "why": [
+        "Hem yavaştır hem de istenenin tersi olan en uzun kökü seçer",
+        "Uzun kök önce eşleşir; en kısa olan hiç görülmez",
+        "Yön ters; kökler değil kelimeler önek olduğundan ağaç yanlış tarafta kurulur"
+      ],
+      "steps": [
+        "Kökleri ağaca bayraklı ekle",
+        "Kelimede ilerlerken ilk bayrakta dur",
+        "Bayrak yoksa kelimeyi aynen yaz"
+      ],
+      "complexity": "O(toplam kök harfi + cümle harfi) zaman, O(toplam kök harfi) alan",
+      "hint": "Ağaçta en sığ bayrak, en kısa köktür; araya girmeden ilkine duran yürüyüş yeterlidir.",
+      "code": [
+        {
+          "kod": "def kok_degistir(kokler, cumle):\n    agac = {}\n    for k in kokler:\n        d = agac\n        for h in k:\n            d = d.setdefault(h, {})\n        d['$'] = True",
+          "md": "**Ağaç:** sözlük içi sözlük; '$' kelimenin burada bittiğini işaretler."
+        },
+        {
+          "kod": "    def cevir(kelime):\n        d = agac\n        for i, h in enumerate(kelime):\n            if h not in d:\n                return kelime\n            d = d[h]\n            if '$' in d:\n                return kelime[:i + 1]\n        return kelime",
+          "md": "**Yürüyüş:** ilk bayrakta durmak en kısa kökü verir; yol kopar ya da kelime bitince kelime aynen döner."
+        },
+        {
+          "kod": "    return ' '.join(cevir(k) for k in cumle.split())",
+          "md": "**Birleştirme:** her kelime ayrı çevrilir."
+        }
+      ]
+    },
+    {
+      "kind": "coktan-secmeli",
+      "key": "e2-harita-toplam",
+      "difficulty": "orta",
+      "stem": "Sabit'in bir anahtar-değer sistemi var: ekle(anahtar, değer) aynı anahtar tekrar gelirse eski değerin yerine yeni değeri yazar; toplam(önek) ise o önekle başlayan anahtarların değerlerinin toplamıdır. Sorgunun maliyeti önek uzunluğu ile sınırlı olmalı. Nasıl kurulur?",
+      "vurgu": [
+        "maliyeti önek uzunluğu ile sınırlı"
+      ],
+      "choices": [
+        "Harf ağacında her düğümde geçen anahtarların toplamını tut; eklerken yeni eksi eski değer farkını yol boyunca ekle",
+        "Her eklemede yeni değeri yol boyunca düğümlerdeki toplamlara ekle; aynı anahtar yeniden gelirse eski değeri toplamdan hiç çıkarma",
+        "Değeri yalnızca anahtarın son düğümüne yaz; sorguda önek yolunun altındaki bütün alt ağacı gezip değerleri topla",
+        "Anahtarları bir sözlükte tut; toplamda tüm anahtarları tek tek tara, önekle başlayanların değerlerini topla"
+      ],
+      "why": [
+        "Aynı anahtar yeniden gelince eski değer toplamda kalır",
+        "Sorgu önek uzunluğuna değil alt ağaç boyuna bağlı olur",
+        "Her sorgu anahtar sayısı kadar sürer"
+      ],
+      "steps": [
+        "Anahtar başına eski değeri sözlükte tut",
+        "Farkı yol boyunca ekle",
+        "Sorguda yolun sonundaki toplamı oku"
+      ],
+      "complexity": "O(L) zaman ekleme ve sorgu, O(toplam harf) alan",
+      "hint": "Fark yöntemi güncelleme ile ilk eklemeyi aynı biçimde ele alır.",
+      "code": [
+        {
+          "kod": "class HaritaToplam:\n    def __init__(self):\n        self.kok = {'t': 0, 'c': {}}\n        self.eski = {}",
+          "md": "**Durum:** düğüm toplamı ve anahtarların son değeri ayrı tutulur."
+        },
+        {
+          "kod": "    def ekle(self, anahtar, deger):\n        fark = deger - self.eski.get(anahtar, 0)\n        self.eski[anahtar] = deger\n        d = self.kok\n        for h in anahtar:\n            d = d['c'].setdefault(h, {'t': 0, 'c': {}})\n            d['t'] += fark",
+          "md": "**Fark yayma:** yeni eksi eski farkı, geçilen her düğüme eklenerek eski değer silinir."
+        },
+        {
+          "kod": "    def toplam(self, onek):\n        d = self.kok\n        for h in onek:\n            d = d['c'].get(h)\n            if d is None:\n                return 0\n        return d['t']",
+          "md": "**Sorgu:** yolun sonundaki düğüm toplamı doğrudan yanıttır."
+        }
+      ]
+    },
+    {
+      "kind": "coktan-secmeli",
+      "key": "e2-trie-bellek",
+      "difficulty": "kolay",
+      "stem": "Ali Kemal'in sözlüğünde yüz bin kelime ve toplam bir milyon harf var. Harf ağacı kurup belleği ölçerken düğüm başına 26 çocuk işaretçisi tutan dizinin çok yer kapladığını görüyor. Bellek hakkında hangi tespit doğrudur?",
+      "vurgu": [
+        "26 çocuk işaretçisi"
+      ],
+      "choices": [
+        "Düğüm sayısı en çok toplam harf sayısı kadardır; 26'lık dizide çocukların çoğu boş kalır, seyrek dallanmada sözlük az tutar",
+        "Düğüm sayısı kelime sayısının karesine kadar çıkabilir, çünkü ortak önek paylaşılsa bile her kelime kendi düğüm zincirini ayrıca açar",
+        "Harf ağacı her koşulda kelimelerin toplam harfinden az düğüm kullanır, çünkü ortak önekler tek kez saklanır ve işaretçi yükü yoktur",
+        "26'lık dizili düğüm, çocuğa doğrudan indisle ulaşıp ek anahtar tutmadığı için sözlüklü düğümden her koşulda daha az bellek kullanır"
+      ],
+      "why": [
+        "Her harf en fazla bir düğüm üretir; kare büyüme olmaz",
+        "Ortak önek yoksa düğüm sayısı toplam harfe eşit olur ve düğüm başına yük de eklenir",
+        "Dizi sabit 26 yuva ayırır; çoğu boşsa yuvalar boşa gider"
+      ],
+      "steps": [
+        "Düğüm sayısı en çok toplam harf kadardır",
+        "Dizili düğüm sabit yer ister",
+        "Sözlüklü düğüm yalnızca var olan çocuğu taşır"
+      ],
+      "complexity": "O(toplam harf) düğüm, O(26) ya da O(çocuk) düğüm başına",
+      "hint": "Ortak önekler düğüm sayısını azaltır ama alt sınır yoktur; en kötü durumda her harf yeni bir düğümdür.",
+      "code": [
+        {
+          "kod": "def dugum_say(kelimeler):\n    kok = {}\n    sayac = 1",
+          "md": "**Başlangıç:** kök de bir düğümdür, sayaç ondan başlar."
+        },
+        {
+          "kod": "    for k in kelimeler:\n        d = kok\n        for h in k:\n            if h not in d:\n                d[h] = {}\n                sayac += 1\n            d = d[h]\n    return sayac",
+          "md": "**Sayım:** yeni çocuk oluştukça düğüm sayısı artar; ortak önekler yeni düğüm üretmez."
+        },
+        {
+          "kod": "def en_cok_dugum(kelimeler):\n    return 1 + sum(len(k) for k in kelimeler)",
+          "md": "**Üst sınır:** her harf en çok bir yeni düğüm üretir; kök de bir düğümdür."
+        }
+      ]
+    },
+    {
+      "kind": "coktan-secmeli",
+      "key": "e2-sirali-dizi-onek",
+      "difficulty": "kolay",
+      "stem": "Furkan'ın iki yüz bin kelimelik sözlüğü hiç değişmeyecek ve bellek kısıtlı. Yalnızca 'bu önekle başlayan kaç kelime var' sorguları gelecek. Harf ağacı kurmak yerine hangi yöntem aynı sorguyu çok daha az ek bellekle yanıtlar?",
+      "vurgu": [
+        "hiç değişmeyecek"
+      ],
+      "choices": [
+        "Kelimeleri bir kez sırala; önekin ilk uygun konumunu ve önekten hemen sonraki sınırı ikili aramayla bul, fark yanıttır",
+        "Her sorguda iki yüz bin kelimenin tamamını baştan sona tarayıp başlangıcı önekle eşleşenleri tek tek saymak, ek bellek de gerekmez",
+        "Önekleri tam anahtar olarak karma tabloda aramak; tabloya yalnızca sözlükteki tam kelimeleri koyup öneği doğrudan sorgulamak",
+        "Her olası önek için ayrı bir harf ağacı kurup sorguda o önekin ağacındaki kelime sayısını doğrudan okumak"
+      ],
+      "why": [
+        "Her sorgu kelime sayısı kadar sürer",
+        "Karma tablo hazır önekleri bilmez; her olası önek tabloda yoksa sayı veremez",
+        "Çok daha fazla bellek ister"
+      ],
+      "steps": [
+        "Sıralı dizide aynı önekli kelimeler bitişik durur",
+        "Alt sınırı ve üst sınırı ikili arama bulur",
+        "Aradaki konum farkı sayıdır"
+      ],
+      "complexity": "O(L log n) sorgu, O(1) ek alan",
+      "hint": "Sıralı bir diziyle önek sorguları iki ikili aramaya iner; ağaca gerek kalmaz.",
+      "code": [
+        {
+          "kod": "from bisect import bisect_left\n\ndef onek_say(sirali, onek):",
+          "md": "**Girdi:** kelimeler önceden sıralanmış bir listedir."
+        },
+        {
+          "kod": "    alt = bisect_left(sirali, onek)",
+          "md": "**Alt sınır:** önekten küçük olmayan ilk kelimenin konumu."
+        },
+        {
+          "kod": "    ust = bisect_left(sirali, onek + chr(0x10FFFF))\n    return ust - alt",
+          "md": "**Üst sınır:** önekten sonra gelebilecek en büyük karakterle biten dizeden önceki konum; arası aynı önekli kelimelerdir."
+        }
+      ]
+    },
+    {
+      "kind": "coktan-secmeli",
+      "key": "e2-sihirli-sozluk",
+      "difficulty": "orta",
+      "stem": "Sabit, sözlükteki bir kelimeden tam bir harfi değiştirerek elde edilen kelimeleri tanıyan bir sistem yazıyor. Her kelimenin bir harfini '*' yapıp desenleri bir tabloda tutuyor. Sorgu kelimesinin kendisi sözlükte olduğunda yanlışlıkla 'evet' dönüyor. Sorun nedir ve nasıl giderilir?",
+      "vurgu": [
+        "tam bir harfi değiştirerek"
+      ],
+      "choices": [
+        "Desen sorgudan da üretilir; desene kaynak kelimeler kaydedilmeli ve sorguyla aynı olmayan bir kaynak kelime aranmalı",
+        "Desenlere yalnızca sorgu kelimesi sözlükte yokken bakılmalı; sorgu sözlükte varsa başka kelimeye bakmadan doğrudan hayır dönülmeli",
+        "Kelimeleri uzunluğa göre gruplamak yeterlidir; yalnızca aynı uzunluktaki kelimelerle desen kurulursa kendi kelimesi eşleşmez",
+        "İki harfin değişmesine izin verilmeli ve her kelime için iki yıldızlı desen üretilmeli; sorgunun kendisi böylece elenir"
+      ],
+      "why": [
+        "Sorgu sözlükte olsa bile başka bir kelime tek harf farkla bulunabilir; bu durumda yanıt evet olmalıdır",
+        "Aynı uzunluktaki kelimelerle çalışmak sorunu çözmez; desen kendi kelimesini yine eşler",
+        "Bu, soruyu değiştirir; istenen tam bir harf farkıdır"
+      ],
+      "steps": [
+        "Desen sorgunun kendisini de yakalayabilir",
+        "Desenin kaynak kelimeleri kaydedilir",
+        "Sorguyla aynı olmayan kaynak varsa evet"
+      ],
+      "complexity": "O(toplam harf²) hazırlık, O(L²) sorgu",
+      "hint": "Kendi kendine eşleşme, tek harf farkı sorularında sık düşülen bir tuzaktır.",
+      "code": [
+        {
+          "kod": "class Sihirli:\n    def __init__(self, kelimeler):\n        self.d = {}",
+          "md": "**Tablo:** desenden kaynak kelime kümesine bir sözlük."
+        },
+        {
+          "kod": "        for w in kelimeler:\n            for i in range(len(w)):\n                self.d.setdefault(w[:i] + '*' + w[i + 1:], set()).add(w)",
+          "md": "**Desen tablosu:** her desen, kendisini üreten kelimelerin kümesine bağlanır."
+        },
+        {
+          "kod": "    def ara(self, q):\n        for i in range(len(q)):\n            kaynaklar = self.d.get(q[:i] + '*' + q[i + 1:], ())\n            if any(w != q for w in kaynaklar):\n                return True\n        return False",
+          "md": "**Sorgu:** desene karşılık gelen bir kaynak sorgudan farklıysa tam bir harf farkı vardır."
+        }
+      ]
+    },
+    {
+      "kind": "coktan-secmeli",
+      "key": "e2-ip-yonlendirme",
+      "difficulty": "zor",
+      "stem": "Mustafa Enes'in yönlendiricisinde ikili önekli kurallar var: '10' önekli adresler A kapısına, '1011' önekli olanlar B kapısına gidiyor. Gelen her adresin bit dizisi için kurallardan en uzun eşleşen önekli olanın kapısı seçilmeli. Çok sayıda kural ve adres için en uygun yapı hangisi?",
+      "vurgu": [
+        "en uzun eşleşen önekli"
+      ],
+      "choices": [
+        "İkili harf ağacı: kuralın bitleri yol, bittiği düğümde kapı; adresle inerken görülen son kapıyı tut, yol kopunca onu döndür",
+        "Kuralları karma tabloda tut ve adresin bit dizisini tam anahtar olarak ara; kural bulunursa kapısını, bulunmazsa varsayılan kapıyı döndür",
+        "Kuralları artan önek uzunluğuna göre sırala, adresle baştan başlayarak ilk eşleşen kuralın kapısını seç ve aramayı bırak",
+        "Adresin bitlerine bakmadan her adımda soldaki çocuğa in, ağacın en derin düğümüne ulaş ve oradaki kapıyı döndür"
+      ],
+      "why": [
+        "Adres kuralın uzantısıdır; tam eşleşme çoğu adresi bulamaz",
+        "İlk eşleşen en kısa önektir; istenen en uzundur",
+        "Yol adrese göre belirlenir; sabit yön arama olmaz"
+      ],
+      "steps": [
+        "Kural bitleriyle ağaca ekle",
+        "Adresle inerken son kapıyı sakla",
+        "Yol kopunca saklanan kapı yanıttır"
+      ],
+      "complexity": "O(L) arama (L bit uzunluğu), O(toplam kural biti) alan",
+      "hint": "Yol boyunca karşılaşılan en derin kural, en uzun eşleşen öneki temsil eder.",
+      "code": [
+        {
+          "kod": "class Yonlendir:\n    def __init__(self):\n        self.kok = {}",
+          "md": "**Yapı:** her düğüm '0' ve '1' çocuklarıyla bir 'k' (kapı) alanı tutar."
+        },
+        {
+          "kod": "    def kural(self, onek, kapi):\n        d = self.kok\n        for b in onek:\n            d = d.setdefault(b, {})\n        d['k'] = kapi",
+          "md": "**Kural ekleme:** bitler yolu çizer; kuralın bittiği düğüm kapıyı taşır."
+        },
+        {
+          "kod": "    def ara(self, adres):\n        d, son = self.kok, None\n        for b in adres:\n            if b not in d:\n                break\n            d = d[b]\n            if 'k' in d:\n                son = d['k']\n        return son",
+          "md": "**Arama:** inerken görülen son kapı en uzun eşleşen kuraldır; yol koparsa o kapı döner."
+        }
+      ]
+    },
+    {
+      "kind": "coktan-secmeli",
+      "key": "e2-xor-alt-dizi",
+      "difficulty": "zor",
+      "stem": "Serkan'ın n sayılık dizisinde, ardışık bir alt dizinin elemanlarının XOR'unun alabileceği en büyük değeri bulmak istiyor. Sayılar 31 bite sığıyor ve n yüz binleri buluyor. Hangi yaklaşım doğru ve yeterince hızlı?",
+      "vurgu": [
+        "ardışık bir alt dizinin"
+      ],
+      "choices": [
+        "Önek XOR'larını hesapla; alt dizi XOR'u iki önek XOR'udur, her önek için bit ağacında zıt bitleri izleyerek en büyüğü bul",
+        "Kadane gibi her konumda devam et ya da yeniden başla seçimini yap: o ana kadarki XOR'u tut, yeni eleman azaltıyorsa sıfırdan başla",
+        "Diziyi sırala ve komşu çiftlerin XOR'unu alıp en büyüğünü seç; sıralı dizide en büyük XOR yan yana duran elemanlar arasında çıkar",
+        "Kayan pencere kullan: pencere büyüdükçe XOR'u güncelle, XOR küçülürse sol ucu ilerlet ve yeni pencerenin değerini dene"
+      ],
+      "why": [
+        "XOR toplam gibi tek yönlü artmaz; devam etmek çoğu zaman azaltır",
+        "Alt dizi ardışıklığı sıralamayla bozulur",
+        "Pencere büyütmek XOR'u büyütmeyi garanti etmez"
+      ],
+      "steps": [
+        "Önek XOR dizisini kur",
+        "Alt dizi XOR'u iki önek XOR'unun farkıdır",
+        "Bit ağacında zıt bite gitmeye çalış"
+      ],
+      "complexity": "O(n · 31) zaman, O(n · 31) alan",
+      "hint": "Alt diziyi iki önek değerinin XOR'una çevirmek problemi iki sayının en büyük XOR'una indirger.",
+      "code": [
+        {
+          "kod": "def en_buyuk_xor_alt(a):\n    kok = {}\n    def ekle(x):\n        d = kok\n        for i in range(30, -1, -1):\n            d = d.setdefault((x >> i) & 1, {})",
+          "md": "**Bit ağacı:** sayının bitleri yüksekten alçağa yol olur."
+        },
+        {
+          "kod": "    def sorgu(x):\n        d, r = kok, 0\n        for i in range(30, -1, -1):\n            b = (x >> i) & 1\n            if (1 - b) in d:\n                r |= 1 << i\n                d = d[1 - b]\n            else:\n                d = d[b]\n        return r",
+          "md": "**Sorgu:** her bitte zıt bite gidebiliyorsan o bit yanıta eklenir; açgözlü seçim yüksek bitler için optimaldir."
+        },
+        {
+          "kod": "    ekle(0)\n    onek, en = 0, 0\n    for x in a:\n        onek ^= x\n        en = max(en, sorgu(onek))\n        ekle(onek)\n    return en",
+          "md": "**Önek turu:** boş önek (0) önceden eklenir; her adımda geçmiş önekler arasından en iyisi aranır."
+        }
+      ]
+    },
+    {
+      "kind": "acik-uclu",
+      "key": "e2-bolme-orani",
+      "difficulty": "zor",
+      "stem": "Ali Kemal'in elinde 'a / b = 2.0', 'b / c = 3.0' gibi bölme oranları ve değişken adları var. Sonra 'a / c kaçtır', 'c / a kaçtır', 'a / x kaçtır' gibi sorular geliyor; değişkenler arasında bağlantı kurulamıyorsa yanıt -1 olmalı. Bu sorguları hızlı yanıtlamak için hangi yapıyı ve hangi ek bilgiyi kullanırsın? Ana hattı anlat.",
+      "vurgu": [
+        "bağlantı kurulamıyorsa yanıt -1"
+      ],
+      "beklenen": "Ağırlıklı Union-Find: her değişken için ebeveynine oranını tut; bul sırasında yol sıkıştırırken oranları çarparak kök oranına çevir; birleştirirken iki kökün oranını bu denklemden hesapla; sorguda kökler eşitse iki oranın bölümü, değilse -1",
+      "steps": [
+        "Birleştirme ve bul işlemlerinde ağırlıkları yol sıkıştırırken çarp",
+        "Kökler aynıysa iki değişkenin köke oranını böl",
+        "Değişken tanımsızsa ya da kökler farklıysa -1 döndür"
+      ],
+      "complexity": "O((e + q) α(n)) zaman, O(n) alan",
+      "hint": "Köke oranlar tutulursa herhangi iki değişkenin oranı iki oranın bölümüdür.",
+      "code": [
+        {
+          "kod": "def hesapla(esitlikler, degerler, sorgular):\n    p, w = {}, {}",
+          "md": "**Durum:** p ebeveyn, w ise değişkenin ebeveynine oranıdır."
+        },
+        {
+          "kod": "    def bul(x):\n        if p[x] != x:\n            k = p[x]\n            p[x] = bul(k)\n            w[x] *= w[k]\n        return p[x]",
+          "md": "**Ağırlıklı bul:** yol sıkıştırılırken oran, ebeveynin köke oranıyla çarpılır; böylece x doğrudan köke oranını taşır."
+        },
+        {
+          "kod": "    for (a, b), v in zip(esitlikler, degerler):\n        for x in (a, b):\n            if x not in p:\n                p[x], w[x] = x, 1.0\n        ra, rb = bul(a), bul(b)\n        if ra != rb:\n            p[ra] = rb\n            w[ra] = v * w[b] / w[a]",
+          "md": "**Birleştirme:** ra'nın rb'ye oranı v · (b'nin kök oranı) / (a'nın kök oranı) denkleminden gelir."
+        },
+        {
+          "kod": "    sonuc = []\n    for c, d in sorgular:\n        if c not in p or d not in p or bul(c) != bul(d):\n            sonuc.append(-1.0)\n        else:\n            sonuc.append(w[c] / w[d])\n    return sonuc",
+          "md": "**Sorgu:** kökleri aynı değişkenlerin oranı, köke oranlarının bölümüdür; aksi halde -1."
+        }
+      ]
+    },
+    {
+      "kind": "acik-uclu",
+      "key": "e2-su-dagitim",
+      "difficulty": "zor",
+      "stem": "Sabit'in köyünde n ev var. Her ev ya kendi kuyusunu açıyor (evin kuyu maliyeti var) ya da bir boru hattıyla kuyusu olan başka bir eve bağlanıyor (iki ev arasındaki boru maliyetleri verilmiş). Her evin suya ulaşması için toplam en düşük maliyeti nasıl hesaplarsın? Ana hattı anlat.",
+      "vurgu": [
+        "kendi kuyusunu açıyor"
+      ],
+      "beklenen": "Sanal bir 0 düğümü ekle; her ev i ile 0 arasına kuyu maliyeti kadar kenar koy ve borulara kenar olarak ekle; sonra Kruskal ile minimum kapsayan ağacın maliyetini bul",
+      "steps": [
+        "Sanal kaynak düğümü ve kuyu maliyetli kenarlar",
+        "Kenarları maliyete göre sırala ve Union-Find ile döngü oluşturmayanları seç",
+        "Toplam seçilen kenar maliyeti yanıttır"
+      ],
+      "complexity": "O(E log E) zaman, O(n + E) alan",
+      "hint": "Kuyuyu 'kaynağa bağlanan bir kenar' olarak görmek iki farklı seçeneği tek bir en düşük maliyetli ağaç problemine çevirir.",
+      "code": [
+        {
+          "kod": "def su_maliyeti(n, kuyu, borular):\n    kenarlar = [(kuyu[i], 0, i + 1) for i in range(n)]\n    kenarlar += [(c, a, b) for a, b, c in borular]\n    kenarlar.sort()",
+          "md": "**Sanal düğüm:** 0 numaralı düğüm kaynağı temsil eder; kuyu açmak ona bağlanan bir kenardır."
+        },
+        {
+          "kod": "    p = list(range(n + 1))\n\n    def bul(x):\n        while p[x] != x:\n            p[x] = p[p[x]]\n            x = p[x]\n        return x",
+          "md": "**Küme yapısı:** kaynak dahil n + 1 düğüm için Union-Find."
+        },
+        {
+          "kod": "    toplam = 0\n    for c, a, b in kenarlar:\n        ra, rb = bul(a), bul(b)\n        if ra != rb:\n            p[ra] = rb\n            toplam += c\n    return toplam",
+          "md": "**Kruskal:** en ucuz kenardan başlayıp döngü açmayan kenarları seçer; tüm evler kaynağa bağlandığında en düşük maliyet bulunur."
+        }
+      ]
+    },
+    {
+      "kind": "acik-uclu",
+      "key": "e2-adalar-ekleme",
+      "difficulty": "zor",
+      "stem": "Furkan'ın m x n boyutlu bir haritası başta tamamen su. Her adımda bir hücre kara oluyor (aynı hücre tekrar gelebilir) ve her adımdan sonra kaç ada olduğu soruluyor. Dört yönde komşu kara hücreler aynı adadır. Her adımı baştan taramadan nasıl yanıtlarsın? Ana hattı anlat.",
+      "vurgu": [
+        "Her adımı baştan taramadan"
+      ],
+      "beklenen": "Union-Find: hücre kara olunca yeni ada say; dört komşusundan kara olanlarla birleştir ve her başarılı birleştirmede ada sayısını bir azalt; daha önce eklenmiş hücre tekrar gelirse değişiklik yapma",
+      "steps": [
+        "Hücreyi tek hücrelik küme olarak ekle ve ada sayısını artır",
+        "Kara komşularla birleştir ve başarılı her birleştirmede ada sayısını azalt",
+        "Tekrar eklenen hücreyi yok say"
+      ],
+      "complexity": "O(k α(mn)) zaman, O(mn) alan",
+      "hint": "Ada sayısı artımlı güncellenir; baştan sayım her adımda tam harita taraması gerektirirdi.",
+      "code": [
+        {
+          "kod": "def adalar(m, n, adimlar):\n    p = {}\n    sayi, sonuc = 0, []",
+          "md": "**Durum:** yalnızca kara hücreler sözlükte yer alır; sayaç mevcut ada sayısıdır."
+        },
+        {
+          "kod": "    def bul(x):\n        while p[x] != x:\n            p[x] = p[p[x]]\n            x = p[x]\n        return x",
+          "md": "**Kök bulma:** yol yarılamalı standart bul."
+        },
+        {
+          "kod": "    for r, c in adimlar:\n        if (r, c) not in p:\n            p[(r, c)] = (r, c)\n            sayi += 1\n            for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):\n                k = (r + dr, c + dc)\n                if k in p:\n                    ra, rb = bul((r, c)), bul(k)\n                    if ra != rb:\n                        p[ra] = rb\n                        sayi -= 1\n        sonuc.append(sayi)\n    return sonuc",
+          "md": "**Artımlı güncelleme:** yeni hücre bir ada kurar, her başarılı birleşim iki adayı bire düşürür; tekrar eden hücre sayıyı değiştirmez."
+        }
+      ]
+    },
+    {
+      "kind": "acik-uclu",
+      "key": "e2-kelime-karesi",
+      "difficulty": "zor",
+      "stem": "Mustafa'nın elinde aynı uzunlukta kelimeler var. Bir kelime karesinde k. satırdaki kelime k. sütundaki kelimeyle aynıdır (örneğin 4x4 kare). Verilen kelimelerden (kelimeler yeniden kullanılabilir) kurulabilecek tüm kareleri nasıl bulursun? Ana hattı anlat.",
+      "vurgu": [
+        "k. satırdaki kelime k. sütundaki kelimeyle aynıdır"
+      ],
+      "beklenen": "Geri izleme: ilk satırı seç; sonraki satır için gereken öneki, o ana kadarki satırların ilgili sütun harflerinden oluştur ve bu önekle başlayan kelimeleri öneğe göre kurulmuş harf ağacından ya da tablodan hızla getir; kare dolunca kaydet",
+      "steps": [
+        "Her kelimeyi ilk satır olarak dene",
+        "Sonraki satırın öneki, önceki satırların aynı konumdaki harflerinden oluşur",
+        "Önekten kelimeleri hızla getirmek için önek tablosu ya da harf ağacı kullan"
+      ],
+      "complexity": "O(N · 26^L) en kötü, pratikte budanır",
+      "hint": "Önek sınırı, geçersiz dalları erkenden keser.",
+      "code": [
+        {
+          "kod": "def kareler(kelimeler):\n    n = len(kelimeler[0])\n    onek = {}\n    for w in kelimeler:\n        for i in range(n + 1):\n            onek.setdefault(w[:i], []).append(w)",
+          "md": "**Önek tablosu:** her önekten o önekle başlayan kelimelere erişim."
+        },
+        {
+          "kod": "    sonuc = []\n    def git(kare):\n        if len(kare) == n:\n            sonuc.append(list(kare))\n            return",
+          "md": "**Tamamlanma:** n satır dolunca kare geçerlidir."
+        },
+        {
+          "kod": "        pre = ''.join(k[len(kare)] for k in kare)\n        for w in onek.get(pre, []):\n            kare.append(w)\n            git(kare)\n            kare.pop()",
+          "md": "**Zorunlu önek:** yeni satırın ilk harfleri, önceki satırların aynı numaralı sütun harfleridir."
+        },
+        {
+          "kod": "    for w in kelimeler:\n        git([w])\n    return sonuc",
+          "md": "**Başlangıç:** her kelime ilk satır adayı olarak denenir."
+        }
+      ]
+    },
+    {
+      "kind": "acik-uclu",
+      "key": "e2-akis-karakter",
+      "difficulty": "zor",
+      "stem": "Serkan'ın sistemine karakterler tek tek akıyor ve her karakterden sonra 'şimdiye kadar gelen akışın sonu, sözlükteki kelimelerden biri mi' sorusu soruluyor. Kelimeler baştan veriliyor ve akışın tamamı saklanamayacak kadar uzun. Hangi yapıyı kurarsın? Ana hattı anlat.",
+      "vurgu": [
+        "akışın sonu"
+      ],
+      "beklenen": "Kelimeleri ters çevirip harf ağacına ekle; son gelen karakterlerin tamponunu (en uzun kelime uzunluğunda) tut ve her sorguda tamponun sonundan geriye doğru ağaçta ilerle; bir bayrağa rastlarsan doğru",
+      "steps": [
+        "Kelimeler ters çevrilerek ağaca konur",
+        "Yalnızca en uzun kelime uzunluğunda son karakter tutulur",
+        "Sorguda tampon sondan başa doğru ağaçta yürütülür"
+      ],
+      "complexity": "O(L) zaman sorgu başına, O(toplam harf + L) alan",
+      "hint": "Eşleşme akışın sonunda bittiği için arama son karakterden geriye yönelir.",
+      "code": [
+        {
+          "kod": "class Akis:\n    def __init__(self, kelimeler):\n        self.kok = {}\n        for k in kelimeler:\n            d = self.kok\n            for h in reversed(k):\n                d = d.setdefault(h, {})\n            d['$'] = True\n        self.tampon = []\n        self.en = max(map(len, kelimeler))",
+          "md": "**Ters ağaç:** kelimeler sondan başa eklenir; son tampon uzunluğu en uzun kelimedir."
+        },
+        {
+          "kod": "    def sorgu(self, h):\n        self.tampon.append(h)\n        if len(self.tampon) > self.en:\n            self.tampon.pop(0)",
+          "md": "**Tampon:** akışın yalnızca son L karakteri saklanır."
+        },
+        {
+          "kod": "        d = self.kok\n        for x in reversed(self.tampon):\n            if x not in d:\n                return False\n            d = d[x]\n            if '$' in d:\n                return True\n        return False",
+          "md": "**Geriye yürüyüş:** tamponun sonundan başlayıp ağaçta ilerler; bayrağa rastlayan eşleşme akış sonunda biten bir kelimedir."
+        }
+      ]
+    }
+  ]
+}

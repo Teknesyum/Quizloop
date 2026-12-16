@@ -1,0 +1,274 @@
+[
+  {
+    "type": "text",
+    "md": "Oyun teorisi soruları \"iki oyuncu da **en iyi** oynarsa ne olur?\" diye sorar; cevap durumları **kazanan / kaybeden** diye işaretlemektir. Kombinatorik soruları ise \"**kaç farklı** yol var?\" diye sorar; cevap saymayı listelemeden, **formülle ya da DP (dinamik programlama) ile** yapmaktır."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 1: Ne Zaman Aklına Gelmeli\n\nİki ayrı ailenin sinyalleri farklıdır ama ikisi de \"her şeyi tek tek denemek çok pahalı\" der.\n\n- **\"İki oyuncu sırayla\", \"ikisi de en iyi oynarsa\", \"ilk oyuncu kazanır mı\"**: kazanan/kaybeden durum tablosu.\n- **\"En fazla kaç puan farkla\", \"uçlardan alıyorlar\"**: puan farkı üzerinde **minimax** DP.\n- **Birden fazla bağımsız yığın / tahta** aynı anda oynanıyorsa: **Nim**, XOR (özel veya), Grundy sayıları.\n- **\"Kaç farklı yol / dizilim / seçim\"**, \"cevabı 10⁹+7 ile mod al\": kombinasyon, faktöriyel, modüler ters.\n- **\"Parantez dizilimi, ikili ağaç sayısı, köşegeni geçmeyen yol\"**: Catalan sayıları.\n- **\"k'ıncı permütasyon\"**: listelemeden **faktöriyel tabanında** seçim.\n- **\"a'ya veya b'ye bölünen kaç sayı\"**: içerme-dışlama."
+  },
+  {
+    "type": "table",
+    "header": [
+      "Metindeki sinyal",
+      "Araç"
+    ],
+    "rows": [
+      [
+        "Tek yığın, sabit hamle kümesi",
+        "kazan[k] tablosu, örüntü ara"
+      ],
+      [
+        "Uçlardan alma, puan farkı",
+        "dp[i][j] = max(a[i] - dp[i+1][j], a[j] - dp[i][j-1])"
+      ],
+      [
+        "Birden çok yığın, istediğin kadar al",
+        "Nim: XOR sıfır değilse ilk oyuncu kazanır"
+      ],
+      [
+        "Birden çok bağımsız oyun, farklı kurallar",
+        "Grundy sayıları + XOR"
+      ],
+      [
+        "n'den r seç, mod p",
+        "Faktöriyel + Fermat ile ters"
+      ],
+      [
+        "Izgarada sağ/aşağı yol sayısı",
+        "C(sağ + aşağı, sağ)"
+      ],
+      [
+        "k'ıncı sıralı permütasyon",
+        "Faktöriyel tabanı"
+      ]
+    ],
+    "caption": "Sinyal ve araç eşleşmesi"
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 2: Temel Fikir\n\nMustafa ile Serkan masadaki taşlardan sırayla 1, 2 ya da 3 alıyor; son taşı alan kazanıyor. Kim kazanır?\n\n- **Kaybeden durum:** hamle sırası kendisinde olanın, ne yaparsa yapsın kaybettiği durum. Hiç taş yoksa sıradaki oyuncu kaybetmiştir: `kazan[0] = False`.\n- **Kazanan durum:** rakibi **en az bir** kaybeden duruma götüren hamle varsa. Yani `kazan[k] = herhangi bir hamle h için not kazan[k - h]`.\n- Tabloyu küçükten büyüğe doldurunca çoğu zaman bir **örüntü** belirir; örüntü sabit sürede cevap verir.\n- Puanlı oyunlarda \"kazandı mı\" yerine **sıradaki oyuncunun rakibe göre en iyi farkını** tutarsın; rakibin farkı senin farkından çıkar.\n- Kombinatorikte ana fikir: **listeleme, say.** Seçim sırası önemli değilse kombinasyon, önemliyse permütasyon; büyük sayılarda her çarpımdan sonra mod al, bölme yerine **modüler ters** ile çarp."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 3: Adım Adım İz\n\nHamle kümesi {1, 2, 3}; `kazan[k]`, k taş varken sırası gelen oyuncunun kazanıp kazanmadığı."
+  },
+  {
+    "type": "table",
+    "header": [
+      "k",
+      "Gidilebilen durumlar",
+      "Kaybeden var mı",
+      "Sonuç"
+    ],
+    "rows": [
+      [
+        "0",
+        "-",
+        "Hamle yok",
+        "Kaybeder"
+      ],
+      [
+        "1",
+        "0",
+        "0 kaybeden",
+        "Kazanır (1 al)"
+      ],
+      [
+        "2",
+        "1, 0",
+        "0 kaybeden",
+        "Kazanır (2 al)"
+      ],
+      [
+        "3",
+        "2, 1, 0",
+        "0 kaybeden",
+        "Kazanır (3 al)"
+      ],
+      [
+        "4",
+        "3, 2, 1",
+        "Hepsi kazanan",
+        "Kaybeder"
+      ],
+      [
+        "5",
+        "4, 3, 2",
+        "4 kaybeden",
+        "Kazanır (1 al)"
+      ],
+      [
+        "6",
+        "5, 4, 3",
+        "4 kaybeden",
+        "Kazanır (2 al)"
+      ],
+      [
+        "7",
+        "6, 5, 4",
+        "4 kaybeden",
+        "Kazanır (3 al)"
+      ],
+      [
+        "8",
+        "7, 6, 5",
+        "Hepsi kazanan",
+        "Kaybeder"
+      ]
+    ],
+    "caption": "Örüntü: 4'ün katları kaybeden"
+  },
+  {
+    "type": "hint",
+    "md": "Tablo bir örüntü önerir ama **kanıt değildir**. Örüntüyü bulunca nedenini bir cümleyle söyle: burada rakip her seferinde toplamı 4'e tamamlayabilir."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 4: Şablon Kod\n\nKazanan/kaybeden tablosu; hamle kümesi parametre olduğu için farklı kurallara aynen uyar.\n\n```python\ndef kazanan_tablosu(n, hamleler):\n    kazan = [False] * (n + 1)\n    for k in range(1, n + 1):\n        kazan[k] = any(h <= k and not kazan[k - h] for h in hamleler)\n    return kazan\n```\n\n- `kazan = [False] * (n + 1)` → `kazan[0]` hamlesiz durum, sıradaki kaybeder.\n- `for k in range(1, n + 1)` → küçük durumlar önce; `k - h` her zaman hazır.\n- `h <= k` → taştan fazlasını alan hamle geçersiz.\n- `not kazan[k - h]` → bu hamle rakibi kaybeden duruma bırakıyor mu.\n- `any(...)` → tek bir iyi hamle yeter; en iyi oyun \"varsa onu seç\" demektir."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 5: Puanlı Oyunlar, Nim ve Grundy\n\nKazanmak tek bir evet/hayır değilse ya da aynı anda birden çok oyun oynanıyorsa şablon genişler.\n\n**Puan farkı (minimax)**\n\n- Sinyal: dizinin **uçlarından** sırayla alıyorlar, \"ilk oyuncu en fazla kaç farkla önde biter\".\n- Fark: `dp[i][j]`, `a[i..j]` kalmışken **sıradaki** oyuncunun rakibine göre elde edebileceği en iyi fark. Aldığın değerden rakibin farkını çıkarırsın.\n\n```python\ndef fark(a):\n    n = len(a)\n    dp = [[0] * n for _ in range(n)]\n    for i in range(n - 1, -1, -1):\n        dp[i][i] = a[i]\n        for j in range(i + 1, n):\n            dp[i][j] = max(a[i] - dp[i + 1][j], a[j] - dp[i][j - 1])\n    return dp[0][n - 1]\n```\n\n- İlk oyuncu kazanır mı sorusu: `fark(a) > 0` (berabere sayılıyorsa `>= 0`).\n- Puanlar toplanıyor ve hamle sayısı çok seçenekliyse aynı fikir `dp[i] = max(alınan - dp[i + adım])` biçimini alır.\n\n**Nim**\n\n- Sinyal: birkaç yığın, her hamlede **tek bir** yığından istediğin kadar al.\n- Kural: yığın boyutlarının **XOR**'u sıfırsa sıradaki oyuncu kaybeder, değilse kazanır.\n\n```python\nfrom functools import reduce\n\ndef nim_ilk_kazanir(yiginlar):\n    return reduce(lambda x, y: x ^ y, yiginlar, 0) != 0\n```\n\n**Grundy (mex) sayıları**\n\n- Sinyal: oyun **bağımsız parçaların** toplamı ve her parçanın kuralı farklı.\n- Fark: her durumun Grundy değeri, gidilebilen durumların değerlerinde **olmayan en küçük** doğal sayıdır (mex). Parçaların değerlerini XOR'la; sonuç 0 değilse ilk oyuncu kazanır. Nim'de bir yığının değeri kendi boyutudur.\n\n```python\ndef grundy(n, hamleler):\n    g = [0] * (n + 1)\n    for k in range(1, n + 1):\n        gorulen = {g[k - h] for h in hamleler if h <= k}\n        m = 0\n        while m in gorulen:\n            m += 1\n        g[k] = m\n    return g\n```"
+  },
+  {
+    "type": "text",
+    "md": "**Nim'in kazandıran hamlesi ve varyantları:**\n\n- **Kazandıran hamle:** `x` tüm yığınların XOR'u olsun. `y ^ x < y` olan bir yığın `y` seç ve onu `y ^ x` boyutuna indir; XOR sıfıra döner.\n\n```python\ndef kazandiran_hamle(yiginlar):\n    x = 0\n    for y in yiginlar:\n        x ^= y\n    if x == 0:\n        return None\n    for i, y in enumerate(yiginlar):\n        if y ^ x < y:\n            return i, y - (y ^ x)\n```\n\n- **Misère (son taşı alan kaybeder):** tüm yığınlar 1 ise yığın sayısı **tek** olunca sıradaki kaybeder; en az bir yığın 2 ya da fazlaysa normal Nim kuralı (XOR ≠ 0 kazanır) geçerlidir. Tek yığınlı `1, 2, 3` hamleli oyunda taban değişir: kaybeden konumlar `k % 4 == 1` olur.\n- **Sınırlı Nim** (hamlede en çok `k` taş): her yığının Grundy değeri `taş % (k + 1)` olur, sonra XOR.\n- **Merdiven Nim:** taş bir alt basamağa iner; yalnızca **tek numaralı** basamaklardaki yığınların XOR'una bak, çift basamaklar oyunu değiştirmez (rakip indirileni geri iter).\n- **Wythoff:** iki yığında kaybeden konumlar `(⌊kφ⌋, ⌊kφ²⌋)` çifti, yani hamle kümesi \"bir yığından istediğin kadar ya da iki yığından aynı sayıda\" ise.\n- **Euclid oyunu ve çikolata (Chomp):** çikolatada tam tablodan bakmak yerine **strateji çalma** kanıtı vardır: kare tahtada sağ alttaki kareyi yiyen ilk oyuncu kazanır; hamle sonucu bulunamasa da ilk oyuncunun kazandığı söylenebilir."
+  },
+  {
+    "type": "text",
+    "md": "**Grundy sayılarını kurmak:**\n\n- `mex` tanımı: ulaşılabilen durumların Grundy değerlerinde **olmayan en küçük** doğal sayı. Değerler `{0, 1, 3}` ise mex `2`; hiç hamle yoksa `0`.\n- **Parçalara bölünen oyun** (Kayles, tek labut ya da yan yana iki labut deviriyorsun): bir hamle sırayı `a` ve `b` uzunluklu iki bağımsız parçaya böler, bu durumun değeri `g[a] ^ g[b]` olur.\n\n```python\ndef kayles(n):\n    g = [0] * (n + 1)\n    for k in range(1, n + 1):\n        gor = set()\n        for a in range(k):\n            gor.add(g[a] ^ g[k - 1 - a])\n        for a in range(k - 1):\n            gor.add(g[a] ^ g[k - 2 - a])\n        m = 0\n        while m in gor:\n            m += 1\n        g[k] = m\n    return g\n```\n\n- **Ağaçta kenar silme (Hackenbush):** bir düğümün değeri, çocuklarının `(değer + 1)` değerlerinin XOR'udur; kökün değeri 0 değilse ilk oyuncu kazanır.\n- **Ek oyunculu / çok durumlu toplam:** her bileşenin değeri ayrı hesaplanır, sonuç XOR'dur. Toplamı 0 olan bileşen kümesi, hangi hamleyle bozulursa bozulsun rakip dengeyi geri kurar.\n- **Döngülü oyun grafı:** geriye doğru çözümleme yap. Hamlesiz durumlar kaybeden; kaybedene gidebilen durum kazanan; bütün hamleleri kazanana çıkan durum kaybeden. Kalan durumlar **berabere** (sonsuz) kalır."
+  },
+  {
+    "type": "text",
+    "md": "**Oyun DP'lerinin başka biçimleri:**\n\n- **Hamle kümesi `1, 3, 4`** gibiyse kaybeden konumlar yine bir periyotla tekrar eder (burada `k % 7 ∈ {0, 2}`); tabloyu bir kez doldurup periyodu bul, büyük `n` için `n % periyot` oku.\n- **Bölen oyunu** (`n`'i `n - x` yap, `x` bir bölen): `n` çift ise ilk oyuncu kazanır, çünkü `x = 1` hamlesi tek sayı bırakır ve tek sayının bölenleri tek.\n- **Kare sayıda taş:** `kazan[k] = any(not kazan[k - s*s])`, her `k` için `√k` hamle.\n- **Çarpma oyunu:** `n` büyükse hedefin aralığını bul: `[1, n)` aralığı rakibi kaybettirir. Başlangıç 1 ise `[2, 9]` ile `n`'e erişilemeyen sonuncu bölge kazananı belirler.\n- **Doğru kalan kadar ilerleme:** her iki taraf da **toplamı eşitlemeye** çalışıyorsa strateji sabit toplamlı eşleştirme olur (örneğin iki ucu alan oyunda çift uzunlukta ilk oyuncu hep tek ya da hep çift indeksleri alabilir)."
+  },
+  {
+    "type": "text",
+    "md": "**Puanlı oyun ve minimax ayrıntıları:**\n\n- **Her oyuncunun kendi değeri farklı** (`a[i]` benim, `b[i]` rakibin değeri): bir taşın hamlede önemi `a[i] + b[i]`'dir; taşları bu toplama göre **büyükten küçüğe** sırala, sırayla birer birer al.\n- **1, 2 ya da 3 değer alma** ve negatifler var: sondan geri dolan `dp[i]` = `i`'den başlayarak sıradaki oyuncunun elde edebileceği en iyi fark, `dp[i] = max(toplam(i..i+k-1) - dp[i+k])`. Sonuç `> 0` kazan, `= 0` berabere, `< 0` kayıp.\n- **Minimax ve alfa-beta:** alfa-beta budaması **sonucu değiştirmez**, yalnızca sonucu etkilemeyecek dalları atar; sıralama iyiyse ziyaret edilen düğüm sayısı kabaca karekökler. Hamle sırasını iyi hamleler önce gelecek biçimde seç.\n- **Küçük tahta (X-O):** durum sayısı 3⁹ civarındadır; minimax tam çözer. Hatasız oynayan iki tarafın sonucu **beraberliktir**.\n- **Memo anahtarı:** dizgi oyunlarında (`++` yi `--` yap) dizgenin kendisi, sayı seçme oyunlarında kullanılan sayıların **maskesi** anahtardır; toplam hedefe yakın kalan miktar maskeden türer, ayrıca saklanmaz.\n- **Hedef toplama oyunu:** sırası gelen, o ana kadarki toplamla hedefi aşan bir sayı varsa kazanır; yoksa kalan sayılardan **rakibi kaybettiren** bir hamle arar."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 6: Sayma Araçları\n\nSayma sorularının çoğu birkaç hazır araçla çözülür; zor kısım hangi aracın uyduğunu görmektir.\n\n**Mod altında kombinasyon**\n\n- Sinyal: \"n'den r seç\", büyük n, \"10⁹+7 ile mod\".\n- Fark: faktöriyelleri bir kez hazırla; asal modda bölme, `pow(x, MOD - 2, MOD)` ile bulunan **ters** ile çarpmadır.\n\n```python\nMOD = 10**9 + 7\n\ndef hazirla(n):\n    f = [1] * (n + 1)\n    for i in range(1, n + 1):\n        f[i] = f[i - 1] * i % MOD\n    ters = [1] * (n + 1)\n    ters[n] = pow(f[n], MOD - 2, MOD)\n    for i in range(n, 0, -1):\n        ters[i - 1] = ters[i] * i % MOD\n    return f, ters\n\ndef C(n, r, f, ters):\n    if r < 0 or r > n:\n        return 0\n    return f[n] * ters[r] % MOD * ters[n - r] % MOD\n```\n\n- Izgarada yalnızca sağ ve aşağı giden yol sayısı: `C(sağ + aşağı, sağ)`.\n- Özdeş k nesneyi n kutuya dağıtma (**yıldız ve çubuk**): `C(k + n - 1, n - 1)`.\n\n**Pascal üçgeni**\n\n- n birkaç bin ise ya da mod asal değilse toplama ile kur: `C(i, j) = C(i-1, j-1) + C(i-1, j)`.\n\n```python\ndef pascal(n, MOD=10**9 + 7):\n    c = [[0] * (n + 1) for _ in range(n + 1)]\n    for i in range(n + 1):\n        c[i][0] = 1\n        for j in range(1, i + 1):\n            c[i][j] = (c[i - 1][j - 1] + c[i - 1][j]) % MOD\n    return c\n```\n\n**Catalan sayıları**\n\n- Sinyal: geçerli parantez dizilimi, n düğümlü farklı ikili arama ağacı, köşegenin üstüne çıkmayan yol. Formül: `C(2n, n) / (n + 1)`.\n\n```python\ndef katalan(n):\n    k = [0] * (n + 1)\n    k[0] = 1\n    for i in range(1, n + 1):\n        k[i] = sum(k[j] * k[i - 1 - j] for j in range(i))\n    return k\n```\n\n**k'ıncı permütasyon**\n\n- Sinyal: sözlük sırasında k'ıncı permütasyon, n! çok büyük. İlk eleman `(k - 1) // (n - 1)!` ile seçilir, kalanla devam edilir.\n\n```python\nfrom math import factorial\n\ndef k_inci_permutasyon(n, k):\n    kalan = list(range(1, n + 1))\n    k -= 1\n    sonuc = []\n    for i in range(n, 0, -1):\n        indeks, k = divmod(k, factorial(i - 1))\n        sonuc.append(kalan.pop(indeks))\n    return sonuc\n```\n\n**İçerme-dışlama**\n\n- Sinyal: \"A **veya** B olan kaç tane\". |A ∪ B| = |A| + |B| - |A ∩ B|; üç küme için ikililer çıkar, üçlü geri eklenir.\n\n```python\nfrom math import gcd\n\ndef bolunen_say(N, a, b):\n    ekok = a * b // gcd(a, b)\n    return N // a + N // b - N // ekok\n```"
+  },
+  {
+    "type": "text",
+    "md": "**Sayma araçlarının ek formülleri:**\n\n- **Mektup sorunu (hiçbir şey yerinde değil):** `D(n) = (n - 1) * (D(n-1) + D(n-2))`, `D(0)=1`, `D(1)=0`. `n = 5` için 44. İçerme-dışlama ile `Σ (-1)^k n! / k!` aynı sonucu verir.\n- **Tekrarlı harfli anagram:** `n! / (k1! k2! ...)`; MISSISSIPPI için `11! / (4! 4! 2!)`.\n- **Boş kutu yok (n farklı top, k kutu):** `S(n, k) · k!` ya da `S(n, k) = k S(n-1, k) + S(n-1, k-1)`. Kutular özdeşse yalnız Stirling sayısı.\n- **Engelli ızgara yolu:** toplam yol eksi engelden geçenler: `C(m+n-2, m-1) - yol(1,1→r,c) * yol(r,c→m,n)`. Çok engel varsa engelleri sırala, her engele **ilk engel olarak** gelen yolları DP ile çıkar.\n- **Pascal satırı O(k) bellekle:** tek dizi, `j`'yi sondan başa güncelle; ya da `C(k, j+1) = C(k, j) * (k - j) / (j + 1)`.\n- **Euler phi ve aralarında asal sayma:** `n`'in asal çarpanlarını bul, `m` içindeki aralarında asalların sayısı için çarpanların alt kümeleri üzerinde içerme-dışlama: `Σ (-1)^|S| · ⌊m / ΠS⌋`.\n- **Şu sayılardan en az birine bölünen `k`'ıncı sayı:** değeri `x` üzerinde ikili ara, `x` içindeki sayıları içerme-dışlama ile say, `sayim(x) >= k` olan en küçük `x` cevaptır.\n- **Katalan ailesi:** 2n kişinin çapraz olmayan el sıkışması, n+2 kenarlı çokgenin üçgenlenmesi, geçerli parantez dizileri ve köşegenin altında kalan yollar aynı `Catalan(n)` değeridir. Ortak kalıp: bir elemanı sabitleyip kalanı iki bağımsız parçaya böl (`C(n) = Σ C(i) C(n-1-i)`)."
+  },
+  {
+    "type": "text",
+    "md": "**Permütasyon ve kombinasyon üretme / sıralama:**\n\n- **Bir sonraki permütasyon (yerinde):** sağdan ilk `a[i] < a[i+1]` olan `i`'yi bul; yoksa diziyi ters çevir (en küçüğe dön). Sonra `i`'den büyük en sağdaki `j` ile `a[i]` ve `a[j]`'yi değiştir ve `i+1`'den sona doğru diziyi ters çevir.\n- **Sıra numarasından permütasyon** (`divmod` ile faktöriyel tabanı) vardı; tersi: her konumda, kendinden **küçük ve henüz kullanılmamış** eleman sayısı çarpı `(kalan)!` toplanır, sonuç `+1`.\n- **Kombinasyon üretme:** özyineleme ile `bas` indeksinden ilerle; kalan eleman sayısı yetmiyorsa dalı kes (`n - i < k - uzunluk`). Bir sonraki kombinasyon (yerinde): sağdan `a[i] < n - k + i` olan ilk `i`'yi bul, `a[i]` artır, sonrakileri ardışık doldur.\n- **Kombinasyonun sırası / `r`'inci kombinasyon:** ilk eleman `x` iken `C(n - x, k - 1)` kombinasyon vardır; `r` bu sayıdan büyükse düş ve `x` artır, değilse `x`'i seç ve devam et.\n- **Parantez üretme:** `(` sayısı `n`'den azsa ekle, `)` sayısı `(` sayısından azsa ekle. **`k`'ıncı geçerli parantez dizisi:** her konumda `(` ile devam eden dizi sayısını `dp[kalan][bakiye]` tablosuyla say, `k` bu sayıdan büyükse `)` seç ve `k`'dan düş.\n- **Gray kodu:** `i ^ (i >> 1)`; ardışık iki kod tek bitte ayrılır."
+  },
+  {
+    "type": "text",
+    "md": "**Çember ve çekilme problemleri (Josephus, Hanoi, eleme):**\n\n- **Josephus, her `k`'ıncı çıkarılır:** `f(1) = 0`, `f(n) = (f(n-1) + k) % n`; 0 tabanlı konum, sonuca `+1`. O(n).\n\n```python\ndef josephus(n, k):\n    r = 0\n    for i in range(2, n + 1):\n        r = (r + k) % i\n    return r\n```\n\n- **`k = 2` ve `n` çok büyük:** `n = 2^m + l` yazılırsa son kalan `2l + 1` olur (1 tabanlı). Bitsel anlatım: `n`'in ilk (en soldaki) bitini sona taşı.\n- **Çıkarılma sırası:** `k` keyfi, `n` 10⁵ ise yukarıdaki O(n) tek cevaba yeter ama sırayı vermez; çıkarılacak kişiyi bir **segment ağacı / Fenwick** ile `k`'ıncı yaşayan olarak bul: konum `(konum + k - 1) % kalan`.\n- **Soldan sağa, sağdan sola eleme:** her turda kalan sayı yarıya iner; `bas`, `adim`, `kalan` değişkenlerini tut, soldan turda ya da kalan sayı tek iken sağdan turda `bas += adim`, her turdan sonra `adim *= 2`, `kalan //= 2`. O(log n).\n- **Hanoi:** `T(n) = 2 T(n-1) + 1 = 2ⁿ - 1`. `k`'ıncı hamlede taşınan disk `k` sayısındaki **sondaki sıfır bit sayısıdır** (`(k & -k).bit_length()`). Komşu çubuk kısıtıyla `T(n) = 3 T(n-1) + 2 = 3ⁿ - 1`. Dört çubukta Frame-Stewart: `T(n) = min(2 T(i) + 2^(n-i) - 1)` (en iyi `i` aranır)."
+  },
+  {
+    "type": "text",
+    "md": "**Rastgelelik ve olasılık araçları:**\n\n- **Fisher-Yates:** `i`'yi sondan başa gez, `j = randint(0, i)` ile `a[i]` ve `a[j]`'yi değiştir; tüm `n!` sıralama eşit olasılıklıdır. `j`'yi her zaman `[0, n-1]` seçmek **eşit dağılım vermez**.\n- **Rezervuar örnekleme:** akıştan `k` eleman; `i`'inci eleman (1 tabanlı) için `randint(1, i)` değeri `k`'dan küçükse onu rastgele bir rezervuar konumuna yaz. Bağlı listeden tek eleman için `k = 1`: `i`'inci düğümü `1/i` olasılıkla al.\n- **Ağırlıklı seçim:** önek toplamlarını bir kez hazırla, her çağrıda `randint(1, toplam)` üret ve `bisect_left` ile konumu bul.\n- **`rand7` ile `rand10`:** `(rand7() - 1) * 7 + rand7()` ile 1..49 üret, 40'tan büyükse **at ve tekrar dene**, kalanı `% 10 + 1`.\n- **Daire içinde düzgün nokta:** yarıçap `R * sqrt(rastgele)` seçilmelidir; yarıçapı doğrudan düzgün seçmek merkezde yığılma yapar. Alternatif: kareden örnekle, daire dışında kalanı at.\n- **Monte Carlo:** noktaların birim çeyrek daire içine düşme oranı `π/4`; hata `1/√N` ile küçülür, yani 10 kat doğruluk 100 kat örnek ister.\n- **Doğum günü:** çakışma yok olasılığı `Π (365 - i)/365`, istenen `1` eksiği. **Kupon toplayıcı:** `n · (1/1 + 1/2 + ... + 1/n)`. **Art arda `n` yazı:** `E(n) = 2 · E(n-1) + 2`, `E(0) = 0` ⇒ `2^(n+1) - 2`."
+  },
+  {
+    "type": "text",
+    "md": "**Varlık ve sayma argümanları (güvercin yuvası, bölünebilirlik):**\n\n- **Güvercin yuvası:** nesne sayısı yuva sayısından fazlaysa bir yuvada en az iki nesne vardır. Çorap: `k` renkten **üç** aynı renk için en kötü durumda her renkten ikişer çekilir: `2k + 1`.\n- **Karede 5 nokta (kenar 2):** kareyi dört 1×1 kareye böl; iki nokta aynı küçük karede olur, uzaklık en çok `√2`.\n- **`n + 1` sayıdan biri diğerini böler (1..2n):** her sayıyı `2^a · tek` yaz; yalnızca `n` farklı tek kısım var, iki sayı aynı tek kısmı paylaşır ve küçük olan büyüğü böler.\n- **Erdős-Szekeres:** `n² + 1` farklı sayıdan oluşan diziyi her eleman için `(artan uzunluk, azalan uzunluk)` çiftine eşle; çiftler `n × n`'den fazla, uzunluk `n + 1` bir alt dizi mutlaka çıkar.\n- **Alt dizi toplamı `k`'ya bölünür:** önek toplamlarının `mod k` kalanlarını say; aynı kalanı paylaşan `c` önek `c(c-1)/2` aralık verir, kalan 0 olan önek tek başına da sayılır. Negatiflerde `(x % k + k) % k`.\n- **Tekrar eden değer (değiştirmeden, O(1) bellek):** diziyi bağlı liste gibi gez (`a[i]` sonraki indeks) ve **Floyd** ile döngünün girişini bul."
+  },
+  {
+    "type": "text",
+    "md": "**Kumarbaz ve ardışık olasılık denklemleri:**\n\n- **Adil para, `i` lira ile `N` hedefe ulaşma olasılığı:** `p(i) = i / N`. Kazanma olasılığı `p`, kaybetme `q = 1 - p` ise `r = q / p` olmak üzere `p(i) = (1 - r^i) / (1 - r^N)`.\n- **Tüm sonuç bir doğrusal denklemdir:** `p(i) = p · p(i+1) + q · p(i-1)` ve sınır değerleri `p(0) = 0`, `p(N) = 1`. Sistemin çözümü bir dizilim ya da Gauss ile alınır.\n- **İki tarafın toplamı bilinen oyun** (çorba, yazı-tura) için durum çifti `(a, b)` olur, birimi `gcd` ile küçült; büyük `n`'de olasılık 1'e yaklaştığından eşiğin ötesinde `1.0` döndür.\n- **Doğrusal beklenen değer:** her aşamada başarı olasılığı `p` ise beklenen deneme sayısı `1/p`; toplam beklenen değer, aşamaların toplamıdır (**doğrusallık**, bağımsız olmasalar bile geçerlidir)."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 7: Karmaşıklık ve Karşılaştırma\n\nOyun tablosunda maliyet **durum sayısı × hamle sayısı**dır; sayma araçlarında ön hazırlık bir kez yapılır, her sorgu sabit süredir."
+  },
+  {
+    "type": "table",
+    "header": [
+      "Yaklaşım",
+      "Zaman",
+      "Alan",
+      "Ne zaman"
+    ],
+    "rows": [
+      [
+        "Kazanan/kaybeden tablosu",
+        "O(n·h)",
+        "O(n)",
+        "Tek yığın, n küçük ya da örüntü aranıyor"
+      ],
+      [
+        "Puan farkı dp[i][j]",
+        "O(n²)",
+        "O(n²)",
+        "Uçlardan alma oyunları"
+      ],
+      [
+        "Nim XOR",
+        "O(yığın sayısı)",
+        "O(1)",
+        "Serbest miktar, tek yığından"
+      ],
+      [
+        "Grundy sayıları",
+        "O(n·h)",
+        "O(n)",
+        "Bağımsız parçaların toplamı"
+      ],
+      [
+        "Faktöriyel + ters",
+        "Hazırlık O(n), sorgu O(1)",
+        "O(n)",
+        "Çok sorgu, asal mod"
+      ],
+      [
+        "Pascal üçgeni",
+        "O(n²)",
+        "O(n²)",
+        "n küçük ya da mod asal değil"
+      ],
+      [
+        "k'ıncı permütasyon",
+        "O(n²)",
+        "O(n)",
+        "n! listelenemeyecek kadar büyük"
+      ],
+      [
+        "İçerme-dışlama",
+        "O(2ᵐ) küme kombinasyonu",
+        "O(1)",
+        "Birleşim sayımı, m küme"
+      ]
+    ],
+    "caption": "Oyun ve sayma araçları"
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 8: Sık Hatalar\n\nOyunlarda hata **bakış açısında**, saymada **mod ve sınırlarda** olur."
+  },
+  {
+    "type": "hint",
+    "md": "**Taban durumu.** Son taşı alan kazanıyorsa `kazan[0] = False`; son taşı alan **kaybediyorsa** taban değişir. Kuralı tabana yazmadan tabloyu doldurma."
+  },
+  {
+    "type": "hint",
+    "md": "**Fark kimin farkı.** Minimax DP'sinde değer her zaman **sıradaki** oyuncuya göredir; rakibin değerini eklemek değil **çıkarmak** gerekir."
+  },
+  {
+    "type": "hint",
+    "md": "**Mod altında bölme yoktur.** `f[n] // (f[r] * f[n-r])` mod alınmış sayılarda yanlıştır; ters ile çarp. Fermat tersi yalnızca mod **asal** ise geçerlidir."
+  },
+  {
+    "type": "hint",
+    "md": "**Her çarpımdan sonra mod.** Python büyük sayıyı taşırmaz ama yavaşlar; diğer dillerde `a * b % MOD` için 64 bit tür gerekir."
+  },
+  {
+    "type": "hint",
+    "md": "**Geçersiz r.** `r < 0` ya da `r > n` için kombinasyon 0'dır; kontrol etmezsen negatif indeks sessizce yanlış eleman okur."
+  },
+  {
+    "type": "hint",
+    "md": "**Derin özyineleme.** Oyun durumlarını `lru_cache` ile özyinelemeli yazmak n = 10⁵'te yığın sınırını aşar; tabloyu döngüyle doldur."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 9: Mülakatta Nasıl Anlatırsın\n\nOtuz saniyelik kalıp: **durum → taban → geçiş → örüntü ya da formül → maliyet**.\n\n- \"Durumu, sırası gelen oyuncunun gözünden tanımlıyorum: kazanır mı, ya da en iyi farkı ne.\"\n- \"Taban: hamle kalmayınca sıradaki kaybeder. Rakibi kaybeden duruma götüren tek hamle yeterli.\"\n- \"Tabloyu küçük n için doldurdum, şu örüntü çıktı; nedeni şu.\"\n- \"Sayma kısmında faktöriyelleri bir kez hazırlıyorum, bölmeyi modüler tersle yapıyorum.\""
+  }
+]

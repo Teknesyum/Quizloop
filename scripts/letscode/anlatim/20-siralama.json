@@ -1,0 +1,229 @@
+[
+  {
+    "type": "text",
+    "md": "Sıralama, dağınık veriye **düzen** verip sonraki adımı kolaylaştırır; seçim ise bütün diziyi sıralamadan yalnızca **k'ıncı elemanı** ya da **ilk k elemanı** bulur."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 1: Ne Zaman Aklına Gelmeli\n\nSoru bir **sıra, derece, medyan, en büyük k** istiyorsa ya da sıralı veride işin kolaylaşacağı belliyse bu bölümdesin.\n\n- \"**k'ıncı en küçük / en büyük**\", \"medyan\", tek sorgu → **hızlı seçim** (ortalama O(n)).\n- \"**En büyük k** eleman\", veri **akış** hâlinde ya da çok büyük → **k boyutlu yığın**.\n- \"Kaç **ters çift**\", \"sıralamak için kaç komşu takası\" → **birleştirerek sıralama** sırasında say.\n- Değerler **küçük bir aralıkta** (yaş, not, 0-1000) → **sayarak sıralama**.\n- \"**En sık k**\" → sayım + **kova** (frekansa göre).\n- \"Önce puana göre azalan, eşitse ada göre\" → **çok anahtarlı** sıralama.\n- \"Sayıları yan yana dizip **en büyük sayıyı** oluştur\" → **özel karşılaştırıcı**.\n- \"**Üç gruba** ayır (küçük / eşit / büyük, 0-1-2)\" → **üç yollu bölümleme**, tek geçiş.\n- \"**Kararlı** olsun\", \"eşitler girişteki sırasını korusun\" → birleştirerek sıralama ya da dilin kararlı `sort`'u."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 2: Temel Fikir\n\nAli Kemal bir sınıfın sınav kâğıtlarını düzenliyor.\n\n- **Birleştirerek sıralama:** destenin yarısını Serkan'a, yarısını Furkan'a verir; ikisi kendi destesini sıralar, Ali Kemal iki **sıralı desteyi** en üstteki kâğıtları karşılaştırarak birleştirir. Her zaman **O(n log n)**, **kararlı**, ek bellek ister.\n- **Hızlı sıralama:** bir **pivot** kâğıt seçer; küçükler sola, büyükler sağa. Pivot **son yerine** oturmuştur; iki yanı ayrı ayrı sıralanır. Yerinde çalışır, ortalama hızlıdır.\n- **Hızlı seçim:** yalnızca k'ıncı kâğıdı arıyorsa bölümlemeden sonra **sadece k'nın düştüğü yana** iner; öbür yanı hiç sıralamaz. Ortalama **O(n)**.\n- **Yığınla ilk k:** Mustafa elinde yalnızca **k kâğıt** tutar; yeni gelen kâğıt elindeki en düşükten iyiyse onu çıkarır. Akış ne kadar uzun olursa olsun bellek **O(k)**.\n- **Sayarak sıralama:** notlar 0-100 arasıysa karşılaştırma yapma; her nottan **kaç tane** olduğunu say, sırayla yaz. **O(n + aralık)**."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 3: Adım Adım İz\n\n`[7, 2, 9, 4, 3]` dizisinde 0'dan sayarak **k = 2** (üçüncü en küçük) aranıyor. İz kolay okunsun diye pivot her seferinde aralığın **son elemanı** alındı."
+  },
+  {
+    "type": "table",
+    "header": [
+      "Adım",
+      "Aralık",
+      "Pivot",
+      "Bölümleme sonrası dizi",
+      "Pivot yeri",
+      "Karar"
+    ],
+    "rows": [
+      [
+        "1",
+        "[0, 4]",
+        "3",
+        "[2, **3**, 9, 4, 7]",
+        "1",
+        "1 < 2 → sağa in"
+      ],
+      [
+        "2",
+        "[2, 4]",
+        "7",
+        "[2, 3, 4, **7**, 9]",
+        "3",
+        "3 > 2 → sola in"
+      ],
+      [
+        "3",
+        "[2, 2]",
+        "4",
+        "[2, 3, **4**, 7, 9]",
+        "2",
+        "2 = k → cevap **4**"
+      ]
+    ],
+    "caption": "Her adımda yalnızca bir yan işlendi; sol taraftaki [2] hiç dokunulmadan kaldı."
+  },
+  {
+    "type": "text",
+    "md": "Adım 1'in içi (Lomuto bölümlemesi, pivot 3): `i` küçükler bölgesinin sonudur.\n\n- j=0: 7 > 3, geç. j=1: 2 ≤ 3, `a[0]` ile takas → `[2, 7, 9, 4, 3]`, i=1.\n- j=2: 9, j=3: 4 → ikisi de büyük, geç.\n- Son: pivotu `a[i]` ile takas → `[2, 3, 9, 4, 7]`; pivot **1** numaralı yerde kesinleşti."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 4: Şablon Kod\n\nBölümleme ve onun üstüne kurulan hızlı seçim:\n\n```python\nimport random\n\ndef bolustur(a, sol, sag):\n    r = random.randint(sol, sag)\n    a[r], a[sag] = a[sag], a[r]\n    pivot, i = a[sag], sol\n    for j in range(sol, sag):\n        if a[j] <= pivot:\n            a[i], a[j] = a[j], a[i]\n            i += 1\n    a[i], a[sag] = a[sag], a[i]\n    return i\n\ndef k_inci_kucuk(a, k):\n    sol, sag = 0, len(a) - 1\n    while True:\n        p = bolustur(a, sol, sag)\n        if p == k:\n            return a[p]\n        if p < k:\n            sol = p + 1\n        else:\n            sag = p - 1\n```\n\n- `random.randint(sol, sag)` → **rastgele pivot**; sıralı ya da ters sıralı girdide O(n²)'ye düşmeyi önler.\n- Pivot önce **sona** taşınır, döngü bitince `a[i]` ile yer değiştirip **kesin yerine** oturur.\n- `if a[j] <= pivot` → küçük ya da eşit olanlar `i`'nin soluna toplanır.\n- `k_inci_kucuk` → pivotun yeri k ise bitti; değilse **yalnızca k'nın tarafına** daralt. Döngü özyinelemesizdir.\n- k **0'dan** sayılır; \"k'ıncı en büyük\" için `len(a) - k` dönüşümünü yap.\n- Dizi **yerinde** değişir; orijinal gerekiyorsa kopya ver."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 5: Sıralama Algoritmalarının Kendisi\n\n**Hızlı sıralama** (sinyal: yerinde sıralama, ek bellek yok): aynı `bolustur` ile iki yana in.\n\n```python\ndef hizli_sirala(a, sol=0, sag=None):\n    if sag is None:\n        sag = len(a) - 1\n    while sol < sag:\n        p = bolustur(a, sol, sag)\n        if p - sol < sag - p:\n            hizli_sirala(a, sol, p - 1)\n            sol = p + 1\n        else:\n            hizli_sirala(a, p + 1, sag)\n            sag = p - 1\n```\n\n- Önce **küçük yarıya** özyineleme, büyük yarıda döngüyle devam → yığın derinliği **O(log n)** kalır."
+  },
+  {
+    "type": "text",
+    "md": "**Birleştirerek sıralama + ters çift** (sinyal: kararlılık, ters çift sayısı, bağlı liste sıralama):\n\n```python\ndef birlestir_say(a):\n    if len(a) <= 1:\n        return a, 0\n    orta = len(a) // 2\n    sol, x = birlestir_say(a[:orta])\n    sag, y = birlestir_say(a[orta:])\n    sonuc, i, j, ters = [], 0, 0, x + y\n    while i < len(sol) and j < len(sag):\n        if sol[i] <= sag[j]:\n            sonuc.append(sol[i])\n            i += 1\n        else:\n            sonuc.append(sag[j])\n            ters += len(sol) - i\n            j += 1\n    sonuc += sol[i:] + sag[j:]\n    return sonuc, ters\n```\n\n- İki **sıralı** yarı, öndeki elemanları karşılaştırarak birleştirilir.\n- `sol[i] <= sag[j]` → eşitlikte **soldan** almak sıralamayı **kararlı** yapar ve eşitleri ters çift saymaz.\n- Sağdan bir eleman alındığında soldaki kalan `len(sol) - i` elemanın hepsi ondan büyüktür → hepsi **ters çift**."
+  },
+  {
+    "type": "text",
+    "md": "**Sayarak sıralama** (sinyal: değerler 0..M, M küçük):\n\n```python\ndef sayarak_sirala(a, en_buyuk):\n    sayim = [0] * (en_buyuk + 1)\n    for x in a:\n        sayim[x] += 1\n    sonuc = []\n    for deger, adet in enumerate(sayim):\n        sonuc.extend([deger] * adet)\n    return sonuc\n```\n\n- Karşılaştırma yapılmaz; **O(n + M)**. M çok büyükse (10^9) kullanılamaz.\n- Negatif değerler varsa hepsini en küçük değer kadar **kaydır**."
+  },
+  {
+    "type": "text",
+    "md": "**Taban ve kova sıralaması** (sinyal: değerler 10^9'a kadar ama karşılaştırmalı sıralama yavaş, sabit uzunluklu sözcükler, [0, 1) aralığında düzgün dağılmış sayılar): sayma sıralamasının hücre sorununu **basamak basamak** çözer.\n\n```python\ndef taban_sirala(a, taban=1000):\n    en_buyuk = max(a)\n    basamak = 1\n    while en_buyuk // basamak > 0:\n        kovalar = [[] for _ in range(taban)]\n        for x in a:\n            kovalar[(x // basamak) % taban].append(x)\n        a = [x for kova in kovalar for x in kova]\n        basamak *= taban\n    return a\n```\n\n- **En düşük basamaktan** başlanır ve her turda **kararlı** dağıtım yapılır; kararlılık, önceki basamakların sırasını eşitlerde korur.\n- Değerler `0..n²-1` ise taban `n` seçilir: yalnızca **iki tur**, O(n) zaman ve bellek.\n- Aynı uzunluktaki sözcüklerde basamak yerine **sütun** vardır: son sütundan ilkine kararlı sayma sıralaması, toplam O(n · L).\n- **Kova sıralaması:** değerler [0, 1) aralığında düzgünse `x * n` konumundaki kovaya at, her kovayı kendi içinde sırala, sırayla birleştir; beklenen O(n).\n- Kovalar **en büyük boşluk** gibi sorularda da işe yarar: kova genişliğini ortalama boşluk al, her kovada yalnızca en küçük ve en büyüğü tut; cevap, ardışık dolu kovalar arasındaki farkın en büyüğüdür, sıralama gerekmez."
+  },
+  {
+    "type": "text",
+    "md": "**Basit sıralamalar, yığın sıralama ve alt sınır:** sınav dışında nadir yazılır ama nerede işe yaradıkları bilinmelidir.\n\n- **Araya sokma:** her elemanı soldaki sıralı kısımda geri kaydırarak yerine koyar. Dizi **neredeyse sıralıysa** (her eleman yerinden en fazla birkaç konum uzak) O(n · kayma) ile doğrusal sayılır. Uzaklık `k` büyükse `k + 1` boyutlu **küçük-yığın** kullan: en küçüğü çıkar, sıradaki elemanı ekle; O(n log k).\n- **Seçme sıralaması:** her turda kalan kısmın en küçüğünü tek takasla yerine koyar; toplam yalnızca n - 1 takas yapar. **Yazma pahalıysa** (flash bellek) uygundur.\n- **Kabarcık sıralaması:** her geçişte komşuları soldan sağa karşılaştırır; ilk geçiş bitince **en büyük eleman sondadır**.\n- **Yığın sıralama:** diziyi yerinde en büyük yığına çevir, tepeyi son konuma takas et, yığını bir küçült ve tepeyi aşağı elekle. Ek bellek yok, **en kötü durumda da O(n log n)**; kararlı değildir.\n- **Introsort:** hızlı sıralama, özyineleme derinliği yaklaşık `2 · log2(n)` sınırını aşınca o parçayı yığın sıralamasına devreder; kütüphane sıralamalarının çoğu böyledir.\n- **Alt sınır:** her karşılaştırma ikili bir dallanmadır, `n!` sıralamanın hepsi ayrı bir yaprak ister; yükseklik en az `log2(n!)` ≈ `n log n`. Yalnızca karşılaştırarak O(n)'de sıralama iddiası bu yüzden yanlıştır."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 6: Seçim ve Özel Sıralama Desenleri\n\n**Yığınla en büyük k** (sinyal: akış, k küçük, n çok büyük):\n\n```python\nimport heapq\n\ndef en_buyuk_k(akis, k):\n    yigin = []\n    for x in akis:\n        if len(yigin) < k:\n            heapq.heappush(yigin, x)\n        elif x > yigin[0]:\n            heapq.heapreplace(yigin, x)\n    return sorted(yigin, reverse=True)\n```\n\n- En büyükleri tutmak için **küçük-yığın** kullanılır: tepesi, tutulanların **en küçüğü**, yani \"eşik\".\n- Yeni eleman eşikten büyükse `heapreplace` ile tepeyi değiştir.\n- Süre **O(n log k)**, bellek **O(k)**. En küçük k için tersini yap (değerleri eksiyle it)."
+  },
+  {
+    "type": "text",
+    "md": "**Frekansa göre kova** (sinyal: \"en sık k\", frekans en fazla n):\n\n```python\ndef en_sik_k(dizi, k):\n    sayim = {}\n    for x in dizi:\n        sayim[x] = sayim.get(x, 0) + 1\n    kovalar = [[] for _ in range(len(dizi) + 1)]\n    for x, c in sayim.items():\n        kovalar[c].append(x)\n    sonuc = []\n    for c in range(len(dizi), 0, -1):\n        for x in kovalar[c]:\n            sonuc.append(x)\n            if len(sonuc) == k:\n                return sonuc\n    return sonuc\n```\n\n- Frekans **n'yi aşamaz**; n+1 kova yeter, sıralama gerekmez → **O(n)**."
+  },
+  {
+    "type": "text",
+    "md": "**Üç yollu bölümleme** (sinyal: 0-1-2, küçük/eşit/büyük, çok tekrar eden değerler):\n\n```python\ndef uc_renk(a, pivot):\n    kucuk, i, buyuk = 0, 0, len(a) - 1\n    while i <= buyuk:\n        if a[i] < pivot:\n            a[kucuk], a[i] = a[i], a[kucuk]\n            kucuk += 1\n            i += 1\n        elif a[i] > pivot:\n            a[i], a[buyuk] = a[buyuk], a[i]\n            buyuk -= 1\n        else:\n            i += 1\n    return a\n```\n\n- Üç bölge: `[0, kucuk)` küçük, `[kucuk, i)` eşit, `(buyuk, son]` büyük.\n- Büyükle takasta `i` **ilerlemez**; sondan gelen eleman henüz incelenmedi.\n- Tek geçiş, **O(n)** zaman, **O(1)** alan."
+  },
+  {
+    "type": "text",
+    "md": "**Anahtar ve karşılaştırıcı** (sinyal: çok kriterli sıra, yan yana dizme):\n\n```python\nfrom functools import cmp_to_key\n\nogrenciler = [(\"Serkan\", 85, 20), (\"Furkan\", 92, 19), (\"Sabit\", 85, 18)]\nsirali = sorted(ogrenciler, key=lambda o: (-o[1], o[0]))\n\ndef karsilastir(a, b):\n    if a + b > b + a:\n        return -1\n    if a + b < b + a:\n        return 1\n    return 0\n\nparcalar = sorted([\"3\", \"30\", \"34\", \"5\", \"9\"], key=cmp_to_key(karsilastir))\n```\n\n- `key=lambda o: (-o[1], o[0])` → puan **azalan** (eksi işaret), eşitse ad **artan**; demet karşılaştırması sırayla bakar.\n- Python'un `sort`'u **kararlıdır**: önce ikincil, sonra birincil anahtarla iki kez sıralamak da aynı sonucu verir.\n- Bazı sıralar tek bir anahtara indirgenemez; iki elemanı **birlikte** karşılaştırmak gerekir. `cmp_to_key` bu durumda kullanılır: `a + b` ile `b + a` kıyaslanır.\n- Karşılaştırıcı **tutarlı** olmalı: a < b ve b < c ise a < c."
+  },
+  {
+    "type": "text",
+    "md": "**Sıralı veride iki işaretçi ve k yollu birleştirme** (sinyal: iki sıralı liste, ortak eleman, çok sayıda sıralı akış):\n\n```python\nimport heapq\n\ndef k_yollu_birlestir(listeler):\n    yigin = [(l[0], i, 0) for i, l in enumerate(listeler) if l]\n    heapq.heapify(yigin)\n    sonuc = []\n    while yigin:\n        deger, i, j = heapq.heappop(yigin)\n        sonuc.append(deger)\n        if j + 1 < len(listeler[i]):\n            heapq.heappush(yigin, (listeler[i][j + 1], i, j + 1))\n    return sonuc\n```\n\n- **İki sıralı liste:** her birine işaretçi koy, baştaki küçüğü al ve o işaretçiyi ilerlet; biri bitince ötekinin kalanını ekle. **Kesişimde** eşitlikte ikisini birden ilerlet, küçük olanı yalnız kendisi.\n- Biri çok kısaysa (10 öğe ile 10^9 öğe) küçük listeyi gez, her değeri büyükte **ikili aramayla** bul ve aramaya bulunan konumdan devam et.\n- **Yerinde birleştirme:** birinci dizinin sonunda boş yer varsa işaretçileri **sondan başa** çek, büyük olanı yazma konumuna koy; ezilme olmaz.\n- **Harici sıralama:** dosya belleğe sığmıyorsa sığan parçaları ayrı ayrı sırala, **sıralı koşu** olarak yaz, koşuları yukarıdaki k yollu birleştirmeyle tek dosyada topla.\n- **Bağlı liste:** rastgele erişim yoktur; yavaş-hızlı işaretçiyle ortayı bul, yarıları sırala, bağlantıları çevirerek birleştir (birleştirerek sıralama doğal seçimdir).\n- **Sıralı iki dizide k'ıncı eleman:** iki dizinin `k/2`. elemanlarını karşılaştır, küçüğün dizisinden `k/2` eleman at, `k`'yı azalt; O(log k). Ortanca için küçük dizide bölüm noktasını **ikili aramayla** bul."
+  },
+  {
+    "type": "text",
+    "md": "**Önce sırala, sonra komşuya bak** (sinyal: \"birbirine en yakın iki sayı\", \"en az oda\", \"en az bot\", \"üçgen kurulur mu\", \"kaç kart grubu\"): sıralama, ilişkiyi **komşulara** indirger.\n\n- **En yakın iki sayı:** sıralı dizide en yakın çift mutlaka komşudur; komşu farklarının en küçüğü cevaptır.\n- **Üçgen çevresi / sayısı:** çubukları sırala, en büyük kenarı sabitle; `a < b + c` yalnızca en küçük iki kenara bakar, çiftleri **iki işaretçiyle** say.\n- **İki işaretçi uçlarda:** sıralı dizide en hafif ve en ağır yolcuyu eşleştir, sığmıyorsa ağır olan tek gider (bot taşıma); negatifli sıralı dizinin karelerinde mutlak değeri büyük olan uç, sonuca **sondan** yazılır.\n- **Olay sıralaması:** başlangıçları ve bitişleri **ayrı** sırala, ortak ya da en erken biten toplantıya göre oda sayısını bul; ya da her aralıktan `(konum, +değer)` ve `(konum, -değer)` olayı üretip tara. Eşit konumda **iniş (eksi) önce** gelir; sonra kapasiteyi denetle.\n- **Açgözlü fark:** iki şehir gibi bölme problemlerinde `A - B` farkına göre sırala, ilk yarıyı A'ya, kalanı B'ye ver.\n- **Ortanca:** bütün elemanları bir değere eşitlemenin (ya da bir noktada buluşmanın) toplam mutlak uzaklığını **ortanca** en aza indirir; hızlı seçimle bulunur. Izgarada satırlar ve sütunlar **bağımsız** ele alınır.\n- **Sıralamak yerine sayıp kontrol etmek:** `n` değerli bir kümeden eksik olanı **toplam farkıyla** bul; sıralanmış hâlle karşılaştırıp farklı konumları saymak da çoğu soruda yeter."
+  },
+  {
+    "type": "text",
+    "md": "**Yerinde yerleştirme ve işaretleme** (sinyal: değerler `1..n` aralığında, ek bellek yok, \"eksik\", \"tekrar eden\"): dizinin **kendisi** sayaç tablosu olur.\n\n```python\ndef ilk_eksik_pozitif(a):\n    n = len(a)\n    for i in range(n):\n        while 1 <= a[i] <= n and a[a[i] - 1] != a[i]:\n            j = a[i] - 1\n            a[i], a[j] = a[j], a[i]\n    for i in range(n):\n        if a[i] != i + 1:\n            return i + 1\n    return n + 1\n```\n\n- Her değer `x`, kendi konumu `x - 1`'e takas edilir; hedefte aynı değer varsa (tekrar) ya da değer aralık dışındaysa **durulur**, aksi halde döngü sonsuza gider.\n- Yerleştirmeden sonra `a[i] != i + 1` olan ilk konum eksik sayıyı, o konumdaki değer tekrar edeni verir.\n- **İşaretleme:** değerler `1..n` ve ek bellek yoksa `x` görüldüğünde `a[abs(x) - 1]`'i **negatif** yap; konum zaten negatifse `x` ikinci kez görülmüştür.\n- **Sıfırları sona taşıma, çift önce:** yazma işaretçisiyle (sıfır olmayanları kopyala, kalanı sıfırla) ya da uçlardan iki işaretçiyle (yanlış gruptaki ikisini takas et) tek geçişte yapılır.\n- **Döngüyle en az takas:** her elemanı sıralı yerine eşle, eşlemeyi **döngülere** ayır; her döngü `uzunluk - 1` takas ister."
+  },
+  {
+    "type": "text",
+    "md": "**Birleştirerek sıralama içinde sayma uyarlamaları** (sinyal: \"önemli ters çift\", \"her eleman için sağında kaç küçük\", \"toplamı aralıkta kalan alt diziler\"): sayımı birleştirmeden **önce**, iki yarı sıralıyken ayrı bir işaretçi geçişiyle yap.\n\n```python\ndef onemli_ters(a):\n    if len(a) <= 1:\n        return a, 0\n    orta = len(a) // 2\n    sol, x = onemli_ters(a[:orta])\n    sag, y = onemli_ters(a[orta:])\n    say, j = x + y, 0\n    for v in sol:\n        while j < len(sag) and v > 2 * sag[j]:\n            j += 1\n        say += j\n    return sorted(sol + sag), say\n```\n\n- Koşul sıralamanın kendi karşılaştırmasından farklıysa (`a[i] > 2 * a[j]`) sayım ve birleştirme **iki ayrı geçiş** olur; sol yarı büyüdükçe `j` yalnızca ilerler.\n- **Her konum için sağında kaç küçük:** değerleri değil **indeksleri** sırala, cevabı indekse göre tut; sağdan bir eleman sol elemandan önce alınırsa o sol elemanın cevabına +1 ekle.\n- **Toplamı aralıkta kalan alt diziler:** önek toplamlarını çıkar; alt dizi toplamı `P[j] - P[i]`'dir, yani sayım **önek dizisi üzerinde** aynı yöntemle yapılır. Negatifler olduğunda kayan pencere çalışmaz, çünkü toplam monoton değildir."
+  },
+  {
+    "type": "text",
+    "md": "**Sıralama anahtarı tasarımı:** doğru anahtar, çoğu zaman karşılaştırıcı yazmaktan kısadır.\n\n```python\ndef anahtar_hesapla(ogeler, pahali):\n    uclu = [(pahali(o), i, o) for i, o in enumerate(ogeler)]\n    uclu.sort()\n    return [o for _, _, o in uclu]\n```\n\n- **Pahalı anahtar:** boyutu diskten okumak gibi işlemleri karşılaştırıcıda her seferinde çağırma; anahtarı her öğe için **bir kez** hesapla, `(anahtar, indeks, öğe)` üçlüsünü sırala. İndeks, eşit anahtarlarda öğelerin karşılaştırılmasını da engeller.\n- **Çok ölçüt:** demet anahtarı (`(sayı, ad)`) yeter; azalan istediğin ölçütte sayıysa **eksi işaretle**, metinse ters sırayı iki geçişli kararlı sıralamayla kur (önce ikincil, sonra birincil).\n- **Sıra listesi anahtarı:** oy sıralarında her takım için \"sıra başına oy\" dizisini anahtar yap; diziler **sözlüksel** karşılaştırılır. Yabancı alfabede sözcük sırasını denetlerken her harfi **sıra numarasına** çevirip ardışık çiftleri karşılaştır.\n- **Doğal sıralama:** `rapor2` ile `rapor10` için adı rakam ve rakam olmayan gruplara ayır, rakam gruplarını **sayıya çevir**, parça listesini anahtar yap.\n- **Karşılaştırıcı kuralı:** büyükse -1, küçükse 1, **eşitse 0** dön; eşitlikte 1 dönmek bazı dillerde hatayla ya da kararsız sıralamayla biter.\n- **Sıra numarası dönüşümü:** tekrarları at, sıralı listeyi kur, her değere sırasını sözlüğe yaz, diziyi sözlükle dönüştür.\n- **Gruplama anahtarı:** harfleri aynı olan sözcükler, **sıralı harf dizgisi** sözlük anahtarı yapılarak gruplanır."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 7: Karmaşıklık ve Karşılaştırma\n\nn eleman sayısı, M değer aralığı, k istenen eleman sayısıdır."
+  },
+  {
+    "type": "table",
+    "header": [
+      "Yaklaşım",
+      "Zaman",
+      "Alan",
+      "Kararlı",
+      "Ne zaman"
+    ],
+    "rows": [
+      [
+        "Birleştirerek sıralama",
+        "O(n log n) her durumda",
+        "O(n)",
+        "Evet",
+        "Kararlılık, ters çift, bağlı liste"
+      ],
+      [
+        "Hızlı sıralama",
+        "O(n log n) ort., O(n²) en kötü",
+        "O(log n)",
+        "Hayır",
+        "Yerinde, pratikte hızlı"
+      ],
+      [
+        "Yığın sıralama",
+        "O(n log n)",
+        "O(1)",
+        "Hayır",
+        "Bellek kısıtlı, en kötü durum garantisi"
+      ],
+      [
+        "Sayarak sıralama",
+        "O(n + M)",
+        "O(M)",
+        "Evet (dikkatle)",
+        "Küçük değer aralığı"
+      ],
+      [
+        "Hızlı seçim",
+        "O(n) ort., O(n²) en kötü",
+        "O(1)",
+        "—",
+        "Tek k'ıncı eleman, medyan"
+      ],
+      [
+        "k boyutlu yığın",
+        "O(n log k)",
+        "O(k)",
+        "—",
+        "Akış, ilk k"
+      ],
+      [
+        "Tam sıralayıp seçmek",
+        "O(n log n)",
+        "O(n)",
+        "—",
+        "Çok sayıda farklı k sorgusu"
+      ],
+      [
+        "Kova (frekans)",
+        "O(n)",
+        "O(n)",
+        "—",
+        "En sık k"
+      ]
+    ],
+    "caption": "Karşılaştırmaya dayalı sıralama O(n log n)'in altına inemez; altına inmek değer aralığı bilgisi ister."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 8: Sık Hatalar\n\nSıralama kodunda hata genelde sınırda ya da eşitlerde gizlenir."
+  },
+  {
+    "type": "hint",
+    "md": "**Sabit pivot:** her zaman ilk ya da son elemanı pivot almak sıralı girdide O(n²) ve derin özyineleme demektir. **Rastgele** pivot seç."
+  },
+  {
+    "type": "hint",
+    "md": "**Çok tekrar eden değerler:** iki yollu bölümleme bütün elemanları eşit dizide yine O(n²)'ye kayar; **üç yollu** bölümleme eşitleri tek seferde ayırır."
+  },
+  {
+    "type": "hint",
+    "md": "**k'nın sayımı:** \"k'ıncı en büyük\" 1'den sayılır, dizi indeksi 0'dan. Dönüşüm `len(a) - k`; bir kayma tümüyle yanlış eleman döndürür."
+  },
+  {
+    "type": "hint",
+    "md": "**Yanlış yığın yönü:** en büyük k için **küçük-yığın** tutulur. Büyük-yığın tutarsan bütün elemanları saklarsın, bellek O(n) olur."
+  },
+  {
+    "type": "hint",
+    "md": "**Kararlılığı varsaymak:** hızlı sıralama ve yığın sıralama kararlı değildir. Eşitlerin girdi sırası önemliyse kararlı bir yöntem kullan ya da indeksi anahtara ekle."
+  },
+  {
+    "type": "hint",
+    "md": "**Üç yollu bölümlemede i'yi ilerletmek:** büyükle takastan sonra `i` artırılırsa sondan gelen eleman hiç incelenmez."
+  },
+  {
+    "type": "hint",
+    "md": "**Boş ve tek elemanlı dizi:** `len(a) - 1` negatif olur; seçim fonksiyonuna boş dizi gelmeyeceğini ya da k'nın geçerli olduğunu baştan kontrol et."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 9: Mülakatta Nasıl Anlatırsın\n\n30 saniyelik ana hat:\n\n- \"Tamamen sıralamak **O(n log n)**; bana yalnızca **k'ıncı** eleman lazım.\"\n- \"**Rastgele pivotla bölümlerim**; pivot kesin yerine oturur, k hangi taraftaysa **yalnızca oraya** inerim.\"\n- \"Ortalama **O(n)**, en kötü O(n²) ama rastgele pivotla çok olası değil; alan **O(1)**.\"\n- Alternatif: \"Veri akış hâlindeyse **k boyutlu küçük-yığın**: O(n log k), O(k) bellek.\"\n- Kenar durumlar: \"**k'nın 0/1 tabanı**, tekrar eden değerler ve boş dizi.\""
+  }
+]

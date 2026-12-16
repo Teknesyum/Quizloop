@@ -1,0 +1,1022 @@
+{
+  "questions": [
+    {
+      "key": "e4-alt-kume-uret",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa'nın birbirinden farklı en fazla 20 elemanlı bir listesi var ve bu listenin bütün alt kümelerini (boş küme ve listenin tamamı dahil) çıkarmak istiyor. Özyineleme yazmadan, tam sayılarla nasıl yaparsın?",
+      "vurgu": [
+        "bütün alt kümelerini"
+      ],
+      "choices": [
+        "0'dan 2^n − 1'e her tam sayıyı maske say; i. bit açıksa i. elemanı alt kümeye al",
+        "Elemanları sırala ve yalnızca bitişik parçaları, yani ardışık dilimleri alt küme olarak yaz",
+        "Listenin bütün permütasyonlarını üret ve her birini ayrı bir alt küme olarak say",
+        "Yalnızca tek elemanlı kümeleri ve listenin tamamını al, ara boyutlu kümeleri atla"
+      ],
+      "why": [
+        "Bitişik olmayan alt kümeler kaçar, örneğin birinci ve üçüncü eleman",
+        "Permütasyon sırayı sayar, aynı küme birçok kez üretilir ve sayı n! ile büyür",
+        "Ara boyutlu kümeler tamamen eksik kalır"
+      ],
+      "steps": [
+        "Her alt kümeyi bir maske olarak düşün",
+        "Maskeleri sırayla gez",
+        "Açık bitlere karşılık gelen elemanları topla"
+      ],
+      "complexity": "O(2^n · n) zaman, O(2^n · n) alan",
+      "hint": "n küçükken (yaklaşık 20) tam arama kabul edilebilir; maskenin biti kümeye üyeliği gösterir.",
+      "code": [
+        {
+          "kod": "def altkumeler(a):\n    n = len(a)\n    r = []",
+          "md": "**Hazırlık:** `n` eleman sayısı, `r` bulunan alt kümelerin listesi."
+        },
+        {
+          "kod": "    for m in range(1 << n):",
+          "md": "**Maske döngüsü:** `1 << n`, 2^n değerini verir; her sayı bir alt kümenin ikilik gösterimidir."
+        },
+        {
+          "kod": "        r.append([a[i] for i in range(n) if m >> i & 1])\n    return r",
+          "md": "**Üyelik:** maskenin i. biti açıksa a[i] kümededir; boş küme maske 0, tamamı en büyük maskedir."
+        }
+      ],
+      "devam": "e4-alt-maske-gez"
+    },
+    {
+      "key": "e4-en-buyuk-xor-cift",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal'in 31 bit sığan sayılardan oluşan, yüz binlerce elemanlı bir dizisi var ve dizideki iki sayıyı seçerek XOR'larının en büyük olmasını istiyor. Çift çift denemek çok yavaş. Nasıl yaparsın?",
+      "vurgu": [
+        "XOR'larının en büyük"
+      ],
+      "choices": [
+        "En yüksek bitten başla; her bitte adayın o bitini 1 dene, önek kümesinde a ^ b = aday olan b var mı bak",
+        "Bütün çiftleri iç içe iki döngüyle dene, her çift için XOR'u hesapla ve en büyük değeri güncelleyerek tut",
+        "Dizideki en büyük iki sayıyı bul ve bunların XOR'unu cevap olarak döndür, diğer sayılara bakma",
+        "Diziyi sırala, komşu sayıları XOR'layıp en büyüğünü al ve bunu cevap olarak döndür"
+      ],
+      "why": [
+        "Çift sayısı n² ile büyür, yüz binlerde çok yavaştır",
+        "En büyük iki sayı yüksek bitleri ortak olabilir ve XOR'ları küçük çıkar",
+        "Sıralı komşuların bitleri benzerdir, en büyük XOR çoğunlukla birbirinden uzak sayılarda çıkar"
+      ],
+      "steps": [
+        "En yüksek bitten aşağı doğru ilerle",
+        "Cevap adayına o biti ekle",
+        "Önek kümesinde adayı üreten çift var mı diye sına, varsa adayı kabul et"
+      ],
+      "complexity": "O(31·n) zaman, O(n) alan",
+      "hint": "A ^ B = aday ise A ^ aday = B demektir; bu yüzden çift aramak yerine kümede tek bir üyelik sorgusu yeter.",
+      "code": [
+        {
+          "kod": "def en_buyuk_xor(a):\n    r = 0\n    m = 0",
+          "md": "**Durum:** `r` o ana kadar belirlenen cevap, `m` bakılan yüksek bitlerin maskesi."
+        },
+        {
+          "kod": "    for b in range(31, -1, -1):\n        m |= 1 << b",
+          "md": "**Bir bit daha:** maske her turda bir alt bit genişler; önekler bu maskeyle kesilir."
+        },
+        {
+          "kod": "        oneki = {x & m for x in a}\n        aday = r | (1 << b)",
+          "md": "**Önekler ve aday:** her sayının yüksek bitleri bir kümeye konur; aday, cevabın bu biti de açık hâlidir."
+        },
+        {
+          "kod": "        if any(aday ^ p in oneki for p in oneki):\n            r = aday\n    return r",
+          "md": "**Sınama:** `aday ^ p` kümedeyse iki önek aday XOR'unu üretir; açgözlü seçim, yüksek bit ne kadar değerliyse alınmasını garanti eder."
+        }
+      ]
+    },
+    {
+      "key": "e4-gray-uret",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan, 0 ile başlayan ve ardışık iki elemanı birbirinden tam bir bit farklı olan, 0'dan 2^n - 1'e kadar bütün sayıları bir kez içeren bir sıra (n bitlik Gray kodu) üretmek istiyor. Hangi ifade i. elemanı verir?",
+      "vurgu": [
+        "tam bir bit farklı"
+      ],
+      "choices": [
+        "i ^ (i >> 1), yani i ile i'nin bir sağa kaydırılmışının XOR'u",
+        "i'nin kendisi, yani sıradaki doğal sayıyı olduğu gibi yaz",
+        "i'nin bitlerinin ters sırada yazılmış hali, yani bit aynası",
+        "Her adımda rastgele bir bit çevir ve daha önce görülmemiş ilk sayıyı seç"
+      ],
+      "why": [
+        "Örneğin 1'den 2'ye geçişte 01 → 10 iki bit değişir",
+        "Bit sırasını ters çevirmek komşuluk özelliğini garanti etmez, 1 ve 2 için 100 ile 010 iki bit farklıdır",
+        "Rastgele seçimler çıkmaz sokağa girebilir; hiçbir çevirmenin görülmemiş sayı vermediği bir noktaya gelinir"
+      ],
+      "steps": [
+        "Üst bitleri koru",
+        "Her bit için bir üst bitle XOR'la",
+        "Sonucu sırayla diz"
+      ],
+      "complexity": "O(2^n) zaman, O(2^n) alan",
+      "hint": "Gray kodu yansıtma yöntemiyle de üretilir: önceki listeyi ters çevirip başına 1 ekle.",
+      "code": [
+        {
+          "kod": "def gray(n):\n    r = []",
+          "md": "**Hazırlık:** sonuç listesi."
+        },
+        {
+          "kod": "    for i in range(1 << n):\n        r.append(i ^ (i >> 1))",
+          "md": "**Formül:** `i ^ (i >> 1)` her bitin bir üst bitle farkını alır; i bir artarken yalnızca bir fark biti değişir."
+        },
+        {
+          "kod": "    return r",
+          "md": "**Sonuç:** 2^n eleman, ardışık elemanlar bir bit farklı."
+        }
+      ],
+      "devam": "e4-gray-ikili"
+    },
+    {
+      "key": "e4-gray-ikili",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan bir Gray kodu değerini g olarak okudu ve bunun kaçıncı sıradaki Gray kodu olduğunu (ikilik karşılığı olan i) bulmak istiyor. Üretim kuralı: g = i ^ (i >> 1). Geri nasıl çevirir?",
+      "vurgu": [
+        "kaçıncı sıradaki"
+      ],
+      "choices": [
+        "i = 0 başlat; g sıfır olana dek i'yi g ile XOR'la, g'yi bir sağa kaydır",
+        "g ile g'nin bir sağa kaydırılmışını yalnızca bir kez XOR'layıp sonucu i olarak ver",
+        "g'yi bir sola kaydır ve sonucu i olarak al, bit sırasına dokunma",
+        "g'nin bitwise tümleyenini al ve sonucu i olarak döndür"
+      ],
+      "why": [
+        "Bu işlem kodlama yönüdür; çözmek için tüm sağa kaydırmaların XOR'u gerekir",
+        "Kaydırma sayıyı iki katına çıkarır, Gray kodunun sırasını vermez",
+        "Tümleyen bitleri tersler ama Gray ilişkisini çözmez"
+      ],
+      "steps": [
+        "i'nin her biti, g'nin o bitten yukarıdaki bitlerinin XOR'udur",
+        "Bu XOR'u kaydırarak birikimle bul",
+        "g sıfırlanınca bitir"
+      ],
+      "complexity": "O(log g) zaman, O(1) alan",
+      "hint": "Önek XOR'u, ilk biti koruyup sonrakileri öncekilerle düzeltir; kodlamanın tersi budur.",
+      "code": [
+        {
+          "kod": "def coz(g):\n    i = 0",
+          "md": "**Hazırlık:** sonuç sıfırdan kurulur."
+        },
+        {
+          "kod": "    while g:\n        i ^= g",
+          "md": "**Birikim:** g'nin her kaydırılmışı, üst bitlerin etkisini bir konum daha aşağı taşır."
+        },
+        {
+          "kod": "        g >>= 1\n    return i",
+          "md": "**Kaydır:** g sıfıra inene kadar sürer; sonuç i'dir."
+        }
+      ]
+    },
+    {
+      "key": "e4-dairesel-permutasyon",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit n ve start verildi: 0'dan 2^n - 1'e kadar bütün sayıları bir kez içeren, ilk elemanı start olan, ardışık iki elemanı ve ayrıca son ile ilk elemanı tam bir bit farklı olan bir dizi (dairesel permütasyon) üretmek istiyor. Nasıl yapar?",
+      "vurgu": [
+        "son ile ilk elemanı"
+      ],
+      "choices": [
+        "n bitlik Gray kodunu üret ve her elemanı start ile XOR'la",
+        "start'tan başlayıp sırayla bir artır ve 2^n elemana ulaşınca dur",
+        "Gray kodunu üret ve listenin başına start'ı ayrıca ekle",
+        "Gray kodunu üret ve her elemana start'ı toplama ile ekle"
+      ],
+      "why": [
+        "Bir artırmak taşıma yüzünden birden çok bit değiştirebilir",
+        "Start zaten Gray listesinde yer alır, ayrıca eklenirse sayı tekrar eder ve permütasyon bozulur",
+        "Toplama komşu elemanların bit farkını tek tutmaz"
+      ],
+      "steps": [
+        "Gray kodu dairesel bir sıradır",
+        "Sabit bir sayıyla XOR komşu bit farklarını değiştirmez",
+        "XOR işlemi permütasyonu da korur"
+      ],
+      "complexity": "O(2^n) zaman, O(2^n) alan",
+      "hint": "Gray kodunu üretip start'ın bulunduğu yerden döndürmek de aynı sonucu verir; XOR ile her şey tek geçişte hazırdır.",
+      "code": [
+        {
+          "kod": "def dairesel(n, start):\n    r = []",
+          "md": "**Hazırlık:** sonuç listesi."
+        },
+        {
+          "kod": "    for i in range(1 << n):\n        g = i ^ (i >> 1)",
+          "md": "**Gray kodu:** ardışık iki eleman tek bitle ayrılır; son ve ilk de öyledir."
+        },
+        {
+          "kod": "        r.append(start ^ g)\n    return r",
+          "md": "**Kaydır:** iki sayıyı aynı start ile XOR'lamak aralarındaki XOR'u değiştirmez, böylece bit farkı tek kalır; ilk eleman start olur çünkü Gray(0) = 0."
+        }
+      ]
+    },
+    {
+      "key": "e4-alt-maske-gez",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes elinde bir m maskesi tutuyor ve m'nin açık bitlerinden oluşan bütün alt maskeleri (alt kümeleri) gezmek istiyor. m'nin 1 bit sayısı k ise yaklaşık 2^k adımda bitirmek istiyor, m'ye kadar bütün sayılara bakmadan. Hangi adımı kullanır?",
+      "vurgu": [
+        "alt maskeleri"
+      ],
+      "choices": [
+        "s = m'den başla; s'yi işle, sonra s = (s − 1) & m yap; sıfırı da işleyince bitir",
+        "0'dan m'ye kadar bütün sayıları tek tek gez ve s & m == s sağlayanları alt maske diye al",
+        "s = m'den başla, her turda s'yi bir azalt ve sıfıra inene kadar hepsini işle",
+        "s = m'den başla, her turda s'yi bir sağa kaydır ve sıfıra inene kadar işle"
+      ],
+      "why": [
+        "Doğru kümeyi bulur ama m'ye kadar gezer; alt maske sayısından çok daha fazla iş yapar",
+        "Bir azaltmak m'nin dışındaki bitleri de açar ve alt maske olmayan sayılar üretir",
+        "Kaydırma bitlerin konumlarını bozar, alt kümeler değil kaydırılmış sayılar elde edilir"
+      ],
+      "steps": [
+        "m'den başla",
+        "Bir çıkar ve m'yle AND'le: m'nin dışındaki bitler bastırılır",
+        "Sıfıra inene kadar sürdür"
+      ],
+      "complexity": "O(2^k) zaman, O(1) alan",
+      "hint": "Tüm maskeler için alt maskeleri gezen dış döngü toplamda 3^n iş yapar, 4^n değil.",
+      "code": [
+        {
+          "kod": "def alt_maskeler(m):\n    r = []\n    s = m",
+          "md": "**Başlangıç:** m'nin kendisi en büyük alt maskedir."
+        },
+        {
+          "kod": "    while s:\n        r.append(s)",
+          "md": "**İşle:** s sıfırdan farklı olduğu sürece geçerli alt maske kaydedilir."
+        },
+        {
+          "kod": "        s = (s - 1) & m\n    r.append(0)\n    return r",
+          "md": "**Sonraki:** bir çıkarmak en düşük 1'i söndürüp altını açar; m'yle AND, m'de olmayan bitleri atar. Böylece sıradaki en büyük alt maske gelir; boş küme sonda eklenir."
+        }
+      ]
+    },
+    {
+      "key": "e4-xor-sorgu",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal yüz binlerce elemanlı bir diziyi ve yüz binlerce sorgu aldı; her sorgu (l, r) için a[l] ile a[r] dahil aradaki bütün elemanların XOR'unu istiyor. Her sorguyu hızlı cevaplamak için ne yapar?",
+      "vurgu": [
+        "yüz binlerce sorgu"
+      ],
+      "choices": [
+        "Önek XOR dizisi kur ve her sorguyu P[r + 1] ^ P[l] ile cevapla",
+        "Her sorguda l'den r'ye kadar döngüyle gezip elemanları tek tek XOR'la",
+        "Önek toplam dizisi kur ve her sorguyu P[r + 1] − P[l] farkıyla cevapla",
+        "Önek XOR dizisi kur ve her sorguyu P[r] ^ P[l] ile cevapla"
+      ],
+      "why": [
+        "Her sorgu O(n) sürer, toplam yaklaşık 10^10 işlem olur",
+        "XOR toplam değildir; fark, aralığın XOR'unu vermez",
+        "Sağ uç dahil olduğundan r + 1 gerekir; r eksik kalırsa son eleman dışarıda kalır"
+      ],
+      "steps": [
+        "Önek XOR dizisini kur",
+        "Ortak öneklerin XOR'da silindiğini kullan",
+        "Her sorguyu iki okumayla cevapla"
+      ],
+      "complexity": "O(n + q) zaman, O(n) alan",
+      "hint": "P[0] boş önektir ve 0'dır; böylece l = 0 sorguları da aynı formülle çalışır.",
+      "code": [
+        {
+          "kod": "def xor_sorgu(a, q):\n    P = [0]",
+          "md": "**Önek dizisi:** P[i] ilk i elemanın XOR'udur."
+        },
+        {
+          "kod": "    for x in a:\n        P.append(P[-1] ^ x)",
+          "md": "**Kur:** her yeni önek, öncekiyle yeni elemanın XOR'u."
+        },
+        {
+          "kod": "    return [P[r + 1] ^ P[l] for l, r in q]",
+          "md": "**Sorgu:** ortak önek iki kez gelip silinir, geriye yalnızca aralığın XOR'u kalır."
+        }
+      ]
+    },
+    {
+      "key": "e4-xor-coz",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan gizli bir arr dizisi üretti, ilk elemanı bildirdi ve komşu elemanların XOR'larından oluşan bir encoded dizisi verdi: encoded[i] = arr[i] ^ arr[i + 1]. Serkan arr dizisini geri kurmak istiyor. Bir sonraki elemanı nasıl bulur?",
+      "vurgu": [
+        "encoded[i]"
+      ],
+      "choices": [
+        "arr[i + 1] = arr[i] ^ encoded[i]",
+        "arr[i + 1] = encoded[i] - arr[i]",
+        "arr[i + 1] = encoded[i] & arr[i]",
+        "arr[i + 1] = encoded[i] ^ encoded[i - 1]"
+      ],
+      "why": [
+        "XOR'un tersi çıkarma değil, yine XOR'dur",
+        "AND, iki değerin ortak bitlerini verir, tek başına arr[i + 1]'i tanımlamaz",
+        "Bu ifade arr[i - 1] ^ arr[i + 1] değerini verir, arr[i + 1] değil"
+      ],
+      "steps": [
+        "encoded[i], iki komşunun XOR'udur",
+        "Bilinen komşuyla tekrar XOR'lamak diğerini verir",
+        "Soldan sağa ilerle"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "XOR kendi kendisinin tersidir: a ^ b ^ a = b.",
+      "code": [
+        {
+          "kod": "def coz(e, ilk):\n    a = [ilk]",
+          "md": "**Başlangıç:** ilk eleman bilinir."
+        },
+        {
+          "kod": "    for x in e:\n        a.append(a[-1] ^ x)",
+          "md": "**Çöz:** son bulunan elemanla encoded değerini XOR'lamak sıradaki elemanı verir."
+        },
+        {
+          "kod": "    return a",
+          "md": "**Sonuç:** encoded'dan bir fazla elemanlı dizi."
+        }
+      ],
+      "devam": "e4-permutasyon-coz"
+    },
+    {
+      "key": "e4-permutasyon-coz",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit'in elinde 1'den n'ye (n tek) kadar sayıların bir permütasyonu perm var ama yalnızca encoded[i] = perm[i] ^ perm[i + 1] değerlerini biliyor; ilk elemanı bilmiyor. Permütasyonu geri kurmak için ilk elemanı nasıl bulur?",
+      "vurgu": [
+        "ilk elemanı bilmiyor"
+      ],
+      "choices": [
+        "1..n XOR'undan encoded'ın tek indeksli elemanlarının XOR'unu çıkar; kalan perm[0]'dır",
+        "perm[0] olarak 1'i al, çünkü permütasyon en küçük sayıyla başlar",
+        "encoded'ın bütün elemanlarını XOR'la ve çıkan değeri perm[0] olarak ver, 1..n'e bakma",
+        "perm[0] için 1'den n'ye her adayı sırayla dene ve her seferinde diziyi baştan çözüp sına"
+      ],
+      "why": [
+        "Hiçbir şey ilk elemanın 1 olduğunu söylemez",
+        "Hepsinin XOR'u perm[0] ile perm[n - 1] arasındaki ilişkiyi verir, perm[0]'ı tek başına değil",
+        "Her aday için O(n) çözüm gerekir, toplam n² olur ve n büyükken yavaştır"
+      ],
+      "steps": [
+        "Tüm permütasyonun XOR'u bilinir",
+        "Tek indeksli encoded'lar perm[1] ile perm[n - 1] arasının XOR'unu verir",
+        "İkisinin XOR'u perm[0] bırakır, sonra çöz"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "n tek olduğu için perm[1..n-1] çift sayıda eleman içerir ve çiftler hâlinde gruplanır; bu yüzden hile çalışır.",
+      "code": [
+        {
+          "kod": "def coz(e):\n    n = len(e) + 1\n    T = 0\n    for v in range(1, n + 1):\n        T ^= v",
+          "md": "**Toplam XOR:** perm bir permütasyon olduğundan elemanlarının XOR'u 1'den n'ye XOR'dur."
+        },
+        {
+          "kod": "    s = 0\n    for i in range(1, len(e), 2):\n        s ^= e[i]",
+          "md": "**Tek indeksler:** e[1] ^ e[3] ^ ... ifadesi perm[1] ile perm[n - 1] arasındaki bütün elemanların XOR'una eşittir."
+        },
+        {
+          "kod": "    a = [T ^ s]",
+          "md": "**İlk eleman:** toplamdan perm[1..n-1] XOR'u çıkarılınca yalnızca perm[0] kalır."
+        },
+        {
+          "kod": "    for x in e:\n        a.append(a[-1] ^ x)\n    return a",
+          "md": "**Çöz:** ilk eleman bulununca kalan elemanlar önceki soruda olduğu gibi XOR zinciriyle gelir."
+        }
+      ]
+    },
+    {
+      "key": "e4-en-dusuk-bit",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa bir pozitif tamsayının en düşük açık bitini tek başına ayıklamak istiyor, örneğin 12 (1100) için sonuç 4 (0100) olmalı. Hangi ifade bunu tek işlemde verir?",
+      "vurgu": [
+        "en düşük açık bitini"
+      ],
+      "choices": [
+        "n & -n, yani n ile iki tümleyeninin AND'i",
+        "n & (n − 1), yani n ile bir eksiğinin AND'i",
+        "n ^ (n − 1), yani n ile bir eksiğinin XOR'u",
+        "n | (n − 1), yani n ile bir eksiğinin OR'u"
+      ],
+      "why": [
+        "Bu ifade en düşük 1 bitini söndürür, ayırmaz; 12 için 8 çıkar",
+        "Bu ifade en düşük 1 bitini ve altındaki bütün bitleri 1 yapar; 12 için 7 çıkar",
+        "Bu ifade en düşük 1 bitinin altını 1'lerle doldurur, tek bit bırakmaz; 12 için 15 çıkar"
+      ],
+      "steps": [
+        "Negatif sayı iki'ye tümleyenle yazılır",
+        "n ile -n yalnızca en düşük 1 bitinde ortaktır",
+        "AND bu bit dışındakileri siler"
+      ],
+      "complexity": "O(1) zaman ve alan",
+      "hint": "Fenwick ağacında ve alt küme dp'lerinde bu bit, sıradaki adım uzunluğunu ya da elemanı verir.",
+      "code": [
+        {
+          "kod": "def en_dusuk(n):\n    eksi = -n",
+          "md": "**Negatif:** iki'ye tümleyende -n, n'nin bitlerinin tersine bir eklenmişidir."
+        },
+        {
+          "kod": "    r = n & eksi",
+          "md": "**Ortak bit:** en düşük 1 bitinin altı iki sayıda da 0, kendisi 1, üstü birbirinin tersidir; AND yalnızca bu biti bırakır."
+        },
+        {
+          "kod": "    return r",
+          "md": "**Sonuç:** tek bitli sayı."
+        }
+      ]
+    },
+    {
+      "key": "e4-xor-1-den-n",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal 1'den n'ye kadar bütün sayıların XOR'unu, n çok büyük (10^18) olduğundan döngü yazmadan bulmak istiyor. Dört dört bakınca bir desen buluyor. Nedir bu desen?",
+      "vurgu": [
+        "10^18"
+      ],
+      "choices": [
+        "n'nin 4'e göre kalanına göre cevap sırasıyla n, 1, n + 1, 0 olur",
+        "Sonuç her zaman n olur, çünkü 1'den n−1'e kadar olanlar birbirini götürür",
+        "n çiftse sonuç n, tekse sonuç 1 olur; kalan hesabına gerek yoktur",
+        "Sonuç n'nin toplam formülü olan n(n + 1)/2 değerine eşit olur"
+      ],
+      "why": [
+        "n = 2 için 1 ^ 2 = 3 çıkar, 2 değil",
+        "n = 2 için sonuç 3'tür; çiftlik tek başına yetmez",
+        "XOR toplam değildir; formül toplam içindir, XOR değil"
+      ],
+      "steps": [
+        "Küçük n değerlerini elle hesapla",
+        "Dörtlü gruplarda ardışık dört sayının XOR'u 0'dır",
+        "Kalan 0, 1, 2, 3 için sonucu yaz"
+      ],
+      "complexity": "O(1) zaman ve alan",
+      "hint": "Ardışık dört sayının XOR'u sıfır olduğundan yalnızca n'den küçük dörtlü grupların kalan kısmı önemlidir.",
+      "code": [
+        {
+          "kod": "def xor_n(n):\n    k = n % 4\n    if k == 0:\n        return n",
+          "md": "**Kalan 0:** dörtlü gruplar sıfırlanır, geriye n'nin kendisi kalır."
+        },
+        {
+          "kod": "    if k == 1:\n        return 1\n    if k == 2:\n        return n + 1",
+          "md": "**Kalan 1 ve 2:** kalan 1'de yalnızca 1 kalır; kalan 2'de 1 ^ n birleşimi n + 1'e eşit çıkar."
+        },
+        {
+          "kod": "    return 0",
+          "md": "**Kalan 3:** son üç elemanın XOR'u 1 ^ n ^ (n - 1) ifadesiyle sıfırlanır."
+        }
+      ]
+    },
+    {
+      "key": "e4-en-buyuk-and-cifti",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan'ın 31 bit sığan sayılardan oluşan yüz binlerce elemanlı dizisinde iki sayı seçilecek ve AND'leri en büyük olacak. Çift çift denemek çok yavaş. Nasıl yaparsın?",
+      "vurgu": [
+        "AND'leri en büyük"
+      ],
+      "choices": [
+        "Yüksek bitten başla; adaya biti ekle, adayı kapsayan en az iki sayı varsa tut",
+        "Bütün çiftleri iç içe iki döngüyle dene ve AND'lerin en büyüğünü tut",
+        "En büyük iki sayıyı bul ve bunların AND'ini cevap olarak döndür",
+        "XOR'u en büyük olan çifti bul ve cevap olarak bu çiftin AND'ini döndür, diğer çiftlere bakma"
+      ],
+      "why": [
+        "Çift sayısı n² ile büyür, yüz binlerde çok yavaştır",
+        "En büyük iki sayı yüksek bitleri paylaşmayabilir, mesela 8 ve 7 için AND sıfırdır",
+        "XOR'u büyük çift, ortak bit paylaşmama eğilimindedir; AND için tersi gerekir"
+      ],
+      "steps": [
+        "Adayı yüksek bitten başlayarak kur",
+        "Adayı kapsayan sayıları say",
+        "En az iki sayı kapsıyorsa adayı sakla"
+      ],
+      "complexity": "O(31·n) zaman, O(1) alan",
+      "hint": "Yüksek bit her zaman düşük bitlerin toplamından değerlidir; bu yüzden açgözlü seçim güvenlidir.",
+      "code": [
+        {
+          "kod": "def en_buyuk_and(a):\n    r = 0",
+          "md": "**Durum:** `r` o ana kadar kabul edilen aday."
+        },
+        {
+          "kod": "    for b in range(30, -1, -1):\n        aday = r | (1 << b)\n        say = 0",
+          "md": "**Aday:** mevcut cevaba bir yüksek bit eklenir."
+        },
+        {
+          "kod": "        for x in a:\n            t = x & aday\n            if t == aday:\n                say += 1",
+          "md": "**Kapsama:** adayın tüm bitlerini taşıyan sayılar sayılır."
+        },
+        {
+          "kod": "        if say >= 2:\n            r = aday\n    return r",
+          "md": "**Karar:** en az iki sayı adayı kapsıyorsa aralarındaki AND de adayı kapsar, aday kabul edilir."
+        }
+      ]
+    },
+    {
+      "key": "e4-harf-buyuk-kucuk",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan harf ve rakamlardan oluşan bir dizgi veriyor; dizgideki her harfi küçük ya da büyük yazarak bütün olası dizgileri (rakamlar sabit kalır) üretmek istiyor. Harf sayısı en fazla 12. Maske kullanacak. Nasıl yapar?",
+      "vurgu": [
+        "rakamlar sabit"
+      ],
+      "choices": [
+        "Harf konumlarını bul; k harf için 0..2^k − 1 maskelerini gez, j. bit açıksa j. harfi büyüt",
+        "Her karakter için, rakamlar dahil, iki seçenek say ve 2^uzunluk maskenin hepsini gez",
+        "Yalnızca baştaki harfi büyütüp küçült ve geri kalan harflere dokunma",
+        "Harflerin bütün sıralamalarını, yani permütasyonlarını üret ve her sıralamada harfleri küçük yaz"
+      ],
+      "why": [
+        "Rakamların büyük ya da küçük hali yoktur, aynı dizgiler tekrar tekrar üretilir",
+        "Diğer harflerin kombinasyonları kaçar; çıkan dizgi sayısı sadece iki olur",
+        "Harflerin sırası değişmez, yalnızca büyük küçük hali değişir"
+      ],
+      "steps": [
+        "Harf konumlarını bul",
+        "Maskenin bitlerini harflerle eşle",
+        "Her maske için bir dizgi oluştur"
+      ],
+      "complexity": "O(2^k · n) zaman, O(2^k · n) alan",
+      "hint": "Rakamlar maskede yer almadığı için dizgi sayısı 2'nin harf sayısı kuvvetidir.",
+      "code": [
+        {
+          "kod": "def harf(s):\n    konum = [i for i, c in enumerate(s) if c.isalpha()]\n    r = []",
+          "md": "**Harf konumları:** yalnızca harfler maskenin bitlerine bağlanır."
+        },
+        {
+          "kod": "    for m in range(1 << len(konum)):\n        t = list(s)",
+          "md": "**Maske döngüsü:** her maske bir büyük küçük seçimidir; çalışma kopyası listeye çevrilir."
+        },
+        {
+          "kod": "        for j, i in enumerate(konum):\n            t[i] = t[i].upper() if m >> j & 1 else t[i].lower()",
+          "md": "**Uygula:** j. bit açıksa j. harf büyük, kapalıysa küçük olur."
+        },
+        {
+          "kod": "        r.append(\"\".join(t))\n    return r",
+          "md": "**Topla:** hazır dizgi sonuçlara eklenir."
+        }
+      ]
+    },
+    {
+      "key": "e4-en-kisa-or",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal'in negatif olmayan sayılardan oluşan bir dizisi var. Her başlangıç indeksi için, o indeksten başlayan alt dizilerin elde edebileceği en büyük OR değerini veren en kısa alt dizinin uzunluğunu bulmak istiyor. Dizi yüz binlerce elemanlı. Nasıl yapar?",
+      "vurgu": [
+        "başlangıç indeksi için"
+      ],
+      "choices": [
+        "Sağdan sola gez, her bit için en yakın açık indeksi tut; uzunluk = en büyük indeks − i + 1",
+        "Her i için sağa doğru uzat ve OR ilk kez değişmez olunca dur, o uzunluğu yaz",
+        "Her başlangıç için yalnızca tek eleman al ve uzunluğu 1 olarak yaz",
+        "Toplam OR'a ulaşan en kısa tek bir kayan pencere bul ve aynı uzunluğu bütün başlangıçlara uygula"
+      ],
+      "why": [
+        "OR bir süre aynı kalıp sonra yeniden büyüyebilir; ilk sabitlenmede durmak yanlış olur",
+        "Tek eleman en kısadır ama en büyük OR'u vermeyebilir",
+        "Her başlangıç kendi en büyük OR'una sahiptir, tek pencere hepsini çözmez"
+      ],
+      "steps": [
+        "Her bit için sağdaki en yakın açık konumu izle",
+        "En uzaktaki bit konumu gereken uzunluğu belirler",
+        "Sağdan sola giderken izlenen konumları güncelle"
+      ],
+      "complexity": "O(31·n) zaman, O(31) alan",
+      "hint": "OR'u en büyük yapan şey, i'den sonra bir kez bile görülen bütün bitlerin kapsanmasıdır; en uzak ilk görülme belirleyicidir.",
+      "code": [
+        {
+          "kod": "def kisa_or(a):\n    n = len(a)\n    son = [0] * 32\n    r = [1] * n",
+          "md": "**Durum:** `son[b]`, b bitinin i'den sonra ilk açık olduğu en yakın indekstir; uzunluklar en az 1."
+        },
+        {
+          "kod": "    for i in range(n - 1, -1, -1):\n        for b in range(32):\n            if a[i] >> b & 1:\n                son[b] = i",
+          "md": "**Güncelle:** sağdan sola giderken a[i] açık bitlerin en yakın konumunu i yapar."
+        },
+        {
+          "kod": "        r[i] = max(1, max(son) - i + 1)\n    return r",
+          "md": "**Uzunluk:** i'den görülen bütün bitler en uzaktaki konuma kadar kapsanmalıdır; hiç bit yoksa tek eleman yeterlidir."
+        }
+      ]
+    },
+    {
+      "key": "e4-ikili-birlestir",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit 1'den n'ye (n yüz binlerce) kadar bütün sayıların ikilik gösterimlerini sırayla yan yana yazıyor ve oluşan çok uzun ikilik sayının 10^9 + 7'ye göre kalanını istiyor. Nasıl hesaplar?",
+      "vurgu": [
+        "10^9 + 7"
+      ],
+      "choices": [
+        "Sonucu yeni sayının bit uzunluğu kadar sola kaydırıp sayıyı ekle ve mod al; uzunluk 2'nin kuvvetinde artar",
+        "Bütün gösterimleri dizgi olarak yan yana birleştir, en sonda tek seferde sayıya çevir ve 10^9 + 7'ye göre mod al",
+        "Sonucu her adımda iki katına çıkarıp yeni sayıyı ekle ve mod al, uzunluğa bakma",
+        "Sonucu her adımda bir sola kaydırıp yeni sayının yalnızca son bitini ekle ve mod al"
+      ],
+      "why": [
+        "Birleşik sayı milyonlarca bit olur, mod uygulanmadan çok büyük bellek ister",
+        "Her sayının kendi bit uzunluğu kadar kaydırma gerekir, tek bit değil",
+        "Yeni sayının tüm bitleri eklenmez, sonuç sayıların birleşimini taşımaz"
+      ],
+      "steps": [
+        "Sonuca yeni sayıyı eklemek için gereken kaydırma bit uzunluğudur",
+        "Bit uzunluğu 2'nin kuvvetinde artar",
+        "Her adımda modla sınırla"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "hint": "i & (i - 1) sıfırsa i, 2'nin kuvvetidir; bit uzunluğu bu noktada bir artar.",
+      "code": [
+        {
+          "kod": "def birlestir(n):\n    M = 10**9 + 7\n    r = 0\n    u = 0",
+          "md": "**Durum:** `r` birleşik sayının kalanı, `u` geçerli sayının bit uzunluğu."
+        },
+        {
+          "kod": "    for i in range(1, n + 1):\n        t = i & (i - 1)\n        if t == 0:\n            u += 1",
+          "md": "**Uzunluk:** 2'nin kuvvetine gelince bit uzunluğu bir artar."
+        },
+        {
+          "kod": "        r = ((r << u) | i) % M\n    return r",
+          "md": "**Birleştir:** önceki sonuç `u` bit sola kayar, i en düşük bitlere yerleşir; mod büyümeyi sınırlar."
+        }
+      ]
+    },
+    {
+      "key": "e4-tekrarlayan-dna",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes yüz binlerce harflik bir DNA dizisinde (yalnızca A, C, G, T) birden çok kez geçen 10 uzunluklu parçaları listelemek istiyor. Her parçayı dizgi olarak saklamadan, hızlı karşılaştırma için ne yapar?",
+      "vurgu": [
+        "10 uzunluklu parçaları"
+      ],
+      "choices": [
+        "Harfleri 2 bitle kodla; 10 harf 20 bite sığar, pencereyi kaydırarak güncelle, ikinci kez görüleni kaydet",
+        "İki parçanın A, C, G, T harf sayıları eşitse aynı parça say ve harf sırasına bakma",
+        "Her parçanın harf kodlarını XOR'layıp özet çıkar ve özeti eşit olan parçaları aynı parça say, karşılaştırma yapma",
+        "Parçaları ilk harfine göre grupla ve her gruptaki parça sayısını say"
+      ],
+      "why": [
+        "Harf adetleri aynı olan farklı sıralı parçalar aynı değildir",
+        "Farklı parçalar aynı XOR'u üretebilir, çakışma yanlış eşleşme doğurur",
+        "İlk harfin eşit olması parçanın tamamının eşit olduğunu göstermez"
+      ],
+      "steps": [
+        "Harfleri 2 bitlik kodla değiştir",
+        "Kayan pencerede sayıyı güncelle",
+        "Görülmüşleri kümeyle takip et"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "Pencereyi 20 bitle sınırlamak (maskelemek) eski harfleri atar; 4^10 farklı değer bellekte rahat tutulur.",
+      "code": [
+        {
+          "kod": "def tekrar(s):\n    kod = {\"A\": 0, \"C\": 1, \"G\": 2, \"T\": 3}\n    gor, cift = set(), set()\n    h = 0",
+          "md": "**Kodlama:** her harf 2 bit; `gor` görülen sayılar, `cift` tekrarlayan parçalar."
+        },
+        {
+          "kod": "    for i, c in enumerate(s):\n        h = ((h << 2) | kod[c]) & ((1 << 20) - 1)",
+          "md": "**Pencere:** sayı iki bit sola kayar, yeni harf eklenir ve 20 bit dışına taşan eski harf maskeyle atılır."
+        },
+        {
+          "kod": "        if i >= 9:\n            if h in gor:\n                cift.add(s[i - 9:i + 1])\n            else:\n                gor.add(h)",
+          "md": "**Tekrar:** pencere 10 harfe ulaştığında sayı kümede varsa parça tekrarlanıyor demektir."
+        },
+        {
+          "kod": "    return sorted(cift)",
+          "md": "**Sonuç:** tekrar eden parçalar, tekrar tekrar eklenmeden kümede toplanır."
+        }
+      ]
+    },
+    {
+      "key": "e4-bit-parite",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan milyonlarca 64 bitlik sayı için 1 bitlerinin sayısının tek mi çift mi olduğunu (parite) çabuk bulmak istiyor. Tek tek bitleri saymak yerine ne yapar?",
+      "vurgu": [
+        "parite"
+      ],
+      "choices": [
+        "Sayıyı yarısıyla XOR'layarak katla: 32, 16, 8, 4, 2, 1 kaydırmasıyla; en düşük bit parite olur",
+        "Sayının kendisinin tek mi çift mi olduğuna bak, tekse paritenin tek olduğunu söyle ve bitleri sayma",
+        "Sayının bit uzunluğunun tek mi çift mi olduğuna bak ve bunu parite say",
+        "Sayının ikilik dizgisi palindrom mu diye bak ve palindromsa pariteyi çift say"
+      ],
+      "why": [
+        "Bu yalnızca en düşük bitin değerini verir",
+        "Uzunluk, 1 bitlerinin sayısıyla ilgili değildir",
+        "Palindrom olma simetriyi ölçer, 1 bit sayısının paritesini değil"
+      ],
+      "steps": [
+        "XOR iki bitin paritesini birleştirir",
+        "Sayıyı yarıya katlayarak 64 biti 1 bite indir",
+        "En düşük biti oku"
+      ],
+      "complexity": "O(log w) zaman, w bit sayısı; O(1) alan",
+      "hint": "Aynı iş için 16 bitlik bir tablo da kullanılabilir; her sayıyı dört parçaya bölüp tabloya bakmak yeterlidir.",
+      "code": [
+        {
+          "kod": "def parite(x):\n    x ^= x >> 32\n    x ^= x >> 16",
+          "md": "**İlk katlama:** üst yarı alt yarıyla XOR'lanır, pariteyi koruyup genişliği yarıya indirir."
+        },
+        {
+          "kod": "    x ^= x >> 8\n    x ^= x >> 4",
+          "md": "**Devam:** her katlama pariteyi taşıyan aralığı yarıya küçültür."
+        },
+        {
+          "kod": "    x ^= x >> 2\n    x ^= x >> 1\n    return x & 1",
+          "md": "**Son:** en düşük bit artık bütün bitlerin paritesidir."
+        }
+      ]
+    },
+    {
+      "key": "e4-bit-yerlestir",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal'in 32 bitlik bir N sayısı ve daha küçük bir M sayısı var. M'yi N'nin i. biti ile j. biti arasına (ikisi dahil) yerleştirmek istiyor; i ile j arasındaki eski bitler silinip yerine M gelecek ve M bu aralığa sığıyor. Nasıl yapar?",
+      "vurgu": [
+        "i ile j arasındaki"
+      ],
+      "choices": [
+        "i..j arası 1 olan maske kur, N'yi tümleyeniyle AND'leyip aralığı temizle, M'yi i kaydırıp OR'la",
+        "N'yi, M'nin i kadar sola kaydırılmışıyla OR'la; aralığı önce temizlemeye gerek görme, bitler zaten oturur",
+        "N'yi M'nin i kadar sola kaydırılmışıyla XOR'la ve aralığı ayrıca temizleme",
+        "N ile M'yi topla ve M'nin doğru aralığa oturduğunu varsayarak sonucu döndür, kaydırma yapma"
+      ],
+      "why": [
+        "Aralıkta N'nin eski 1 bitleri kalır ve M'nin bitleriyle karışır",
+        "Eski bit 1 ise XOR onu çevirir, M doğru yazılmaz",
+        "Toplama taşıma yaratır ve aralığın dışını bozar"
+      ],
+      "steps": [
+        "Aralığı temizle",
+        "M'yi doğru konuma kaydır",
+        "OR ile yaz"
+      ],
+      "complexity": "O(1) zaman ve alan",
+      "hint": "Maske, (1 << (j - i + 1)) - 1 değerinin i kadar sola kaydırılmışıdır.",
+      "code": [
+        {
+          "kod": "def yerlestir(N, M, i, j):\n    maske = ((1 << (j - i + 1)) - 1) << i",
+          "md": "**Maske:** i'den j'ye kadar olan bitleri 1 yapar."
+        },
+        {
+          "kod": "    temiz = N & ~maske",
+          "md": "**Temizle:** maskenin tümleyeniyle AND, aralığı sıfırlar ve dışındakilere dokunmaz."
+        },
+        {
+          "kod": "    return temiz | (M << i)",
+          "md": "**Yaz:** M aralığın başına kaydırılır ve boşalan yere OR ile yerleştirilir."
+        }
+      ]
+    },
+    {
+      "key": "e4-sonraki-ayni-bit",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan'ın pozitif bir tamsayısı n var ve ondan büyük olan, aynı sayıda 1 biti taşıyan en küçük sayıyı bulmak istiyor. n büyük olabilir, n'den başlayıp birer birer artırmak çok yavaş. Hangi yöntemi kullanır?",
+      "vurgu": [
+        "aynı sayıda 1 biti"
+      ],
+      "choices": [
+        "En düşük 1 bloğunun hemen üstündeki 0'ı 1 yap, bloktaki fazla 1'leri en düşük konumlara it",
+        "n'den başlayıp birer birer artır, her sayıda 1 bitlerini say ve sayı tutunca dur, bit işlemine gerek yok",
+        "n'yi bir sola kaydır ve sonucu, 1 bit sayısı korunduğundan sonraki sayı say",
+        "n'nin bitlerini ters sırada yaz ve çıkan sayıyı sonraki sayı olarak al"
+      ],
+      "why": [
+        "Doğru sonuca ulaşır ama çok adım atar ve bu soruda zaman sınırı aşılır",
+        "Bit sayısı tutar ama aradaki daha küçük çözümleri atlar, örneğin 6 için 12 verir, 9 değil",
+        "Bitlerin sırasının ters çevrilmesi büyüklük sırasını kontrol etmez"
+      ],
+      "steps": [
+        "En düşük 1 bitini ayıkla",
+        "Onu ekleyerek taşıma ile bloğu yukarı sür",
+        "Düşen 1'leri en düşük konumlara geri koy"
+      ],
+      "complexity": "O(1) zaman ve alan",
+      "hint": "Bu hile Gosper kalıbı olarak bilinir; alt küme gezilirken aynı büyüklükteki maskeleri sırayla üretmekte kullanılır.",
+      "code": [
+        {
+          "kod": "def sonraki(n):\n    c = n & -n",
+          "md": "**En düşük blok:** en düşük 1 biti ayıklanır."
+        },
+        {
+          "kod": "    r = n + c",
+          "md": "**Taşıma:** bu bite bir eklemek bloğun hemen üstündeki 0'ı 1 yapar ve bloğu sıfırlar."
+        },
+        {
+          "kod": "    kalan = ((r ^ n) >> 2) // c",
+          "md": "**Düşen 1'ler:** değişen bit aralığındaki fazla 1'ler, en düşük konumlara yerleşecek biçimde hesaplanır."
+        },
+        {
+          "kod": "    return r | kalan",
+          "md": "**Birleştir:** yükselen blok ve geri konan 1'ler tek sayıda toplanır."
+        }
+      ]
+    },
+    {
+      "key": "e4-tek-cift-bit-takas",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit'in 32 bitlik bir tamsayısında çift sıralı bitlerle tek sıralı bitleri takas etmek istiyor: bit 0 ile bit 1, bit 2 ile bit 3 vb. yer değiştirecek. Hangi ifadeyi yazar?",
+      "vurgu": [
+        "çift sıralı bitlerle"
+      ],
+      "choices": [
+        "Çift bitleri 0x55555555 ile alıp bir sola, tek bitleri 0xAAAAAAAA ile alıp bir sağa kaydır, OR'la",
+        "Sayının bitlerini tamamen ters sırada yaz, yani bit 0 ile bit 31'i, bit 1 ile bit 30'u takas et",
+        "Sayıyı bir sağa kaydırılmışıyla XOR'la ve sonucu takaslanmış sayı say",
+        "Sayının bir sola kaydırılmışını, bir sağa kaydırılmışıyla maske kullanmadan OR'la ve 32 bite kırp, sonucu ver"
+      ],
+      "why": [
+        "Ters sıralamada bit 0 bit 31'e gider, komşu bitle yer değişmez",
+        "XOR komşu farkını verir, bitlerin yerini değiştirmez",
+        "Maskesiz kaydırma bitleri çakıştırır ve dışına taşan bitleri kaybettirir"
+      ],
+      "steps": [
+        "Çift ve tek konumlu bitleri maskeyle ayır",
+        "Her birini komşu konuma kaydır",
+        "OR ile birleştir"
+      ],
+      "complexity": "O(1) zaman ve alan",
+      "hint": "Maskeler 0101... ve 1010... desenleridir; 32 bit için onaltılık yazımları sabittir.",
+      "code": [
+        {
+          "kod": "def takas_bit(n):\n    cift = n & 0x55555555",
+          "md": "**Çift sıralı bitler:** bit 0, 2, 4, ... ayıklanır."
+        },
+        {
+          "kod": "    tek = n & 0xAAAAAAAA",
+          "md": "**Tek sıralı bitler:** bit 1, 3, 5, ... ayıklanır."
+        },
+        {
+          "kod": "    return (cift << 1) | (tek >> 1)",
+          "md": "**Takas:** çift sıralılar bir yukarı, tek sıralılar bir aşağı kayar ve OR ile birleşir."
+        }
+      ]
+    },
+    {
+      "key": "e4-en-buyuk-xor-alt-dizi",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Mustafa'nın tam sayılardan oluşan bir dizisi var ve bitişik bir alt dizinin elemanlarının XOR'unun alabileceği en büyük değeri istiyor. Dizi yüz binlerce eleman taşıyor. Bütün alt dizilere bakmadan nasıl çözersin?",
+      "vurgu": [
+        "bitişik bir alt dizinin"
+      ],
+      "beklenen": "Önek XOR dizisini kur: alt dizinin XOR'u iki önek değerinin XOR'udur. Soru, önek değerleri arasında en büyük XOR çiftini bulmaya iner. En yüksek bitten başlayıp her bitte adayı 1 yapmayı dene, önekleri o bite kadar kesip bir kümede tut ve adayı üreten çift var mı diye sına. Toplam O(31·n) zaman.",
+      "steps": [
+        "Önek XOR dizisini kur",
+        "Alt dizi XOR'unu iki önekin XOR'una çevir",
+        "En büyük XOR çiftini bit bit açgözlü ara"
+      ],
+      "complexity": "O(31·n) zaman, O(n) alan",
+      "hint": "Boş önek 0'ı da öneklere kat; böylece baştan başlayan alt diziler de sayılır.",
+      "code": [
+        {
+          "kod": "def en_buyuk(a):\n    P = [0]\n    for x in a:\n        P.append(P[-1] ^ x)",
+          "md": "**Önekler:** P[i] ilk i elemanın XOR'u; a[l..r] için XOR, P[r + 1] ^ P[l]."
+        },
+        {
+          "kod": "    r = 0\n    m = 0\n    for b in range(31, -1, -1):\n        m |= 1 << b",
+          "md": "**Bit bit:** cevap en yüksek bitten kurulur; maske her turda bir bit daha açar."
+        },
+        {
+          "kod": "        s = {p & m for p in P}\n        aday = r | (1 << b)",
+          "md": "**Adayı kur:** önekler maskeyle kesilir, aday cevabın bu biti de açık hâlidir."
+        },
+        {
+          "kod": "        if any(aday ^ p in s for p in s):\n            r = aday\n    return r",
+          "md": "**Sına:** iki önekin XOR'u adaya eşitse aday kabul edilir; aday sıfırdan farklı olduğundan iki önek farklıdır."
+        }
+      ]
+    },
+    {
+      "key": "e4-xor-k-den-kucuk-cift",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Serkan'ın bir dizisi ve bir k sayısı var. XOR'u k'dan küçük olan (i < j) indeks çiftlerinin sayısını bulmak istiyor. Dizi yüz binlerce eleman taşıyor. Çift çift sayma çok yavaş. Nasıl çözersin?",
+      "vurgu": [
+        "XOR'u k'dan küçük"
+      ],
+      "beklenen": "x ^ y < k olması için bir b biti vardır: k'nın b biti 1, x ^ y'nin b biti 0 ve üst bitleri k ile aynıdır. Yani (x >> b) ^ (y >> b) == (k >> b) ^ 1 olur. k'nın her açık biti için sayıları x >> b değerine göre sayaçta tut ve her yeni elemanda eşleşen sayaç değerini topla. Her çift yalnızca bir b için eşleşir, toplam O(31·n).",
+      "steps": [
+        "Küçük olmanın ilk farklı bitini düşün",
+        "k'nın her açık biti için kaydırılmış değerleri say",
+        "Her çifti tek bir b ile say"
+      ],
+      "complexity": "O(31·n) zaman, O(n) alan",
+      "hint": "Aynı yöntem ikili bir trie ile de gerçeklenebilir; sayaçlı kaydırma kodu kısa yazar.",
+      "code": [
+        {
+          "kod": "def say(a, k):\n    r = 0",
+          "md": "**Toplam:** bulunan çiftlerin sayısı."
+        },
+        {
+          "kod": "    for b in range(31, -1, -1):\n        if k >> b & 1:\n            c = {}",
+          "md": "**k'nın açık biti:** XOR'un o bitte 0 olması ve üstte k ile aynı olması gerekir; her b için ayrı sayaç kurulur."
+        },
+        {
+          "kod": "            for x in a:\n                h = x >> b\n                r += c.get(h ^ (k >> b) ^ 1, 0)\n                c[h] = c.get(h, 0) + 1",
+          "md": "**Say:** önceden görülen y için (x >> b) ^ (y >> b) hedefe eşitse çift sayılır; sonra x sayaca eklenir."
+        },
+        {
+          "kod": "    return r",
+          "md": "**Sonuç:** her çift tam bir b için bir kez sayıldı."
+        }
+      ]
+    },
+    {
+      "key": "e4-yari-yariya-alt-kume",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Furkan'ın 40 elemanlı bir dizisi ve bir hedef toplamı var. Toplamı hedefe eşit olan alt kümelerin sayısını bulmak istiyor. 2^40 alt kümeyi gezmek imkansız. İkiye bölerek nasıl çözersin?",
+      "vurgu": [
+        "2^40 alt kümeyi"
+      ],
+      "beklenen": "Diziyi iki yarıya böl. Her yarının bütün alt küme toplamlarını maskelerle üret (her yarıda en fazla 2^20 toplam). İkinci yarının toplamlarını bir sayaç sözlüğüne koy ve birinci yarının her toplamı s için hedef - s'in sayaçtaki karşılığını topla. Toplam yaklaşık 2^20 işlemdir, 2^40 değil.",
+      "steps": [
+        "Diziyi ikiye böl",
+        "Her yarının toplamlarını maskelerle üret",
+        "Birini sayaçla, diğerini tarayarak eşleştir"
+      ],
+      "complexity": "O(2^(n/2) · n) zaman, O(2^(n/2)) alan",
+      "hint": "Bu yönteme ortada buluşma denir; üstel aramanın karekökünü alır.",
+      "code": [
+        {
+          "kod": "def say(a, t):\n    h = len(a) // 2",
+          "md": "**Böl:** dizi iki yarıya ayrılır."
+        },
+        {
+          "kod": "    def toplamlar(b):\n        return [sum(b[i] for i in range(len(b)) if m >> i & 1) for m in range(1 << len(b))]",
+          "md": "**Toplamlar:** her maske bir alt kümedir, açık bitlerin elemanları toplanır."
+        },
+        {
+          "kod": "    sol = toplamlar(a[:h])\n    c = {}\n    for s in toplamlar(a[h:]):\n        c[s] = c.get(s, 0) + 1",
+          "md": "**Sayaç:** ikinci yarının toplamları kaç kez geçtiğiyle saklanır."
+        },
+        {
+          "kod": "    return sum(c.get(t - s, 0) for s in sol)",
+          "md": "**Eşleştir:** birinci yarıdaki her s için hedefi tamamlayan toplamın sayacı eklenir."
+        }
+      ]
+    },
+    {
+      "key": "e4-gray-neden",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Sabit, dönen bir milin açısını bitlerle okuyan bir kodlayıcı tasarlıyor. Milin konumu 0'dan 7'ye giden ikilik değerle yazılırsa geçiş anında hatalı değerler okunuyor. Neden bu işte ikilik yerine Gray kodu kullanılır?",
+      "vurgu": [
+        "geçiş anında"
+      ],
+      "beklenen": "İkilik sayıda ardışık değerlerin birden çok biti değişebilir, örneğin 3'ten 4'e geçerken üç bit birden değişir. Sensörler bitleri tam aynı anda okumadığı için aradaki herhangi bir karışım (000'dan 111'e kadar) okunabilir ve hata büyük olur. Gray kodunda ardışık değerler tek bit farklıdır, bu yüzden geçiş anında okunan değer ya eski ya yeni konumdur ve hata en fazla bir adımdır.",
+      "steps": [
+        "Geçişte kaç bit değiştiğine bak",
+        "Okunabilecek bit karışımlarını say",
+        "En kötü okuma hatasını ikilik ve Gray için karşılaştır"
+      ],
+      "complexity": "O(n · 2^b) zaman",
+      "hint": "Soruyu sayısal olarak gör: her geçişte okunabilecek değerlerin eski ve yeni konuma uzaklığına bak.",
+      "code": [
+        {
+          "kod": "def hata(d):\n    n = len(d)\n    w = 0",
+          "md": "**Hazırlık:** `d` kodların sırası, `w` en kötü hata."
+        },
+        {
+          "kod": "    for i in range(n):\n        a = d[i]\n        b = d[(i + 1) % n]\n        f = a ^ b\n        s = f",
+          "md": "**Geçiş:** a'dan b'ye geçerken değişen bitler f; s hangi bitlerin yeni değere geçtiğini seçer."
+        },
+        {
+          "kod": "        while True:\n            o = (a & ~s) | (b & s)\n            w = max(w, min(abs(o - a), abs(o - b)))",
+          "md": "**Okuma:** s'deki bitler yeniden, diğerleri eski haliyle okunursa değer o olur; hata, iki gerçek konuma en yakın uzaklıktır."
+        },
+        {
+          "kod": "            if s == 0:\n                break\n            s = (s - 1) & f\n    return w",
+          "md": "**Karışımlar:** f'nin bütün alt maskeleri gezilir; Gray'de tek bit olduğundan karışım hep ya eski ya yenidir."
+        }
+      ]
+    },
+    {
+      "key": "e4-alt-maske-3-ussu-n",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Ali Kemal n bitlik her m maskesi için m'nin bütün alt maskelerini geziyor ve toplam adımın 4^n değil 3^n olduğunu iddia ediyor. Bu neden doğru?",
+      "vurgu": [
+        "bütün alt maskelerini"
+      ],
+      "beklenen": "Her (m, s) çifti için s, m'nin alt maskesi olmalıdır. Her bit için üç durum vardır: bit m'de yok (s'de de yok), bit m'de var ama s'de yok, bit hem m'de hem s'de var. Bitler bağımsız olduğundan toplam çift sayısı 3^n olur. 4^n ise s'nin m'den bağımsız seçilmesi demek olurdu ve bunların çoğu geçerli alt maske değildir.",
+      "steps": [
+        "Çifti (m, s) olarak düşün",
+        "Her bit için geçerli durumları say",
+        "Bitler bağımsız olduğundan çarp"
+      ],
+      "complexity": "O(3^n) zaman, O(1) alan",
+      "hint": "Aynı sayı üç terimli açılımdan gelir: (1 + 2)^n = Toplam C(n,k)·2^k.",
+      "code": [
+        {
+          "kod": "def adim(n):\n    t = 0",
+          "md": "**Sayaç:** toplam adım."
+        },
+        {
+          "kod": "    for m in range(1 << n):\n        s = m",
+          "md": "**Dış döngü:** her maske için alt maskelerin gezilmesi başlar."
+        },
+        {
+          "kod": "        while True:\n            t += 1\n            if s == 0:\n                break\n            s = (s - 1) & m\n    return t",
+          "md": "**İç döngü:** alt maskeler azalan sırada gezilir, sıfır dahil; her (m, s) çifti bir adımdır."
+        }
+      ]
+    }
+  ]
+}

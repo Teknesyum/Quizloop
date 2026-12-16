@@ -1,0 +1,1058 @@
+{
+  "questions": [
+    {
+      "key": "e4-e4-sirali-ekle",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa artan sıralı bir vagon hattına yeni bir değer eklemek istiyor; hat sıralı kalmalı ve değer baştan da, sondan da gelebilir. Başa eklemeyi ayrı bir koşula bağlamadan çalışmak istiyor. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "ayrı bir koşula"
+      ],
+      "choices": [
+        "Başa sahte vagon koyar, sonraki değer küçük olduğu sürece ilerler, durunca yeni vagonu araya bağlarım",
+        "Hattı baştan sona gezer, son vagonun arkasına yeni değeri ekler, ardından tüm hattı yeniden sıralayarak düzeni sağlarım",
+        "Yeni değeri hattın başına bağlar, sonra hattı ikiye bölüp iki yarıyı değerlerine göre birleştirerek düzeni onarırım",
+        "Yavaş ve hızlı işaretçiyle ortaya giderim, yeni değeri oraya ekler ve sıralamayı kontrol edip bozulmuşsa düzeltirim"
+      ],
+      "why": [
+        "Her eklemede tüm hattı sıralamak gereksiz ve pahalıdır; hat zaten sıralı.",
+        "Başa eklemek sıralamayı bozar; ardından böl-birleştir yapmak gereksiz iş çıkarır.",
+        "Ortaya eklemek sıralamayı korumaz; konum değerin kendisine göre belirlenmelidir."
+      ],
+      "steps": [
+        "Sahte baş ekle",
+        "Sonraki vagonun değeri küçük olduğu sürece ilerle",
+        "Yeni vagonu önceki ile sonraki arasına bağla"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "code": [
+        {
+          "kod": "class ListNode:\n    def __init__(self, val=0, next=None):\n        self.val = val\n        self.next = next",
+          "md": "**Düğüm:** her vagon bir değer ve sonraki vagonu gösteren bir bağlantı taşır."
+        },
+        {
+          "kod": "def sirali_ekle(bas, v):\n    sahte = ListNode(0, bas)\n    d = sahte",
+          "md": "**Sahte baş:** değer başa girecekse de aynı kod çalışır; baş için ayrı bir durum yazmak gerekmez."
+        },
+        {
+          "kod": "    while d.next and d.next.val < v:\n        d = d.next",
+          "md": "**Yeri bul:** sonraki vagon yeni değerden küçük olduğu sürece ilerlenir; durulduğunda araya girilecek yerdir."
+        },
+        {
+          "kod": "    d.next = ListNode(v, d.next)\n    return sahte.next",
+          "md": "**Bağla:** yeni vagon önceki ile sonraki arasına girer ve sahtenin sonrası yeni baş olarak döner."
+        }
+      ]
+    },
+    {
+      "key": "e4-e4-cift-yonlu-ters",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan çift yönlü bir vagon hattını (her vagonda önceki ve sonraki bağlantısı var) yerinde ters çevirecek. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "yerinde"
+      ],
+      "choices": [
+        "Her vagonda önceki ve sonraki bağlantıları takas eder, eski sonraki yönünde ilerlerim; son vagon yeni baş olur",
+        "Değerleri bir diziye alır, diziyi ters çevirir ve değerleri vagonlara baştan yeniden yazarım; bağlantılara dokunmam",
+        "Sondan başa tek geçişle yalnızca sonraki bağlantıları çevirir, önceki bağlantılara hiç dokunmadan geçerim",
+        "Yeni bir hat kurar, vagonları sondan başa gezerek her değer için yeni vagon yaratıp bağlarım"
+      ],
+      "why": [
+        "Dizi O(n) ek bellek kullanır; soru yerinde çalışmayı istiyor.",
+        "Yalnızca bir yönü çevirmek önceki bağlantıları eski haliyle bırakır ve hat tutarsızlaşır.",
+        "Yeni vagon yaratmak yerinde çalışma kuralına aykırıdır."
+      ],
+      "steps": [
+        "Her vagonda iki bağlantıyı takas et",
+        "Takastan önce sonraki vagonu hatırla",
+        "Son işlenen vagonu yeni baş yap"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "code": [
+        {
+          "kod": "class Cd:\n    def __init__(self, val, onceki=None, sonraki=None):\n        self.val = val\n        self.onceki = onceki\n        self.sonraki = sonraki",
+          "md": "**Çift yönlü vagon:** her vagon hem öncekini hem sonrakini gösterir, böylece iki yöne de gidilebilir."
+        },
+        {
+          "kod": "def cift_ters(bas):\n    d = bas\n    yeni_bas = None\n    while d:\n        d.onceki, d.sonraki = d.sonraki, d.onceki\n        yeni_bas = d\n        d = d.onceki",
+          "md": "**Takas:** her vagonun iki bağlantısı yer değiştirir; takastan sonra eski sonraki vagon `onceki` içinde durduğu için ilerleme oradan yapılır."
+        },
+        {
+          "kod": "    return yeni_bas",
+          "md": "**Yeni baş:** en son işlenen vagon eski hattın sonuydu ve artık başı olur."
+        }
+      ],
+      "devam": "e4-e4-cift-yonlu-sil"
+    },
+    {
+      "key": "e4-e4-cift-yonlu-sil",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal'e çift yönlü hattın içinden bir vagon veriliyor (başı bilmiyor ama baş vagon da olabilir, son vagon da). Vagonu hattan çıkarırken hangi durumlar dikkatle ele alınmalıdır?",
+      "vurgu": [
+        "baş vagon da olabilir"
+      ],
+      "choices": [
+        "Önceki varsa onun sonrakisini, sonraki varsa öncekisini güncellerim; baştaysa yeni baş sonraki olur",
+        "Yalnızca önceki vagonun sonraki bağlantısını güncellerim; sonraki vagonun önceki bağlantısı kendi haline kalır",
+        "Vagonun değerini sıfırlar, bağlantılara dokunmadan hattı bırakırım; sıfır değerler yok sayılır",
+        "Baştan hedef vagona kadar yürür, orada önceki vagonu bulup bağlantıyı düzeltirim, sonraki bağlantıya bakmam"
+      ],
+      "why": [
+        "Sonrakinin önceki bağlantısı güncellenmezse silinen vagonu göstermeye devam eder.",
+        "Değeri sıfırlamak vagonu hattan çıkarmaz.",
+        "Çift yönlü hatta önceki vagon zaten bağlantıdan bellidir; baştan yürümek gereksiz O(n) harcar."
+      ],
+      "steps": [
+        "Önceki varsa onun sonrakisini güncelle",
+        "Sonraki varsa onun öncekisini güncelle",
+        "Silinen baş ise yeni başı belirle"
+      ],
+      "complexity": "O(1) zaman, O(1) alan",
+      "code": [
+        {
+          "kod": "class Cd:\n    def __init__(self, val, onceki=None, sonraki=None):\n        self.val = val\n        self.onceki = onceki\n        self.sonraki = sonraki",
+          "md": "**Çift yönlü vagon:** her vagon hem öncekini hem sonrakini gösterir, böylece iki yöne de gidilebilir."
+        },
+        {
+          "kod": "def cift_sil(bas, d):\n    if d.onceki:\n        d.onceki.sonraki = d.sonraki",
+          "md": "**Önceki taraf:** önceki vagon varsa artık doğrudan silinenin sonrasını gösterir."
+        },
+        {
+          "kod": "    else:\n        bas = d.sonraki",
+          "md": "**Baş vagon:** önceki yoksa silinen vagon baştı; yeni baş sonraki vagon olur."
+        },
+        {
+          "kod": "    if d.sonraki:\n        d.sonraki.onceki = d.onceki\n    return bas",
+          "md": "**Sonraki taraf:** sonraki vagon varsa önceki bağlantısı silinenin öncekisine çevrilir; iki yönün de tutarlı kalması için bu adım şarttır."
+        }
+      ]
+    },
+    {
+      "key": "e4-e4-alternatif-sil",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan bir vagon hattında ikinci, dördüncü, altıncı ... sıradaki vagonları (alternatif olanları) silecek. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "alternatif olanları"
+      ],
+      "choices": [
+        "Bir işaretçiyle ilerler, her adımda sonrasını atlayacak biçimde bağlantıyı güncelleyip bir sonrakine geçerim",
+        "Hattı ters çevirir, tek sıradaki vagonları ayırır, sonra hattı yeniden ters çevirerek asıl yönüne döndürürüm",
+        "Vagonların değerlerini bir diziye alır, çift indekslileri atar ve geri kalanlardan yeni bir hat kurarak döndürürüm",
+        "Her vagonu sayar, sayaç çift olduğunda o vagonu baştan yürüyerek bulup önceki vagonuyla birlikte hattan çıkarırım"
+      ],
+      "why": [
+        "Ters çevirmek burada hiçbir iş görmez; sıra bilgisi bağlantı atlamayla zaten çözülür.",
+        "Dizi O(n) ek bellek kullanır, gereksizdir.",
+        "Her silme için baştan yürümek O(n²) harcar."
+      ],
+      "steps": [
+        "İşaretçiyi baş vagona koy",
+        "Sonraki vagonu atlayacak biçimde bağlan",
+        "Atlanan vagonun ardına geç"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "code": [
+        {
+          "kod": "class ListNode:\n    def __init__(self, val=0, next=None):\n        self.val = val\n        self.next = next",
+          "md": "**Düğüm:** her vagon bir değer ve sonraki vagonu gösteren bir bağlantı taşır."
+        },
+        {
+          "kod": "def alternatif_sil(bas):\n    d = bas\n    while d and d.next:\n        d.next = d.next.next",
+          "md": "**Atla:** tutulan vagon, hemen sonrasındaki vagonu atlayıp bir sonrakine bağlanır; atlanan vagon hattan çıkar."
+        },
+        {
+          "kod": "        d = d.next\n    return bas",
+          "md": "**İlerle:** işaretçi atlanan vagonun ardındaki vagona geçer ve işlem yeni bir çift için sürer."
+        }
+      ]
+    },
+    {
+      "key": "e4-e4-sondan-one-tasi",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit hattın son vagonunu başa taşıyacak (hattın uzunluğu en az 2). Değer kopyalamadan, yalnızca bağlantıları değiştirerek yapmak istiyor. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "bağlantıları değiştirerek"
+      ],
+      "choices": [
+        "Sondan bir öncekini bulup bağlantısını boşaltır, sonu eski başa bağlar ve yeni baş yaparım",
+        "Son vagonun değerini bir değişkene alır, tüm değerleri bir adım sağa kaydırır ve değişkeni başa yazarım",
+        "Hattı ters çevirir, ilk iki vagonun yerini değiştirir ve ardından hattı yeniden ters çevirerek düzeltirim",
+        "Son vagonun bağlantısını başa çevirir, ama sondan önceki vagonun bağlantısını olduğu gibi bırakırım"
+      ],
+      "why": [
+        "Değer kaydırmak bağlantı değiştirme koşuluna aykırıdır ve O(n) yazma yapar.",
+        "Ters çevirmek gereksizdir ve istenen düzeni vermez.",
+        "Sondan önceki vagonun bağlantısı boşaltılmazsa hat son vagonu işaret etmeye devam eder ve halka oluşur."
+      ],
+      "steps": [
+        "Sondan bir önceki vagona kadar yürü",
+        "Onun bağlantısını boşalt",
+        "Son vagonu başa bağla ve yeni baş yap"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "code": [
+        {
+          "kod": "class ListNode:\n    def __init__(self, val=0, next=None):\n        self.val = val\n        self.next = next",
+          "md": "**Düğüm:** her vagon bir değer ve sonraki vagonu gösteren bir bağlantı taşır."
+        },
+        {
+          "kod": "def sondan_one(bas):\n    onceki = bas\n    while onceki.next.next:\n        onceki = onceki.next",
+          "md": "**Sondan bir önce:** `onceki`, ardında tek vagon kalana kadar ilerler; son vagona bu vagon üzerinden ulaşılır."
+        },
+        {
+          "kod": "    son = onceki.next\n    onceki.next = None",
+          "md": "**Kopar:** eski sondan öncekinin bağlantısı boşaltılır, yeni son vagon odur; unutulursa halka oluşur."
+        },
+        {
+          "kod": "    son.next = bas\n    return son",
+          "md": "**Başa al:** son vagon eski başa bağlanır ve yeni baş olarak döner."
+        }
+      ]
+    },
+    {
+      "key": "e4-e4-kuyruk-liste",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes bağlı liste ile bir kuyruk kuracak: sona ekleme ve baştan çıkarma, ikisi de sabit sürede olsun. Hangi tasarım uygundur?",
+      "vurgu": [
+        "ikisi de sabit sürede"
+      ],
+      "choices": [
+        "Baş ve son vagonu gösteren iki işaretçi tutarım; ekleme sondan, çıkarma baştan yapılır",
+        "Yalnızca baş vagonu tutarım; ekleme için her seferinde sona kadar yürür, çıkarmayı baştan yaparım",
+        "Yalnızca son vagonu tutarım; çıkarma için baştan başlayıp son vagonun öncekisine kadar yürürüm",
+        "Tüm vagonları dizide tutar, çıkarmada dizinin başındaki elemanı silip diğerlerini kaydırırım"
+      ],
+      "why": [
+        "Sona kadar yürümek ekleme işlemini doğrusal yapar; soru sabit süre istiyor.",
+        "Çıkarma için baştan yürümek doğrusal olur; tek yönlü hatta baştan çıkarma baş işaretçisini gerektirir.",
+        "Diziden baştan silmek kaydırma yüzünden doğrusaldır; bağlı liste kuralına da aykırı."
+      ],
+      "steps": [
+        "Baş ve son işaretçisi tut",
+        "Eklemede sonun arkasına bağla ve sonu güncelle",
+        "Çıkarmada baştan al ve boşalırsa sonu da sıfırla"
+      ],
+      "complexity": "Her işlem O(1)",
+      "code": [
+        {
+          "kod": "class ListNode:\n    def __init__(self, val=0, next=None):\n        self.val = val\n        self.next = next",
+          "md": "**Düğüm:** her vagon bir değer ve sonraki vagonu gösteren bir bağlantı taşır."
+        },
+        {
+          "kod": "class Kuyruk:\n    def __init__(self):\n        self.bas = None\n        self.son = None",
+          "md": "**Yapı:** iki işaretçi sayesinde iki uca da sabit sürede erişilir."
+        },
+        {
+          "kod": "    def ekle(self, v):\n        yeni = ListNode(v)\n        if self.son:\n            self.son.next = yeni\n        else:\n            self.bas = yeni\n        self.son = yeni",
+          "md": "**Ekle:** yeni vagon sonun arkasına bağlanır; kuyruk boşsa aynı zamanda baş da olur."
+        },
+        {
+          "kod": "    def cikar(self):\n        d = self.bas\n        self.bas = d.next\n        if not self.bas:\n            self.son = None\n        return d.val",
+          "md": "**Çıkar:** baş vagon alınır; kuyruk boşalırsa son işaretçisi de sıfırlanmalıdır, yoksa eski vagonu göstermeye devam eder."
+        }
+      ]
+    },
+    {
+      "key": "e4-e4-ardisik-artan",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit'in sayı hattında birbirini izleyen vagonlardan oluşan, değerleri kesin artan en uzun parçanın uzunluğu isteniyor. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "kesin artan"
+      ],
+      "choices": [
+        "Tek geçişte önceki değerle karşılaştırır; artıyorsa uzunluğu artırır, değilse bire döner, en büyüğü tutarım",
+        "Hattaki tüm olası alt parçaları üretir ve her birinin kesin artan olup olmadığını ayrı ayrı denerim, en uzununu seçerim",
+        "Hattı değerlerine göre sıralar ve birbirinden farklı komşu değerleri sayarak sonucu bulmaya çalışırım",
+        "Her vagon için sona kadar yürür ve karşılaşılan toplam artış sayısını tutup cevap olarak yazarım"
+      ],
+      "why": [
+        "Bu O(n²) ya da daha fazlası demektir; tek geçiş yeterlidir.",
+        "Sıralamak vagonların konum bilgisini bozar; parça ardışık olmak zorunda.",
+        "Toplam artış sayısı bölünmüş parçaları birbirine ekler; en uzun kesintisiz parça bulunmaz."
+      ],
+      "steps": [
+        "Önceki değeri ve mevcut uzunluğu tut",
+        "Artıyorsa uzunluğu artır, değilse bire döndür",
+        "Her adımda en büyüğü güncelle"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "code": [
+        {
+          "kod": "class ListNode:\n    def __init__(self, val=0, next=None):\n        self.val = val\n        self.next = next",
+          "md": "**Düğüm:** her vagon bir değer ve sonraki vagonu gösteren bir bağlantı taşır."
+        },
+        {
+          "kod": "def en_uzun_artan(bas):\n    en = mevcut = 0\n    onceki = None",
+          "md": "**Durum:** son görülen değer ve mevcut parçanın uzunluğu tutulur."
+        },
+        {
+          "kod": "    while bas:\n        mevcut = mevcut + 1 if onceki is not None and bas.val > onceki else 1\n        en = max(en, mevcut)",
+          "md": "**Karşılaştır:** artış sürüyorsa parça uzar, kesilirse yeni parça bu vagonla başlar; en uzun parça güncellenir."
+        },
+        {
+          "kod": "        onceki = bas.val\n        bas = bas.next\n    return en",
+          "md": "**İlerle:** bir sonraki vagonla aynı karşılaştırma tekrarlanır; hat bitince en uzun değer cevaptır."
+        }
+      ]
+    },
+    {
+      "key": "e4-e4-liste-karsilastir",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal iki harf hattını (her vagonda bir harf) sözlük sırasına göre karşılaştıracak: birincisi küçükse -1, eşitse 0, büyükse 1 dönecek. Biri diğerinin başı ise kısa olan küçüktür. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "sözlük sırasına"
+      ],
+      "choices": [
+        "İki işaretçiyle ilerler, ilk farklı harfte sonucu verir; fark yoksa önce biteni küçük sayarım",
+        "İki hattın uzunluğunu ayrı ayrı sayar ve uzun olan hattı sözlük sırasında daha büyük kabul ederim",
+        "İki hattı da ters çevirir, sonra sondan başa doğru karşılaştırarak ilk farka göre karar veririm",
+        "Yalnızca ilk vagonları karşılaştırır, ilk harfler eşitse iki hattı da tamamen eşit kabul ederim"
+      ],
+      "why": [
+        "Sözlük sırasında uzunluk değil harfler belirleyicidir (örneğin b, ab'den büyüktür).",
+        "Karşılaştırma baştan yapılır; ters çevirmek sırayı bozar.",
+        "İlk harfler eşitken sonraki harfler karar verebilir; durmak yanlış olur."
+      ],
+      "steps": [
+        "İki işaretçiyi birlikte ilerlet",
+        "İlk farklı harfte sonucu belirle",
+        "Biri bitmişse kısa olan küçüktür"
+      ],
+      "complexity": "O(min(n, m)) zaman, O(1) alan",
+      "code": [
+        {
+          "kod": "class ListNode:\n    def __init__(self, val=0, next=None):\n        self.val = val\n        self.next = next",
+          "md": "**Düğüm:** her vagon bir değer ve sonraki vagonu gösteren bir bağlantı taşır."
+        },
+        {
+          "kod": "def karsilastir(a, b):\n    while a and b:\n        if a.val != b.val:\n            return -1 if a.val < b.val else 1",
+          "md": "**Fark:** ilk farklı harf sonucu belirler; eşit harflerde ilerlemek yeterlidir."
+        },
+        {
+          "kod": "        a, b = a.next, b.next\n    if a:\n        return 1\n    if b:\n        return -1",
+          "md": "**Uzunluk farkı:** ortak kısım eşitse artakalan vagonu olan hat daha büyüktür."
+        },
+        {
+          "kod": "    return 0",
+          "md": "**Eşitlik:** ikisi de aynı anda bitiyorsa hatlar eşittir."
+        }
+      ]
+    },
+    {
+      "key": "e4-e4-alt-liste-mi",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan, kısa bir harf hattının (a), uzun bir harf hattının (b) içinde art arda gelen vagonlar olarak geçip geçmediğini soruyor. Küçük girdiler için en sade ve doğru yaklaşım hangisidir?",
+      "vurgu": [
+        "art arda gelen"
+      ],
+      "choices": [
+        "b'nin her vagonunu başlangıç sayar, a ile birlikte ilerleyip eşleşmeyi denerim; a bittiyse evet",
+        "a ve b hatlarını önce ayrı ayrı sıralar, sonra a'nın b'nin içinde geçip geçmediğine bakarım",
+        "Yalnızca a'nın ilk vagonunun değerinin b'nin içinde bir yerde geçip geçmediğine bakarak karar veririm",
+        "a'daki her değerin b'de bulunup bulunmadığına ayrı ayrı bakarım ve sıranın önemli olmadığını varsayarım"
+      ],
+      "why": [
+        "Sıralamak art arda gelme koşulunu yok eder.",
+        "İlk vagonun geçmesi parçanın tamamının geçtiğini göstermez.",
+        "Sıra ve bitişiklik önemlidir; değerlerin dağınık bulunması yeterli değildir."
+      ],
+      "steps": [
+        "b'nin her vagonunu başlangıç say",
+        "a ile birlikte ilerleyerek eşleşmeyi dene",
+        "a bittiyse bulundu"
+      ],
+      "complexity": "O(n·m) zaman, O(1) alan",
+      "code": [
+        {
+          "kod": "class ListNode:\n    def __init__(self, val=0, next=None):\n        self.val = val\n        self.next = next",
+          "md": "**Düğüm:** her vagon bir değer ve sonraki vagonu gösteren bir bağlantı taşır."
+        },
+        {
+          "kod": "def alt_liste_mi(a, b):\n    def esles(x, y):\n        while x:\n            if not y or x.val != y.val:\n                return False\n            x, y = x.next, y.next\n        return True",
+          "md": "**Eşleşme denemesi:** iki işaretçi birlikte ilerler; a tamamen bitene dek hepsi eşitse bu başlangıç tutmuştur."
+        },
+        {
+          "kod": "    while b:\n        if esles(a, b):\n            return True\n        b = b.next",
+          "md": "**Başlangıç ara:** başlangıç olmayanlarda sıradaki vagona geçilir."
+        },
+        {
+          "kod": "    return False",
+          "md": "**Sonuç:** hiçbir başlangıç tutmadıysa a, b'nin parçası değildir."
+        }
+      ]
+    },
+    {
+      "key": "e4-e4-sirasiz-tekrar-sil",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan'ın sıralı olmayan vagon hattında aynı değerli vagonlardan yalnızca ilki kalacak, diğerleri silinecek. Ek bellek kullanımının bir sakıncası yok. Hangi yaklaşım en hızlıdır?",
+      "vurgu": [
+        "sıralı olmayan"
+      ],
+      "choices": [
+        "Gördüğüm değerleri kümede tutar, kümede olan değerli vagonu önceki üzerinden atlarım",
+        "Her vagon için hattın geri kalanını baştan sona tarar ve eşit değerli tüm vagonları ayrı ayrı silerim",
+        "Hattı önce değerlerine göre sıralar, sonra yan yana duran eşit değerli vagonların tekrarlarını silerim",
+        "Yalnızca yan yana duran eşit değerli vagonları silerim ve uzaktaki eşit değerlere hiç bakmam"
+      ],
+      "why": [
+        "Bu yöntem doğru ama O(n²) harcar; ek bellek serbest olduğu için daha hızlısı var.",
+        "Sıralamak vagonların ilk geliş sırasını bozar; ilk vagon kalmalıydı.",
+        "Yan yana olmayan eşit değerler hattan silinmeden kalır."
+      ],
+      "steps": [
+        "Boş bir küme tut",
+        "Gezerken değer kümedeyse önceki üzerinden atla",
+        "Değilse kümeye ekle ve ilerle"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "code": [
+        {
+          "kod": "class ListNode:\n    def __init__(self, val=0, next=None):\n        self.val = val\n        self.next = next",
+          "md": "**Düğüm:** her vagon bir değer ve sonraki vagonu gösteren bir bağlantı taşır."
+        },
+        {
+          "kod": "def tekrar_sil_kume(bas):\n    gorulen = set()\n    onceki = None\n    d = bas",
+          "md": "**Küme:** görülen değerler sabit sürede aranabilsin diye kümede tutulur."
+        },
+        {
+          "kod": "    while d:\n        if d.val in gorulen:\n            onceki.next = d.next\n        else:\n            gorulen.add(d.val)\n            onceki = d\n        d = d.next",
+          "md": "**Atla ya da tut:** tekrar eden vagon önceki üzerinden atlanır; ilk görülen vagon hatta kalır ve yeni önceki olur."
+        },
+        {
+          "kod": "    return bas",
+          "md": "**Sonuç:** baş vagon hep ilk görülen olduğu için başı korumak yeterlidir."
+        }
+      ],
+      "devam": "e4-e4-tampon-yok"
+    },
+    {
+      "key": "e4-e4-tampon-yok",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Aynı problem (sıralı olmayan hattan tekrarları silmek, ilk vagon kalacak) ama bu kez Sabit ek küme ya da dizi kullanamıyor; ek bellek O(1) olacak. Zaman maliyetini kabul ediyor. Hangi yaklaşım uygundur?",
+      "vurgu": [
+        "ek bellek O(1)"
+      ],
+      "choices": [
+        "Her vagonu tutup ikinci işaretçiyle geri kalanı gezer, eşit değerleri atlayarak silerim",
+        "Hattı sıralayıp yan yana eşitleri silerim; ilk gelen vagon sırası önemsiz kabul edilir ve ek bellek gerekmez",
+        "Değerleri bir sözlüğe yazar ve sözlükte ikinci kez görünen değerli vagonları hattan silerim",
+        "Hızlı-yavaş işaretçiyle ortayı bulur, iki yarıda tekrarları ayrı ayrı silerim, yarılar arasını denemem"
+      ],
+      "why": [
+        "Sıralamak ilk gelen vagonun korunması şartını bozar.",
+        "Sözlük O(n) ek bellek kullanır.",
+        "Yarılar arasında tekrar eden değerler fark edilmez."
+      ],
+      "steps": [
+        "Bir vagonu tut",
+        "Ardından gelen vagonları gez",
+        "Eşit olanları atla",
+        "Sonraki vagonla devam et"
+      ],
+      "complexity": "O(n²) zaman, O(1) alan",
+      "code": [
+        {
+          "kod": "class ListNode:\n    def __init__(self, val=0, next=None):\n        self.val = val\n        self.next = next",
+          "md": "**Düğüm:** her vagon bir değer ve sonraki vagonu gösteren bir bağlantı taşır."
+        },
+        {
+          "kod": "def tekrar_sil_ic(bas):\n    d = bas\n    while d:\n        kos = d",
+          "md": "**Tutulan vagon:** `d` sabit kalır; ondan sonraki vagonlardaki eşitlerin silinmesi hedeflenir."
+        },
+        {
+          "kod": "        while kos.next:\n            if kos.next.val == d.val:\n                kos.next = kos.next.next\n            else:\n                kos = kos.next",
+          "md": "**İç tarama:** eşit değerli vagon hattan atlanır; değilse tarama ilerler."
+        },
+        {
+          "kod": "        d = d.next\n    return bas",
+          "md": "**Dış ilerleme:** bir sonraki tutulan vagonla işlem tekrarlanır; ek bellek kullanılmaz."
+        }
+      ]
+    },
+    {
+      "key": "e4-e4-sifir-bir-iki",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan'ın hattındaki vagonlarda yalnızca 0, 1 ve 2 değerleri var. Hattı değerlere göre sıralamak istiyor ama genel sıralama algoritmasından daha hızlı ve ek vagon yaratmadan yapmak istiyor. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "yalnızca 0, 1 ve 2"
+      ],
+      "choices": [
+        "Üç ayrı hat kurar, her vagonu değerine göre ilgili hatta sona ekler, hatları sırayla bağlarım",
+        "Genel birleştirme sıralaması uygulayıp hattı O(n log n) sürede, vagon yaratmadan sıralarım",
+        "Her vagon için yerini bulmak üzere sıralı kısmı baştan yürüyerek ekleme sıralaması yaparım, yeni vagon yaratmam",
+        "Hattı ters çevirir ve sonuca bakarak vagonları değerlerine göre yeniden yazar, bağlantıları düzeltirim"
+      ],
+      "why": [
+        "Doğru sonuç verir ama O(n log n) olduğu için dar değer aralığından yararlanmaz.",
+        "Ekleme sıralaması O(n²) harcar.",
+        "Ters çevirmek değerlere göre bir ayrım sağlamaz."
+      ],
+      "steps": [
+        "Üç sahte baş ve üç son işaretçisi kur",
+        "Her vagonu değerine göre ilgili hatta sona ekle",
+        "Üç hattı sırayla bağla ve sondaki bağlantıyı boşalt"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "code": [
+        {
+          "kod": "class ListNode:\n    def __init__(self, val=0, next=None):\n        self.val = val\n        self.next = next",
+          "md": "**Düğüm:** her vagon bir değer ve sonraki vagonu gösteren bir bağlantı taşır."
+        },
+        {
+          "kod": "def sifir_bir_iki(bas):\n    kafa = [ListNode(), ListNode(), ListNode()]\n    son = kafa[:]",
+          "md": "**Üç hat:** her değer için bir sahte baş ve bir son işaretçisi tutulur; yeni vagon yaratılmaz."
+        },
+        {
+          "kod": "    d = bas\n    while d:\n        son[d.val].next = d\n        son[d.val] = d\n        d = d.next",
+          "md": "**Dağıt:** her vagon kendi değerinin hattında sona bağlanır."
+        },
+        {
+          "kod": "    son[0].next = kafa[1].next or kafa[2].next\n    son[1].next = kafa[2].next\n    son[2].next = None\n    return kafa[0].next",
+          "md": "**Birleştir:** boş hatlar atlanır, son bağlantı boşaltılır ve 0 hattının başı döner."
+        }
+      ]
+    },
+    {
+      "key": "e4-e4-birlesim",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes iki sıralı olmayan hattın birleşimini isteyor: iki hatta geçen tüm farklı değerler yeni bir hat olarak verilecek, sıra önemli değil. Hangi yaklaşım uygundur?",
+      "vurgu": [
+        "tüm farklı değerler"
+      ],
+      "choices": [
+        "İki hattı gezip değerleri bir kümeye ekler, kümeden yeni bir hat kurarım",
+        "İlk hattın sonuna ikincisini bağlar ve sonucu hiç değiştirmeden birleşim olarak döndürürüm",
+        "İki hattı ayrı ayrı sıralar ve iki hatta da bulunan değerleri seçerek yeni bir hat kurarım",
+        "İlk hattın her vagonu için ikinci hattı baştan yürür, bulunanları atlar ve geri kalanını sonuca eklerim"
+      ],
+      "why": [
+        "Birleştirmek tekrar eden değerleri korur; istenen farklı değerlerdir.",
+        "Ortak olanları seçmek kesişimdir, birleşim değildir.",
+        "İç içe yürüyüş O(n·m) harcar; küme bunu doğrusal yapar."
+      ],
+      "steps": [
+        "Kümeye ilk hattın değerlerini ekle",
+        "İkinci hattın değerlerini ekle",
+        "Kümeden yeni hat kur"
+      ],
+      "complexity": "O(n + m) zaman, O(n + m) alan",
+      "code": [
+        {
+          "kod": "class ListNode:\n    def __init__(self, val=0, next=None):\n        self.val = val\n        self.next = next",
+          "md": "**Düğüm:** her vagon bir değer ve sonraki vagonu gösteren bir bağlantı taşır."
+        },
+        {
+          "kod": "def birlesim(a, b):\n    kume = {}\n    for h in (a, b):\n        while h:\n            kume[h.val] = True\n            h = h.next",
+          "md": "**Küme:** sözlük anahtarları tekrarları eler ve ilk görülme sırasını korur."
+        },
+        {
+          "kod": "    sahte = son = ListNode()\n    for v in kume:\n        son.next = ListNode(v)\n        son = son.next\n    return sahte.next",
+          "md": "**Yeni hat:** kümedeki her değer için bir vagon kurulur ve art arda bağlanır."
+        }
+      ]
+    },
+    {
+      "key": "e4-e4-dairesel-kontrol",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit'in elindeki hattın dairesel (son vagonun bağlantısı baş vagona dönüyor) mi yoksa düz mü olduğu belirlenecek. Hat boş olabilir. Hızlı-yavaş işaretçi kullanmadan en basit doğru yaklaşım hangisidir?",
+      "vurgu": [
+        "dairesel"
+      ],
+      "choices": [
+        "Baş vagondan ilerler; boşa çarparsam düz, tekrar başa dönersem dairesel kabul ederim",
+        "Hattı daha önce bilinen bir uzunluk sınırıyla gezer, sınırı aşarsam hattı dairesel kabul ederim",
+        "Son vagonun değerinin baş vagonun değerine eşit olup olmadığına bakıp bu eşitliğe göre karar veririm",
+        "Hattı ters çevirir ve ters çevirme sonunda başın değişip değişmediğine bakarak karar veririm"
+      ],
+      "why": [
+        "Uzunluk bilinmediğinden uygun bir sınır belirlenemez.",
+        "Değer eşitliği bağlantı yapısı hakkında bilgi vermez.",
+        "Dairesel hatta ters çevirme sonsuz döngüye girebilir."
+      ],
+      "steps": [
+        "Boşsa dairesel sayma",
+        "Baştan sonraya ilerle",
+        "Boş gelirse düz, başa dönersen dairesel"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "code": [
+        {
+          "kod": "class ListNode:\n    def __init__(self, val=0, next=None):\n        self.val = val\n        self.next = next",
+          "md": "**Düğüm:** her vagon bir değer ve sonraki vagonu gösteren bir bağlantı taşır."
+        },
+        {
+          "kod": "def dairesel_mi(bas):\n    if not bas:\n        return False",
+          "md": "**Boş hat:** vagon yoksa dairesel olmaz."
+        },
+        {
+          "kod": "    d = bas.next\n    while d and d is not bas:\n        d = d.next",
+          "md": "**Yürüyüş:** sonraki vagonlar gezilir; baş vagona dönüş dairesel olduğunu, boşluğa çarpmak düz olduğunu gösterir."
+        },
+        {
+          "kod": "    return d is bas",
+          "md": "**Karar:** dönüş başa ise dairesel, boşsa düz."
+        }
+      ],
+      "devam": "e4-e4-dairesel-bol"
+    },
+    {
+      "key": "e4-e4-dairesel-bol",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa dairesel bir vagon hattını iki dairesel hatta bölecek: ilk yarı (tek sayıda vagon varsa fazla vagon dahil) ve ikinci yarı. Yeni vagon yaratılmayacak. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "iki dairesel hatta"
+      ],
+      "choices": [
+        "Yavaş-hızlı işaretçiyle ortayı bulur, her yarının sonunu kendi yarısının başına bağlarım",
+        "Vagonları sayar, ortadaki vagonun bağlantısını boşaltır ve iki düz hat elde ederim; sonları başa bağlamam",
+        "Baş vagonu iki kez kopyalar, kopyaları iki hattın başı yapar ve kalan vagonları dağıtırım",
+        "Hızlı işaretçiyi başlangıçtan iki, yavaşı bir adım ilerletir, buluşmalarında hattı keserim"
+      ],
+      "why": [
+        "Boşaltılan bağlantılar dairesel olmayan düz hatlar bırakır; soru iki dairesel hat istiyor.",
+        "Kopyalamak yeni vagon yaratmak demektir; soru bunu yasaklıyor.",
+        "Buluşma noktası dairesel bir hatta ortayı belirlemez."
+      ],
+      "steps": [
+        "Yavaş-hızlı işaretçiyle ortaya git",
+        "Hızlı baş vagona yaklaşınca dur",
+        "İlk yarının sonunu başa bağla",
+        "İkinci yarının sonunu ikinci yarının başına bağla"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "code": [
+        {
+          "kod": "class ListNode:\n    def __init__(self, val=0, next=None):\n        self.val = val\n        self.next = next",
+          "md": "**Düğüm:** her vagon bir değer ve sonraki vagonu gösteren bir bağlantı taşır."
+        },
+        {
+          "kod": "def dairesel_bol(bas):\n    yavas = hizli = bas\n    while hizli.next is not bas and hizli.next.next is not bas:\n        yavas = yavas.next\n        hizli = hizli.next.next",
+          "md": "**Orta:** hızlı işaretçi başa dönmeden önce durur; yavaş işaretçi ilk yarının son vagonunda kalır."
+        },
+        {
+          "kod": "    if hizli.next.next is bas:\n        hizli = hizli.next",
+          "md": "**Çift sayı:** vagon sayısı çiftse hızlı işaretçi bir adım ileri gidip tam son vagona hizalanır."
+        },
+        {
+          "kod": "    ikinci = yavas.next\n    hizli.next = ikinci\n    yavas.next = bas\n    return bas, ikinci",
+          "md": "**Bağla:** ikinci yarının sonu ikinci yarının başına, ilk yarının sonu başa bağlanır ve iki halka elde edilir."
+        }
+      ]
+    },
+    {
+      "key": "e4-e4-deger-ayir",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal bir sayı hattında tüm çift değerli vagonları hattın başına, tek değerli vagonları sonuna alacak; her grubun kendi içindeki sıra korunacak. Yeni vagon yaratılmayacak. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "sıra korunacak"
+      ],
+      "choices": [
+        "İki hat kurar, vagonu değerine göre ilgili hatta ekler, çift hattın sonunu tekin başına bağlarım",
+        "Hattı değerlerine göre sıralarım; çift sayılar genelde küçük olacağı için doğal olarak başa yerleşirler",
+        "Çift bir vagon bulduğum her seferde onu bulunduğu yerden koparıp hattın en başına taşıyarak ilerlerim",
+        "Değerleri bir diziye alır, çiftleri öne tekleri sona yazar ve değerleri vagonlara geri yerleştiririm"
+      ],
+      "why": [
+        "Sıralamak tek-çift ayrımıyla ilgili değildir ve grupların iç sırasını bozar.",
+        "Her çifti başa taşımak çiftlerin kendi aralarındaki sırayı tersine çevirir.",
+        "Dizi ek bellek kullanır ve vagonların bağlantıları değişmediği için soru gereksinimini karşılamaz."
+      ],
+      "steps": [
+        "İki sahte baş ve iki son işaretçisi kur",
+        "Vagonları değerine göre ilgili hatta sona ekle",
+        "Çift hattın sonunu tek hattın başına bağla",
+        "Tek hattın sonunu boşalt"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "code": [
+        {
+          "kod": "class ListNode:\n    def __init__(self, val=0, next=None):\n        self.val = val\n        self.next = next",
+          "md": "**Düğüm:** her vagon bir değer ve sonraki vagonu gösteren bir bağlantı taşır."
+        },
+        {
+          "kod": "def cift_tek_deger(bas):\n    c = ListNode()\n    t = ListNode()\n    cs, ts = c, t",
+          "md": "**İki hat:** çift ve tek değerli vagonlar için ayrı sahte baş ve son işaretçisi kurulur."
+        },
+        {
+          "kod": "    while bas:\n        if bas.val % 2 == 0:\n            cs.next = bas\n            cs = bas\n        else:\n            ts.next = bas\n            ts = bas\n        bas = bas.next",
+          "md": "**Dağıt:** her vagon değerine göre ilgili hattın sonuna eklenir; geliş sırası korunur."
+        },
+        {
+          "kod": "    ts.next = None\n    cs.next = t.next\n    return c.next",
+          "md": "**Birleştir:** tek hattın sonu boşaltılır, çift hattın sonu tek hattın başına bağlanır."
+        }
+      ]
+    },
+    {
+      "key": "e4-e4-yarisini-ayir",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit bir vagon hattını iki yarıya ayıracak: tek sayıda vagon varsa fazla vagon ilk yarıda kalsın. İki yarının başı geri döndürülecek. Vagon sayısını önceden hesaplamak istemiyor. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "fazla vagon ilk yarıda"
+      ],
+      "choices": [
+        "Yavaş ve hızlı işaretçiyle ilerler, hızlı sona gelince yavaşın sonrasını ikinci yarı yapıp keserim",
+        "Vagonları sayar, sayının yarısı kadar ilerleyip bağlantıyı orada keserim; bu hattı iki kez gezmek demektir",
+        "Yeni iki hat kurar, vagonları sırayla ve dönüşümlü olarak bu iki yeni hatta dağıtarak ilerlerim",
+        "Hattı ters çevirir ve ters hattın ilk yarısını ikinci yarı, kalanını ise ilk yarı sayarım"
+      ],
+      "why": [
+        "Sayarak bölmek iki geçiş demektir; soru önceden sayım istemiyor.",
+        "Dönüşümlü dağıtım yarıları değil tek-çift sıralıları ayırır.",
+        "Ters çevirme yarıların sırasını bozar."
+      ],
+      "steps": [
+        "Yavaş ve hızlı işaretçiyi başlat",
+        "Hızlı iki, yavaş bir adım ilerlet",
+        "Yavaşın sonrasını ikinci yarı yap",
+        "Yavaşın bağlantısını boşalt"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "code": [
+        {
+          "kod": "class ListNode:\n    def __init__(self, val=0, next=None):\n        self.val = val\n        self.next = next",
+          "md": "**Düğüm:** her vagon bir değer ve sonraki vagonu gösteren bir bağlantı taşır."
+        },
+        {
+          "kod": "def yarisini_ayir(bas):\n    if not bas:\n        return None, None\n    yavas, hizli = bas, bas.next",
+          "md": "**İşaretçiler:** hızlı bir vagon önde başlar; böylece tek sayıda vagonda yavaş tam orta vagonda (ilk yarının sonunda) durur."
+        },
+        {
+          "kod": "    while hizli and hizli.next:\n        yavas = yavas.next\n        hizli = hizli.next.next\n    ikinci = yavas.next\n    yavas.next = None",
+          "md": "**Kes:** yavaşın sonrası ikinci yarının başıdır; yavaşın bağlantısı boşaltılınca ilk yarı bağımsız bir hat olur."
+        },
+        {
+          "kod": "    return bas, ikinci",
+          "md": "**Sonuç:** iki yarının başı döndürülür."
+        }
+      ]
+    },
+    {
+      "key": "e4-e4-ters-sirada-birlestir",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan iki artan sıralı vagon hattını birleştirecek ama sonuç azalan sıralı çıkacak; hatları ters çevirmek ya da sonucu tekrar çevirmek istemiyor, tek geçiş yetsin. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "azalan sıralı"
+      ],
+      "choices": [
+        "İki işaretçiyle küçüğü çeker ve sonucun başına bağlarım; sonuç doğal olarak azalan çıkar",
+        "Sıradan birleştirir, sonucu ikinci bir geçişle ters çeviririm, böylece azalan sıra elde ederim",
+        "Büyük baştan çekmek için iki hattı da önce ters çevirir, sonra sıradan birleştiririm",
+        "Hatlardan birini diziye alır, diziyi azalan sıralar ve ikinci hatla birleştiririm"
+      ],
+      "why": [
+        "Bu doğru olur ama tek geçiş koşulunu bozar.",
+        "Hatları ters çevirmek ek geçiştir.",
+        "Dizi ek bellek kullanır; hatlar zaten sıralı olduğundan sıralamak gereksiz."
+      ],
+      "steps": [
+        "Küçük baştaki vagonu seç",
+        "Sonucun başına bağla",
+        "Kalan hat bitene kadar sürdür"
+      ],
+      "complexity": "O(n + m) zaman, O(1) alan",
+      "code": [
+        {
+          "kod": "class ListNode:\n    def __init__(self, val=0, next=None):\n        self.val = val\n        self.next = next",
+          "md": "**Düğüm:** her vagon bir değer ve sonraki vagonu gösteren bir bağlantı taşır."
+        },
+        {
+          "kod": "def ters_birlestir(a, b):\n    sonuc = None\n    while a or b:\n        if not b or (a and a.val <= b.val):\n            sonraki = a.next\n            a.next = sonuc\n            sonuc = a\n            a = sonraki\n        else:\n            sonraki = b.next\n            b.next = sonuc\n            sonuc = b\n            b = sonraki",
+          "md": "**Küçüğü çek:** her adımda iki başın küçüğü alınır ve sonucun başına bağlanır; sonradan alınanlar büyük olduğundan öne geçer."
+        },
+        {
+          "kod": "    return sonuc",
+          "md": "**Sonuç:** başa ekleme sırayı kendiliğinden azalan yapar; ters çevirmeye gerek kalmaz."
+        }
+      ]
+    },
+    {
+      "key": "e4-e4-min-yigin",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan bağlı liste ile bir yığın kuracak: ekle, çıkar, tepe ve o anki en küçük değeri veren işlemlerin hepsi sabit sürede olsun. Hangi tasarım uygundur?",
+      "vurgu": [
+        "en küçük"
+      ],
+      "choices": [
+        "Her vagon kendi değerini ve o ana kadarki en küçüğü taşır; tepe vagon güncel en küçüğü bilir",
+        "En küçük değeri her istendiğinde tüm vagonları baştan sona gezip karşılaştırarak yeniden hesaplarım",
+        "Ayrı bir küme tutar, ekleme ve çıkarmada kümeyi güncelleyip en küçüğü kümeden okurum",
+        "Yalnızca bir min değişkeni tutar, ekleyince günceller, çıkarmada değeri sıfırlarım"
+      ],
+      "why": [
+        "Tüm vagonları gezmek doğrusal sürer; soru sabit süre istiyor.",
+        "Küme sabit süreli minimum vermez ve çıkarmada güncelleme karmaşık hale gelir.",
+        "Min çıkarılan vagonla birlikte değişebilir; tek değişken bunu hatırlayamaz."
+      ],
+      "steps": [
+        "Her vagon için o ana kadarki minimumu sakla",
+        "Eklemede yeni min = küçük(değer, tepenin minimumu)",
+        "Çıkarma tepeyi atar, min kendiliğinden geri gelir"
+      ],
+      "complexity": "Her işlem O(1)",
+      "code": [
+        {
+          "kod": "class Vagon:\n    def __init__(self, val, kucuk, alt):\n        self.val = val\n        self.kucuk = kucuk\n        self.alt = alt",
+          "md": "**Vagon:** değerin yanında yığının o vagona kadarki en küçük değeri ve altındaki vagonun bağlantısı saklanır."
+        },
+        {
+          "kod": "class MinYigin:\n    def __init__(self):\n        self.tepe = None\n\n    def ekle(self, v):\n        k = v if not self.tepe else min(v, self.tepe.kucuk)\n        self.tepe = Vagon(v, k, self.tepe)",
+          "md": "**Ekle:** yeni vagonun minimumu, değer ile eski tepenin minimumunun küçüğüdür; bu sayede her vagon kendi anını hatırlar."
+        },
+        {
+          "kod": "    def cikar(self):\n        d = self.tepe\n        self.tepe = d.alt\n        return d.val",
+          "md": "**Çıkar:** tepe vagon atılınca bir önceki vagonun minimumu otomatik geri gelir, ayrıca güncelleme gerekmez."
+        },
+        {
+          "kod": "    def en_kucuk(self):\n        return self.tepe.kucuk",
+          "md": "**En küçük:** her zaman tepe vagondaki saklı değerdir."
+        }
+      ]
+    },
+    {
+      "key": "e4-e4-negatif-sirala",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit'in hattı mutlak değerlerine göre artan sıralı (örneğin 0, 1, -2, 3, -4). Hattı gerçek değerlerine göre artan sıralı hale getirecek; genel sıralama algoritması kullanmadan doğrusal sürede. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "mutlak değerlerine göre"
+      ],
+      "choices": [
+        "Negatif vagonu koparıp hattın başına bağlar, pozitif vagonlarda yalnızca ilerlerim",
+        "Genel birleştirme sıralaması uygulayıp hattı O(n log n) sürede gerçek değerlerine göre sıralarım",
+        "Hattı ters çevirir; mutlak değer sırası tersine dönünce gerçek değer sırası da kendiliğinden düzelir",
+        "Negatif vagonların değerlerini pozitife çevirir ve hattı kendi haline bırakarak bitiririm"
+      ],
+      "why": [
+        "Çalışır ama doğrusal süre istenmişti; özel yapıdan yararlanılmıyor.",
+        "Ters çevirmek pozitifleri azalan sıraya sokar ve negatiflerin sırasını düzeltmez.",
+        "Negatifi pozitife çevirmek değerleri değiştirir; sıralama değil bozma olur."
+      ],
+      "steps": [
+        "Gezerken önceki vagonu tut",
+        "Negatif vagonu koparıp başa bağla",
+        "Pozitif vagonda sadece ilerle"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "code": [
+        {
+          "kod": "class ListNode:\n    def __init__(self, val=0, next=None):\n        self.val = val\n        self.next = next",
+          "md": "**Düğüm:** her vagon bir değer ve sonraki vagonu gösteren bir bağlantı taşır."
+        },
+        {
+          "kod": "def negatif_sirala(bas):\n    onceki = bas\n    d = bas.next",
+          "md": "**Durum:** baş vagon sabit bir başlangıçtır; `onceki` hep sıralı kısmın son vagonudur."
+        },
+        {
+          "kod": "    while d:\n        if d.val < 0:\n            onceki.next = d.next\n            d.next = bas\n            bas = d\n            d = onceki.next",
+          "md": "**Negatif:** vagon bulunduğu yerden koparılıp hattın başına bağlanır; sonradan gelen negatif daha küçük olduğundan başa geçmesi doğrudur."
+        },
+        {
+          "kod": "        else:\n            onceki = d\n            d = d.next\n    return bas",
+          "md": "**Pozitif:** vagon yerinde kalır, gezinti ilerler; pozitifler zaten artan sırada gelmiştir."
+        }
+      ]
+    },
+    {
+      "key": "e4-e4-sirali-cift-toplam",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Mustafa Enes'in artan sıralı çift yönlü vagon hattında (tüm değerler farklı) toplamı x olan tüm değer çiftleri isteniyor. Ek bellek kullanmadan nasıl yaparsın? Ana hattı anlat.",
+      "vurgu": [
+        "toplamı x"
+      ],
+      "beklenen": "Çift yönlü liste ile iki işaretçi tekniği: biri baştan, biri sondan başlar; toplam x ise çifti kaydeder ve ikisini birden içeri çeker, toplam küçükse baştaki ileri, büyükse sondaki geri gider. İşaretçiler karşılaşınca ya da birbirini geçince biter. Tek yönlü listede sondan geri gitmek mümkün olmadığı için çift yönlü yapı gerekir.",
+      "steps": [
+        "Sonu bul",
+        "Baş ve son işaretçilerini koy",
+        "Toplama göre birini içeri çek",
+        "Karşılaşınca dur"
+      ],
+      "complexity": "O(n) zaman, O(1) ek alan",
+      "code": [
+        {
+          "kod": "class Cd:\n    def __init__(self, val, onceki=None, sonraki=None):\n        self.val = val\n        self.onceki = onceki\n        self.sonraki = sonraki",
+          "md": "**Çift yönlü vagon:** her vagon hem öncekini hem sonrakini gösterir, böylece iki yöne de gidilebilir."
+        },
+        {
+          "kod": "def cift_ara(bas, x):\n    sag = bas\n    while sag.sonraki:\n        sag = sag.sonraki\n    sol = bas",
+          "md": "**Uçlar:** sağ işaretçi çift yönlü hattın sonuna gidip orada durur; sol işaretçi başta kalır."
+        },
+        {
+          "kod": "    sonuc = []\n    while sol is not sag and sag.sonraki is not sol:\n        t = sol.val + sag.val\n        if t == x:\n            sonuc.append((sol.val, sag.val))\n            sol = sol.sonraki\n            sag = sag.onceki",
+          "md": "**Eşleşme:** toplam hedefse çift kaydedilir ve değerler farklı olduğundan iki işaretçi birlikte içeri çekilir."
+        },
+        {
+          "kod": "        elif t < x:\n            sol = sol.sonraki\n        else:\n            sag = sag.onceki",
+          "md": "**Yön seç:** toplam küçükse sol işaretçi büyüğe, büyükse sağ işaretçi küçüğe gider; sıralılık bu kararı güvenli kılar."
+        },
+        {
+          "kod": "    return sonuc",
+          "md": "**Bitiş:** işaretçiler karşılaşınca ya da birbirini geçince tüm çiftler bulunmuştur."
+        }
+      ]
+    },
+    {
+      "key": "e4-e4-xor-liste",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Ali Kemal bellek tasarrufu için her vagonda iki bağlantı yerine tek bir bağlantı değeri tutuyor: önceki ve sonraki vagonun adreslerinin XOR'u. Bu yapıda hatta nasıl ilerlenir ve neden iki yöne de gidilebilir? Ana hattı anlat.",
+      "vurgu": [
+        "tek bir bağlantı"
+      ],
+      "beklenen": "XOR'lu liste: vagonun bağlantısı = önceki XOR sonraki. İlerlerken bir önceki vagonun adresi elde tutulur; sonraki = bağlantı XOR önceki ile bulunur. XOR kendi tersi olduğu için aynı mantıkla yönler değiştirilebilir; sondan başa gitmek için de son vagon ve onun öncekisi yeterlidir. Eklemede son vagonun bağlantısına yeni vagon adresi XOR'lanır.",
+      "steps": [
+        "Bağlantı = önceki XOR sonraki",
+        "Gezerken önceki adresi elde tut",
+        "Sonraki = bağlantı XOR önceki",
+        "Eklemede son vagonun bağlantısını güncelle"
+      ],
+      "complexity": "Gezinti O(n), ekleme O(1) (son biliniyorsa), vagon başına tek bağlantı",
+      "code": [
+        {
+          "kod": "class XorListe:\n    def __init__(self):\n        self.vagon = []\n        self.bas = 0\n        self.son = 0",
+          "md": "**Arena:** adres yerine 1 tabanlı indeks kullanılır; 0 değeri \"yok\" anlamına gelir, böylece XOR ile boşluk da temsil edilebilir."
+        },
+        {
+          "kod": "    def ekle(self, v):\n        yeni = len(self.vagon) + 1\n        self.vagon.append([v, self.son])\n        if self.son:\n            self.vagon[self.son - 1][1] ^= yeni\n        else:\n            self.bas = yeni\n        self.son = yeni",
+          "md": "**Ekle:** yeni vagonun bağlantısı yalnızca öncekini tutar (sonraki yok), eski sonun bağlantısına ise yeni vagon XOR ile eklenir."
+        },
+        {
+          "kod": "    def oku(self):\n        r = []\n        onceki, d = 0, self.bas\n        while d:\n            r.append(self.vagon[d - 1][0])\n            onceki, d = d, self.vagon[d - 1][1] ^ onceki\n        return r",
+          "md": "**Gezinti:** bağlantı XOR önceki bize sonraki vagonu verir; önceki adres her adımda güncellenir."
+        }
+      ]
+    },
+    {
+      "key": "e4-e4-sayi-carp",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Furkan bir sayıyı vagon hattı olarak tutuyor: her vagonda bir rakam, birler basamağı baştaki vagon. Bu hattı 0 ile 9 arasında bir tek basamakla (m) çarpıp yine aynı biçimde bir hat olarak verecek. Nasıl yaparsın? Ana hattı anlat.",
+      "vurgu": [
+        "birler basamağı baştaki"
+      ],
+      "beklenen": "Elde ile çarpma: baştan ilerle, her vagon için rakam·m + elde hesapla, birler basamağını vagona yaz, onlar basamağını elde yap. Hat bitince elde kaldıysa sona yeni vagonlar ekle. m = 0 ise sonuç 0 tek vagonudur.",
+      "steps": [
+        "Elde sıfırla",
+        "Her vagonda rakam·m + elde hesapla",
+        "Birler basamağını yaz, kalanı elde yap",
+        "Hat bitince kalan elde'yi yeni vagonlara dök"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "code": [
+        {
+          "kod": "class ListNode:\n    def __init__(self, val=0, next=None):\n        self.val = val\n        self.next = next",
+          "md": "**Düğüm:** her vagon bir değer ve sonraki vagonu gösteren bir bağlantı taşır."
+        },
+        {
+          "kod": "def carp(bas, m):\n    if m == 0:\n        return ListNode(0)",
+          "md": "**Sıfır:** sıfırla çarpım tek basamak 0 olduğundan baştaki sıfır vagonları yok etmek için erken dönülür."
+        },
+        {
+          "kod": "    d = bas\n    elde = 0\n    son = None\n    while d:\n        t = d.val * m + elde\n        d.val = t % 10\n        elde = t // 10\n        son = d\n        d = d.next",
+          "md": "**Çarp:** her vagonda rakam çarpılır, elde eklenir; birler basamağı vagonda kalır, onlar elde'ye geçer."
+        },
+        {
+          "kod": "    while elde:\n        son.next = ListNode(elde % 10)\n        son = son.next\n        elde //= 10\n    return bas",
+          "md": "**Kalan elde:** birler basamağı baştaki gösterimde taşma sonda yeni vagonlarla yazılır."
+        }
+      ]
+    },
+    {
+      "key": "e4-e4-alt-k-grup-ters",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Mustafa'nın hattında vagonlar k'şarlı gruplara ayrılıyor. Birinci, üçüncü, beşinci ... grup ters çevrilecek, ikinci, dördüncü ... grup olduğu gibi kalacak (son grup eksikse de sırası geldiyse ters çevrilir). Yerinde, ek vagon yaratmadan nasıl yaparsın? Ana hattı anlat.",
+      "vurgu": [
+        "üçüncü, beşinci"
+      ],
+      "beklenen": "Sahte baş ve sırayı belirten bir bayrakla grup grup ilerle: bayrak açıksa gruptaki vagonları yerinde ters çevirip uçlarını önceki gruba ve sonrakine bağla, kapalıysa k vagon atla; her grup sonunda bayrağı tersine çevir.",
+      "steps": [
+        "Sahte baş ekle, ters bayrağı kur",
+        "Bayrak açıksa k vagonu yerinde ters çevir ve uçlarını bağla",
+        "Kapalıysa k vagon ilerle",
+        "Bayrağı değiştir ve bitene kadar sürdür"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "code": [
+        {
+          "kod": "class ListNode:\n    def __init__(self, val=0, next=None):\n        self.val = val\n        self.next = next",
+          "md": "**Düğüm:** her vagon bir değer ve sonraki vagonu gösteren bir bağlantı taşır."
+        },
+        {
+          "kod": "def alt_ters(bas, k):\n    sahte = ListNode(0, bas)\n    onceki = sahte\n    ters = True",
+          "md": "**Kurulum:** sahte baş ilk grubun da diğer gruplar gibi bir öncekisi olmasını sağlar."
+        },
+        {
+          "kod": "    while onceki.next:\n        if ters:\n            ilk = onceki.next\n            geri, d, say = None, ilk, 0\n            while d and say < k:\n                sonraki = d.next\n                d.next = geri\n                geri = d\n                d = sonraki\n                say += 1",
+          "md": "**Ters çevir:** grup yerinde çevrilir; döngü bittiğinde `d` bir sonraki grubun başındadır."
+        },
+        {
+          "kod": "            ilk.next = d\n            onceki.next = geri\n            onceki = ilk",
+          "md": "**Bağla:** grubun eski ilk vagonu artık grubun sonudur, bir sonraki grubun başına bağlanır ve yeni önceki olur."
+        },
+        {
+          "kod": "        else:\n            for _ in range(k):\n                if onceki.next:\n                    onceki = onceki.next",
+          "md": "**Atla:** ters çevrilmeyecek grubun k vagonu geçilir."
+        },
+        {
+          "kod": "        ters = not ters\n    return sahte.next",
+          "md": "**Sıra değiştir:** bayrak her grubun sonunda tersine çevrilir; hat bitince cevap sahtenin sonrasıdır."
+        }
+      ]
+    },
+    {
+      "key": "e4-e4-seviye-sag-isaretci",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Serkan bir ikili ağacın her düğümüne \"yan\" adlı bir bağlantı ekleyecek: yan, aynı seviyede hemen sağında duran düğümü göstersin (yoksa boş). Ağaç mükemmel olmak zorunda değil. Nasıl yaparsın? Ana hattı anlat.",
+      "vurgu": [
+        "aynı seviyede"
+      ],
+      "beklenen": "Seviye sırası gezinti: her seviyenin düğümlerini bir listede topla, listede yan yana duranları yan bağlantısıyla bağla, sonra çocukları sıra bozulmadan bir sonraki seviyenin listesine ekle. Alan O(en geniş seviye); yan bağlantılar kurulduktan sonra bir seviyeyi yan zinciri üzerinden gezerek ek liste olmadan O(1) alanla da yapılabilir.",
+      "steps": [
+        "Kökten başla, ilk seviyeyi listele",
+        "Listedeki komşuları yan ile bağla",
+        "Çocukları sırayla bir sonraki seviyeye topla",
+        "Seviye kalmayana dek tekrarla"
+      ],
+      "complexity": "O(n) zaman, O(en geniş seviye) alan",
+      "code": [
+        {
+          "kod": "class Agac:\n    def __init__(self, val, sol=None, sag=None):\n        self.val = val\n        self.sol = sol\n        self.sag = sag\n        self.yan = None",
+          "md": "**Ağaç düğümü:** sol ve sağ çocuğun yanında aynı seviyedeki sağ komşuyu tutacak bir `yan` bağlantısı vardır."
+        },
+        {
+          "kod": "def yan_bagla(kok):\n    seviye = [kok] if kok else []\n    while seviye:\n        for i in range(len(seviye) - 1):\n            seviye[i].yan = seviye[i + 1]",
+          "md": "**Komşuları bağla:** bir seviyenin soldan sağa dizilmiş düğümlerinde her düğüm bir sonrakini gösterir."
+        },
+        {
+          "kod": "        sonraki = []\n        for d in seviye:\n            if d.sol:\n                sonraki.append(d.sol)\n            if d.sag:\n                sonraki.append(d.sag)\n        seviye = sonraki",
+          "md": "**Bir alt seviye:** çocuklar soldan sağa sırayla toplanır; böylece sıra bozulmadan alt seviyedeki komşuluk da kurulur."
+        },
+        {
+          "kod": "    return kok",
+          "md": "**Sonuç:** seviye kalmayınca tüm yan bağlantılar kurulmuştur."
+        }
+      ]
+    }
+  ]
+}

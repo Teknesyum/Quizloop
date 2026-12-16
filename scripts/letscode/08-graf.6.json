@@ -1,0 +1,1013 @@
+{
+  "questions": [
+    {
+      "key": "e6-calisan-onemi",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan'ın şirketinde her çalışanın bir numarası, önem puanı ve doğrudan bağlı astlarının numaraları var. Verilen bir çalışanın, kendisi ve doğrudan ya da dolaylı bütün astlarının önem puanlarının toplamını bulmak istiyor. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "doğrudan ya da dolaylı bütün astlarının"
+      ],
+      "choices": [
+        "Numaradan kayda bir sözlük kurar, çalışandan DFS yapıp kendi puanına astlarının toplamlarını eklerim",
+        "Yalnızca çalışanın doğrudan bağlı astlarının puanlarını kendi puanına ekler, daha derindeki astlara inmem",
+        "Bütün puanları büyükten küçüğe sıralar, çalışanın ast sayısı kadar en büyük puanı toplarım; ast sayısı büyüklüğü belirler",
+        "Kayıtları listedeki sırayla tarar, verilen çalışanın kaydından sonra gelen bütün kayıtların puanını toplarım"
+      ],
+      "why": [
+        "Dolaylı astlar da toplama girer; yalnızca bir seviye toplamak alt kademeleri atlar.",
+        "Ast sayısı hangi çalışanların astı olduğunu söylemez; en büyük puanlar bu çalışanın ekibi dışından olabilir.",
+        "Listedeki sıra hiyerarşiyi belirtmez; sonraki kayıtlar çalışanın astı olmak zorunda değildir."
+      ],
+      "steps": [
+        "Kayıtları numaraya göre sözlüğe al",
+        "Verilen çalışandan başla",
+        "Her astın alt ağaç toplamını özyinelemeli hesapla",
+        "Kendi puanı ile astların toplamlarını döndür"
+      ],
+      "complexity": "O(n) zaman ve alan",
+      "hint": "Ast listesi yalnızca doğrudan astları içerir; dolaylıları bulmak için özyineleme şarttır.",
+      "code": [
+        {
+          "kod": "def onem(kayit, kim):\n    k = {i: (o, a) for i, o, a in kayit}",
+          "md": "**Sözlük:** Numaradan puan ve ast listesine hızlı erişim için kayıtlar sözlüğe alınır."
+        },
+        {
+          "kod": "    def topla(i):\n        puan, astlar = k[i]",
+          "md": "**Alt ağaç toplamı:** Her çalışan için kendi puanı ve ast listesi çekilir."
+        },
+        {
+          "kod": "        return puan + sum(topla(x) for x in astlar)",
+          "md": "**Özyineleme:** Her astın kendi alt ağaç toplamı eklenir; dolaylı astlar böylece kendiliğinden dahil olur."
+        },
+        {
+          "kod": "    return topla(kim)",
+          "md": "**Sonuç:** Hesap istenen çalışandan başlar."
+        }
+      ],
+      "devam": "e6-bildirim-suresi"
+    },
+    {
+      "key": "e6-bildirim-suresi",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Aynı şirket yapısında Mustafa bir haberi baştaki yöneticiden herkese ulaştırmak istiyor. Haberi bir yönetici astlarına informTime[yönetici] dakikada, hepsine birden bildiriyor ve her çalışanın tek bir yöneticisi var. Herkesin haberi alması kaç dakika sürer? Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "hepsine birden bildiriyor"
+      ],
+      "choices": [
+        "Kökten DFS yaparım: bir çalışanın değeri kendi bildirim süresi artı astlarının değerlerinin en büyüğüdür",
+        "Bütün çalışanların bildirim sürelerini toplarım; haber sırayla herkese tek tek ulaşır",
+        "Ağacın yüksekliğini bulur, yüksekliği en büyük bildirim süresiyle çarparak üst sınır cevabı veririm",
+        "En büyük bildirim süresine sahip çalışanı bulur, sadece onun süresini cevap yaparım; diğerleri aynı anda biter"
+      ],
+      "why": [
+        "Astlara aynı anda bildirildiği için süreler toplanmaz; paralel kollar birbirini beklemez.",
+        "Yükseklik çarpı en büyük süre bir üst sınırdır ama kollardaki gerçek süreler farklıdır; tam cevap değildir.",
+        "Zincirin farklı seviyelerinde süreler birikir; tek bir yöneticinin süresi tüm zinciri temsil etmez."
+      ],
+      "steps": [
+        "Yöneticiden astlara listesi kur",
+        "Bir çalışan için ast kollarının en uzununu hesapla",
+        "Kendi bildirim süresini ekle",
+        "Baştaki yöneticinin değerini döndür"
+      ],
+      "complexity": "O(n) zaman ve alan",
+      "hint": "Yaprak çalışanın bildirim süresi 0 olduğundan toplama etkisi yoktur.",
+      "code": [
+        {
+          "kod": "def sure(n, bas, yonetici, bildirim):\n    ast = [[] for _ in range(n)]\n    for i, y in enumerate(yonetici):\n        if y != -1:\n            ast[y].append(i)",
+          "md": "**Ağaç:** Yönetici dizisinden her yöneticinin ast listesi çıkarılır."
+        },
+        {
+          "kod": "    def git(d):\n        en = 0\n        for a in ast[d]:\n            en = max(en, git(a))",
+          "md": "**En uzun kol:** Astlara aynı anda bildirildiği için bir çalışanın altındaki süre kolların en büyüğüdür, toplamı değil."
+        },
+        {
+          "kod": "        return bildirim[d] + en\n    return git(bas)",
+          "md": "**Kendi payı:** Çalışan astlarına haber vermek için kendi bildirim süresini harcar; sonuç baş yöneticiden okunur."
+        }
+      ]
+    },
+    {
+      "key": "e6-esitlik-denklemleri",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit'e küçük harf değişkenli denklemler veriliyor: 'a==b' ya da 'a!=b' biçiminde. Bütün denklemleri aynı anda doğru yapan bir sayı ataması var mı? Değişkenler 26 harften ibaret. Hangi yaklaşımı seçersin?",
+      "vurgu": [
+        "aynı anda doğru yapan"
+      ],
+      "choices": [
+        "Önce '==' denklemleriyle harfleri birleştirir, sonra her '!=' denkleminin harflerinin aynı kümede olmadığını denetlerim",
+        "Denklemleri okunduğu sırayla işler, '!=' gelince iki harfi ayrı işaretler ve sonraki '==' denklemleri bu işareti bozmaz diye atlarım",
+        "Her harfe sırayla bir sayı atayıp bütün atama kombinasyonlarını dener, tüm denklemleri sağlayan atama bulursam True derim",
+        "'==' ve '!=' denklemlerinin sayısını karşılaştırırım; eşitlik sayısı fazlaysa çelişki olamayacağı için True döndürürüm"
+      ],
+      "why": [
+        "Sıra önemli olmamalıdır: sonradan gelen bir eşitlik daha önce ayrı sayılan harfleri birleştirebilir ve çelişki doğurur.",
+        "Atama kombinasyonları harf sayısıyla üstel büyür; gereksiz maliyetle aynı bağıntıyı bulmaya çalışır.",
+        "Denklem sayıları hangi harflerin birbirine bağlandığını söylemez; çelişki harf eşleşmelerinden doğar."
+      ],
+      "steps": [
+        "26 harf için union-find kur",
+        "Tüm '==' denklemlerini birleştir",
+        "Her '!=' denkleminde iki harfin kökünü karşılaştır",
+        "Aynı kökse False, hiçbiri çelişmezse True"
+      ],
+      "complexity": "O(n × α(26)) zaman, O(1) alan",
+      "hint": "'!=' denklemlerini önce işlersen sonradan gelen '==' denklemleri çelişkiyi gizler.",
+      "code": [
+        {
+          "kod": "def uyumlu(d):\n    ata = list(range(26))\n\n    def bul(x):\n        while ata[x] != x:\n            ata[x] = ata[ata[x]]\n            x = ata[x]\n        return x",
+          "md": "**Union-find:** 26 harf için yol sıkıştırmalı bir küme yapısı kurulur."
+        },
+        {
+          "kod": "    for s in d:\n        if s[1] == \"=\":\n            ata[bul(ord(s[0]) - 97)] = bul(ord(s[3]) - 97)",
+          "md": "**Eşitlikler önce:** Bütün '==' denklemleri uygulanır; böylece eşit olması zorunlu tüm harfler kümelenir."
+        },
+        {
+          "kod": "    return all(bul(ord(s[0]) - 97) != bul(ord(s[3]) - 97) for s in d if s[1] == \"!\")",
+          "md": "**Eşitsizlik denetimi:** Birleşmiş iki harfin '!=' ile ayrılması bir çelişkidir; hiç çelişki yoksa denklemler birlikte sağlanabilir."
+        }
+      ],
+      "devam": "e6-esdeger-dizgi"
+    },
+    {
+      "key": "e6-esdeger-dizgi",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Önceki harf bağıntılarından yola çıkan Furkan'ın elinde aynı uzunlukta iki dizgi var: s1[i] ile s2[i] harfleri eşdeğer sayılıyor ve eşdeğerlik geçişli (a~b, b~c ise a~c). Bir üçüncü dizgide her harf, eşdeğer harfler arasındaki alfabetik olarak en küçük harfle değiştirilecek. Sonuç dizgisini nasıl bulursun?",
+      "vurgu": [
+        "alfabetik olarak en küçük harfle"
+      ],
+      "choices": [
+        "Union-find'da harfleri birleştirir, her kümede kök olarak en küçük harfi tutar; dizgiyi kök harflerle yeniden yazarım",
+        "Her çift için yalnızca doğrudan eşleşen iki harften küçüğünü alırım; geçişli bağlantıları zincirlemek gerekmez, çünkü zaten birbirine yakındırlar",
+        "Eşdeğer harfleri alfabetik sıraya dizer, kümenin en büyük harfini kök seçerim; dizgiyi bu köklerle yazarım",
+        "Üçüncü dizgideki her harfi yalnızca s1'de ya da s2'de karşılığı olan harfle değiştiririm, geri kalanlara dokunmam"
+      ],
+      "why": [
+        "Geçişlilik doğrudan bağlantıların ötesinde de eşdeğerlik doğurur; yalnızca çiftlere bakmak zincirleri kaçırır.",
+        "En büyük harfi kök seçmek istenenin tersini üretir; sonuç dizgi en küçük harfleri taşımalıdır.",
+        "Eşdeğerlik s1 ve s2 dışındaki harfleri de zincirleme kapsar; doğrudan karşılığı olmayan harf de değişebilir."
+      ],
+      "steps": [
+        "Her harf kendi kümesinde başlar",
+        "Her çift için iki harfin kökünü bul",
+        "Köklerden büyük olanı küçüğüne bağla",
+        "Sonuçta her harfi kökü ile değiştir"
+      ],
+      "complexity": "O((n + L) × α(26)) zaman, O(1) alan",
+      "hint": "Kümenin kökünü sabit tutmak için bağlama yönü her zaman büyük kökten küçük köke olmalı.",
+      "code": [
+        {
+          "kod": "def kucuk(s1, s2, b):\n    ata = list(range(26))\n\n    def bul(x):\n        while ata[x] != x:\n            ata[x] = ata[ata[x]]\n            x = ata[x]\n        return x",
+          "md": "**Union-find:** Harfler başlangıçta kendi kümelerinin kökü olur."
+        },
+        {
+          "kod": "    for x, y in zip(s1, s2):\n        a = bul(ord(x) - 97)\n        c = bul(ord(y) - 97)\n        if a < c:\n            ata[c] = a\n        else:\n            ata[a] = c",
+          "md": "**Küçük kök:** Birleştirirken büyük kök küçüğe bağlanır; böylece her kümenin kökü kümenin en küçük harfi olur."
+        },
+        {
+          "kod": "    return \"\".join(chr(bul(ord(h) - 97) + 97) for h in b)",
+          "md": "**Yeniden yaz:** Dizgideki her harf kendi kümesinin kökü olan en küçük harfe çevrilir."
+        }
+      ]
+    },
+    {
+      "key": "e6-ag-derecesi",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal'in ülkesinde n şehir ve çift yönlü yollar var. İki farklı şehrin ağ derecesi, bu iki şehre bağlı yolların sayısıdır; ikisini birden bağlayan yol varsa o bir kez sayılır. Bütün şehir çiftleri arasında en büyük ağ derecesini arıyor (n en fazla 100). Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "ikisini birden bağlayan yol varsa o bir kez sayılır"
+      ],
+      "choices": [
+        "Her şehrin derecesini çıkarır, her çift için dereceleri toplayıp aralarında yol varsa bir çıkarırım ve en büyüğünü alırım",
+        "En büyük iki dereceyi bulup toplarım ve aralarında yol olsa da sonucu değiştirmem; ortak yol yalnızca küçük bir fark yaratır",
+        "En çok yolu olan şehri bulup derecesini iki katına çıkarırım; en iyi çift her zaman bu şehri kendisiyle eşleştirir",
+        "Her çift için BFS ile aralarındaki en kısa yolu bulup derece toplamına yolun uzunluğunu eklerim"
+      ],
+      "why": [
+        "Ortak yol iki şehrin derecesine birer kez girmiştir; çıkarılmazsa o yol iki kez sayılır ve sonuç şişer.",
+        "Bir çift iki farklı şehirden oluşur; aynı şehri kendisiyle eşleştirmek tanıma aykırıdır.",
+        "Yol uzunluğu derece tanımında yoktur; yalnızca bağlı yolların sayısı önemlidir."
+      ],
+      "steps": [
+        "Derece dizisini ve yol kümesini kur",
+        "Tüm çiftleri gez",
+        "Derece toplamından, aralarında yol varsa bir çıkar",
+        "En büyüğünü döndür"
+      ],
+      "complexity": "O(V² + E) zaman, O(V + E) alan",
+      "hint": "Yolu olmayan çiftlerde çıkarma yapılmaz; bu yüzden aralarında yol olan ve olmayan çiftler farklı değerlendirilir.",
+      "code": [
+        {
+          "kod": "def ag(n, yol):\n    der = [0] * n\n    var = set()\n    for a, b in yol:\n        der[a] += 1\n        der[b] += 1\n        var.add((a, b))\n        var.add((b, a))",
+          "md": "**Hazırlık:** Dereceler sayılır; yolun varlığı hızlı sorgulansın diye iki yönlü küme tutulur."
+        },
+        {
+          "kod": "    en = 0",
+          "md": "**Başlangıç:** En büyük derece 0 ile başlar."
+        },
+        {
+          "kod": "    for i in range(n):\n        for j in range(i + 1, n):\n            en = max(en, der[i] + der[j] - ((i, j) in var))\n    return en",
+          "md": "**Tüm çiftler:** n küçük olduğu için her çift denenir; ortak yol iki derecede de sayıldığı için bir çıkarılır."
+        }
+      ]
+    },
+    {
+      "key": "e6-kisitli-erisim",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes'in ağında n düğüm ve n-1 yönsüz kenar var, bağlı ve döngüsüz (ağaç). Bazı düğümler kısıtlı: oraya girilemez. 0 numaralı düğümden başlayıp kısıtlılara uğramadan kaç düğüme ulaşılır? 0 kısıtlı değildir. Nasıl çözersin?",
+      "vurgu": [
+        "Bazı düğümler kısıtlı"
+      ],
+      "choices": [
+        "Kısıtlıları kümeye alıp 0'dan DFS ya da BFS yaparım; kısıtlı ya da gezilmiş düğüme girmem, gezilenleri sayarım",
+        "Toplam düğüm sayısından kısıtlı düğüm sayısını çıkarırım; kalan düğümlerin hepsine ulaşılabilir",
+        "Kısıtlıları graftan silmeden gezi yaparım, gezi bitince kısıtlı düğümleri ziyaret edilenlerden çıkararak sayarım",
+        "0'ın doğrudan komşularını sayarım; kısıtlı olmayan komşular ulaşılabilir düğümleri belirler"
+      ],
+      "why": [
+        "Kısıtlı bir düğüm yolu keserse arkasındaki düğümlere de ulaşılamaz; çıkarma bu düğümleri yanlış sayar.",
+        "Kısıtlı düğümün içinden geçerek gezilirse ötesindeki düğümler de ziyaret edilir ve sayım şişer.",
+        "Yalnızca bir seviyeye bakmak daha derindeki ulaşılabilir düğümleri kaçırır."
+      ],
+      "steps": [
+        "Kısıtlıları kümeye al",
+        "0'ı yığına koy",
+        "Komşu kısıtlı değilse ve görülmemişse ekle",
+        "Ziyaret edilenlerin sayısını döndür"
+      ],
+      "complexity": "O(V + E) zaman, O(V) alan",
+      "hint": "Kısıtlı düğümü yalnızca saymamak yetmez; içinden geçmeyi de engellemek gerekir.",
+      "code": [
+        {
+          "kod": "def erisim(n, kenar, yasak):\n    y = set(yasak)\n    kom = [[] for _ in range(n)]\n    for a, b in kenar:\n        kom[a].append(b)\n        kom[b].append(a)",
+          "md": "**Hazırlık:** Kısıtlı düğümler kümeye alınır, yönsüz kenarlar iki yöne yazılır."
+        },
+        {
+          "kod": "    gor = {0}\n    yigin = [0]",
+          "md": "**Başlangıç:** 0 ulaşılabilir sayılır ve gezi ondan başlar."
+        },
+        {
+          "kod": "    while yigin:\n        d = yigin.pop()\n        for k in kom[d]:\n            if k not in gor and k not in y:\n                gor.add(k)\n                yigin.append(k)\n    return len(gor)",
+          "md": "**Gezi:** Kısıtlı düğüme hiç girilmez, bu yüzden arkasındaki bölge de ziyaret edilmez; sayı ziyaret kümesinin boyutudur."
+        }
+      ]
+    },
+    {
+      "key": "e6-cicek-boyama",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan'ın n bahçesi ve bazı bahçeleri bağlayan yolları var; hiçbir bahçeden en fazla 3 yol çıkmıyor. Her bahçeye 4 çiçek türünden biri ekilecek ve yolla bağlı iki bahçede aynı tür olmayacak. Geçerli bir dağılım nasıl bulunur?",
+      "vurgu": [
+        "en fazla 3 yol çıkmıyor"
+      ],
+      "choices": [
+        "Bahçeleri sırayla gezip komşuların türlerini dışlar, kalan ilk türü seçerim; en çok 3 komşu olduğundan tür kalır",
+        "Her bahçeye rastgele tür atar, çakışma görürsem bütün atamayı baştan yaparım; denemeler sonunda tutar",
+        "Bahçe numarasının 4'e göre modunu tür olarak veririm; ardışık numaralı bahçeler zaten farklı olur ve çakışma kalmaz",
+        "Önce grafın iki parçalı olup olmadığına bakarım; değilse 4 türle boyama mümkün değildir diye boş döndürürüm"
+      ],
+      "why": [
+        "Rastgele atama garanti vermez ve en kötü durumda çok sayıda yeniden deneme gerektirir.",
+        "Numara farkı bağlantı yapısını bilmez; yolla bağlı iki bahçenin numaraları aynı kalanı verebilir.",
+        "Her komşusu en fazla üç olan graf 4 türle her zaman boyanır; iki parçalılık gerekmez."
+      ],
+      "steps": [
+        "Komşuluk listesini kur",
+        "Bahçeleri sırayla gez",
+        "Komşuların türlerini kümeye al",
+        "1-4 arasında kümede olmayan ilk türü ata"
+      ],
+      "complexity": "O(V + E) zaman, O(V + E) alan",
+      "hint": "Komşu sayısı türlerden azken açgözlü atama asla takılmaz.",
+      "code": [
+        {
+          "kod": "def boya(n, yol):\n    kom = [[] for _ in range(n)]\n    for a, b in yol:\n        kom[a - 1].append(b - 1)\n        kom[b - 1].append(a - 1)",
+          "md": "**Graf:** Bahçeler 1'den numaralı verildiği için sıfır tabanlıya çevrilerek komşuluk listesi kurulur."
+        },
+        {
+          "kod": "    r = [0] * n\n    for i in range(n):\n        kul = {r[k] for k in kom[i]}",
+          "md": "**Yasak türler:** Bahçenin komşularının şimdiye kadar aldığı türler toplanır; henüz boyanmamışlar 0 olarak kalır ve türlerle çakışmaz."
+        },
+        {
+          "kod": "        for t in (1, 2, 3, 4):\n            if t not in kul:\n                r[i] = t\n                break\n    return r",
+          "md": "**İlk uygun tür:** Dört tür ve en fazla üç komşu olduğu için en az bir tür her zaman boştur."
+        }
+      ]
+    },
+    {
+      "key": "e6-min-skor-yol",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal'in ülkesinde 1'den n'e numaralı şehirler ve ağırlıklı çift yönlü yollar var. Bir yolun puanı, üzerindeki en küçük ağırlıklı yolun ağırlığıdır ve bir yol aynı şehirden ya da yoldan birden çok kez geçebilir. 1 numaralı şehirden n numaralıya giden yolların en küçük puanı nedir? İki şehir arasında en az bir yol var.",
+      "vurgu": [
+        "birden çok kez geçebilir"
+      ],
+      "choices": [
+        "1'in bileşenini gezip en küçük yol ağırlığını alırım; tekrar geçiş serbest",
+        "1'den n'e Dijkstra ile en kısa yolu bulup o yoldaki en küçük ağırlığı alırım; puan en kısa yola bağlıdır",
+        "Bütün yolların en küçük ağırlığını alırım; grafın hangi kısmında olduğu önemli değildir",
+        "n'den 1'e en az kenarlı yolu BFS ile bulup o yolun en küçük ağırlığını cevap veririm"
+      ],
+      "why": [
+        "Yol tekrar geçişe izin verdiğinden daha küçük bir yola kolayca sapılabilir; en kısa yoldaki en küçük ağırlık yeterince küçük olmayabilir.",
+        "Başka bileşendeki küçük bir yol 1 ve n'ye bağlı olmadığı için puana katılamaz.",
+        "En az kenarlı yol yine yan dalları görmez; tekrar geçiş serbestken bileşendeki daha küçük bir yola gidilebilir."
+      ],
+      "steps": [
+        "1'den bileşeni DFS ile gez",
+        "Gezilen her yolun ağırlığını en küçükle karşılaştır",
+        "Bileşendeki en küçük ağırlığı döndür"
+      ],
+      "complexity": "O(V + E) zaman, O(V + E) alan",
+      "hint": "Tekrar geçişe izin varsa 1 ve n aynı bileşendeyken bileşendeki en küçük yol her zaman erişilebilir.",
+      "code": [
+        {
+          "kod": "def skor(n, yol):\n    kom = [[] for _ in range(n + 1)]\n    for a, b, w in yol:\n        kom[a].append((b, w))\n        kom[b].append((a, w))",
+          "md": "**Graf:** Yönsüz ağırlıklı komşuluk listesi kurulur."
+        },
+        {
+          "kod": "    gor = {1}\n    yigin = [1]\n    en = float(\"inf\")",
+          "md": "**Başlangıç:** Gezi 1'in bileşeninden başlar; n de bu bileşendedir."
+        },
+        {
+          "kod": "    while yigin:\n        d = yigin.pop()\n        for k, w in kom[d]:\n            en = min(en, w)\n            if k not in gor:\n                gor.add(k)\n                yigin.append(k)\n    return en",
+          "md": "**Gezi:** Bileşendeki her yol bir kez görülür ve en küçük ağırlık güncellenir; tekrar geçiş serbest olduğu için hepsi puana katılabilir."
+        }
+      ]
+    },
+    {
+      "key": "e6-tas-kaldirma",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes'in düzlemde tam sayı koordinatlı n taşı var; aynı koordinatta iki taş yok. Bir taş, aynı satırda ya da aynı sütunda başka bir taş kalmışsa kaldırılabiliyor. En fazla kaç taş kaldırılabilir? Nasıl çözersin?",
+      "vurgu": [
+        "aynı satırda ya da aynı sütunda"
+      ],
+      "choices": [
+        "Her taşın satır ve sütun düğümlerini birleştiririm; cevap taş sayısı eksi bileşen sayısıdır",
+        "Her satırdan ve sütundan birer taş bırakırım; cevap taş sayısı eksi satır ve sütun sayılarının küçüğüdür",
+        "Komşusu olmayan taşlar dışındaki bütün taşlar kaldırılabilir; yalnız kalan taşları sayıp toplamdan çıkarırım",
+        "Taşları satıra göre sıralayıp ardışık aynı satırdaki taşları sayarım; her gruptan bir taş hariç hepsi gider"
+      ],
+      "why": [
+        "Bir satır ya da sütun sayısı bileşen yapısını yansıtmaz; satır ve sütun aynı bileşende birleşebilir.",
+        "Zincirleme komşu taşlar bir bileşende bir tanesi dışında hepsi kaldırılabilir; yalnız kalan taşlar yetersiz bir sayımdır.",
+        "Yalnızca aynı satır gruplarına bakmak sütun bağlantılarını atlar ve bileşenleri bölerek sayar."
+      ],
+      "steps": [
+        "Taşın satırını ve sütununu iki farklı düğüm say",
+        "Her taş satır düğümü ile sütun düğümünü birleştirsin",
+        "Oluşan bileşen sayısını bul",
+        "Taş sayısından bileşen sayısını çıkar"
+      ],
+      "complexity": "O(n × α(n)) zaman, O(n) alan",
+      "hint": "Satır ve sütun numaraları aynı sayıları taşıyabilir; ~c ile çakışma önlenir.",
+      "code": [
+        {
+          "kod": "def kaldir(t):\n    ata = {}\n\n    def bul(x):\n        ata.setdefault(x, x)\n        while ata[x] != x:\n            ata[x] = ata[ata[x]]\n            x = ata[x]\n        return x",
+          "md": "**Union-find:** Düğümler yalnızca gerektiğinde oluşturulur; satır numaraları ve sütunlar için `~c` kullanılarak çakışma önlenir."
+        },
+        {
+          "kod": "    for r, c in t:\n        ata[bul(r)] = bul(~c)",
+          "md": "**Taş bir köprüdür:** Her taş kendi satırını ve sütununu birleştirir; aynı satır ya da sütunu paylaşan taşlar böylece aynı bileşene düşer."
+        },
+        {
+          "kod": "    return len(t) - len({bul(x) for x in list(ata)})",
+          "md": "**Sayım:** Her bileşende bir taş kalmak zorundadır; bu yüzden kaldırılabilir taş sayısı taş sayısı eksi bileşen sayısıdır."
+        }
+      ]
+    },
+    {
+      "key": "e6-benzer-gruplar",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit'in elinde birbirinin harf düzeniyle yazılmış (anagram) aynı uzunlukta n kelime var. İki kelime, birinde tam iki harfin yer değiştirmesiyle diğerine dönüşüyorsa (ya da aynıysa) benzer sayılıyor. Benzerlik geçişli bir grup oluşturuyor: A~B ve B~C ise üçü aynı grupta. Kaç grup var? Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "tam iki harfin yer değiştirmesiyle"
+      ],
+      "choices": [
+        "Her çiftte farklı konum sayısına bakar (0 ya da 2 ise benzer), benzerleri birleştirir ve kökleri sayarım",
+        "Kelimelerin harflerini sıralayıp aynı sıralı hâle sahip olanları aynı grup sayarım; harf kümesi grubu belirler",
+        "Yalnızca listedeki ardışık kelimeleri karşılaştırıp benzer olanları birleştiririm; benzerlik komşuluk sırasına bağlıdır",
+        "Kelimeleri harf sıklığına göre gruplarım; sıklıkları aynı olanlar benzer olduğundan grup sayısı farklı sıklık sayısıdır"
+      ],
+      "why": [
+        "Tüm kelimeler zaten anagram; sıralı hâli aynıdır ve bu yöntem hepsini tek grup yapar.",
+        "Benzer kelimeler listede yan yana olmak zorunda değildir; ardışık karşılaştırma uzak çiftleri kaçırır.",
+        "Anagramlarda harf sıklıkları zaten eşittir; sıklık sayısı gruplar hakkında bilgi vermez."
+      ],
+      "steps": [
+        "Her çift için farklı konum sayısını hesapla",
+        "0 ya da 2 ise iki kelimeyi birleştir",
+        "Tüm çiftler bitince kök sayısını say",
+        "Kök sayısı grup sayısıdır"
+      ],
+      "complexity": "O(n² × L) zaman, O(n) alan",
+      "hint": "Doğrudan benzer olmayan iki kelime zincirleme olarak aynı grupta olabilir; bu yüzden birleştirme gerekir.",
+      "code": [
+        {
+          "kod": "def gruplar(d):\n    n = len(d)\n    ata = list(range(n))\n\n    def bul(x):\n        while ata[x] != x:\n            ata[x] = ata[ata[x]]\n            x = ata[x]\n        return x",
+          "md": "**Union-find:** Her kelime ilk başta kendi grubundadır."
+        },
+        {
+          "kod": "    def benzer(a, b):\n        return sum(x != y for x, y in zip(a, b)) in (0, 2)",
+          "md": "**Benzerlik:** Anagram olduğu için tam iki konumda fark varsa bir değişim yeter; fark yoksa kelime aynıdır."
+        },
+        {
+          "kod": "    for i in range(n):\n        for j in range(i + 1, n):\n            if benzer(d[i], d[j]):\n                ata[bul(i)] = bul(j)\n    return len({bul(i) for i in range(n)})",
+          "md": "**Birleştirme:** Her benzer çift aynı kümeye alınır; benzerliğin geçişliliği union-find ile kendiliğinden sağlanır."
+        }
+      ]
+    },
+    {
+      "key": "e6-renkli-kenarlar",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal'in yönlü grafında kenarlar kırmızı ya da mavi. 0 düğümünden her düğüme, kenar renkleri sırayla dönüşen (kırmızı, mavi, kırmızı ... ya da mavi, kırmızı, ...) en kısa yolun uzunluğunu bulmak istiyor; yoksa -1. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "kenar renkleri sırayla dönüşen"
+      ],
+      "choices": [
+        "Durumu (düğüm, gelen renk) yapıp BFS yaparım; her adımda rengi çevirip yalnızca o renkli kenarları izlerim",
+        "Yalnızca düğümü durum alıp BFS yaparım; her düğüme ilk ulaşımda mesafeyi yazarım ve renk sırasını sonradan denetlerim",
+        "Kırmızı ve mavi kenarları ayrı iki graf yapıp her birinde ayrı BFS çalıştırır, mesafelerin küçüğünü alırım",
+        "Dijkstra'yı kullanır, kenar ağırlığını renk uyumsuzsa sonsuz, uyumluysa 1 verir ve kuyruğu en küçük mesafeye göre açarım"
+      ],
+      "why": [
+        "Aynı düğüme iki farklı renkle gelmek farklı geleceğe yol açar; yalnızca düğümü tutmak uygun yolu eler.",
+        "Ayrı graflarda tek renkli yollar bulunur ama dönüşümlü yol iki grafı değiştirerek gezer; ayrı BFS bunu yakalayamaz.",
+        "Uyumluluk önceki kenara bağlıdır, kenarın kendisine değil; ağırlık o kenarı seçmeden önce belirlenemez."
+      ],
+      "steps": [
+        "Kırmızı ve mavi komşuluk listelerini ayrı kur",
+        "Kuyruğa (0, kırmızı) ve (0, mavi) koy",
+        "Gelen renk c ise ters renkli kenarlardan git",
+        "Her düğüm için ilk bulunan mesafeyi sakla"
+      ],
+      "complexity": "O(V + E) zaman, O(V + E) alan",
+      "hint": "Durum anahtarına renk bileşenini katmazsan bir düğüme farklı renkle gelmek ziyaret edildi sayılır.",
+      "code": [
+        {
+          "kod": "from collections import deque\n\ndef renkli(n, kirmizi, mavi):\n    kom = [[[] for _ in range(n)], [[] for _ in range(n)]]\n    for a, b in kirmizi:\n        kom[0][a].append(b)\n    for a, b in mavi:\n        kom[1][a].append(b)",
+          "md": "**İki liste:** Kırmızı kenarlar 0, mavi kenarlar 1 numaralı listede tutulur."
+        },
+        {
+          "kod": "    cevap = [-1] * n\n    gor = {(0, 0), (0, 1)}\n    kuyruk = deque([(0, 0, 0), (0, 1, 0)])",
+          "md": "**Başlangıç durumları:** Sıfırdan iki farklı renkle yola çıkmak mümkündür; ikisi de kuyruğa girer."
+        },
+        {
+          "kod": "    while kuyruk:\n        d, c, s = kuyruk.popleft()\n        if cevap[d] == -1:\n            cevap[d] = s\n        for k in kom[1 - c][d]:\n            if (k, 1 - c) not in gor:\n                gor.add((k, 1 - c))\n                kuyruk.append((k, 1 - c, s + 1))\n    return cevap",
+          "md": "**Renk değiştir:** Bir sonraki kenar ters renkte olmalıdır; düğüme ilk ulaşan durumun adımı en kısa uzunluktur."
+        }
+      ]
+    },
+    {
+      "key": "e6-unlu-kisi",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa'nın partisinde n kişi var. Bu kişilerden birine 'ünlü' deniyor: herkes onu tanıyor ama o kimseyi tanımıyor. Elinde yalnızca bir 'a, b'yi tanıyor mu?' sorusu var ve her soru bir maliyet. Ünlüyü en az soruyla (yaklaşık n-1 + doğrulama) bulmak istiyor. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "her soru bir maliyet"
+      ],
+      "choices": [
+        "Bir aday tutar, adayın birini tanıdığını görünce o kişiyi aday yaparım; sonra adayı herkesle doğrularım, tutmazsa -1",
+        "Her kişi çiftini sorup tanıma matrisini tamamen doldururum, ardından satırı boş sütunu dolu kişiyi ararım",
+        "Rastgele bir kişi seçip herkesin onu tanıyıp tanımadığına bakarım; tanıyorlarsa o kişi ünlüdür ve başka denetim gerekmez",
+        "Kişileri tanıdıkları sayıya göre sıralayıp en az kişiyi tanıyanı ünlü ilan ederim"
+      ],
+      "why": [
+        "Tüm matrisi doldurmak n²'ye yakın soru harcar; aday eleme yöntemi bunu doğrusal sayıya indirir.",
+        "Herkesin tanıdığı kişi ünlü olmak için kimseyi tanımamalıdır; bu ikinci koşul denetlenmeden karar yanlış olur.",
+        "Sayı sıralaması soruları azaltmaz ve tanıma sayısı en az olan kişinin herkes tarafından tanındığını göstermez."
+      ],
+      "steps": [
+        "Aday 0 ile başla",
+        "i'yi sorgula: aday i'yi tanıyorsa aday = i",
+        "Seçilen adayın herkesle ilişkisini doğrula",
+        "Doğrulanırsa aday, değilse -1"
+      ],
+      "complexity": "O(n) soru, O(1) alan",
+      "hint": "Elemeden sonra kalan adayı doğrulamazsan hiç ünlü olmayan bir grupta yanlış bir kişi seçilebilir.",
+      "code": [
+        {
+          "kod": "def unlu(n, taniyor):\n    aday = 0\n    for i in range(1, n):\n        if taniyor(aday, i):\n            aday = i",
+          "md": "**Eleme:** Aday i'yi tanıyorsa aday ünlü olamaz, i aday olur; tanımıyorsa i ünlü olamaz. Her soru bir kişiyi eler."
+        },
+        {
+          "kod": "    for i in range(n):\n        if i == aday:\n            continue\n        if taniyor(aday, i) or not taniyor(i, aday):\n            return -1",
+          "md": "**Doğrulama:** Eleme yalnızca tek aday bırakır; adayın kimseyi tanımadığı ve herkesin onu tanıdığı ayrıca denetlenir."
+        },
+        {
+          "kod": "    return aday",
+          "md": "**Sonuç:** Doğrulama geçtiyse aday ünlüdür."
+        }
+      ]
+    },
+    {
+      "key": "e6-tarif-bulma",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal'in mutfağında her tarif bir malzeme listesi istiyor; bir tarifin malzemesi başka bir tarif de olabilir. Elde bazı hazır malzemeler var ve her malzemeden sınırsız miktar mevcut. Hangi tarifler yapılabilir? Nasıl çözersin?",
+      "vurgu": [
+        "malzemesi başka bir tarif de olabilir"
+      ],
+      "choices": [
+        "Malzemeden tarife kenar kurar, derece olarak malzeme sayısını verip hazırlardan Kahn ile ilerlerim",
+        "Tarifleri listedeki sırayla bir kez gezip malzemelerinin hepsi eldeyse listeye ekler, yeniden dönmem",
+        "Her tarif için malzemelerini DFS ile özyinelemeli aramam; ziyaret kümesi tutmam, çünkü döngü olamaz",
+        "Tarifleri malzeme sayısına göre sıralayıp en az malzemelileri önce yaparım; sayı arttıkça bağımlılık da artar"
+      ],
+      "why": [
+        "Tek geçiş, sonradan yapılabilen tarifin başka bir tarifin malzemesi olduğu durumları kaçırır.",
+        "Tarifler birbirini isteyebilir ve döngü oluşabilir; ziyaret kümesiz özyineleme sonsuza dek sürebilir.",
+        "Malzeme sayısı bağımlılık sırasını belirlemez; az malzemeli bir tarif başka bir tarife bağlı olabilir."
+      ],
+      "steps": [
+        "Malzemeden tarife kenar kur, tarifin derecesi malzeme sayısı olsun",
+        "Hazır malzemeleri kuyruğa koy",
+        "Çıkan malzemenin tariflerinin derecesini azalt",
+        "Derecesi sıfırlananları sonuca ekle ve kuyruğa at"
+      ],
+      "complexity": "O(V + E) zaman, O(V + E) alan",
+      "hint": "Aynı tarifte malzeme tekrar ediyorsa derece sayımı ile kenar sayısı tutarlı olmalıdır.",
+      "code": [
+        {
+          "kod": "from collections import deque\n\ndef tarifler(tarif, malz, elde):\n    kom = {}\n    der = {}\n    for t, m in zip(tarif, malz):\n        der[t] = len(m)\n        for x in m:\n            kom.setdefault(x, []).append(t)",
+          "md": "**Graf:** Her malzemeden onu isteyen tariflere kenar çekilir; tarifin derecesi eksik malzeme sayısıdır."
+        },
+        {
+          "kod": "    kuyruk = deque(elde)\n    sonuc = []",
+          "md": "**Başlangıç:** Hazır malzemeler zaten mevcut olduğu için kuyruğa doğrudan girer."
+        },
+        {
+          "kod": "    while kuyruk:\n        x = kuyruk.popleft()\n        for t in kom.get(x, []):\n            der[t] -= 1\n            if der[t] == 0:\n                sonuc.append(t)\n                kuyruk.append(t)\n    return sonuc",
+          "md": "**Yayılma:** Her malzeme çıktığında tariflerin eksiği azalır; hiç eksiği kalmayan tarif yapılabilir olur ve kendisi de malzeme olarak kuyruğa girer."
+        }
+      ]
+    },
+    {
+      "key": "e6-altin-toplama",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan'ın madeninde bir ızgara var: 0 boş kayalık (girilemez), pozitif sayı o hücredeki altın miktarı. İstediği bir altınlı hücreden başlayıp dört yönde komşu altınlı hücrelere gidebilir ve her hücreden yalnızca bir kez altın alabilir. Toplayabileceği en çok altın nedir? Altınlı hücre sayısı küçük. Hangi yaklaşımı seçersin?",
+      "vurgu": [
+        "her hücreden yalnızca bir kez"
+      ],
+      "choices": [
+        "Her hücreden DFS ile denerim; hücreyi 0 yapar, dönüşte geri yazar, dalların en iyisini alırım",
+        "Altını en çok olan hücreden başlayıp her adımda en çok altınlı komşuya giderim; açgözlü seçim en iyi yolu verir",
+        "Bütün altınlı hücrelerin toplamını döndürürüm; altınlı hücreler birbirine bağlıysa hepsi bir yolda toplanabilir",
+        "BFS ile her hücreden en uzun yolu bulurum; BFS katman katman gittiği için altın toplamını da büyütür"
+      ],
+      "why": [
+        "Açgözlü seçim zengin bir hücreden çıkmaz sokağa girebilir; farklı sıralamalar denenmelidir.",
+        "Hücreler bağlı olsa bile hepsini tek yolda geçmek, dalları olan şekillerde mümkün olmayabilir.",
+        "BFS en kısa yolları bulur ve bir hücreyi bir kez kullanma kuralı altında en değerli yolu aramaz."
+      ],
+      "steps": [
+        "Altınlı her hücreyi başlangıç adayı say",
+        "Hücreyi topla ve geçici olarak 0 yap",
+        "Dört komşudan en iyisini seç",
+        "Geri dönerken eski değeri yaz"
+      ],
+      "complexity": "O(K × 3^K) zaman en kötü durumda (K altınlı hücre sayısı), O(K) alan",
+      "hint": "Hücreyi geri yazmazsan sonraki başlangıçlar altını kaybolmuş görür.",
+      "code": [
+        {
+          "kod": "def altin(g):\n    n, m = len(g), len(g[0])\n\n    def git(r, c):\n        if r < 0 or c < 0 or r >= n or c >= m or g[r][c] == 0:\n            return 0",
+          "md": "**Durma koşulu:** Sınır dışı ya da boş kayalıkta altın alınamaz."
+        },
+        {
+          "kod": "        v = g[r][c]\n        g[r][c] = 0\n        en = max(git(r + 1, c), git(r - 1, c), git(r, c + 1), git(r, c - 1))\n        g[r][c] = v\n        return v + en",
+          "md": "**Al ve geri bırak:** Hücre bu yolda boşaltılır, dört dalın en iyisi alınır ve değer geri yazılır ki başka başlangıçlar hücreyi kullanabilsin."
+        },
+        {
+          "kod": "    return max(git(r, c) for r in range(n) for c in range(m))",
+          "md": "**Başlangıçlar:** Her hücre olası başlangıçtır; boş hücreler 0 verir."
+        }
+      ]
+    },
+    {
+      "key": "e6-farkli-harf-yol",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan'ın ağacında 0. düğüm kök ve her düğümün bir ebeveyni (parent dizisi) ve bir küçük harf etiketi var. Yol üzerinde ardışık iki düğümün harfi farklı olan en uzun yolun düğüm sayısını arıyor. Yol herhangi iki düğüm arasında olabilir. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "ardışık iki düğümün harfi farklı"
+      ],
+      "choices": [
+        "Her düğümde harfi farklı çocukların en uzun iki zincirini toplayıp 1 eklerim, yukarı yalnızca bir zincir taşırım",
+        "Ağacın çapını harfe bakmadan bulurum; çaptaki ardışık düğümler zaten farklı harfli çıkar",
+        "Her düğümde çocuklardan gelen en uzun iki zinciri harfe bakmadan toplarım; harf denetimini yalnızca kökte yaparım",
+        "Her harf için ayrı bir alt ağaç kurup o harfin düğümlerini ayrı gezerim; en uzun yol bunlardan birinin içindedir"
+      ],
+      "why": [
+        "Çapın üzerindeki komşuların harfi aynı olabilir; harf koşulu yok sayılırsa çok uzun ve geçersiz yol bulunur.",
+        "Aynı harfli çocuk zinciri yolun parçası olamaz; denetimi kökte yapmak geçersiz yolları erkenden birleştirir.",
+        "Yol farklı harfli düğümlerden oluşur; tek harfin düğümleri içinde böyle bir yol bulunmaz."
+      ],
+      "steps": [
+        "Çocuk listesini kur",
+        "Çocuktan gelen zincirleri yalnızca harfi farklıysa say",
+        "En uzun iki zinciri tut, yol = iki zincir + 1",
+        "Yukarı en uzun tek zincir + 1 dön"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "Yukarı bir zincir taşırken iki zinciri birden taşırsan yol çatallı olur ve geçersiz sayılır.",
+      "code": [
+        {
+          "kod": "def yol(parent, s):\n    n = len(parent)\n    cocuk = [[] for _ in range(n)]\n    for i in range(1, n):\n        cocuk[parent[i]].append(i)\n    en = 1",
+          "md": "**Ağaç:** Ebeveyn dizisinden çocuk listeleri kurulur; en iyi yol en az bir düğümden oluşur."
+        },
+        {
+          "kod": "    def zincir(d):\n        nonlocal en\n        a = b = 0\n        for c in cocuk[d]:\n            u = zincir(c)\n            if s[c] != s[d]:",
+          "md": "**Çocuk zincirleri:** Her çocuğun aşağıya en uzun zinciri alınır; harfi düğümle aynıysa yola bağlanamaz."
+        },
+        {
+          "kod": "                if u > a:\n                    a, b = u, a\n                elif u > b:\n                    b = u",
+          "md": "**En iyi ikisi:** Düğümden geçen en uzun yol, iki çocuktan gelen en uzun iki zincirden kurulur."
+        },
+        {
+          "kod": "        en = max(en, a + b + 1)\n        return a + 1\n    zincir(0)\n    return en",
+          "md": "**Yol ve yukarı zincir:** Yol iki zincir ve düğümün kendisidir; yukarıya yalnızca en uzun tek zincir taşınır."
+        }
+      ]
+    },
+    {
+      "key": "e6-ada-ayirma",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit'in ızgarası 0 (su) ve 1 (kara) hücrelerinden oluşuyor; yatay-dikey bitişik karalar bir ada sayılıyor. Izgara, tam olarak bir ada varsa bağlı, aksi hâlde (sıfır ya da birden çok ada) bağlantısız sayılıyor. Her gün bir kara hücre suya dönüşebiliyor. Izgarayı bağlantısız yapmak için en az kaç gün gerekir? Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "Her gün bir kara hücre suya dönüşebiliyor"
+      ],
+      "choices": [
+        "Ada sayısı bir değilse 0; hücre hücre kaldırıp sayarım, bozulursa 1, yoksa 2",
+        "Cevap her zaman 1'dir; herhangi bir kara hücreyi suya çevirmek adayı mutlaka böler",
+        "Adanın alanını sayarım ve alan kadar gün sonra ada tamamen biter; bu alan değeri cevaptır",
+        "Her gün en çok kara komşusu olan hücreyi suya çevirip adayı yeniden sayarım; ilk bölünmede dururum"
+      ],
+      "why": [
+        "Bazı adalar tek hücre kaldırılarak bölünmez; örneğin dolu bir kare ada köşeyi çıkarınca bağlı kalır.",
+        "Adanın tamamını silmek gerekmez; ada bölününce ya da kaybolunca ızgara zaten bağlantısızdır.",
+        "En çok komşulu hücre bölme noktası olmayabilir; açgözlü seçim en kısa günü kaçırabilir."
+      ],
+      "steps": [
+        "Başlangıçta ada sayısı bir değilse 0 döndür",
+        "Her kara hücreyi sırayla kaldırıp ada sayısını yeniden say",
+        "Bölünme ya da yok olma varsa 1 döndür",
+        "Hiçbiri değilse 2 döndür; iki gün her adayı ayırmaya yeter"
+      ],
+      "complexity": "O((n × m)²) zaman, O(n × m) alan",
+      "hint": "Tek hücreli adada tek günde ada yok olur ve ızgara bağlantısızdır.",
+      "code": [
+        {
+          "kod": "def ayir(g):\n    n, m = len(g), len(g[0])\n\n    def say():\n        gor = set()\n        s = 0\n        for r in range(n):\n            for c in range(m):\n                if g[r][c] == 1 and (r, c) not in gor:\n                    s += 1\n                    yigin = [(r, c)]\n                    gor.add((r, c))\n                    while yigin:\n                        i, j = yigin.pop()\n                        for y, x in ((i + 1, j), (i - 1, j), (i, j + 1), (i, j - 1)):\n                            if 0 <= y < n and 0 <= x < m and g[y][x] == 1 and (y, x) not in gor:\n                                gor.add((y, x))\n                                yigin.append((y, x))\n        return s",
+          "md": "**Ada sayıcı:** DFS ile bağlı kara parçaları sayılır."
+        },
+        {
+          "kod": "    if say() != 1:\n        return 0",
+          "md": "**Zaten bağlantısız:** Bir ada yoksa gün gerekmez."
+        },
+        {
+          "kod": "    for r in range(n):\n        for c in range(m):\n            if g[r][c] == 1:\n                g[r][c] = 0\n                bozuldu = say() != 1\n                g[r][c] = 1\n                if bozuldu:\n                    return 1",
+          "md": "**Tek hücre denemesi:** Her kara hücre geçici kaldırılır; ada bölünür ya da yok olursa cevap 1 gündür."
+        },
+        {
+          "kod": "    return 2",
+          "md": "**İki gün yeter:** Bir köşe hücresini yalnız bırakan iki hücre kaldırımı, ada en az iki hücreyse onu ayırır; bu yüzden cevap en çok 2'dir."
+        }
+      ]
+    },
+    {
+      "key": "e6-gecerli-yol-maliyeti",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa'nın ızgarasında her hücrede bir ok var: 1 sağ, 2 sol, 3 aşağı, 4 yukarı. Ok yönünde gitmek ücretsiz; bir hücrenin okunu başka bir yöne çevirmek 1 birim. Sol üstten sağ alta gidebilmek için çevrilmesi gereken ok sayısının en azını arıyor. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "Ok yönünde gitmek ücretsiz"
+      ],
+      "choices": [
+        "0-1 BFS: ok yönündeki komşuya 0, diğerlerine 1 maliyet verir, 0'ı kuyruğun önüne, 1'i arkasına koyarım",
+        "Sıradan BFS ile en az hücreli yolu bulur, o yoldaki ok uyumsuzluklarını sayarım; kısa yol çoğunlukla az çevirme demektir",
+        "Sağa ve aşağıya hareketli DP kurarım: her hücrede sol ve üst komşunun küçüğüne ok uyumsuzluğu kadar ekleyerek ilerlerim",
+        "Her hücre için okun gösterdiği tek komşuya ücretsiz giderim, takılınca rastgele bir okun yönünü çevirip devam ederim"
+      ],
+      "why": [
+        "Kısa yol çok sayıda uyumsuz ok içerebilir; adım sayısı çevirme sayısını belirlemez.",
+        "Ok yönleri sola ya da yukarıya da gidebilir; yalnızca sağ-aşağı DP bu yolları dışlar.",
+        "Rastgele çevirme en az sayıyı garanti etmez; hangi okların çevrileceği tüm yollar kıyaslanarak seçilmelidir."
+      ],
+      "steps": [
+        "Her hücre için en küçük çevirme maliyetini tut",
+        "Ok yönündeki komşuya 0, diğerlerine 1 ağırlık ver",
+        "0 ağırlıklı komşuyu kuyruğun önüne, 1 ağırlıklıyı arkasına ekle",
+        "Sağ alt hücrenin maliyetini döndür"
+      ],
+      "complexity": "O(n × m) zaman ve alan",
+      "hint": "Ağırlıkları yalnızca 0 ve 1 olan graflarda çift uçlu kuyruk Dijkstra'nın logaritmik yükünü kaldırır.",
+      "code": [
+        {
+          "kod": "from collections import deque\n\ndef maliyet(g):\n    n, m = len(g), len(g[0])\n    yon = ((0, 1), (0, -1), (1, 0), (-1, 0))\n    d = [[float(\"inf\")] * m for _ in range(n)]\n    d[0][0] = 0\n    kuyruk = deque([(0, 0)])",
+          "md": "**Kurulum:** Yön numaraları 1-4 oklarla eşleşir; çift uçlu kuyruk 0-1 BFS için kullanılır."
+        },
+        {
+          "kod": "    while kuyruk:\n        r, c = kuyruk.popleft()\n        for i, (dr, dc) in enumerate(yon):\n            y, x = r + dr, c + dc",
+          "md": "**Komşular:** Her hücreden dört yöne bakılır."
+        },
+        {
+          "kod": "            if 0 <= y < n and 0 <= x < m:\n                w = 0 if g[r][c] == i + 1 else 1\n                if d[r][c] + w < d[y][x]:\n                    d[y][x] = d[r][c] + w",
+          "md": "**Maliyet:** Ok yönündeki hamle bedava, diğerleri bir çevirme ücretlidir; daha iyi maliyet bulunursa tablo güncellenir."
+        },
+        {
+          "kod": "                    if w == 0:\n                        kuyruk.appendleft((y, x))\n                    else:\n                        kuyruk.append((y, x))\n    return d[n - 1][m - 1]",
+          "md": "**Uç seçimi:** 0 maliyetli komşu öne konarak en küçük maliyetler önce işlenir; böylece Dijkstra'nın öncelik kuyruğuna gerek kalmaz."
+        }
+      ]
+    },
+    {
+      "key": "e6-yol-kalitesi",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan'ın haritasında n düğümün her birinin bir değeri var ve düğümler süreli yönsüz yollarla bağlı; her düğümden en fazla 4 yol çıkıyor. Bir yürüyüş 0 numaralı düğümden başlayıp yine 0'da bitiyor, toplam süresi sınırı aşamıyor ve kalitesi, ziyaret edilen farklı düğümlerin değerlerinin toplamı. En büyük kalite nedir? Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "farklı düğümlerin değerlerinin toplamı"
+      ],
+      "choices": [
+        "0'dan geri izlemeli DFS yaparım: süre yettikçe gider, ilk görülen düğümün değerini eklerim",
+        "0'a en kısa yolları Dijkstra ile bulur, süre sınırı içinde kalan en kısa yolun kalitesini cevap veririm",
+        "Düğümleri değere göre büyükten küçüğe sıralayıp süre sınırı yettiği kadar düğümü alırım; sıra yolun biçimini ilgilendirmez",
+        "Düğüm başına en iyi kaliteyi tutan bir DP kurarım; her düğüm için daha önce görüldü diye tek durum yeterlidir"
+      ],
+      "why": [
+        "En kısa yol, süre sınırı içinde kazanılabilecek değerli düğümleri atlayabilir; amaç süreyi kullanıp değeri artırmaktır.",
+        "Seçilen düğümler birbirine yollarla ve süreyle bağlı olmalıdır; yalnızca değere göre sıralamak ulaşılamaz düğümler seçer.",
+        "Aynı düğüme farklı kalan sürelerle ve farklı ziyaret geçmişiyle gelinebilir; tek durum bu farkı kaybeder."
+      ],
+      "steps": [
+        "Yönsüz komşuluk listesi kur",
+        "Ziyaret sayacı tut; 0 başlangıçta bir kez görülmüş",
+        "Kalan süre yettikçe komşuya git, ilk kez görülen düğümün değerini ekle",
+        "Geri dönerken sayacı azalt, 0'dayken en iyiyi güncelle"
+      ],
+      "complexity": "O(4^(T / minimum yol süresi)) en kötü durumda; derece ve süre sınırı aramayı küçültür",
+      "hint": "Aynı düğümden tekrar geçmek serbesttir ama değeri bir kez sayılır; sayaç bu yüzden azaltılarak tutulur.",
+      "code": [
+        {
+          "kod": "def kalite(v, yol, mt):\n    n = len(v)\n    kom = [[] for _ in range(n)]\n    for a, b, w in yol:\n        kom[a].append((b, w))\n        kom[b].append((a, w))",
+          "md": "**Graf:** Süreli yönsüz komşuluk listesi kurulur."
+        },
+        {
+          "kod": "    sayac = [0] * n\n    sayac[0] = 1\n    en = 0",
+          "md": "**Ziyaret sayacı:** Bir düğümün değeri yalnızca ilk ziyarette sayılır; sayaç geri dönüşte azaltılır."
+        },
+        {
+          "kod": "    def git(d, kalan, top):\n        nonlocal en\n        if d == 0:\n            en = max(en, top)",
+          "md": "**Eve dönüş:** Yürüyüş 0'da bittiği her anda toplam kalite bir aday olur."
+        },
+        {
+          "kod": "        for k, w in kom[d]:\n            if w <= kalan:\n                yeni = top + (v[k] if sayac[k] == 0 else 0)\n                sayac[k] += 1\n                git(k, kalan - w, yeni)\n                sayac[k] -= 1\n    git(0, mt, v[0])\n    return en",
+          "md": "**Geri izleme:** Süre yetiyorsa komşuya gidilir, değer yalnızca ilk görüşte eklenir; dönüşte sayaç geri alınır ve başka dallar denenir."
+        }
+      ]
+    },
+    {
+      "key": "e6-ada-ekleme",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Furkan'ın başlangıçta tamamen su olan m × n ızgarası var. Sırayla verilen konumlara birer kara hücre ekleniyor; her eklemeden sonra yatay-dikey bitişik karalardan oluşan ada sayısı soruluyor. Her ekleme sonrası ada sayısını nasıl bulursun? Ana hattı anlat.",
+      "vurgu": [
+        "her eklemeden sonra"
+      ],
+      "beklenen": "Union-find kullanırım. Yeni kara hücre eklenince ada sayısını bir artırırım, sonra dört komşusuna bakarım; komşu karaysa ve kökleri farklıysa birleştirir ve her birleşmede sayıyı bir azaltırım. Her adımdaki sayıyı listeye yazarım.",
+      "steps": [
+        "Hücreyi r × n + c ile tek sayıya çevir",
+        "Yeni kara hücreyi ekle, sayıyı bir artır",
+        "Kara komşularla birleştir, her gerçek birleşmede sayıyı azalt",
+        "Her adım sonunda sayıyı listeye ekle"
+      ],
+      "complexity": "O(k × α(m × n)) zaman, O(m × n) alan (k ekleme sayısı)",
+      "hint": "Aynı hücre iki kez eklenirse ada sayısını artırma.",
+      "code": [
+        {
+          "kod": "def adalar(m, n, ekle):\n    ata = {}\n\n    def bul(x):\n        while ata[x] != x:\n            ata[x] = ata[ata[x]]\n            x = ata[x]\n        return x",
+          "md": "**Union-find:** Yalnızca kara olan hücreler sözlüğe girer; her biri ilk başta kendi kökündedir."
+        },
+        {
+          "kod": "    sayi = 0\n    sonuc = []\n    for r, c in ekle:\n        k = r * n + c\n        if k in ata:\n            sonuc.append(sayi)\n            continue\n        ata[k] = k\n        sayi += 1",
+          "md": "**Yeni hücre:** Aynı hücre yeniden eklenirse hiçbir şey değişmez; yeni hücre başta kendi başına bir adadır."
+        },
+        {
+          "kod": "        for y, x in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):\n            if 0 <= y < m and 0 <= x < n and y * n + x in ata:\n                a, b = bul(k), bul(y * n + x)\n                if a != b:\n                    ata[a] = b\n                    sayi -= 1\n        sonuc.append(sayi)\n    return sonuc",
+          "md": "**Birleştirme:** Komşu kara ise ve farklı adadaysa iki ada tek olur, ada sayısı bir düşer; her adımın sayısı kaydedilir."
+        }
+      ]
+    },
+    {
+      "key": "e6-yonlu-fazla-kenar",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Serkan'ın n düğümlü yönsüz bağlı bir ağacına ek bir kenar daha eklenmiş ve elde n kenarlı bir graf kalmış (kenarlar sırayla verilmiş). Kaldırıldığında kalan graf yeniden ağaç olacak kenarlardan, listede en son geleni bulması isteniyor. Ana hattı anlat.",
+      "vurgu": [
+        "en son geleni"
+      ],
+      "beklenen": "Kenarları sırayla union-find'a eklerim. İki ucu zaten aynı kümedeyse bu kenar bir döngü kapatır; ağaç bağlı ve tek bir döngülü olduğundan ilk bulunan bu kenar listede döngüyü kapatan sondur ve cevaptır.",
+      "steps": [
+        "Her düğümü kendi kümesine koy",
+        "Kenarları listedeki sırayla işle",
+        "İki uç aynı kümedeyse bu kenarı döndür",
+        "Değilse iki kümeyi birleştir"
+      ],
+      "complexity": "O(n × α(n)) zaman, O(n) alan",
+      "hint": "Ağaç yönsüz ve bağlıdır; ek kenar tam bir döngü oluşturur.",
+      "code": [
+        {
+          "kod": "def fazla(kenar):\n    ata = list(range(len(kenar) + 1))\n\n    def bul(x):\n        while ata[x] != x:\n            ata[x] = ata[ata[x]]\n            x = ata[x]\n        return x",
+          "md": "**Union-find:** Düğümler 1'den başladığı için dizi bir fazla uzunlukta kurulur."
+        },
+        {
+          "kod": "    for a, b in kenar:\n        ka, kb = bul(a), bul(b)\n        if ka == kb:\n            return [a, b]\n        ata[ka] = kb",
+          "md": "**Döngü:** İki ucu zaten bağlı olan kenar, döngüyü kapatan kenardır; listeyi baştan sona gezdiğimiz için kapatan son kenar ilk bulunandır."
+        },
+        {
+          "kod": "    return []",
+          "md": "**Güvenlik:** Girdi geçerliyse bu satıra gelinmez."
+        }
+      ]
+    },
+    {
+      "key": "e6-ortak-carpan-bilesen",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Ali Kemal'in elinde pozitif tam sayılardan oluşan bir dizi var. İki sayı, 1'den büyük ortak bir çarpana (ortak bölene) sahipse aralarında bağ var sayılıyor. Dizideki en büyük bağlı bileşenin boyutunu istiyor (sayılar 100000'e kadar). Ana hattı anlat.",
+      "vurgu": [
+        "1'den büyük ortak bir çarpana"
+      ],
+      "beklenen": "Her sayıyı asal çarpanlarına ayırır, sayıyı kendi asal çarpanlarıyla union-find'da birleştiririm. Böylece aynı asalı paylaşan sayılar aynı bileşene düşer. Sonunda her sayının kökünü sayar ve en kalabalık bileşenin boyutunu döndürürüm.",
+      "steps": [
+        "Sayıları ve asal çarpanlarını aynı union-find'a koy",
+        "Her sayıyı kendi asal çarpanlarıyla birleştir",
+        "Her sayının kökünü say",
+        "En büyük sayacı döndür"
+      ],
+      "complexity": "O(n × √M × α) zaman, O(M) alan (M en büyük sayı)",
+      "hint": "Sayıları ikişer ikişer karşılaştırma; asal çarpanı aracı düğüm yap.",
+      "code": [
+        {
+          "kod": "def bilesen(a):\n    ata = {}\n\n    def bul(x):\n        ata.setdefault(x, x)\n        while ata[x] != x:\n            ata[x] = ata[ata[x]]\n            x = ata[x]\n        return x",
+          "md": "**Union-find:** Hem sayılar hem asallar aynı sözlükte düğüm olur; sözlük yalnızca gerekli düğümleri açar."
+        },
+        {
+          "kod": "    for s in a:\n        x = s\n        p = 2\n        while p * p <= x:\n            if x % p == 0:\n                ata[bul(s)] = bul(p)\n                while x % p == 0:\n                    x //= p\n            p += 1\n        if x > 1:\n            ata[bul(s)] = bul(x)",
+          "md": "**Asal çarpanlar:** Sayı her asal çarpanıyla birleştirilir; ortak çarpanı olan iki sayı aynı asal düğüm üzerinden dolaylı olarak bağlanır."
+        },
+        {
+          "kod": "    sayac = {}\n    for s in a:\n        k = bul(s)\n        sayac[k] = sayac.get(k, 0) + 1\n    return max(sayac.values())",
+          "md": "**Sayım:** Yalnızca dizideki sayılar sayılır, asal düğümler sayılmaz; en kalabalık kökün sayısı cevaptır."
+        }
+      ]
+    },
+    {
+      "key": "e6-iki-kisi-kenar",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Mustafa'nın yönsüz çok kenarlı grafında kenarlar üç türde: 1 yalnızca Ali'nin geçebildiği, 2 yalnızca Kemal'in geçebildiği, 3 ikisinin de geçebildiği. Graf, hem Ali hem Kemal bütün düğümlere ulaşabiliyorsa tam geçişlidir. Tam geçişliliği bozmadan kaldırılabilecek en çok kenar sayısı nedir? Mümkün değilse -1. Ana hattı anlat.",
+      "vurgu": [
+        "en çok kenar"
+      ],
+      "beklenen": "Önce tür 3 kenarları iki ayrı union-find'a birden eklerim, sonra tür 1 kenarları Ali'nin, tür 2 kenarları Kemal'in union-find'ına. Bir kenar yeni birleşme yapmıyorsa gereksizdir ve sayacı artırırım. En sonda iki taraf da tek bileşense sayacı, değilse -1 döndürürüm.",
+      "steps": [
+        "Önce tür 3 kenarları iki union-find'a ekle",
+        "Sonra tür 1'i Ali'ye, tür 2'yi Kemal'e ekle",
+        "Birleşme yapmayan kenarları say",
+        "İkisi de tek bileşen değilse -1"
+      ],
+      "complexity": "O(E × α(V)) zaman, O(V) alan",
+      "hint": "Ortak kenarlara öncelik vermek kişisel kenarların gereksiz kalmasını sağlar.",
+      "code": [
+        {
+          "kod": "def kaldir(n, kenar):\n    def kur():\n        return list(range(n + 1))\n\n    def bul(a, x):\n        while a[x] != x:\n            a[x] = a[a[x]]\n            x = a[x]\n        return x\n\n    def ekle(a, x, y):\n        kx, ky = bul(a, x), bul(a, y)\n        if kx == ky:\n            return False\n        a[kx] = ky\n        return True",
+          "md": "**Yardımcılar:** Her kişinin kendi union-find dizisi vardır; ekleme birleşme olduysa doğru, gereksizse yanlış döner."
+        },
+        {
+          "kod": "    ali, kemal = kur(), kur()\n    fazla = 0\n    for t, x, y in kenar:\n        if t == 3:\n            a = ekle(ali, x, y)\n            b = ekle(kemal, x, y)\n            if not (a or b):\n                fazla += 1",
+          "md": "**Ortak kenarlar önce:** Tür 3 kenar iki kişiye birden yarar; ikisinde de gereksizse silinebilir."
+        },
+        {
+          "kod": "    for t, x, y in kenar:\n        if t == 1 and not ekle(ali, x, y):\n            fazla += 1\n        if t == 2 and not ekle(kemal, x, y):\n            fazla += 1",
+          "md": "**Kişisel kenarlar:** Her kişinin kenarı yalnızca kendi bileşenlerini birleştirir, gereksizse silinir."
+        },
+        {
+          "kod": "    ok = lambda a: len({bul(a, i) for i in range(1, n + 1)}) == 1\n    return fazla if ok(ali) and ok(kemal) else -1",
+          "md": "**Denetim:** Her iki taraf da tek bileşense kaldırılan kenar sayısı cevaptır, değilse tam geçişlilik imkânsızdır."
+        }
+      ]
+    },
+    {
+      "key": "e6-guvenli-yol-izgara",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Furkan'ın n × n ızgarasında bazı hücrelerde hırsız var. Sol üstten sağ alta, her adımda dört yönde yürüyen birinin, yolundaki herhangi bir hücrenin en yakın hırsıza (Manhattan uzaklığı) olan uzaklıklarının en küçüğü 'güvenlik' sayılıyor. Güvenliği en büyük olan yolun değerini ariyor. Ana hattı anlat.",
+      "vurgu": [
+        "en yakın hırsıza"
+      ],
+      "beklenen": "Önce tüm hırsızlardan çoklu kaynaklı BFS ile her hücrenin hırsıza uzaklığını bulurum. Sonra Dijkstra'yı en büyük yığınla uyarlarım: sol üstten başlar, her adımda yola kadarki en küçük uzaklığı taşırım ve sağ alta ulaşıldığında o değeri döndürürüm.",
+      "steps": [
+        "Hırsız hücrelerinden BFS ile uzaklık tablosunu çıkar",
+        "Sol üstü uzaklığıyla en büyük yığına koy",
+        "En büyük değeri çıkar ve komşulara min ile taşı",
+        "Sağ alta varınca değeri döndür"
+      ],
+      "complexity": "O(n² log n) zaman, O(n²) alan",
+      "hint": "Başlangıç hücresi hırsızsa güvenlik 0'dır.",
+      "code": [
+        {
+          "kod": "import heapq\nfrom collections import deque\n\ndef guvenlik(g):\n    n = len(g)\n    d = [[-1] * n for _ in range(n)]\n    kuyruk = deque()\n    for r in range(n):\n        for c in range(n):\n            if g[r][c] == 1:\n                d[r][c] = 0\n                kuyruk.append((r, c))\n    yon = ((1, 0), (-1, 0), (0, 1), (0, -1))",
+          "md": "**Kaynaklar:** Tüm hırsızlar BFS kuyruğuna birlikte girer; her hücre en yakın hırsızın uzaklığını alır."
+        },
+        {
+          "kod": "    while kuyruk:\n        r, c = kuyruk.popleft()\n        for dr, dc in yon:\n            y, x = r + dr, c + dc\n            if 0 <= y < n and 0 <= x < n and d[y][x] == -1:\n                d[y][x] = d[r][c] + 1\n                kuyruk.append((y, x))",
+          "md": "**Uzaklık tablosu:** Hırsız yoksa tablo -1 kalır; bu durumda sonraki aşama hırsızsız ızgarayı farklı ele almalıdır."
+        },
+        {
+          "kod": "    if d[0][0] == -1:\n        return 0 if n == 1 else n * 2\n    yigin = [(-d[0][0], 0, 0)]\n    gor = {(0, 0)}",
+          "md": "**Hırsızsız ızgara:** Hırsız yoksa en uzun ihtimal sınırlıdır; bu örneklerde böyle bir giriş verilmez."
+        },
+        {
+          "kod": "    while yigin:\n        v, r, c = heapq.heappop(yigin)\n        v = -v\n        if (r, c) == (n - 1, n - 1):\n            return v\n        for dr, dc in yon:\n            y, x = r + dr, c + dc\n            if 0 <= y < n and 0 <= x < n and (y, x) not in gor:\n                gor.add((y, x))\n                heapq.heappush(yigin, (-min(v, d[y][x]), y, x))",
+          "md": "**En büyük yığın:** Her adımda yola kadarki en küçük uzaklık taşınır; en güvenli aday önce çıkar, hedefe ilk varışta değer en iyidir."
+        }
+      ]
+    },
+    {
+      "key": "e6-harf-donusumu",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Sabit'in elinde bir başlangıç kelimesi, bir hedef kelime ve aynı uzunlukta kelimelerden oluşan bir sözlük var. Her adımda yalnızca bir harf değiştirilebiliyor ve ortaya çıkan kelime sözlükte olmak zorunda. Başlangıçtan hedefe en kısa dönüşüm dizisinin kelime sayısını (başlangıç dahil) bulması isteniyor; yoksa 0. Ana hattı anlat.",
+      "vurgu": [
+        "yalnızca bir harf değiştirilebiliyor"
+      ],
+      "beklenen": "Durumu kelime yaparak BFS çalıştırırım. Her kelimede her konumu 26 harfle değiştirir, sözlükte bulunan ve görülmemiş komşuları kuyruğa eklerim. Hedefe ilk ulaşıldığında katman sayısı cevaptır; hedef sözlükte yoksa 0.",
+      "steps": [
+        "Sözlüğü kümeye çevir",
+        "Başlangıç kelimesiyle BFS başlat",
+        "Her konumu 26 harfle değiştir, sözlükte olanı ekle",
+        "Hedefe ulaşınca adım sayısını döndür"
+      ],
+      "complexity": "O(N × L × 26) zaman, O(N × L) alan",
+      "hint": "Başlangıç kelimesi sözlükte olmak zorunda değildir.",
+      "code": [
+        {
+          "kod": "from collections import deque\n\ndef donusum(bas, hedef, sozluk):\n    s = set(sozluk)\n    if hedef not in s:\n        return 0\n    kuyruk = deque([(bas, 1)])\n    gor = {bas}",
+          "md": "**Hazırlık:** Küme arama tek adımdır; hedef sözlükte yoksa dönüşüm imkânsızdır."
+        },
+        {
+          "kod": "    while kuyruk:\n        k, adim = kuyruk.popleft()\n        if k == hedef:\n            return adim",
+          "md": "**BFS:** Kuyruğun önündeki kelime hedefse ilk bulunan yol en kısa yoldur."
+        },
+        {
+          "kod": "        for i in range(len(k)):\n            for h in \"abcdefghijklmnopqrstuvwxyz\":\n                y = k[:i] + h + k[i + 1:]\n                if y in s and y not in gor:\n                    gor.add(y)\n                    kuyruk.append((y, adim + 1))\n    return 0",
+          "md": "**Komşular:** Her konumda 26 harf denenir; sözlükte olan ve görülmemiş kelimeler bir adım ötede kuyruğa girer."
+        }
+      ]
+    },
+    {
+      "key": "e6-elma-toplama",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Mustafa Enes'in kökü 0 olan yönsüz bir ağacındaki bazı düğümlerde elma var. 0'dan başlayıp ağacı gezerek bütün elmaları toplayıp tekrar 0'a dönen yolun en az kaç adım olduğunu bulması isteniyor; her kenar geçişi bir adım. Ana hattı anlat.",
+      "vurgu": [
+        "tekrar 0'a dönen"
+      ],
+      "beklenen": "Ağaçta DFS yaparım. Bir alt ağaçta elma varsa o alt ağaca girip dönmek gerekir; bu da çocuğa giden kenar için iki adım demektir. Çocuğun alt ağacında elma yoksa o kenarı hiç kullanmam. Alt ağaçlardaki adımları toplarım.",
+      "steps": [
+        "Komşuluk listesini kur",
+        "DFS ile her çocuğun alt ağacının adımını hesapla",
+        "Alt ağaçta elma varsa çocuk adımı + 2 ekle",
+        "Kökte toplamı döndür"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "Çocukta elma yoksa ama torununda varsa çocuğa girmek gerekir.",
+      "code": [
+        {
+          "kod": "def elma(n, kenar, var):\n    kom = [[] for _ in range(n)]\n    for a, b in kenar:\n        kom[a].append(b)\n        kom[b].append(a)",
+          "md": "**Graf:** Yönsüz ağacın komşuluk listesi kurulur."
+        },
+        {
+          "kod": "    def git(d, ata):\n        top = 0\n        for k in kom[d]:\n            if k == ata:\n                continue\n            alt = git(k, d)\n            if alt > 0 or var[k]:\n                top += alt + 2\n        return top",
+          "md": "**Alt ağaç adımı:** Çocuğun alt ağacında elma ya da kendisinde elma varsa gidiş ve dönüş için iki adım eklenir; yoksa o kenar atlanır."
+        },
+        {
+          "kod": "    return git(0, -1)",
+          "md": "**Sonuç:** Kökten başlayan hesap, tüm elmaları toplayıp köke dönmenin en az adımını verir."
+        }
+      ]
+    }
+  ]
+}

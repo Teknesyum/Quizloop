@@ -1,0 +1,169 @@
+[
+  {
+    "type": "text",
+    "md": "Kayan pencere, ardışık bir parçayı iki sınırla tutar ve sınırları **yalnızca ileri** kaydırır. Giren eleman eklenir, çıkan eleman düşülür; parça her seferinde **baştan hesaplanmaz**."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 1: Ne Zaman Aklına Gelmeli\n\nProblem metninde şu sinyalleri gördüğünde kayan pencereyi düşün:\n\n- \"**Ardışık**\", \"alt dizi\", \"alt dizgi\", \"kesit\", \"art arda gelen günler\" gibi sözcükler.\n- \"**En uzun**\", \"**en kısa**\", \"en büyük toplamlı **k uzunluklu**\" parça isteniyor.\n- Kural pencereye ait: \"en çok **k farklı** harf\", \"**tekrar etmeyen**\", \"toplam en az hedef\", \"en çok **k tane 0**\".\n- \"Şu harflerin **hepsini içeren** en kısa parça\" → sayaçlı pencere.\n- \"Her k uzunluklu pencerenin **en büyüğü**\" → pencere + **çift uçlu kuyruk**.\n- Dikkat: değerler **negatif olabiliyorsa** toplam kuralı bozulur; pencere yerine **önek toplamı + hash** düşün (Aşama 6)."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 2: Temel Fikir\n\nSerkan tren penceresinden manzaraya bakıyor; tren ilerledikçe önden bir ağaç girer, arkadan bir ağaç çıkar.\n\n- Pencereyi her kaydırışta bütün ağaçları yeniden saymaz; **gireni ekler, çıkanı düşer**.\n- **Sabit boy:** pencere hep k eleman; her adımda bir giren, bir çıkan.\n- **Değişken boy:** sağ sınır her adımda **genişletir**; pencere kuralı bozulunca sol sınır kural düzelene kadar **daraltır**.\n- Neden hızlı: her eleman pencereye **bir kez girer, en fazla bir kez çıkar**. İç içe görünen `for` + `while` toplamda **O(n)** iş yapar.\n- Neden doğru: değerler negatif değilken pencereyi büyütmek toplamı **artırır**, küçültmek **azaltır**. Bu **tek yönlü** davranış sayesinde sol sınırı geri almaya hiç gerek kalmaz."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 3: Adım Adım İz\n\nDizi `[3, 1, 2, 4, 1, 3]`, toplamı **en az 6** olan en kısa ardışık parça aranıyor:\n\n- Her satırda sağ sınır bir eleman ekler.\n- Toplam hedefe ulaştıkça uzunluk kaydedilir ve sol sınır daraltılır."
+  },
+  {
+    "type": "table",
+    "header": [
+      "sag (giren)",
+      "Pencere",
+      "Toplam",
+      "Karar",
+      "En iyi"
+    ],
+    "rows": [
+      [
+        "0 (3)",
+        "[3]",
+        "3",
+        "Hedefin altında, genişlet",
+        "—"
+      ],
+      [
+        "1 (1)",
+        "[3, 1]",
+        "4",
+        "Genişlet",
+        "—"
+      ],
+      [
+        "2 (2)",
+        "[3, 1, 2]",
+        "6",
+        "Tuttu: uzunluk 3 kaydet, 3'ü çıkar → 3",
+        "3"
+      ],
+      [
+        "3 (4)",
+        "[1, 2, 4]",
+        "7",
+        "Tuttu: 3 kaydet, 1'i çıkar → 6; yine tuttu: 2 kaydet, 2'yi çıkar → 4",
+        "2"
+      ],
+      [
+        "4 (1)",
+        "[4, 1]",
+        "5",
+        "Hedefin altında, genişlet",
+        "2"
+      ],
+      [
+        "5 (3)",
+        "[4, 1, 3]",
+        "8",
+        "Tuttu: 3 kaydet, 4'ü çıkar → 4",
+        "2"
+      ]
+    ],
+    "caption": "Sol sınır hiç geri gitmedi; her eleman en fazla bir kez girip bir kez çıktı."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 4: Şablon Kod\n\nDeğişken boylu pencerenin iskeleti, \"en kısa\" hâliyle:\n\n```python\ndef en_kisa(dizi, hedef):\n    sol, toplam, en_iyi = 0, 0, float(\"inf\")\n    for sag, x in enumerate(dizi):\n        toplam += x\n        while toplam >= hedef:\n            en_iyi = min(en_iyi, sag - sol + 1)\n            toplam -= dizi[sol]\n            sol += 1\n    return 0 if en_iyi == float(\"inf\") else en_iyi\n```\n\n- `for sag, x in enumerate(dizi)` → sağ sınır her turda **bir eleman ekler**.\n- `toplam += x` → pencerenin durumu **artımlı** güncellenir.\n- `while toplam >= hedef` → pencere **geçerli** olduğu sürece daraltmayı dene; `if` değil `while`, çünkü birden çok eleman çıkabilir.\n- `en_iyi = min(...)` → \"en kısa\" arandığı için kayıt **daraltmadan önce**, pencere geçerliyken yapılır.\n- `toplam -= dizi[sol]; sol += 1` → çıkan eleman durumdan **düşülür**.\n- `return 0 if ...` → hiç geçerli pencere oluşmadıysa sonsuz değeri dışarı sızdırma.\n\n\"En uzun\" aranıyorsa sıra tersine döner: **önce** kural bozuldukça daralt, **sonra** kaydet.\n\n```python\ndef en_uzun(dizi, sinir):\n    sol, toplam, en_iyi = 0, 0, 0\n    for sag, x in enumerate(dizi):\n        toplam += x\n        while toplam > sinir:\n            toplam -= dizi[sol]\n            sol += 1\n        en_iyi = max(en_iyi, sag - sol + 1)\n    return en_iyi\n```"
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 5: Sabit Boy ve Pencere Maksimumu\n\n**Sabit boylu pencere.** Sinyal: \"art arda **k** eleman\". İlk k elemanı topla, sonra her adımda **gireni ekle, k geride kalanı çıkar**:\n\n```python\ndef en_iyi_k(dizi, k):\n    toplam = sum(dizi[:k])\n    en_iyi = toplam\n    for sag in range(k, len(dizi)):\n        toplam += dizi[sag] - dizi[sag - k]\n        en_iyi = max(en_iyi, toplam)\n    return en_iyi\n```\n\n- Kaba yol her pencereyi yeniden toplar: **O(n·k)**. Artımlı güncelleme: **O(n)**.\n- Çıkan elemanın konumu her zaman `sag - k`.\n\n**Pencere maksimumu.** Sinyal: \"her pencerenin **en büyüğü/en küçüğü**\". Toplamdan farklı olarak en büyük eleman çıkınca yenisi hemen bilinmez; bu yüzden **indeksleri** tutan bir **çift uçlu kuyruk** (deque) kullanılır:\n\n```python\nfrom collections import deque\n\ndef pencere_max(dizi, k):\n    q, sonuc = deque(), []\n    for i, x in enumerate(dizi):\n        while q and dizi[q[-1]] <= x:\n            q.pop()\n        q.append(i)\n        if q[0] <= i - k:\n            q.popleft()\n        if i >= k - 1:\n            sonuc.append(dizi[q[0]])\n    return sonuc\n```\n\n- Arkadan, yeni elemandan **küçük ya da eşit** olanlar atılır: yeni eleman onlardan hem büyük hem daha uzun yaşayacak.\n- Kuyruk böylece **azalan** sırada kalır; en büyük her zaman **önde**.\n- Önden, pencerenin dışına düşen indeks atılır.\n- Her indeks bir kez girer bir kez çıkar: **O(n)** zaman, **O(k)** alan."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 6: Sayaçlı Pencereler ve Pencerenin Yetmediği Yer\n\nPencere kuralı bir **sayıma** bağlıysa durumu sözlükte ya da tek bir sayaçta tut.\n\n**Tekrarsız parça.** Her harfin **son görüldüğü konumu** sakla; tekrar eden harf pencerenin içindeyse sol sınırı onun bir sağına at. Sol sınır **asla geri gitmez**:\n\n```python\ndef tekrarsiz(s):\n    son, sol, en_iyi = {}, 0, 0\n    for sag, c in enumerate(s):\n        if c in son and son[c] >= sol:\n            sol = son[c] + 1\n        son[c] = sag\n        en_iyi = max(en_iyi, sag - sol + 1)\n    return en_iyi\n```\n\n**En çok k farklı.** Harf sayaçlarını tut; farklı harf sayısı k'yı aşınca soldan çıkar, sayacı sıfıra inen harfi **sözlükten sil** ki `len(say)` doğru kalsın:\n\n```python\ndef en_cok_k_farkli(s, k):\n    say, sol, en_iyi = {}, 0, 0\n    for sag, c in enumerate(s):\n        say[c] = say.get(c, 0) + 1\n        while len(say) > k:\n            say[s[sol]] -= 1\n            if say[s[sol]] == 0:\n                del say[s[sol]]\n            sol += 1\n        en_iyi = max(en_iyi, sag - sol + 1)\n    return en_iyi\n```\n\n**En çok k tane 0 (çevirme hakkı).** Dizinin kendisini değiştirme; penceredeki **0 sayısını** say, k'yı aşınca daralt:\n\n```python\ndef en_cok_k_sifir(bitler, k):\n    sol, sifir, en_iyi = 0, 0, 0\n    for sag, b in enumerate(bitler):\n        sifir += b == 0\n        while sifir > k:\n            sifir -= bitler[sol] == 0\n            sol += 1\n        en_iyi = max(en_iyi, sag - sol + 1)\n    return en_iyi\n```\n\n**Hepsini içeren en kısa parça.** `ihtiyac` sayacı ve **eksik** sayısı tut. Eksik sıfırlanınca pencere geçerli: kaydet, sonra soldan daralt. Her harf için tüm tabloyu karşılaştırmak yerine tek sayaç bakmak işi **O(n)** yapar:\n\n```python\nfrom collections import Counter\n\ndef en_kisa_kapsayan(s, t):\n    ihtiyac, eksik = Counter(t), len(t)\n    sol, en_iyi = 0, (float(\"inf\"), 0, 0)\n    for sag, c in enumerate(s):\n        if ihtiyac[c] > 0:\n            eksik -= 1\n        ihtiyac[c] -= 1\n        while eksik == 0:\n            if sag - sol + 1 < en_iyi[0]:\n                en_iyi = (sag - sol + 1, sol, sag + 1)\n            ihtiyac[s[sol]] += 1\n            if ihtiyac[s[sol]] > 0:\n                eksik += 1\n            sol += 1\n    return \"\" if en_iyi[0] == float(\"inf\") else s[en_iyi[1]:en_iyi[2]]\n```\n\n**Pencere ne zaman yetmez?** Değerler **negatif** olabiliyorsa pencereyi büyütmek toplamı azaltabilir; sol sınırı ne zaman oynatacağın belirsizleşir. Bu durumda **önek toplamı** tut ve \"daha önce `onek - hedef` kaç kez görüldü?\" diye **hash tablosuna** sor:\n\n```python\ndef hedef_parca_say(dizi, hedef):\n    gorulen, onek, sayac = {0: 1}, 0, 0\n    for x in dizi:\n        onek += x\n        sayac += gorulen.get(onek - hedef, 0)\n        gorulen[onek] = gorulen.get(onek, 0) + 1\n    return sayac\n```"
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 7: Karmaşıklık ve Karşılaştırma\n\nArdışık parça problemlerinde yöntemler:"
+  },
+  {
+    "type": "table",
+    "header": [
+      "Yaklaşım",
+      "Zaman",
+      "Ek alan",
+      "Ne zaman"
+    ],
+    "rows": [
+      [
+        "Kaba kuvvet, her parçayı yeniden topla",
+        "O(n²) – O(n³)",
+        "O(1)",
+        "Yalnızca doğrulama ya da çok küçük n"
+      ],
+      [
+        "Sabit boylu pencere",
+        "O(n)",
+        "O(1)",
+        "Parça uzunluğu k ile sabit"
+      ],
+      [
+        "Değişken boylu pencere",
+        "O(n)",
+        "O(1) – O(alfabe)",
+        "Kural tek yönlü: büyütmek bozar, küçültmek düzeltir"
+      ],
+      [
+        "Pencere + deque",
+        "O(n)",
+        "O(k)",
+        "Her pencerenin en büyüğü ya da en küçüğü"
+      ],
+      [
+        "Sayaçlı pencere",
+        "O(n + alfabe)",
+        "O(alfabe)",
+        "Farklı harf, tekrar, kapsama kuralları"
+      ],
+      [
+        "Önek toplamı + hash",
+        "O(n)",
+        "O(n)",
+        "Negatif değerler var ya da tam eşitlik sayılıyor"
+      ]
+    ],
+    "caption": "Pencerenin O(n) olmasının sebebi: iki sınır da yalnızca ileri gider, toplam en fazla 2n hareket."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 8: Sık Hatalar\n\nPencere kodunda en çok rastlanan tuzaklar:"
+  },
+  {
+    "type": "hint",
+    "md": "**`if` yerine `while`:** kural bozulduğunda tek bir eleman çıkarmak yetmeyebilir. Daraltma her zaman kural düzelene kadar süren bir **döngü** olmalı."
+  },
+  {
+    "type": "hint",
+    "md": "**Sol sınırın geri gitmesi:** son konum sözlüğünde, pencerenin **solunda kalmış** eski bir konumu görüp `sol`'u geri çekme. Atamadan önce o konumun `sol`'dan büyük ya da eşit olduğunu kontrol et ya da `max(sol, ...)` kullan."
+  },
+  {
+    "type": "hint",
+    "md": "**Kaydın yeri:** \"en kısa\" ararken kayıt daraltma döngüsünün **içinde**, \"en uzun\" ararken döngünün **dışında**. Yerini karıştırmak bir eksik ya da fazla uzunluk verir."
+  },
+  {
+    "type": "hint",
+    "md": "**Sayaçta sıfır kalıntısı:** sayacı sıfıra inen anahtarı sözlükten silmezsen `len(say)` farklı eleman sayısını **fazla** gösterir."
+  },
+  {
+    "type": "hint",
+    "md": "**Negatif değerler:** \"toplam en az hedef\" türü pencere negatif sayılarda **yanlış** cevap verir; önek toplamı + hash'e geç."
+  },
+  {
+    "type": "hint",
+    "md": "**Boş sonuç:** hiç geçerli pencere yoksa `float(\"inf\")` ya da -1 sızdırma; problemin istediği değeri (çoğu zaman 0 ya da boş dizgi) dön. k, dizi uzunluğundan büyükse sabit pencere hiç oluşmaz."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 9: Mülakatta Nasıl Anlatırsın\n\n30 saniyelik ana hat kalıbı:\n\n- **Gözlem:** \"Ardışık parça soruluyor ve kural tek yönlü: pencereyi büyütmek kuralı bozabilir, küçültmek düzeltir.\"\n- **Durum:** \"Pencerede toplam/sayaç tutuyorum; giren ekleniyor, çıkan düşülüyor.\"\n- **Hareket:** \"Sağ sınır her adımda genişletir, kural bozulunca sol sınır düzelene kadar daraltır.\"\n- **Maliyet:** \"Her eleman bir kez girip bir kez çıkıyor: **O(n) zaman**, alan sayaç kadar.\"\n- **Sınır:** \"Negatif değer olsaydı önek toplamı ve hash tablosuna geçerdim.\""
+  }
+]

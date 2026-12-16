@@ -1,0 +1,342 @@
+[
+  {
+    "type": "text",
+    "md": "SQL'de nasıl yapılacağını değil **ne istediğini** yazarsın; veritabanı yolu kendi bulur. Sorgu sorularında başarı, isteği **tablo işlemlerine** (birleştir, süz, grupla, sırala, pencere aç) çevirmektir."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 1: Ne Zaman Aklına Gelmeli\n\nSoru tablolar ve sütunlar verip bir sonuç tablosu istiyorsa SQL yazacaksın; asıl iş, cümledeki ifadeyi doğru **yan tümceye** eşlemektir.\n\n- **\"Her ... için\"** (her bölüm, her müşteri): `GROUP BY`.\n- **\"... olanlar arasında\"**, satır koşulu: `WHERE`; **grup koşulu** (\"en az 3 siparişi olan\"): `HAVING`.\n- **\"Hiç ... yapmamış\"**: `LEFT JOIN ... IS NULL` ya da `NOT EXISTS`.\n- **\"Yöneticisinden fazla\", \"bir önceki kayıttan\"**: tablonun kendisiyle birleşimi (**self join**) ya da `LAG`.\n- **\"N'inci en yüksek\", \"her gruptaki ilk k\"**: `DENSE_RANK` / `ROW_NUMBER` pencere fonksiyonları.\n- **\"Tekrarlanan\", \"birden fazla kez geçen\"**: `GROUP BY ... HAVING COUNT(*) > 1`.\n- **\"Ardışık günler\"**, \"art arda\": tarih ile sıra numarasının **farkı** sabit kalır.\n- **\"Oran\", \"yüzde\"**, \"kaç tanesi şu koşulda\": `SUM(CASE WHEN ...)`."
+  },
+  {
+    "type": "table",
+    "header": [
+      "Cümledeki ifade",
+      "SQL karşılığı"
+    ],
+    "rows": [
+      [
+        "her X için toplam / sayı / ortalama",
+        "GROUP BY X + COUNT/SUM/AVG"
+      ],
+      [
+        "toplamı 100'den büyük olan gruplar",
+        "HAVING SUM(...) > 100"
+      ],
+      [
+        "hiç siparişi olmayan",
+        "LEFT JOIN ... WHERE sağ.id IS NULL"
+      ],
+      [
+        "yöneticisinden fazla kazanan",
+        "Calisan c JOIN Calisan y ON y.id = c.yonetici_id"
+      ],
+      [
+        "her bölümün en yüksek 3 maaşı",
+        "DENSE_RANK() OVER (PARTITION BY ...)"
+      ],
+      [
+        "bir önceki güne göre artış",
+        "LAG(...) OVER (ORDER BY tarih)"
+      ],
+      [
+        "birikimli toplam",
+        "SUM(...) OVER (ORDER BY ...)"
+      ]
+    ],
+    "caption": "İfade ve yan tümce eşleşmesi"
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 2: Temel Fikir\n\nSabit market raporu hazırlıyor. Önce bütün fişleri masaya döker, sonra eler, gruplar, en sonda raporu yazar. SQL de **yazıldığı sırayla değil** şu mantıksal sırayla çalışır:\n\n- **1. FROM / JOIN:** hangi tablolar, nasıl eşleşiyor; her şey tek büyük bir ara tabloya dönüşür.\n- **2. WHERE:** tek tek **satırları** süzer; burada henüz grup yoktur.\n- **3. GROUP BY:** kalan satırları kovalara ayırır; her kova sonuçta **tek satır** olur.\n- **4. HAVING:** **kovaları** süzer; toplama fonksiyonu içeren koşullar buraya gelir.\n- **5. SELECT:** sütunları hesaplar, takma adları verir; pencere fonksiyonları burada çalışır.\n- **6. ORDER BY, LIMIT:** sonucu sıralar ve keser.\n- Bu sıra pek çok kuralı açıklar: `WHERE` içinde `COUNT` olmaz (grup yok), `WHERE` içinde SELECT takma adı kullanılmaz (henüz hesaplanmadı), `ORDER BY` ise takma adı görür."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 3: Adım Adım İz\n\nÖrnek tablolar: `Bolum(id, ad)` → 1 Yazılım, 2 Satış, 3 Destek. `Calisan(id, ad, maas, bolum_id, yonetici_id)` aşağıda. Aşama 4'teki şablon sorgunun her yan tümcesinden sonra elde ne kaldığına bakalım."
+  },
+  {
+    "type": "table",
+    "header": [
+      "id",
+      "ad",
+      "maas",
+      "bolum_id",
+      "yonetici_id"
+    ],
+    "rows": [
+      [
+        "1",
+        "Mustafa",
+        "9000",
+        "1",
+        "NULL"
+      ],
+      [
+        "2",
+        "Serkan",
+        "7000",
+        "1",
+        "1"
+      ],
+      [
+        "3",
+        "Furkan",
+        "7000",
+        "1",
+        "1"
+      ],
+      [
+        "4",
+        "Sabit",
+        "5000",
+        "2",
+        "1"
+      ],
+      [
+        "5",
+        "Ali Kemal",
+        "6000",
+        "2",
+        "4"
+      ],
+      [
+        "6",
+        "Mustafa Enes",
+        "8000",
+        "1",
+        "2"
+      ]
+    ],
+    "caption": "Calisan tablosu"
+  },
+  {
+    "type": "table",
+    "header": [
+      "Adım",
+      "Yan tümce",
+      "Elde kalan",
+      "Karar"
+    ],
+    "rows": [
+      [
+        "1",
+        "FROM Calisan JOIN Bolum",
+        "6 satır",
+        "Her çalışan bölüm adıyla eşleşti; Destek'in çalışanı yok, görünmez"
+      ],
+      [
+        "2",
+        "WHERE maas >= 6000",
+        "5 satır",
+        "Sabit (5000) elendi"
+      ],
+      [
+        "3",
+        "GROUP BY bölüm",
+        "2 kova",
+        "Yazılım: 4 kişi, Satış: yalnızca Ali Kemal"
+      ],
+      [
+        "4",
+        "HAVING COUNT(*) >= 2",
+        "1 kova",
+        "Satış kovası 1 kişi, elendi"
+      ],
+      [
+        "5",
+        "SELECT",
+        "1 satır",
+        "Yazılım, 4, 7750.0 hesaplandı"
+      ],
+      [
+        "6",
+        "ORDER BY, LIMIT 3",
+        "1 satır",
+        "Sıralanacak tek satır, sınır aşılmadı"
+      ]
+    ],
+    "caption": "Şablon sorgunun mantıksal çalışma sırası"
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 4: Şablon Kod\n\nÇoğu rapor sorgusu bu iskeletin bir parçasıdır; gerekmeyen yan tümceyi silersin.\n\n```sql\nSELECT b.ad AS bolum, COUNT(*) AS kisi, AVG(c.maas) AS ortalama\nFROM Calisan c\nJOIN Bolum b ON b.id = c.bolum_id\nWHERE c.maas >= 6000\nGROUP BY b.id, b.ad\nHAVING COUNT(*) >= 2\nORDER BY ortalama DESC\nLIMIT 3;\n```\n\n- `SELECT ... AS` → sonuçta görünecek sütunlar; gruplanmamış her sütun ya `GROUP BY`'da ya da bir toplama fonksiyonunun içinde olmalı.\n- `FROM Calisan c JOIN Bolum b ON ...` → iki tabloyu eşleşen satırlarda birleştir; `c`, `b` kısa takma adlar.\n- `WHERE c.maas >= 6000` → **satır** koşulu, gruplamadan önce.\n- `GROUP BY b.id, b.ad` → her bölüm bir kova; aynı adlı iki bölüm karışmasın diye `id` de eklendi.\n- `HAVING COUNT(*) >= 2` → **kova** koşulu, toplama fonksiyonu burada kullanılır.\n- `ORDER BY ortalama DESC LIMIT 3` → SELECT'teki takma ada göre büyükten küçüğe sırala, ilk 3'ü al."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 5: Birleştirme ve Gruplama Desenleri\n\nÖrneklerde ayrıca `Musteri(id, ad)` (Mustafa, Serkan, Furkan) ve `Siparis(id, musteri_id, tarih, tutar)` tabloları var; Furkan'ın hiç siparişi yok.\n\n**Hiç eşleşmeyenler (anti join)**\n\n- Sinyal: \"hiç sipariş vermemiş\", \"hiç ziyaret edilmemiş\".\n- Fark: `LEFT JOIN` sol tablodaki her satırı korur, eşleşme yoksa sağ sütunlar `NULL` olur; `IS NULL` ile yalnızca onları al.\n\n```sql\nSELECT m.ad\nFROM Musteri m\nLEFT JOIN Siparis s ON s.musteri_id = m.id\nWHERE s.id IS NULL;\n```\n\n- Aynı istek `NOT EXISTS` ile; alt sorguda `NULL` olsa bile güvenlidir:\n\n```sql\nSELECT m.ad\nFROM Musteri m\nWHERE NOT EXISTS (SELECT 1 FROM Siparis s WHERE s.musteri_id = m.id);\n```\n\n- Sıfırları da göstererek saymak için `COUNT(*)` değil `COUNT(s.id)`: `NULL` sayılmaz, Furkan 0 çıkar.\n\n```sql\nSELECT m.ad, COUNT(s.id) AS adet\nFROM Musteri m\nLEFT JOIN Siparis s ON s.musteri_id = m.id\nGROUP BY m.id, m.ad;\n```\n\n**Tablonun kendisiyle birleşimi**\n\n- Sinyal: aynı tablodaki iki satırı karşılaştır: çalışan ve yöneticisi, bugün ve dün.\n- Fark: tabloyu iki farklı takma adla iki kez yaz.\n\n```sql\nSELECT c.ad\nFROM Calisan c\nJOIN Calisan y ON y.id = c.yonetici_id\nWHERE c.maas > y.maas;\n```\n\n**Tekrarlar**\n\n- Bulmak: aynı değerdeki satırları grupla, birden fazla olanı al.\n\n```sql\nSELECT maas\nFROM Calisan\nGROUP BY maas\nHAVING COUNT(*) > 1;\n```\n\n- Silmek, her gruptan en küçük `id` kalsın:\n\n```sql\nDELETE FROM Eposta\nWHERE id NOT IN (SELECT MIN(id) FROM Eposta GROUP BY adres);\n```\n\n**Koşullu toplama**\n\n- Sinyal: \"kaç tanesi şu koşulda\", \"yüzde kaçı\". `CASE` her satıra 1 ya da 0 verir, `SUM` bunları sayar; `100.0` tamsayı bölmesini önler.\n\n```sql\nSELECT bolum_id,\n       SUM(CASE WHEN maas >= 7000 THEN 1 ELSE 0 END) AS yuksek,\n       ROUND(100.0 * SUM(CASE WHEN maas >= 7000 THEN 1 ELSE 0 END) / COUNT(*), 1) AS yuzde\nFROM Calisan\nGROUP BY bolum_id;\n```"
+  },
+  {
+    "type": "text",
+    "md": "**Var mı sorusu: EXISTS, IN ve \"hepsi\" koşulları**\n\n- Sinyal: \"en az bir siparişi 500'ü geçen müşteri\", \"hiç teslim etmemiş\", \"tüm siparişleri 100'ün üstünde\".\n- Fark: `JOIN` eşleşen satırı çoğaltır, `EXISTS` ise müşteri başına yalnızca **evet / hayır** verir; tekrar satır gelmez.\n\n```sql\nSELECT m.ad\nFROM Musteri m\nWHERE EXISTS (SELECT 1 FROM Siparis s WHERE s.musteri_id = m.id AND s.tutar > 500);\n```\n\n- **\"Hepsi\" koşulu:** alt sorguda tersini ara. Hiç `<= 100` siparişi olmayan **ve** en az siparişi olan müşteri:\n\n```sql\nSELECT m.ad\nFROM Musteri m\nWHERE EXISTS (SELECT 1 FROM Siparis s WHERE s.musteri_id = m.id)\n  AND NOT EXISTS (SELECT 1 FROM Siparis s WHERE s.musteri_id = m.id AND s.tutar <= 100);\n```\n\n- Aynısı `GROUP BY musteri_id HAVING MIN(tutar) > 100` ile de yazılır; en az bir satır koşulu kendiliğinden sağlanır.\n- **`NOT IN` ve `NULL`:** alt sorgu tek bir `NULL` döndürürse hiçbir satır gelmez; `NOT EXISTS` ya da alt sorguya `WHERE ogrenci_id IS NOT NULL` ekle.\n- **Tüm ürünleri almış müşteriler (bölme):** müşteri başına **farklı** ürün sayısı toplam ürün sayısına eşit olsun.\n\n```sql\nSELECT musteri\nFROM Satin\nGROUP BY musteri\nHAVING COUNT(DISTINCT urun_id) = (SELECT COUNT(*) FROM Urun);\n```"
+  },
+  {
+    "type": "text",
+    "md": "**En büyük satırı, eşitlikleri kaybetmeden bulmak**\n\n- Sinyal: \"en yüksek maaşı alanlar\", \"en erken kayıt\", \"en kalabalık bölüm\", eşitlikte hepsi gelsin.\n- Fark: `ORDER BY ... LIMIT 1` yalnızca bir satır verir. Önce en büyük değeri bir alt sorguda bul, sonra eşit olanları süz.\n\n```sql\nSELECT ad, maas, bolum_id\nFROM Calisan c\nWHERE maas = (SELECT MAX(maas) FROM Calisan WHERE bolum_id = c.bolum_id);\n```\n\n- `c.bolum_id` dıştaki satıra bağlandığı için bu bir **ilişkili alt sorgu**dur: dıştaki her satır için alt sorgu o satırın değerleriyle çalışır.\n- **En kalabalık grup:** sayımı bir `WITH` içinde yap, sonra `WHERE adet = (SELECT MAX(adet) FROM sayim)`.\n- **Ortalamanın üstü:** `WHERE fiyat > (SELECT AVG(fiyat) FROM Urun)`; toplam gider ortalamasının üstündeki bölümler için önce bölüm giderlerini `WITH` ile hesapla, sonra `> (SELECT AVG(gider) FROM giderler)`.\n- **Sıra sınırı olmadan n'inci:** ilişkili alt sorguda \"benden büyük **farklı** değer sayısı\" `n - 1`'e eşit olan satır n'inci en yüksektir.\n\n```sql\nSELECT DISTINCT maas\nFROM Calisan c\nWHERE (SELECT COUNT(DISTINCT maas) FROM Calisan WHERE maas > c.maas) = 3;\n```\n\n- Dördüncü en yüksek farklı maaş budur. Bu yöntem `OFFSET` ve pencere fonksiyonuna ihtiyaç duymaz, ama satır başına alt sorgu çalıştığı için yavaştır."
+  },
+  {
+    "type": "text",
+    "md": "**Küme işlemleri ve kombinasyonlar**\n\n- **`UNION`** iki sorgunun satırlarını birleştirir ve tekrarları atar; **`UNION ALL`** atmaz. **`INTERSECT`** ortak satırlar, **`EXCEPT`** birincide olup ikincide olmayanlar. Sütun sayısı ve türleri uyumlu olmalı.\n\n```sql\nSELECT eposta FROM Kayitli\nEXCEPT\nSELECT eposta FROM Katilan;\n```\n\n- Aynısı `NOT EXISTS` ya da `LEFT JOIN ... IS NULL` ile yazılır; `EXCEPT` tekrarları kendiliğinden eler.\n- **`FULL OUTER JOIN` olmayan motor:** iki `LEFT JOIN`'i `UNION` ile birleştir.\n\n```sql\nSELECT a.kod, a.ad, b.ad\nFROM A a LEFT JOIN B b ON b.kod = a.kod\nUNION\nSELECT b.kod, a.ad, b.ad\nFROM B b LEFT JOIN A a ON a.kod = b.kod;\n```\n\n- **`CROSS JOIN`:** ortak sütun olmadan iki tablonun tüm çiftlerini üretir (beden × renk). Satır sayısı iki tablonun çarpımıdır.\n- **Aynı grupta olan çift (bir kez):** kendisiyle birleştirirken `a.id < b.id` yaz. `<>` kullanırsan her çift iki kez gelir.\n- **Yöneticisi olmayan da gelsin:** `LEFT JOIN Calisan y ON y.id = c.yonetici_id`; `JOIN` yöneticisizleri eler.\n- **Birleşimde çarpma:** `Siparis` ile `Kalem`'i birleştirince her sipariş kalem sayısı kadar tekrarlanır ve `SUM(tutar)` şişer. Önce her tabloyu ayrı ayrı toplayıp (`WITH` ya da alt sorgu) sonra birleştir."
+  },
+  {
+    "type": "text",
+    "md": "**`NULL` ve ifade ayrıntıları**\n\n- **`COALESCE(x, 0)`** ilk `NULL` olmayan değeri verir. Toplamı olmayan müşteri `NULL` yerine 0 görünsün diye `COALESCE(SUM(s.tutar), 0)` yazılır; `LEFT JOIN` ile birlikte kullanılır.\n- **`AVG` `NULL`'ı atlar.** Girmeyenleri 0 sayarak ortalama istiyorsan `AVG(COALESCE(puan, 0))`.\n- **`COUNT` türleri:** `COUNT(*)` tüm satırlar, `COUNT(x)` `NULL` olmayanlar, `COUNT(DISTINCT x)` farklı değerler. Günlük farklı müşteri için `GROUP BY tarih` ile `COUNT(DISTINCT musteri_id)`.\n- **Sıralamada `NULL`:** bazı motorlarda `NULL` en küçük sayılır. Sona atmak için `ORDER BY fiyat IS NULL, fiyat` (önce 0, yani doluları, sonra 1) ya da `NULLS LAST` desteklenirse onu kullan.\n- **`LEFT JOIN`'de koşulu yer değiştirmek:** sağ tablonun süzgeci `ON` içinde kalırsa sol satırlar korunur, `WHERE`'e taşınırsa eşleşmeyenler elenir. \"100'ün üstünde siparişi olmayan müşteri de 0 görünsün\" için koşul `ON`'da olmalı.\n- **Yüzde:** `ROUND(100.0 * SUM(CASE WHEN puan >= 50 THEN 1 ELSE 0 END) / COUNT(*), 2)`. Pay hesabında toplam için alt sorgu: `100.0 * COUNT(*) / (SELECT COUNT(*) FROM Calisan)`.\n- **Takma ad** `WHERE` içinde kullanılamaz; koşulu yeniden yaz ya da `HAVING COUNT(*) > 2` kullan.\n- **Tek `UPDATE` ile yer değiştirme:** `UPDATE Ogrenci SET cinsiyet = CASE cinsiyet WHEN 'e' THEN 'k' ELSE 'e' END;` iki geçişe gerek kalmaz."
+  },
+  {
+    "type": "text",
+    "md": "**Tarih, aralık ve indeks dostu koşullar**\n\n- **Yarı açık aralık:** zaman metin ise `BETWEEN '2026-03-01' AND '2026-03-31'` 31 Mart'ın saatli kayıtlarını kaçırır. Doğrusu `zaman >= '2026-03-01' AND zaman < '2026-04-01'`.\n- **Sargable koşul:** sütunu bir fonksiyonun içine koyarsan (`strftime('%Y', olusturma) = '2026'`) indeks kullanılamaz. Aralık biçiminde yaz: `olusturma >= '2026-01-01' AND olusturma < '2027-01-01'`.\n- **Önek araması:** `LIKE 'kal%'` indeks kullanabilir; `LIKE '%kal'` kullanamaz.\n- **Bileşik indeks sırası:** eşitlik koşulu olan sütunlar önce, aralık ve sıralama sütunu sonra: `(musteri_id, tarih)`. İndeks sırası sorgudaki `ORDER BY` ile uyumlu olunca ayrıca sıralama gerekmez.\n- **Gün farkı:** SQLite'ta `julianday(teslim) - julianday(siparis) > 3`; tarih metinse çıkarma doğrudan yapılamaz. Başka veritabanlarında `DATEDIFF` ya da `-` kullanılır.\n- **Ay bazlı gruplama:** `strftime('%Y-%m', gun)` ile ay anahtarı çıkar, `GROUP BY` bu anahtarla yapılır; aylık farklı kullanıcı `COUNT(DISTINCT kullanici)`.\n- **Çakışan rezervasyon:** iki aralık `[a1, a2)` ve `[b1, b2)` çakışır ⇔ `a1 < b2 AND b1 < a2`. Çıkış günü başka bir girişle aynıysa çakışma sayılmaz, bu yüzden `<` kullanılır, `<=` değil. Kendi kendine birleştirirken `a.id < b.id`.\n- **Sayfalama:** `ORDER BY fiyat, id LIMIT 3 OFFSET 3`; sıralama anahtarı **tekil** olmazsa (eşit fiyatlar) sayfalar arasında satır kayar ya da tekrar eder, son sütun olarak `id` ekle."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 6: Pencere Fonksiyonları\n\nPencere fonksiyonu satırları **kovalara ayırmadan** her satıra grubuyla ilgili bir değer ekler: sıra numarası, önceki satır, birikimli toplam.\n\n- `OVER (PARTITION BY a ORDER BY b)` → `a`'ya göre ayrı pencereler, her pencerede `b` sırası.\n- Sonucu süzmek için **WITH** (CTE, ortak tablo ifadesi) ya da alt sorgu gerekir; `WHERE` pencere fonksiyonundan önce çalışır.\n\n**Sıralama fonksiyonları:** üçü de sıra numarası verir, fark **eşit değerlerde** ortaya çıkar (tablo aşağıda).\n\n```sql\nSELECT ad, maas,\n       ROW_NUMBER() OVER (ORDER BY maas DESC) AS rn,\n       RANK() OVER (ORDER BY maas DESC) AS rk,\n       DENSE_RANK() OVER (ORDER BY maas DESC) AS drk\nFROM Calisan;\n```\n\n**Her gruptaki ilk k:** \"farklı\" maaşlar soruluyorsa `DENSE_RANK`, tam k satır isteniyorsa `ROW_NUMBER`.\n\n```sql\nWITH sirali AS (\n    SELECT ad, bolum_id, maas,\n           DENSE_RANK() OVER (PARTITION BY bolum_id ORDER BY maas DESC) AS sira\n    FROM Calisan\n)\nSELECT ad, bolum_id, maas\nFROM sirali\nWHERE sira <= 2;\n```\n\n**N'inci en yüksek değer:** dıştaki `SELECT ( ... )` sayesinde öyle bir değer yoksa boş tablo yerine `NULL` döner.\n\n```sql\nSELECT (\n    SELECT DISTINCT maas\n    FROM Calisan\n    ORDER BY maas DESC\n    LIMIT 1 OFFSET 1\n) AS ikinci_en_yuksek;\n```\n\n**Önceki satır ve birikimli toplam:** `LAG` bir önceki satırın değerini, `ORDER BY` içeren `SUM ... OVER` o ana kadarki toplamı verir.\n\n```sql\nSELECT id, musteri_id, tutar,\n       tutar - LAG(tutar) OVER (PARTITION BY musteri_id ORDER BY tarih) AS degisim,\n       SUM(tutar) OVER (PARTITION BY musteri_id ORDER BY tarih) AS birikimli\nFROM Siparis;\n```\n\n**Ardışık kayıtlar (adalar):** ardışık günlerde \"gün - sıra numarası\" sabittir; bu farkı grup anahtarı yap. Tarih fonksiyonları veritabanına göre değişir (`julianday`, `DATEDIFF`, `DATE_SUB`).\n\n```sql\nWITH gunler AS (SELECT DISTINCT tarih FROM Siparis),\ng AS (\n    SELECT tarih, julianday(tarih) - ROW_NUMBER() OVER (ORDER BY tarih) AS grup\n    FROM gunler\n)\nSELECT MIN(tarih) AS bas, MAX(tarih) AS son, COUNT(*) AS gun\nFROM g\nGROUP BY grup;\n```"
+  },
+  {
+    "type": "text",
+    "md": "**Hangi pencere fonksiyonu, hangi çerçeve?**\n\n- **`ROW_NUMBER` / `RANK` / `DENSE_RANK`:** `RANK` eşitlerden sonra atlar (1, 2, 2, 4), `DENSE_RANK` atlamaz (1, 2, 2, 3). \"En yüksek 3 farklı düzey\" için `DENSE_RANK <= 3`, eşit hepsi gelir; \"tam 3 satır\" için `ROW_NUMBER` ve eşitlik bozucu: `ORDER BY maas DESC, id`.\n- **Bölümde ikinci farklı maaş:** `DENSE_RANK() OVER (PARTITION BY bolum_id ORDER BY maas DESC) = 2`; ikinci değer yoksa bölüm kendiliğinden listede olmaz.\n- **`LAG` / `LEAD`:** `LEAD(dk) OVER (PARTITION BY kullanici ORDER BY dk) - dk` sonraki olaya kalan süreyi verir; son satır `NULL` olur. Art arda iki düşüş: `LAG(d, 1)` ve `LAG(d, 2)` ikisinden de küçük.\n- **İlk kayıt:** `ROW_NUMBER() OVER (PARTITION BY oyuncu ORDER BY gun, id) = 1`. Ya da `MIN(gun)` ile gruplayıp kendisiyle birleştir. **Her kullanıcının son olayı** için `ORDER BY tarih DESC, id DESC`.\n- **Çerçeve:** `ORDER BY` varsa varsayılan çerçeve `RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`; aynı gün değerli satırlar **aynı birikimli değeri** alır. Satır satır birikim için açıkça `ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW` yaz ve sıralamaya `id` ekle.\n- **Hareketli ortalama:** `AVG(tutar) OVER (ORDER BY gun ROWS BETWEEN 2 PRECEDING AND CURRENT ROW)`. İlk iki satırda pencere eksiktir, bunu soru isterse ayrı ele al.\n- **Ardışık aynı değer:** `id - ROW_NUMBER() OVER (PARTITION BY num ORDER BY id)` sabit kalır, bu farkla grupla ve `HAVING COUNT(*) >= 3`.\n- **Eksik id aralıkları:** `LEAD(id) OVER (ORDER BY id) - id > 1` olan satırlar için aralık `id + 1` ile `sonraki - 1`."
+  },
+  {
+    "type": "text",
+    "md": "**Özyinelemeli CTE, takvim ve oran sorguları**\n\n- **Hiyerarşi (tüm astlar):** başlangıç satırı ve onu genişleten özyinelemeli kısım `UNION ALL` ile birleşir; seviye sayacı her adımda artar.\n\n```sql\nWITH RECURSIVE ast AS (\n    SELECT id, ad, 1 AS seviye FROM Calisan WHERE yonetici_id = 2\n    UNION ALL\n    SELECT c.id, c.ad, a.seviye + 1\n    FROM Calisan c\n    JOIN ast a ON c.yonetici_id = a.id\n)\nSELECT * FROM ast;\n```\n\n- **Takvim üretme (boş günleri doldur):** tabloda takvim yoksa tarih serisini özyinelemeyle kur, sonra `LEFT JOIN`'le siparişleri say.\n\n```sql\nWITH RECURSIVE gunler(gun) AS (\n    SELECT '2026-03-01'\n    UNION ALL\n    SELECT date(gun, '+1 day') FROM gunler WHERE gun < '2026-03-07'\n)\nSELECT g.gun, COUNT(s.id) AS adet\nFROM gunler g\nLEFT JOIN Siparis s ON date(s.tarih) = g.gun\nGROUP BY g.gun;\n```\n\n- **Eksik numaralar (tek tek):** `1`'den `MAX(id)`'e özyinelemeli sayı serisi üret, `id` listesinde olmayanları `NOT EXISTS` ile al.\n- **Ertesi gün dönüş oranı:** her oyuncunun ilk gününü bul, ertesi günü `giris` ile eşle, oranı `ROUND(1.0 * donen / toplam_oyuncu, 2)` yap.\n- **Pivot:** satırı sütuna çevirmek için `SUM(CASE WHEN ay = 1 THEN tutar ELSE 0 END) AS ay1` kalıbı; ürün başına `GROUP BY`.\n- **Ortanca:** satırları `ROW_NUMBER` ve toplam `COUNT(*) OVER ()` ile numarala; orta sıra tekse `(n+1)/2`, çiftse `n/2` ile `n/2 + 1`'in ortalaması: `WHERE rn IN ((n+1)/2, (n+2)/2)` ve `AVG`.\n- **İkinci siparişi ilk 30 gün içinde veren:** her müşterinin `ROW_NUMBER` ile ilk iki siparişini al, tarih farkını karşılaştır.\n- **Tekrar silme, kimlik yoksa:** `DELETE FROM Gorus WHERE rowid NOT IN (SELECT MIN(rowid) FROM Gorus GROUP BY eposta, metin);`."
+  },
+  {
+    "type": "table",
+    "header": [
+      "ad",
+      "maas",
+      "ROW_NUMBER",
+      "RANK",
+      "DENSE_RANK"
+    ],
+    "rows": [
+      [
+        "Mustafa",
+        "9000",
+        "1",
+        "1",
+        "1"
+      ],
+      [
+        "Mustafa Enes",
+        "8000",
+        "2",
+        "2",
+        "2"
+      ],
+      [
+        "Serkan",
+        "7000",
+        "3",
+        "3",
+        "3"
+      ],
+      [
+        "Furkan",
+        "7000",
+        "4",
+        "3",
+        "3"
+      ],
+      [
+        "Ali Kemal",
+        "6000",
+        "5",
+        "5",
+        "4"
+      ],
+      [
+        "Sabit",
+        "5000",
+        "6",
+        "6",
+        "5"
+      ]
+    ],
+    "caption": "Eşitlikte: ROW_NUMBER keyfi ayırır, RANK boşluk bırakır, DENSE_RANK bırakmaz"
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 7: Karmaşıklık ve Karşılaştırma\n\nSQL'de maliyeti veritabanı planlar; yine de hangi yaklaşımın kabaca ne kadar iş yaptığını bilmek, yavaş sorguyu fark ettirir."
+  },
+  {
+    "type": "table",
+    "header": [
+      "Yaklaşım",
+      "Zaman",
+      "Alan",
+      "Ne zaman"
+    ],
+    "rows": [
+      [
+        "İlişkili alt sorgu (her satıra bir sorgu)",
+        "O(n·m), indeksle O(n log m)",
+        "O(1)",
+        "Küçük tablo ya da EXISTS kontrolü"
+      ],
+      [
+        "JOIN (indeks ya da hash)",
+        "O(n + m) ile O(n log m)",
+        "O(m)",
+        "İki tabloyu eşlemek"
+      ],
+      [
+        "GROUP BY",
+        "O(n) hash ya da O(n log n) sıralama",
+        "O(grup sayısı)",
+        "Her X için özet"
+      ],
+      [
+        "Pencere fonksiyonu",
+        "O(n log n) sıralama + O(n)",
+        "O(n)",
+        "Sıra, önceki satır, birikimli değer"
+      ],
+      [
+        "ORDER BY + LIMIT/OFFSET",
+        "O(n log n)",
+        "O(n)",
+        "Tek bir N'inci değer"
+      ],
+      [
+        "NOT EXISTS / LEFT JOIN IS NULL",
+        "JOIN ile aynı",
+        "O(m)",
+        "Hiç eşleşmeyenler; NOT IN yerine"
+      ]
+    ],
+    "caption": "Sorgu yaklaşımlarının yaklaşık maliyeti"
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 8: Sık Hatalar\n\nSQL hatalarının çoğu sessizdir: sorgu çalışır ama yanlış satır döner. Özellikle **NULL** ve yan tümce sırasına dikkat et."
+  },
+  {
+    "type": "hint",
+    "md": "**WHERE ile HAVING.** `WHERE COUNT(*) > 1` hata verir; toplama koşulu `HAVING`'e gider. Satır koşulunu ise `HAVING` yerine `WHERE`'e koy, gruplamadan önce elensin."
+  },
+  {
+    "type": "hint",
+    "md": "**NOT IN ve NULL.** Alt sorgu tek bir `NULL` döndürürse `id NOT IN (...)` **hiçbir** satır döndürmez. `NOT EXISTS` ya da `LEFT JOIN ... IS NULL` kullan."
+  },
+  {
+    "type": "hint",
+    "md": "**LEFT JOIN'i WHERE ile bozmak.** Sağ tabloya ait koşulu `WHERE`'e yazarsan eşleşmeyen (NULL) satırlar elenir ve birleşim fiilen `INNER JOIN` olur. Koşulu `ON` içine taşı."
+  },
+  {
+    "type": "hint",
+    "md": "**NULL karşılaştırması.** `x = NULL` hiçbir zaman doğru değildir; `x IS NULL` yaz. `COUNT(*)` NULL'ları da sayar, `COUNT(sütun)` saymaz."
+  },
+  {
+    "type": "hint",
+    "md": "**Tamsayı bölmesi.** `7 / 2` birçok veritabanında `3` verir; oran hesaplarken `100.0 *` ya da `* 1.0` ile ondalığa çevir."
+  },
+  {
+    "type": "hint",
+    "md": "**Eşitlikler.** \"İkinci en yüksek maaş\" iki kişide aynı en yüksek değer varsa `LIMIT 1 OFFSET 1` ile yanlış çıkar; `DISTINCT` ya da `DENSE_RANK` kullan. Değer yoksa `NULL` dönmesi isteniyorsa sorguyu dış `SELECT` ile sar."
+  },
+  {
+    "type": "hint",
+    "md": "**Takma ad kapsamı.** SELECT'te verilen takma ad `WHERE` ve `GROUP BY` içinde (çoğu veritabanında) görünmez; ifadeyi tekrarla ya da CTE kullan."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 9: Mülakatta Nasıl Anlatırsın\n\nOtuz saniyelik kalıp: **tablolar → birleşim → satır süzgeci → grup → pencere → uç durum**.\n\n- \"Hangi tablolar gerekiyor ve hangi sütunla eşleşiyorlar; eşleşmeyenleri de tutmam gerekiyor mu (LEFT JOIN)?\"\n- \"Satır koşulu WHERE'de, grup koşulu HAVING'de.\"\n- \"Sıra ya da önceki satır gerekiyorsa pencere fonksiyonu, sonucu CTE ile süzüyorum.\"\n- \"Uç durumlar: NULL değerler, eşit değerler, sonuç olmadığında NULL dönmesi.\""
+  }
+]

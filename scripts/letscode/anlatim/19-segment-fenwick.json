@@ -1,0 +1,235 @@
+[
+  {
+    "type": "text",
+    "md": "Segment ağacı ve Fenwick ağacı, dizi **değişirken** aralık sorularını hızlı cevaplamak içindir: hem **güncelleme** hem **sorgu** O(log n) sürer."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 1: Ne Zaman Aklına Gelmeli\n\nİki tür işlem **karışık sırayla** geliyorsa ve ikisi de çoksa bu bölümdesin.\n\n- \"Bir elemanı **değiştir**\" + \"[l, r] **toplamı** ne\" → **Fenwick** ya da **segment ağacı**.\n- Dizi **hiç değişmiyorsa** → bu bölüm değil, **önek toplamı** yeter.\n- \"[l, r] aralığında **en küçük / en büyük / EBOB**\" + güncelleme → **segment ağacı** (Fenwick çıkarma ister, min'de çalışmaz).\n- \"[l, r] aralığının **hepsine x ekle**\" + \"tek eleman ne\" → **fark dizisi üstünde Fenwick**.\n- \"Aralığa ekle\" + \"aralık toplamı\" → **tembel yayılımlı** segment ağacı.\n- \"**Ters çift** say\", \"kendinden önce gelip daha büyük olan kaç eleman\" → **değer ekseninde Fenwick** (gerekirse koordinat sıkıştırma).\n- \"Şu ana kadar eklenenlerin **k'ıncı küçüğü**\" → Fenwick ya da segment ağacında **inerek arama**.\n- Sınırlar: n ve sorgu sayısı **10^5 - 10^6**; O(n) sorgu zaman aşımı demek."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 2: Temel Fikir\n\nMustafa Enes bir apartmanın kat kat elektrik tüketimini tutuyor. Yönetici sürekli \"3. ile 11. kat arası toplam ne?\" diye soruyor, katların değerleri de sık sık değişiyor.\n\n- **Önek toplamı** sorguyu O(1) yapar ama bir değişiklik **bütün** önekleri bozar: O(n).\n- **Çözüm:** diziyi **önceden toplanmış bloklara** böl; her eleman yalnızca **log n** bloğa girsin, her aralık yalnızca **log n** blokla kapansın.\n- **Segment ağacı:** kök bütün diziyi, çocuklar yarılarını tutar. Sorgu aralığını **tam kapsanan** düğümlerle örtersin. Birleştirme işlemi toplama, min, max, EBOB... **birleşmeli** olan her şey olabilir.\n- **Fenwick:** `t[i]`, `i`'nin **en düşük 1 biti** kadar uzunluktaki `(i - lowbit, i]` aralığının toplamıdır. `i & -i` bu biti verir. Daha kısa kod, daha az bellek; ama esas olarak **toplama** (tersi alınabilen işlem) içindir.\n- **Tembel yayılım:** aralık güncellemesinde alt düğümlere hemen inme; \"buraya x eklenecek\" **notunu** bırak, birisi aşağı inmek zorunda kalınca not aşağı **itilir**."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 3: Adım Adım İz\n\nDizi (1'den başlayan indeks): `5, 2, 9, -3, 4, 1, 7, 6`. Fenwick kurulmuş: `t[4] = 5+2+9-3 = 13`, `t[6] = 4+1 = 5`, `t[7] = 7`."
+  },
+  {
+    "type": "table",
+    "header": [
+      "Adım",
+      "i",
+      "i & -i",
+      "Durum",
+      "Karar"
+    ],
+    "rows": [
+      [
+        "onek(7) başla",
+        "7",
+        "1",
+        "s = t[7] = 7",
+        "7 - 1 = 6'ya in"
+      ],
+      [
+        "",
+        "6",
+        "2",
+        "s = 7 + t[6] = 12",
+        "6 - 2 = 4'e in"
+      ],
+      [
+        "",
+        "4",
+        "4",
+        "s = 12 + t[4] = 25",
+        "4 - 4 = 0, dur → **25**"
+      ],
+      [
+        "ekle(3, +10) başla",
+        "3",
+        "1",
+        "t[3] += 10",
+        "3 + 1 = 4'e çık"
+      ],
+      [
+        "",
+        "4",
+        "4",
+        "t[4] = 23",
+        "4 + 4 = 8'e çık"
+      ],
+      [
+        "",
+        "8",
+        "8",
+        "t[8] += 10",
+        "16 > 8, dur"
+      ],
+      [
+        "onek(7) tekrar",
+        "7 → 6 → 4",
+        "—",
+        "7 + 5 + 23 = 35",
+        "Güncelleme yansıdı"
+      ]
+    ],
+    "caption": "Sorgu en düşük biti çıkararak aşağı, güncelleme ekleyerek yukarı yürür; ikisi de en fazla log n adım."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 4: Şablon Kod\n\nFenwick ağacı, **1'den başlayan** indekslerle:\n\n```python\nclass Fenwick:\n    def __init__(self, n):\n        self.n = n\n        self.t = [0] * (n + 1)\n\n    def ekle(self, i, d):\n        while i <= self.n:\n            self.t[i] += d\n            i += i & -i\n\n    def onek(self, i):\n        s = 0\n        while i > 0:\n            s += self.t[i]\n            i -= i & -i\n        return s\n\n    def aralik(self, l, r):\n        return self.onek(r) - self.onek(l - 1)\n```\n\n- `self.t = [0] * (n + 1)` → indeks 0 kullanılmaz; `i & -i` sıfırda sonsuz döngü kurardı.\n- `ekle` → `i += i & -i` ile bu elemanı **kapsayan** bütün düğümlere çık.\n- `onek` → `i -= i & -i` ile `[1, i]` aralığını **ayrık bloklarla** topla.\n- `aralik(l, r)` → `onek(r) - onek(l - 1)`; **çıkarma** gerektiği için min/max'ta bu yol çalışmaz.\n- Bir değeri **atamak** isteniyorsa farkı ekle: `ekle(i, yeni - eski)` ve eski değeri ayrıca sakla."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 5: Segment Ağacı Varyantları\n\n**Yinelemeli segment ağacı** (sinyal: nokta güncelleme + aralık sorgusu, işlem toplama dışında da olabilir). Yapraklar `t[n..2n)`, `[l, r)` yarı açık aralık:\n\n```python\nclass SegAgaci:\n    def __init__(self, dizi):\n        self.n = len(dizi)\n        self.t = [0] * self.n + list(dizi)\n        for i in range(self.n - 1, 0, -1):\n            self.t[i] = self.t[2 * i] + self.t[2 * i + 1]\n\n    def guncelle(self, i, deger):\n        i += self.n\n        self.t[i] = deger\n        while i > 1:\n            i //= 2\n            self.t[i] = self.t[2 * i] + self.t[2 * i + 1]\n\n    def sorgu(self, l, r):\n        s = 0\n        l += self.n\n        r += self.n\n        while l < r:\n            if l & 1:\n                s += self.t[l]\n                l += 1\n            if r & 1:\n                r -= 1\n                s += self.t[r]\n            l //= 2\n            r //= 2\n        return s\n```\n\n- Kurulum **alttan yukarı**: `t[i] = t[2i] + t[2i+1]`.\n- `guncelle` → yaprağı yaz, `i //= 2` ile köke kadar ebeveynleri **yeniden hesapla**.\n- `sorgu` → iki uç birbirine yaklaşırken **tek** indeksli sol düğüm ve sağdaki komşu düğüm sonuca katılır."
+  },
+  {
+    "type": "text",
+    "md": "**Min / max / EBOB ağacı:** yalnızca birleştirme işlemi ve **etkisiz eleman** değişir.\n\n```python\nclass MinAgaci:\n    def __init__(self, dizi):\n        self.n = len(dizi)\n        self.t = [float(\"inf\")] * self.n + list(dizi)\n        for i in range(self.n - 1, 0, -1):\n            self.t[i] = min(self.t[2 * i], self.t[2 * i + 1])\n\n    def sorgu(self, l, r):\n        s = float(\"inf\")\n        l += self.n\n        r += self.n\n        while l < r:\n            if l & 1:\n                s = min(s, self.t[l])\n                l += 1\n            if r & 1:\n                r -= 1\n                s = min(s, self.t[r])\n            l //= 2\n            r //= 2\n        return s\n```\n\n- Toplamda etkisiz eleman **0**, min'de **sonsuz**, max'ta **eksi sonsuz**, EBOB'da **0**.\n- Fenwick bu işlemlerde aralık sorgusu yapamaz; ters işlem (çıkarma) yoktur."
+  },
+  {
+    "type": "text",
+    "md": "**Özel birleştirme düğümü** (sinyal: \"en büyük toplamlı bitişik alt dizi\", \"en uzun tekrar\", \"en küçük değer ve kaç kez geçtiği\", parantez dengesi): düğüme tek sayı yerine **küçük bir paket** koy. Paketin tek şartı, iki yarının paketinden **bütün aralığın paketini** üretebilmendir.\n\n```python\ndef birlestir(a, b):\n    toplam = a[0] + b[0]\n    onek = max(a[1], a[0] + b[1])\n    sonek = max(b[2], b[0] + a[2])\n    en_iyi = max(a[3], b[3], a[2] + b[1])\n    return (toplam, onek, sonek, en_iyi)\n\ndef yaprak(x):\n    return (x, x, x, x)\n```\n\n- Paket `(toplam, önek, sonek, en iyi alt dizi)` olur; **orta noktadan geçen** aday sol sonek ile sağ önektir.\n- Sorguda kapsanan düğümleri **soldan sağa** sırayla birleştir; birleştirme çoğu zaman **değişmeli değildir**, sıra bozulursa sonuç bozulur.\n- Boş parça ya `None` ile atlanır ya da sonucu değiştirmeyen bir paketle temsil edilir.\n- Aynı kalıp `(değer, adet)` çiftinde de çalışır: küçük değer kazanır, eşitse adetler toplanır; en küçüğün **konumu** gerekiyorsa `(değer, konum)` tutulur ve eşitlikte küçük konum seçilir."
+  },
+  {
+    "type": "text",
+    "md": "**Tembel yayılım** (sinyal: aralığa ekle + aralık toplamı):\n\n```python\nclass TembelAgac:\n    def __init__(self, n):\n        self.n = n\n        self.top = [0] * (4 * n)\n        self.bek = [0] * (4 * n)\n\n    def _it(self, d, s, e):\n        if self.bek[d]:\n            m = (s + e) // 2\n            for c, a, b in ((2 * d, s, m), (2 * d + 1, m + 1, e)):\n                self.top[c] += self.bek[d] * (b - a + 1)\n                self.bek[c] += self.bek[d]\n            self.bek[d] = 0\n\n    def ekle(self, l, r, x, d=1, s=0, e=None):\n        if e is None:\n            e = self.n - 1\n        if r < s or e < l:\n            return\n        if l <= s and e <= r:\n            self.top[d] += x * (e - s + 1)\n            self.bek[d] += x\n            return\n        self._it(d, s, e)\n        m = (s + e) // 2\n        self.ekle(l, r, x, 2 * d, s, m)\n        self.ekle(l, r, x, 2 * d + 1, m + 1, e)\n        self.top[d] = self.top[2 * d] + self.top[2 * d + 1]\n\n    def topla(self, l, r, d=1, s=0, e=None):\n        if e is None:\n            e = self.n - 1\n        if r < s or e < l:\n            return 0\n        if l <= s and e <= r:\n            return self.top[d]\n        self._it(d, s, e)\n        m = (s + e) // 2\n        return self.topla(l, r, 2 * d, s, m) + self.topla(l, r, 2 * d + 1, m + 1, e)\n```\n\n- `bek[d]` → bu düğümün çocuklarına **henüz iletilmemiş** ekleme.\n- Düğüm sorgu aralığının **tamamen içindeyse** toplamı `x · uzunluk` kadar artır, notu bırak, **aşağı inme**.\n- Kısmen örtüşüyorsa önce `_it` ile notu **çocuklara it**, sonra iki yana in, dönüşte toplamı **yeniden hesapla**.\n- Dizi boyutu **4n**; özyinelemeli ağaçta 2n yetmez."
+  },
+  {
+    "type": "text",
+    "md": "**Tembel işaretin türü** (sinyal: \"aralığı x yap\", \"aralıktaki en küçüğü bul\", \"aralığı ters çevir\", \"çarp ve ekle\"): yapı aynı kalır; yalnızca **düğüme uygulama** ve **işaretleri birleştirme** kuralı değişir.\n\n- **Atama:** işaret \"atanacak değer\" olur, \"yok\" durumu için ayrı bir boş değer (örneğin `None`) kullan; `0` gerçek bir atama olabilir. Tam kapsanan düğümde toplam `x * uzunluk` olur.\n- **Aralık min / max ve ekleme:** düğümde `min += v`, işarete `+= v`; yukarı dönerken `min = min(çocuklar) + işaret`. Toplamdaki gibi uzunlukla çarpma yoktur.\n- **Çevirme (0/1 dizisi):** toplam `uzunluk - toplam` olur, işaret **XOR** (özel veya) ile eşlenir; iki çevirme birbirini götürür.\n- **Çarp ve ekle (afin):** işaret `(m, c)` çiftidir, başlangıcı `(1, 0)`. Yeni `(m2, c2)` gelince `m = m * m2`, `c = c * m2 + c2`; düğümün toplamı `toplam * m2 + c2 * uzunluk` olur.\n- Birden fazla işlem türü varsa **sıra önemlidir**: işaretler, uygulandıkları sırayla birleşmelidir."
+  },
+  {
+    "type": "text",
+    "md": "**Seyrek tablo** (sinyal: dizi **hiç değişmiyor**, ama aralık min / max / EBOB sorusu milyonlarca kez geliyor): sorguyu **O(1)** yapar, karşılığında O(n log n) hazırlık ve bellek ister.\n\n```python\ndef seyrek_kur(a):\n    tablo = [list(a)]\n    j = 1\n    while (1 << j) <= len(a):\n        onceki = tablo[-1]\n        yarim = 1 << (j - 1)\n        tablo.append([min(onceki[i], onceki[i + yarim]) for i in range(len(a) - (1 << j) + 1)])\n        j += 1\n    return tablo\n\ndef seyrek_sorgu(tablo, l, r):\n    j = (r - l + 1).bit_length() - 1\n    return min(tablo[j][l], tablo[j][r - (1 << j) + 1])\n```\n\n- `tablo[j][i]`, `i`'den başlayan **2^j uzunluklu** aralığın minimumudur; her seviye bir öncekinden kurulur.\n- Sorguda aralık, uzunluğunu aşmayan en büyük ikinin kuvvetiyle **iki çakışan** parçaya bölünür.\n- Çakışma yalnızca tekrar sayılsa **bozulmayan** işlemlerde (min, max, EBOB) sorun değildir; **toplamda çift sayım** yapar, orada önek toplamı kullan.\n- Bellek sıkışıksa ya da güncelleme gelecekse alttan yukarı segment ağacına dön: O(log n) sorgu, O(n) bellek."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 6: Fenwick Varyantları\n\n**Aralığa ekle, tek eleman oku** (sinyal: çok sayıda aralık güncellemesi, nokta sorgusu): Fenwick'i **fark dizisi** üstünde tut.\n\n```python\ndef aralik_ekle(f, l, r, d):\n    f.ekle(l, d)\n    f.ekle(r + 1, -d)\n\ndef nokta_oku(f, i):\n    return f.onek(i)\n```\n\n- `l`'ye +d, `r+1`'e -d; i noktasının değeri farkların **önek toplamıdır**.\n- Fenwick'in boyutunu `n + 1` al ki `r + 1` taşmasın."
+  },
+  {
+    "type": "text",
+    "md": "**Ters çift sayma** (sinyal: \"önce gelip daha büyük olan\", sıralama mesafesi): değerler üzerinde sayım ağacı.\n\n```python\ndef ters_cift_say(dizi):\n    sirali = sorted(set(dizi))\n    sira = {v: i + 1 for i, v in enumerate(sirali)}\n    f = Fenwick(len(sirali))\n    toplam = 0\n    for k, v in enumerate(dizi):\n        toplam += k - f.onek(sira[v])\n        f.ekle(sira[v], 1)\n    return toplam\n```\n\n- **Koordinat sıkıştırma:** değerler 10^9'a kadar olabilir; sıralı sıraya çevirince ağaç boyu **farklı değer sayısı** olur.\n- `k - f.onek(sira[v])` → şimdiye kadar görülen k elemandan v'den **büyük** olanlar.\n- Eşit değerler ters çift sayılmaz; `onek(sira[v])` eşitleri de içerdiği için doğru çalışır."
+  },
+  {
+    "type": "text",
+    "md": "**k'ıncı küçüğü bulmak** (sinyal: değer sayım ağacında sıra sorgusu): önek toplamıyla ikili arama yerine ağaçta **bit bit in**.\n\n```python\ndef k_inci(f, k):\n    pos, adim = 0, 1 << f.n.bit_length()\n    while adim:\n        if pos + adim <= f.n and f.t[pos + adim] < k:\n            pos += adim\n            k -= f.t[pos]\n        adim >>= 1\n    return pos + 1\n```\n\n- En büyük ikinin kuvvetinden başla; `t[pos + adim] < k` ise o bloğu **atla** ve k'dan düş.\n- Süre **O(log n)**; önek üzerinde ayrı ikili arama O(log² n) olurdu."
+  },
+  {
+    "type": "text",
+    "md": "**Fenwick'in diğer yüzleri:** aynı iki döngü başka işlemlere de uyar.\n\n- **XOR:** toplam yerine `^` kullan; XOR kendi tersidir. Güncellemede `d = eski ^ yeni` hesapla ve `i += i & -i` yolundaki hücrelere `^= d` uygula; aralık `onek(r) ^ onek(l - 1)`.\n- **Mod altında:** önek farkı negatif çıkabilir, sonucu `(fark + M) % M` ile geri al.\n- **Aralık ekleme + aralık toplamı:** iki Fenwick tut; birinde `d[j]`, ötekinde `d[j] * (j - 1)` olsun. `a`'nın `x`'e kadar toplamı `x * onek(d, x) - onek(d2, x)` olur; aralık eklemede ikisi de `l` ve `r + 1` konumlarında güncellenir.\n- **İki boyutlu:** `ekle` ve `onek` içinde **iç içe iki döngü** (`i` ve `j` için ayrı ayrı lowbit) kur; dikdörtgen toplamı dört önek sorgusunun ekleme-çıkarmasıdır. Dizi değişmiyorsa iki boyutlu **önek toplamı** yeter.\n- **Doğrusal kurulum:** `n` kez `ekle` çağırmak yerine `f[i] = a[i]` ile başla, `i = 1..n` için `j = i + (i & -i)` sınır içindeyse `f[j] += f[i]` yap.\n- **Sınır:** `k`'ıncı küçüğü bulan inişte elemanlar **negatif olmamalıdır**; önek toplamı monoton değilse atlanan blok yanlış elenir."
+  },
+  {
+    "type": "text",
+    "md": "**Sorgular önceden biliniyorsa (çevrimdışı süpürme):** cevapları gelen sırayla değil, **işine geleni sırayla** ver. Sorguları bir eksene göre sırala, diziyi o eksende gez, Fenwick'i yol boyunca doldur.\n\n- **Aralıkta kaç farklı değer var:** sorguları sağ uca göre sırala; sağa ilerlerken her değerin **son konumunu** tut, eskisine `-1`, yenisine `+1` ekle. Sağ ucu o an olan sorgu `aralik(l, r)` ile cevaplanır.\n- **Dikdörtgen içinde kaç nokta:** her sorguyu `x2` konumunda `+`, `x1 - 1` konumunda `-` olmak üzere **iki olaya** çevir; noktaları `x`'e göre gezerken `y` ekseninde Fenwick'e ekle.\n- **Aralıkta değeri [a, b] arasında kalanlar:** sorguyu `r` ve `l - 1` önek sorgularına ayır, her önekte değer ekseninde sayım yap.\n- Sorular **çevrimiçi** gelirse (önceki cevap sonrakini belirliyorsa) bu yol kapanır; o zaman kalıcı ağaç ya da birleştirme ağacı gerekir."
+  },
+  {
+    "type": "text",
+    "md": "**Ağaç üstünde segment ağacı ve Fenwick:** soru bir ağaçtaysa önce ağacı **diziye** çevir. Derinlik öncelikli gezide her düğüme bir `giris` ve `cikis` sırası ver; bir düğümün **alt ağacı**, bu sıralamada ardışık bir `[giris, cikis)` aralığıdır.\n\n- \"Alt ağaç toplamı\" → düğüm değeri `giris` konumunda durur, sorgu aralık toplamıdır.\n- \"Alt ağaca ekle, düğümü oku\" → fark dizisi: `giris`'e `+d`, `cikis`'e `-d`, düğümün değeri `giris` önekidir.\n- **Euler turu** (düğüm her girişte ve dönüşte yazılır) üzerinde iki düğüm arasındaki **en küçük derinlik**, en alçak ortak atayı verir; bunu seyrek tabloyla O(1) yapabilirsin."
+  },
+  {
+    "type": "text",
+    "md": "**Bellekte farklı ağaç biçimleri:**\n\n- **Dinamik (seyrek) segment ağacı:** koordinat aralığı 10^9 olsa bile düğümleri **yalnız gerektiğinde** aç; çocuklar `None` ile başlar, bir güncelleme yolundaki düğümleri yaratır. Bellek, işlem sayısı çarpı log kadar olur.\n- **Kalıcı segment ağacı:** güncellemede yalnız kökten yaprağa giden **yolu kopyala**, geri kalan alt ağaçları paylaş; her sürümün kökünü bir listede sakla. \"t. sürümde şu kaç\" ve \"aralıkta k'ıncı küçük\" (iki sürümün sayaçlarını yan yana indirerek) böyle çözülür.\n- **Birleştirme ağacı:** her düğüm kendi aralığının **sıralı listesini** tutar; sorgu O(log n) düğüme ayrılır, her birinde `bisect` çalışır: O(log² n) sorgu, O(n log n) bellek; çevrimiçi \"x'ten küçük kaç\" sorularında kullanılır."
+  },
+  {
+    "type": "text",
+    "md": "**Segment ağacı gerekmeyebilir:** bazı pencere ve en yakın büyük problemleri daha basit yapılarla çözülür.\n\n- **Kayan pencere maksimumu:** kuyrukta indeksleri **azalan değer** sırasıyla tut; yeni elemandan küçük ya da eşit olanları sondan at, baştaki indeks pencere dışındaysa baştan at. Baş her zaman en büyüktür, toplam O(n).\n- **Solundaki en yakın büyük:** yığında yeni elemandan küçük ya da eşit tepeleri at, kalan tepe cevaptır, sonra yeni konumu yığına koy.\n- n ve q ~2·10^5 iken Fenwick'in log n adımı, **karekök ayrıştırmasının** ~450 adımından hem hızlı hem kısadır."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 7: Karmaşıklık ve Karşılaştırma\n\nn dizi uzunluğu, q işlem sayısıdır."
+  },
+  {
+    "type": "table",
+    "header": [
+      "Yaklaşım",
+      "Güncelleme",
+      "Sorgu",
+      "Alan",
+      "Ne zaman"
+    ],
+    "rows": [
+      [
+        "Düz dizi",
+        "O(1)",
+        "O(n)",
+        "O(n)",
+        "Sorgu çok az"
+      ],
+      [
+        "Önek toplamı",
+        "O(n)",
+        "O(1)",
+        "O(n)",
+        "Dizi hiç değişmiyor"
+      ],
+      [
+        "Fenwick",
+        "O(log n)",
+        "O(log n)",
+        "O(n)",
+        "Toplam, sayım, ters çift"
+      ],
+      [
+        "Fark + Fenwick",
+        "O(log n) aralık",
+        "O(log n) nokta",
+        "O(n)",
+        "Aralığa ekle, nokta oku"
+      ],
+      [
+        "Segment ağacı",
+        "O(log n)",
+        "O(log n)",
+        "O(2n) – O(4n)",
+        "Min, max, EBOB, özel birleştirme"
+      ],
+      [
+        "Tembel segment ağacı",
+        "O(log n) aralık",
+        "O(log n) aralık",
+        "O(4n)",
+        "Aralığa ekle + aralık sorgusu"
+      ]
+    ],
+    "caption": "Kurulum: Fenwick n kez ekleme ile O(n log n); segment ağacı alttan yukarı O(n)."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 8: Sık Hatalar\n\nBu yapılarda hatanın çoğu indeks ve sınırdan gelir."
+  },
+  {
+    "type": "hint",
+    "md": "**Fenwick'te 0 indeksi:** `i & -i` sıfırda sıfırdır; `ekle(0, d)` sonsuz döngüye girer. Diziyi 1'den başlat ya da her indekse 1 ekle."
+  },
+  {
+    "type": "hint",
+    "md": "**Kapalı mı yarı açık mı:** `[l, r]` ile `[l, r)` karışırsa son eleman ya düşer ya iki kez sayılır. Bir kez seç, bütün fonksiyonlarda aynısını kullan."
+  },
+  {
+    "type": "hint",
+    "md": "**Atama yerine ekleme:** Fenwick `ekle` farkı ister. \"a[i] = x\" isteniyorsa `x - a[i]` ekle ve `a[i]`'yi güncelle."
+  },
+  {
+    "type": "hint",
+    "md": "**Min'i Fenwick'le yapmak:** min ve max'ın tersi yoktur; aralık sorgusu için segment ağacı gerekir."
+  },
+  {
+    "type": "hint",
+    "md": "**Tembel notu itmeyi unutmak:** kısmen örtüşen düğümde aşağı inmeden önce not itilmezse çocuklar eski değeri döndürür. Dönüşte ebeveyn toplamını yeniden hesaplamayı da unutma."
+  },
+  {
+    "type": "hint",
+    "md": "**Dizi boyutu:** özyinelemeli segment ağacında `4n`, Fenwick'te `n + 1`, fark Fenwick'inde `n + 2`. Küçük ayrılan dizi yalnızca bazı n değerlerinde patlar."
+  },
+  {
+    "type": "hint",
+    "md": "**Büyük değerlerle sayım ağacı:** değer 10^9 ise ağaç o boyda kurulamaz; önce koordinat sıkıştır."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 9: Mülakatta Nasıl Anlatırsın\n\n30 saniyelik ana hat:\n\n- \"Güncelleme ve sorgu **karışık** geliyor; önek toplamı güncellemede O(n) olur, düz dizi sorguda O(n).\"\n- \"Her elemanı **log n** bloğa, her aralığı **log n** bloğa bölen bir ağaç kurarım.\"\n- \"İşlem toplama olduğu için **Fenwick** yeter; min/max olsaydı **segment ağacı**, aralık güncellemesi olsaydı **tembel yayılım**.\"\n- \"Her işlem **O(log n)**, toplam **O((n + q) log n)**, alan **O(n)**.\"\n- Kenar durumlar: \"**1'den başlayan** indeks, kapalı/yarı açık aralık ve büyük değerler için **koordinat sıkıştırma**.\""
+  }
+]

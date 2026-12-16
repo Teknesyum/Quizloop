@@ -1,0 +1,453 @@
+{
+  "chapter": "En Kısa Yol ve Yayılan Ağaç",
+  "concept": "en-kisa-yol",
+  "tell": "En kısa yol ve yayılan ağaç problemleri ağırlıklı graf üzerinde çalışır. Hangi algoritmanın uygun olduğunu çoğunlukla kenar ağırlıklarının türü ve sorunun \"tek kaynak mı, tüm çiftler mi, ağaç mı\" olması belirler.\n\n- **Dijkstra**: tek kaynak, negatif olmayan ağırlıklar, öncelik kuyruğu.\n- **Bellman-Ford**: tek kaynak, negatif kenar olabilir, kenarlar tekrar tekrar gevşetilir.\n- **Floyd-Warshall**: tüm çiftler, küçük düğüm sayısı, ara düğüm üzerinden güncelleme.\n- **0-1 BFS**: ağırlıklar yalnızca 0 ve 1 ise çift uçlu kuyruk yeter.\n- **Kruskal ve Prim**: bütün düğümleri bağlayan en ucuz ağaç; yol değil, toplam maliyet hedeflenir.\n- Ulaşılamayan düğümün mesafesi sonsuz kalır; bunu ayrıca düşün.",
+  "questions": [
+    {
+      "key": "sehir-yolu",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa bir şehir ağında başlangıç şehrinden diğer bütün şehirlere olan en kısa yol uzunluklarını bilmek istiyor. Yüz bin şehir ve üç yüz bin yol var; her yolun uzunluğu pozitif bir tam sayı. Hangi yaklaşımı seçersin?",
+      "vurgu": [
+        "pozitif"
+      ],
+      "choices": [
+        "Dijkstra: öncelik kuyruğuyla en yakın kesinleşmemiş şehri sırayla kesinleştirmek",
+        "Floyd-Warshall ile tüm şehir çiftlerinin mesafesini hesaplayıp başlangıç şehrinin satırını almak",
+        "Düz BFS ile başlangıçtan her şehre kenar sayısı en az olan yolu bulup o yolun uzunluğunu vermek",
+        "Bellman-Ford ile bütün kenarları düğüm sayısı kadar tur boyunca gevşetip mesafeleri almak"
+      ],
+      "why": [
+        "Üç döngülü yöntemde işlem sayısı düğüm sayısının küpüyle büyür, yüz bin düğümde sığmaz.",
+        "BFS kenar ağırlıklarını yok sayar; en az kenarlı yol en kısa yol olmak zorunda değildir.",
+        "Sonuç doğru çıkar ama işlem sayısı düğüm çarpı kenar mertebesine ulaşır, bu boyutta çok yavaştır."
+      ],
+      "steps": [
+        "Mesafe dizisini sonsuzla doldur, kaynağı 0 yap",
+        "Öncelik kuyruğundan en küçük mesafeli düğümü çıkar",
+        "Komşuların mesafesini daha kısa bir yol bulursan güncelle ve kuyruğa ekle"
+      ],
+      "complexity": "O((V + E) log V) zaman, O(V + E) alan",
+      "hint": "Dijkstra'nın doğruluğu, kesinleşen bir düğümün mesafesinin bir daha düşmeyeceği varsayımına dayanır.",
+      "code": [
+        {
+          "kod": "import heapq\ndef dijkstra(n, kenarlar, kaynak):\n    komsu = [[] for _ in range(n)]\n    for a, b, w in kenarlar:\n        komsu[a].append((b, w))\n        komsu[b].append((a, w))",
+          "md": "**Komşuluk listesi:** yollar çift yönlü olduğundan her kenar iki şehrin listesine eklenir; liste, her şehrin komşularını O(1) bulmayı sağlar."
+        },
+        {
+          "kod": "    uzak = [float('inf')] * n\n    uzak[kaynak] = 0\n    yigin = [(0, kaynak)]",
+          "md": "**Mesafe ve öncelik kuyruğu:** kaynak 0, diğerleri sonsuz; yığın (min-heap) her seferinde en yakın şehri verir. Bu açgözlü seçim, yalnızca eksi olmayan ağırlıklarda doğrudur."
+        },
+        {
+          "kod": "    while yigin:\n        d, u = heapq.heappop(yigin)\n        if d > uzak[u]:\n            continue",
+          "md": "**Eski kaydı atla:** aynı şehir birden çok kez yığına girebilir; çekilen mesafe güncel mesafeden büyükse bu eski bir kayıttır ve `continue` ile atlanır."
+        },
+        {
+          "kod": "        for v, w in komsu[u]:\n            if d + w < uzak[v]:\n                uzak[v] = d + w\n                heapq.heappush(yigin, (uzak[v], v))",
+          "md": "**Gevşet:** komşuya bu yoldan daha kısa gidilebiliyorsa mesafe güncellenir ve yeni değer yığına konur."
+        },
+        {
+          "kod": "    return uzak",
+          "md": "**Sonuç:** her şehre en kısa mesafe; ulaşılamayanlar sonsuz kalır."
+        }
+      ],
+      "devam": "indirimli-hat"
+    },
+    {
+      "key": "indirimli-hat",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan'ın uçuş ağında bazı yönlü hatlarda indirim var; yani bazı kenar ağırlıkları negatif. Ağda toplamı negatif olan bir döngü olmadığı biliniyor ve tek bir kaynaktan bütün düğümlere en ucuz yol isteniyor. Hangi yaklaşım doğru sonuç verir?",
+      "vurgu": [
+        "negatif"
+      ],
+      "choices": [
+        "Bellman-Ford: bütün kenarları düğüm sayısından bir eksik tur boyunca gevşetmek",
+        "Dijkstra: öncelik kuyruğuyla en yakın düğümü kesinleştirmek",
+        "Bütün ağırlıklara en küçük ağırlığın mutlak değerini ekleyip Dijkstra çalıştırmak",
+        "Kruskal ile yayılan ağaç kurup kaynaktan ağaç üzerinde yürümek"
+      ],
+      "why": [
+        "Kesinleşen düğümün mesafesinin düşmeyeceği varsayımı negatif kenarla bozulur.",
+        "Farklı kenar sayılı yollar farklı miktarda artar, bu yüzden yolların sıralaması değişir.",
+        "Yayılan ağaç toplam maliyeti küçültür; ağaç üzerindeki yol en ucuz yol olmak zorunda değildir."
+      ],
+      "steps": [
+        "Kaynağın mesafesini 0, diğerlerini sonsuz yap",
+        "Her turda bütün kenarlara gevşetme uygula",
+        "Bir turda hiçbir şey değişmezse erken dur"
+      ],
+      "complexity": "O(V · E) zaman, O(V) alan",
+      "hint": "En kısa basit yol en fazla V-1 kenar içerir; bu yüzden V-1 tur yeter.",
+      "code": [
+        {
+          "kod": "def bellman_ford(n, kenarlar, kaynak):\n    uzak = [float('inf')] * n\n    uzak[kaynak] = 0",
+          "md": "**Mesafe dizisi:** kaynak 0, diğerleri sonsuz; eksi ağırlık olabileceğinden Dijkstra yerine Bellman-Ford seçilir."
+        },
+        {
+          "kod": "    for _ in range(n - 1):\n        degisti = False\n        for a, b, w in kenarlar:\n            if uzak[a] + w < uzak[b]:\n                uzak[b] = uzak[a] + w\n                degisti = True",
+          "md": "**n-1 tur gevşetme:** en kısa yol en çok n-1 kenar içerir, bu yüzden her kenar n-1 kez gevşetilir; her turda yolun bir kenarı daha doğru yerine oturur. Negatif kenar da bu işlemde sorun çıkarmaz."
+        },
+        {
+          "kod": "        if not degisti:\n            break",
+          "md": "**Erken çıkış:** bir tur hiçbir şeyi değiştirmediyse mesafeler oturmuştur; kalan turlar boşuna olur."
+        },
+        {
+          "kod": "    return uzak",
+          "md": "**Sonuç:** kaynaktan her şehre en kısa mesafe."
+        }
+      ]
+    },
+    {
+      "key": "ikili-agirlik",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan bir ızgara labirentte sol üstten sağ alta gitmek istiyor. Açık hücreye geçmek ücretsiz, duvar olan hücreye geçmek için duvarı kırmak gerekiyor ve her kırış bir birim sayılıyor. En az duvar kırarak varış noktasına nasıl gidersin?",
+      "vurgu": [
+        "ücretsiz"
+      ],
+      "choices": [
+        "0-1 BFS: çift uçlu kuyrukta ücretsiz geçişleri öne, birim ücretlileri arkaya eklemek",
+        "Her hücre çifti için Floyd-Warshall çalıştırıp başlangıç ile varış arasındaki değere bakmak",
+        "Tek kuyruklu düz BFS ile hücreleri keşif sırasıyla işleyip varışa ilk ulaşan adımı almak",
+        "Kruskal ile hücreleri bağlayıp en ucuz yayılan ağacı kurmak ve başlangıçtan varışa ağaç üzerinde yürümek"
+      ],
+      "why": [
+        "Hücre sayısının küpü kadar işlem gerekir, ızgara büyüdükçe imkânsızlaşır.",
+        "Ücretsiz geçişler seviye mantığını bozar; uzak ama ucuz hücre geç işlenir.",
+        "Yayılan ağaç tüm hücreleri bağlar, belirli iki hücre arasındaki en az maliyetli yolu garanti etmez."
+      ],
+      "steps": [
+        "Başlangıç hücresinin maliyeti 0, diğerleri sonsuz",
+        "Kuyruktan hücre al, komşulara geçiş maliyetini hesapla",
+        "Maliyet daha düşükse güncelle; 0 ise öne, 1 ise arkaya ekle"
+      ],
+      "complexity": "O(V + E) zaman, O(V) alan",
+      "hint": "Kuyruk her an en fazla iki farklı mesafe değeri içerir; sıralama bu sayede korunur.",
+      "code": [
+        {
+          "kod": "from collections import deque\ndef sifir_bir_bfs(n, komsu, kaynak):\n    uzak = [float('inf')] * n\n    uzak[kaynak] = 0\n    dq = deque([kaynak])",
+          "md": "**Çift uçlu kuyruk:** kenar ağırlıkları yalnızca 0 ve 1 olduğundan yığına gerek kalmaz; `deque`, hem baştan hem sondan ekleme sağlar."
+        },
+        {
+          "kod": "    while dq:\n        u = dq.popleft()\n        for v, w in komsu[u]:\n            if uzak[u] + w < uzak[v]:\n                uzak[v] = uzak[u] + w",
+          "md": "**Çek ve gevşet:** kuyruğun başından bir düğüm alınır; komşuya bu yoldan daha kısa gidilirse mesafe güncellenir."
+        },
+        {
+          "kod": "                if w == 0:\n                    dq.appendleft(v)\n                else:\n                    dq.append(v)",
+          "md": "**Ağırlığa göre uç seç:** 0 ağırlıklı kenar mesafeyi artırmaz, bu yüzden komşu kuyruğun başına konur ve hemen işlenir; 1 ağırlıklı kenar sona eklenir. Böylece kuyruk mesafeye göre sıralı kalır ve süre O(V + E) olur."
+        },
+        {
+          "kod": "    return uzak",
+          "md": "**Sonuç:** her düğüm için en az sayıda kapalı hücre (ağırlığı 1 olan geçiş)."
+        }
+      ]
+    },
+    {
+      "key": "tum-ciftler",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit'in metro ağında 150 istasyon var ve bütün istasyon çiftleri arasındaki en kısa süreyi tablo olarak istiyor. Süreler bazen negatif olabilen düzeltmeler içeriyor ama negatif toplamlı döngü yok. Hangi yaklaşım ve hangi karmaşıklık uygundur?",
+      "vurgu": [
+        "150 istasyon"
+      ],
+      "choices": [
+        "Floyd-Warshall: ara düğüm en dıştaki döngüde olacak şekilde üç iç içe döngü, O(V³)",
+        "Floyd-Warshall: ara düğüm en içteki döngüde olacak şekilde üç iç içe döngü, O(V³) sürede",
+        "Her istasyondan Dijkstra çalıştırmak, negatif ağırlıkta da güvenli sonuç verir, O(V² log V)",
+        "Tek bir kaynaktan Bellman-Ford çalıştırıp tüm istasyon çiftlerini bulmak, O(V · E) sürede"
+      ],
+      "why": [
+        "Döngü sırası sonuç doğruluğunu belirler; bu sıralama ara düğüm kümesini yanlış genişletir.",
+        "Negatif ağırlıkta Dijkstra'nın varsayımı bozulur.",
+        "Tek çalıştırma yalnızca bir kaynaktan mesafe verir, tüm çiftleri vermez."
+      ],
+      "steps": [
+        "Mesafe matrisini doğrudan kenarlarla ve köşegeni 0 ile doldur",
+        "Ara düğümleri sırayla dışta dön",
+        "Her çift için ara düğüm üzerinden gitmek daha kısaysa güncelle"
+      ],
+      "complexity": "O(V³) zaman, O(V²) alan",
+      "hint": "Dinamik programlama gibi düşün: k. adımda yalnızca ilk k düğüm ara düğüm olabilir.",
+      "code": [
+        {
+          "kod": "def floyd(d):\n    n = len(d)",
+          "md": "**Mesafe matrisi:** `d[i][j]` başlangıçta i'den j'ye doğrudan mesafedir; n küçük (150) olduğundan O(n^3) uygundur."
+        },
+        {
+          "kod": "    for k in range(n):\n        for i in range(n):\n            for j in range(n):",
+          "md": "**Araya girecek düğüm en dışta:** `k` dış döngü olmalıdır; k'ye kadar olan ara düğümlerle bulunmuş en kısa yollar bu turda k eklenerek genişler. Sıra değişirse doğruluk bozulur."
+        },
+        {
+          "kod": "                if d[i][k] + d[k][j] < d[i][j]:\n                    d[i][j] = d[i][k] + d[k][j]",
+          "md": "**Kısaltma:** i'den j'ye k üzerinden giden yol daha kısaysa `d[i][j]` güncellenir."
+        },
+        {
+          "kod": "    return d",
+          "md": "**Sonuç:** her çift için en kısa mesafe, aynı matris üzerinde yerinde bulunur."
+        }
+      ]
+    },
+    {
+      "key": "kablo-agi",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal bir köydeki bütün evleri elektrik kablosuyla birbirine bağlamak istiyor. Evler arası olası hatlar ve maliyetleri kenar listesi olarak verilmiş; ağ seyrek. Toplam kablo maliyetini en aza indirmek için ana hat nedir?",
+      "vurgu": [
+        "Toplam kablo maliyetini"
+      ],
+      "choices": [
+        "Kruskal: kenarları artan sırala, birleşik-küme yapısıyla döngü oluşturmayanları ekle",
+        "Kaynaktan Dijkstra çalıştırıp en kısa yol ağacını kurmak ve ağaçtaki kenarların maliyetini toplamak",
+        "Kenarları azalan maliyetle sıralayıp birleşik-küme yapısıyla döngü oluşturmayanları eklemek",
+        "Her ev çifti için DFS ile bir yol bulup yolun kenarlarını işaretlemek, işaretlenenleri kablo yapmak"
+      ],
+      "why": [
+        "En kısa yol ağacı kaynağa uzaklığı en aza indirir, toplam maliyeti değil.",
+        "Pahalı kenarlar önce seçilince toplam maliyet büyür.",
+        "DFS yolu maliyeti gözetmez ve gereksiz kenarlar ekler."
+      ],
+      "steps": [
+        "Kenarları ağırlığa göre sırala",
+        "Birleşik-küme yapısını her ev ayrı küme olacak şekilde kur",
+        "İki ucu farklı kümede olan kenarı ekle ve kümeleri birleştir"
+      ],
+      "complexity": "O(E log E) zaman, O(V) alan",
+      "hint": "Döngü kontrolü olmadan eklenen kenar ağacı bozar; birleşik-küme yapısı bunu neredeyse O(1)'de yapar.",
+      "code": [
+        {
+          "kod": "def kruskal(n, kenarlar):\n    ata = list(range(n))",
+          "md": "**Gruplar:** her ev başta kendi grubundadır."
+        },
+        {
+          "kod": "    def bul(x):\n        while ata[x] != x:\n            ata[x] = ata[ata[x]]\n            x = ata[x]\n        return x",
+          "md": "**Bul:** yol sıkıştırmayla bir evin grubunun temsilcisi bulunur; iki evin aynı grupta olup olmadığı buradan anlaşılır."
+        },
+        {
+          "kod": "    toplam = 0\n    for a, b, w in sorted(kenarlar, key=lambda e: e[2]):\n        ra, rb = bul(a), bul(b)",
+          "md": "**Ucuzdan pahalıya:** kablolar ucuzdan başlayarak denenir ve her kablonun iki ucunun kökü bulunur (Kruskal)."
+        },
+        {
+          "kod": "        if ra != rb:\n            ata[ra] = rb\n            toplam += w",
+          "md": "**Döngü yoksa al:** kökler farklıysa kablo iki grubu birleştirir ve maliyete eklenir; kökler aynıysa kablo gereksizdir ve atlanır."
+        },
+        {
+          "kod": "    return toplam",
+          "md": "**Toplam maliyet:** seçilen kabloların toplamı en ucuz bağlantıyı verir."
+        }
+      ]
+    },
+    {
+      "key": "dijkstra-hata",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes'in Dijkstra kodu küçük testlerde doğru sonuç veriyor ama büyük testlerde zaman aşımına uğruyor. Kodda öncelik kuyruğundan çıkan (mesafe, düğüm) çiftini hiç kontrol etmeden komşuları gevşetiyor; aynı düğüm kuyruğa birçok kez girmiş olabiliyor. En uygun düzeltme hangisidir?",
+      "vurgu": [
+        "hiç kontrol etmeden"
+      ],
+      "choices": [
+        "Çıkan mesafe düğümün kayıtlı mesafesinden büyükse o çifti gevşetmeden atlamak",
+        "Kuyruğu düz liste yapıp her seferinde en küçük mesafeyi doğrusal aramakla bulmak",
+        "Gevşetme koşulunu \"<\" yerine \"<=\" yapıp eşit uzunluklu yolları da yeniden kuyruğa eklemek",
+        "Kenarları baştan ağırlığa göre sıralayıp komşuları hep küçük ağırlıktan başlayarak gevşetmek"
+      ],
+      "why": [
+        "Doğrusal arama her adımı yavaşlatır, sorunu büyütür.",
+        "Eşit yolları da kuyruğa ekleyerek kuyruğu daha da şişirir.",
+        "Dijkstra'da kenar sırası kuyruk sırasını belirlemez; bu işlem yardımcı olmaz."
+      ],
+      "steps": [
+        "Kuyruktan çıkan çifti kayıtlı mesafeyle karşılaştır",
+        "Eskimiş girdileri hemen atla",
+        "Yalnızca güncel girdi için komşulara bak"
+      ],
+      "complexity": "O((V + E) log V) zaman",
+      "hint": "Kuyruktan silme maliyetli olduğu için eski girdiler silinmez, çıkınca yok sayılır.",
+      "code": [
+        {
+          "kod": "import heapq\ndef dijkstra_duzgun(komsu, kaynak):\n    uzak = {kaynak: 0}\n    yigin = [(0, kaynak)]",
+          "md": "**Sözlük ve yığın:** düğümler sayı olmayabilir, bu yüzden mesafeler sözlükte tutulur; görülmeyen düğüm sonsuz kabul edilir (`get` ile)."
+        },
+        {
+          "kod": "    while yigin:\n        d, u = heapq.heappop(yigin)\n        if d > uzak.get(u, float('inf')):\n            continue",
+          "md": "**Eski kaydı atla:** yığından çekilen mesafe güncel mesafeden büyükse atlanır. Bu satır olmazsa her eski kayıt tekrar işlenir ve büyük girdilerde zaman patlar; küçük testler yine doğru çıkar, hatayı bu gizler."
+        },
+        {
+          "kod": "        for v, w in komsu[u]:\n            nd = d + w\n            if nd < uzak.get(v, float('inf')):\n                uzak[v] = nd\n                heapq.heappush(yigin, (nd, v))",
+          "md": "**Gevşet ve it:** yeni mesafe daha kısaysa kaydedilir ve yığına eklenir; her kenar yalnızca iyileşme olduğunda iş yapar."
+        },
+        {
+          "kod": "    return uzak",
+          "md": "**Sonuç:** ulaşılan her düğüm için en kısa mesafe."
+        }
+      ]
+    },
+    {
+      "key": "kur-arbitraji",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan döviz tablosunu inceliyor: i biriminden j birimine bir birim vermek c[i][j] birim getiriyor. Bir birimle başlayıp birimler arasında dönüşerek başlangıç birimine daha fazlasıyla dönmenin mümkün olup olmadığını bilmek istiyor. Nasıl modellersin?",
+      "vurgu": [
+        "daha fazlasıyla"
+      ],
+      "choices": [
+        "Kurların eksi logaritmasını kenar ağırlığı yapıp Bellman-Ford ile negatif döngü aramak",
+        "Kurları doğrudan kenar ağırlığı yapıp Dijkstra ile başlangıçtan en büyük çarpımlı yolu bulmak",
+        "Her birimden Dijkstra çalıştırıp başlangıca dönen en küçük mesafenin 1'den küçük olmasına bakmak",
+        "Bir birimden çıkan kurların toplamını alıp ortalamanın 1'den büyük olup olmadığına bakmak"
+      ],
+      "why": [
+        "Dijkstra en uzun yolu aramaz; çarpım ağırlığı da toplama çevrilmeden anlamsızdır.",
+        "Çarpım yapısı toplama çevrilmediği için Dijkstra uygulanamaz ve negatif kenarlara izin vermez.",
+        "Zincir boyunca oranlar toplanmaz, çarpılır; toplam hiçbir şey ifade etmez."
+      ],
+      "steps": [
+        "Çarpımı toplama çevirmek için eksi logaritma al",
+        "Bütün düğümleri sıfır mesafeyle başlat",
+        "Düğüm sayısı kadar turdan sonra hâlâ gevşeme oluyorsa kâr var"
+      ],
+      "complexity": "O(V · E) zaman, O(V) alan",
+      "hint": "Kayan noktalı karşılaştırmada küçük bir tolerans bırak.",
+      "code": [
+        {
+          "kod": "import math\ndef kar_var_mi(c):\n    n = len(c)\n    uzak = [0.0] * n",
+          "md": "**Logaritma dönüşümü:** oranların çarpımı > 1 ise logaritmaların toplamı > 0'dır; `-log` alınca kâr getiren döngü negatif döngüye dönüşür. Bütün düğümler 0'dan başlar, çünkü herhangi bir birimden başlanabilir."
+        },
+        {
+          "kod": "    for _ in range(n):\n        degisti = False\n        for i in range(n):\n            for j in range(n):",
+          "md": "**n tur gevşetme:** tüm çiftler üzerinde Bellman-Ford yapılır; her turda `degisti` bayrağı sıfırlanır."
+        },
+        {
+          "kod": "                w = -math.log(c[i][j])\n                if uzak[i] + w < uzak[j] - 1e-12:\n                    uzak[j] = uzak[i] + w\n                    degisti = True",
+          "md": "**Gevşet:** `-log(c[i][j])` kenar ağırlığıdır; `1e-12` kaydırma kayan nokta hatalarının sahte döngü üretmesini engeller."
+        },
+        {
+          "kod": "        if not degisti:\n            return False",
+          "md": "**Erken çıkış:** bir tur değişiklik yapmadıysa negatif döngü yoktur, kâr da yoktur."
+        },
+        {
+          "kod": "    return True",
+          "md": "**n. turda hâlâ değişiyorsa:** n-1 turdan sonra en kısa mesafeler oturmuş olmalıdır; hâlâ iyileşme varsa negatif döngü, yani arbitraj kârı vardır."
+        }
+      ],
+      "devam": "eksi-sonsuz"
+    },
+    {
+      "key": "eksi-sonsuz",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Serkan'ın ağında kaynaktan ulaşılabilen bir negatif döngü var. Yine de kaynaktan her şehre en kısa mesafe soruluyor ve döngüye ulaşabilen şehirlerin cevabı sınırsız küçülür. Bu şehirleri nasıl bulursun?",
+      "beklenen": "Beklenen cevap: Bellman-Ford ile V-1 tur gevşet; sonraki turlarda hâlâ gevşeyen düğümleri eksi sonsuz işaretle ve işareti kenarlar boyunca yay (ya da işaretli düğümlerden BFS/DFS ile ulaşılabilenleri eksi sonsuz say).",
+      "steps": [
+        "V-1 tur normal gevşetme yap",
+        "Ek turlarda hâlâ iyileşen düğümleri eksi sonsuz yap",
+        "Eksi sonsuz değerin komşulara yayılması için turları tekrarla",
+        "Ulaşılamayanlar sonsuz kalır"
+      ],
+      "complexity": "O(V · E) zaman",
+      "code": [
+        {
+          "kod": "def eksi_sonsuz(n, kenarlar, kaynak):\n    inf = float('inf')\n    uzak = [inf] * n\n    uzak[kaynak] = 0",
+          "md": "**Hazırlık:** mesafe dizisi ve sonsuz; kaynak 0."
+        },
+        {
+          "kod": "    for _ in range(n - 1):\n        for a, b, w in kenarlar:\n            if uzak[a] < inf and uzak[a] + w < uzak[b]:\n                uzak[b] = uzak[a] + w",
+          "md": "**Normal Bellman-Ford:** n-1 tur gevşetme gerçek en kısa mesafeleri verir; ulaşılamayan düğümlerin (`uzak[a] < inf`) mesafesi ellenmez, yoksa sonsuz + ağırlık yanlış kıyaslanırdı."
+        },
+        {
+          "kod": "    for _ in range(n):\n        for a, b, w in kenarlar:\n            if uzak[a] < inf and uzak[a] + w < uzak[b]:\n                uzak[b] = -inf",
+          "md": "**Döngüden etkilenenleri işaretle:** bir kenar hâlâ gevşetilebiliyorsa hedef düğüm negatif bir döngü yoluyla ulaşılabilir, yani mesafesi eksi sonsuzdur. Bu bilgi sonraki turlarda zincirleme yayılır, bu yüzden n tur daha yapılır."
+        },
+        {
+          "kod": "    return uzak",
+          "md": "**Sonuç:** her düğüm için gerçek mesafe, eksi sonsuz ya da sonsuz."
+        }
+      ]
+    },
+    {
+      "key": "k-aktarma",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit şehirler arası uçuş biletleri arıyor: fiyatlar pozitif ve A şehrinden B şehrine en fazla K aktarma ile en ucuz bileti bulmak istiyor. Ucuz ama çok aktarmalı rotalar kabul edilmiyor. Hangi ana hat doğrudur?",
+      "vurgu": [
+        "en fazla K aktarma"
+      ],
+      "choices": [
+        "Bellman-Ford'u K+1 tur çalıştırmak; her turda gevşetmeyi önceki turun kopyasından yapmak",
+        "Düz Dijkstra çalıştırıp B'ye ilk ulaşan mesafeyi cevap almak, aktarma sayısına hiç bakmamak",
+        "Dijkstra'da her düğüm için tek mesafe tutup aktarma sayısını yalnızca sınır kontrolü için kullanmak",
+        "Floyd-Warshall'da ara düğüm döngüsünü yalnızca K adım çalıştırıp ortaya çıkan mesafeleri kullanmak"
+      ],
+      "why": [
+        "Aktarma sayısını sınırlamadığı için cevap ucuz ama sınır dışı olabilir.",
+        "Daha pahalı ama daha az aktarmalı bir rota, tek mesafe tutulduğu için ezilebilir.",
+        "Ara düğüm numarası aktarma sayısı değildir; döngü düğüm indekslerine göre ilerler."
+      ],
+      "steps": [
+        "Başlangıç fiyatlarını kur: A için 0, diğerleri sonsuz",
+        "K+1 tur boyunca yeni bir dizi kopyala",
+        "Her kenar için eski turun fiyatından yenisini güncelle",
+        "Cevap B'nin son turdaki fiyatı"
+      ],
+      "complexity": "O(K · E) zaman, O(V) alan",
+      "hint": "Aynı turda güncellenmiş değeri kullanırsan bir turda birden çok kenar geçmiş olursun.",
+      "code": [
+        {
+          "kod": "def k_aktarma(n, ucuslar, a, b, k):\n    inf = float('inf')\n    fiyat = [inf] * n\n    fiyat[a] = 0",
+          "md": "**Fiyat dizisi:** kaynak 0 diğerleri sonsuz; en çok k aktarma yani k+1 uçuş kenarı kullanılabilir."
+        },
+        {
+          "kod": "    for _ in range(k + 1):\n        yeni = fiyat[:]",
+          "md": "**Tur başına kopya:** `yeni` bir önceki turun fiyatlarından kopyalanır; her tur bir uçuş daha ekler."
+        },
+        {
+          "kod": "        for x, y, w in ucuslar:\n            if fiyat[x] + w < yeni[y]:\n                yeni[y] = fiyat[x] + w",
+          "md": "**Eski fiyattan gevşet:** güncelleme `fiyat`tan okunup `yeni`ye yazılır; aynı turda iki uçuş zincirlenmez ve uçuş sayısı sınırı bozulmaz. Doğrudan `fiyat` üzerinde güncellemek k+1'den fazla uçuşa izin verirdi."
+        },
+        {
+          "kod": "        fiyat = yeni",
+          "md": "**Turu bitir:** yeni fiyatlar bir sonraki turun girdisidir."
+        },
+        {
+          "kod": "    return -1 if fiyat[b] == inf else fiyat[b]",
+          "md": "**Cevap:** b'ye varış fiyatı; sonsuzsa en çok k aktarmayla ulaşılamaz, -1 döner."
+        }
+      ]
+    },
+    {
+      "key": "darbogaz",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Mustafa iki şehir arasında bir yol seçecek ve yolun en uzun kenarını olabildiğince küçük tutmak istiyor; toplam uzunluk önemli değil. Bunu nasıl çözersin?",
+      "beklenen": "Beklenen cevap: Kruskal mantığıyla kenarları artan sırada ekle; iki şehir aynı bileşende buluştuğu anda eklenen son kenarın ağırlığı cevaptır (en küçük yayılan ağaç yolu da aynı değeri verir).",
+      "steps": [
+        "Kenarları ağırlığa göre artan sırala",
+        "Birleşik-küme yapısına kenarları sırayla ekle",
+        "İki şehir aynı kümede olunca son eklenen kenarı döndür"
+      ],
+      "complexity": "O(E log E) zaman",
+      "code": [
+        {
+          "kod": "def darbogaz(n, kenarlar, a, b):\n    if a == b:\n        return 0",
+          "md": "**Aynı şehir:** başlangıç ve hedef aynıysa yol yoktur, darboğaz 0."
+        },
+        {
+          "kod": "    ata = list(range(n))\n    def bul(x):\n        while ata[x] != x:\n            ata[x] = ata[ata[x]]\n            x = ata[x]\n        return x",
+          "md": "**Gruplar ve bul:** şehirler ayrı gruplar olarak başlar; yol sıkıştırmalı `bul` kökü verir."
+        },
+        {
+          "kod": "    for x, y, w in sorted(kenarlar, key=lambda e: e[2]):\n        ata[bul(x)] = bul(y)",
+          "md": "**Kenarları artan sırayla ekle:** ağırlığa göre sıralanan kenarlar tek tek gruplara bağlanır (Kruskal'ın minimum yayılma ağacı mantığı)."
+        },
+        {
+          "kod": "        if bul(a) == bul(b):\n            return w",
+          "md": "**İlk bağlanma anı:** a ve b aynı gruba düştüğünde eklenen kenarın ağırlığı, ikisi arasındaki en az darboğazdır, çünkü daha küçük kenarlarla bağlantı kurulamamıştır."
+        },
+        {
+          "kod": "    return -1",
+          "md": "**Bağlanmadı:** hiçbir kenar kümesiyle bağlanamadıysa yol yoktur, -1."
+        }
+      ]
+    }
+  ]
+}

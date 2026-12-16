@@ -1,0 +1,445 @@
+{
+  "chapter": "Bağlı Liste",
+  "concept": "bagli-liste",
+  "tell": "Bağlı liste, elemanların bellekte yan yana durmadığı, her düğümün yalnızca bir sonrakini gösterdiği veri yapısıdır. Mülakatta asıl iş, işaretçileri doğru sırayla çevirmek; boş liste ve tek eleman gibi uçları unutmamaktır.\n\n- Bir düğüme ulaşmak için baştan yürümek gerekir: **O(n)**.\n- Elinde bulunan düğümün yanına eklemek ya da onu çıkarmak **O(1)** sürer.\n- **İki işaretçi** (yavaş/hızlı ya da k adım arayla) çoğu problemi tek geçişe indirir.\n- **Sahte baş düğüm**, baştaki düğüm için ayrı koşul yazma derdini kaldırır.\n- Bir bağlantıyı değiştirmeden önce sonrasını bir değişkende sakla; yoksa listenin kalanını kaybedersin.",
+  "questions": [
+    {
+      "key": "ters-cevir",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa'nın oyuncak treninde vagonlar tek yönlü bağlı: her vagon yalnızca arkasındaki vagonu tanıyor. Serkan treni baştan sona çevirmek, yani son vagonu lokomotif yapmak istiyor; ek vagon dizisi kurmadan, sadece bağlantıları değiştirerek. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "bağlantıları değiştirerek"
+      ],
+      "choices": [
+        "Önceki, şimdiki, sonraki işaretçileriyle bir kez gezip bağlantıları geriye çeviririm",
+        "Vagonları bir diziye kopyalar, diziyi tersler ve vagonları o sırayla yeniden bağlarım",
+        "Her adımda baştan yürüyüp henüz taşınmamış son vagonu bulur ve onu listenin başına taşırım",
+        "Yavaş ve hızlı işaretçiyle listeyi ortadan ikiye böler, yarıları yer değiştirip bağlarım"
+      ],
+      "why": [
+        "Ek bellek gerektirir ve soru yeni bir dizi kurmamayı istiyor.",
+        "Her taşıma için baştan yürümek toplamda O(n²) maliyet doğurur.",
+        "Bu desen ortayı ya da döngüyü bulur; bağlantı yönlerini çevirmez."
+      ],
+      "steps": [
+        "Önceki işaretçisini None ile başlat",
+        "Her adımda sonraki düğümü bir değişkende sakla",
+        "Şimdiki düğümün bağlantısını öncekine çevir",
+        "İki işaretçiyi ilerlet; döngü bitince önceki yeni baştır"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "hint": "Bağlantıyı çevirmeden önce sonrakini sakla; yoksa listenin geri kalanını kaybedersin.",
+      "code": [
+        {
+          "kod": "def ters(bas):\n    onceki = None",
+          "md": "**Önceki işaretçi:** `onceki` ters çevrilmiş kısmın başıdır; başta boştur, çünkü ilk düğüm yeni sondur."
+        },
+        {
+          "kod": "    while bas:\n        sonraki = bas.next",
+          "md": "**Sonrakini sakla:** Bağlantı ters çevrilmeden önce bir sonraki düğüm saklanır, yoksa listenin kalanı kaybolur."
+        },
+        {
+          "kod": "        bas.next = onceki\n        onceki = bas\n        bas = sonraki",
+          "md": "**Bağlantıyı çevir:** Düğümün işaretçisi geriye yönlendirilir ve iki işaretçi bir adım ilerler."
+        },
+        {
+          "kod": "    return onceki",
+          "md": "**Sonuç:** Gezinti bitince `onceki` yeni başlık olur; liste tek geçişte ve O(1) bellekle ters çevrilir."
+        }
+      ]
+    },
+    {
+      "key": "orta-dugum",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit'in tren kuyruğunda kaç vagon olduğu bilinmiyor. Furkan ortadaki vagonu bulmak istiyor ama treni yalnızca bir kez gezerek; sayaç tutup ikinci kez gezmek yasak. Hangi yaklaşım uygun?",
+      "vurgu": [
+        "bir kez gezerek"
+      ],
+      "choices": [
+        "Biri bir, diğeri iki vagon ilerleyen iki işaretçi kullanırım; hızlı olan sona varınca yavaş ortadadır",
+        "Vagonları gezerken sıra numarasıyla bir sözlüğe yazar, bitince uzunluğun yarısındaki numaraya bakarım",
+        "Treni ters çevirip baştan uzunluğun yarısı kadar giderim, uzunluğu çevirirken saymış olurum",
+        "Her vagon için arkasında kaç vagon kaldığını sayar, önünde ve arkasında eşit sayıda vagon kalanı seçerim"
+      ],
+      "why": [
+        "O(n) ek bellek harcar; iki işaretçi aynı işi O(1) alanda yapar.",
+        "Yarının ne kadar olduğunu bilmeden ters çevirmek bir şey kazandırmaz ve yapıyı bozar.",
+        "Her vagonda yeniden saymak O(n²) yapar."
+      ],
+      "steps": [
+        "Yavaş ve hızlı işaretçiyi başa koy",
+        "Hızlı iki, yavaş bir adım ilerlesin",
+        "Hızlı sona gelince döngüyü bitir",
+        "Yavaş işaretçi ortadaki vagondur"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "hint": "Çift uzunlukta birinci mi ikinci ortayı istediğini baştan netleştir; döngü koşulu ona göre değişir.",
+      "code": [
+        {
+          "kod": "def orta(bas):\n    yavas = hizli = bas",
+          "md": "**Aynı başlangıç:** Yavaş ve hızlı işaretçi baştan çıkar."
+        },
+        {
+          "kod": "    while hizli and hizli.next:\n        yavas = yavas.next\n        hizli = hizli.next.next",
+          "md": "**Hız farkı:** Yavaş bir, hızlı iki adım atar; hızlı sona vardığında yavaş tam ortadadır. `hizli.next` kontrolü tek uzunlukta hatayı önler."
+        },
+        {
+          "kod": "    return yavas",
+          "md": "**Sonuç:** Yavaş işaretçi orta düğümdür; liste uzunluğu önceden bilinmeden tek geçişle bulunur."
+        }
+      ]
+    },
+    {
+      "key": "indeks-maliyeti",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes'in tek yönlü bağlı listesinde yalnızca baş düğümün adresi elinde. 500. düğümdeki değeri okumak istiyor. Bu işin maliyeti nasıl olur?",
+      "vurgu": [
+        "yalnızca baş düğümün adresi"
+      ],
+      "choices": [
+        "Baştan 499 bağlantı izlenir; indeksle erişim O(n) sürer",
+        "Düğümler art arda durduğu için adres hesaplanır ve iş O(1) sürer",
+        "Ortadan başlayıp aralığı yarılayarak ilerlendiği için O(log n) sürer",
+        "Her düğüm kendi sıra numarasını tuttuğu için O(1) sürer"
+      ],
+      "why": [
+        "Bağlı listede düğümler bellekte art arda olmak zorunda değildir; adres hesabı yapılamaz.",
+        "Ortaya atlamanın yolu yoktur; her düğüme sadece öncekinden gelinir.",
+        "Standart bağlı listede böyle bir alan yoktur; olsaydı da ekleme ve silmede hepsi güncellenmek zorunda kalırdı."
+      ],
+      "steps": [
+        "Baş işaretçiden başla",
+        "k kez sonraki bağlantısını izle",
+        "Ulaştığın düğümün değerini oku"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "hint": "Dizi ile liste arasındaki temel fark: dizide erişim hızlı, listede ekleme ve silme hızlı.",
+      "code": [
+        {
+          "kod": "def ele(bas, k):",
+          "md": "**Fonksiyon:** Bağlı listede `k`'ıncı elemana erişilecek."
+        },
+        {
+          "kod": "    for _ in range(k):\n        bas = bas.next",
+          "md": "**Zincirde yürü:** Rastgele erişim olmadığından `k` düğüm tek tek geçilir; erişim maliyeti O(k)'dir, dizideki O(1) değil."
+        },
+        {
+          "kod": "    return bas.val",
+          "md": "**Sonuç:** Varılan düğümün değeri döner."
+        }
+      ]
+    },
+    {
+      "key": "dongu-var-mi",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan'ın tren hattında bir vagon yanlışlıkla daha önceki bir vagona bağlanmış olabilir; tren sonsuza dek dönebilir. Hat tek yönlü ve ek bellek ayırmak istemiyoruz. Hatta döngü olup olmadığını nasıl anlarsın?",
+      "vurgu": [
+        "ek bellek ayırmak istemiyoruz"
+      ],
+      "choices": [
+        "Biri bir, diğeri iki adım ilerleyen iki işaretçi kullanırım; buluşurlarsa döngü vardır",
+        "Gördüğüm vagonları bir kümeye atar, aynı vagon ikinci kez çıkarsa döngü var derim, çıkmazsa yok",
+        "Vagonları gezerken sayar, sayı belirlediğim bir eşiği (örneğin 10000) aşarsa döngü var derim",
+        "Vagonların değerlerini bir diziye alıp sıralar, yan yana aynı değer çıkarsa döngü var derim"
+      ],
+      "why": [
+        "Doğru sonuç verir ama O(n) ek bellek harcar; soru bunu istemiyor.",
+        "Eşik keyfidir; uzun ama döngüsüz hat yanlış etiketlenir.",
+        "Değerler döngü olmadan da tekrar edebilir; önemli olan düğüm kimliğidir."
+      ],
+      "steps": [
+        "Yavaş ve hızlı işaretçiyi başa koy",
+        "Hızlı iki, yavaş bir adım ilerlesin",
+        "Biri None'a düşerse döngü yoktur",
+        "İkisi aynı düğümde buluşursa döngü vardır"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "hint": "Döngüsüz listede hızlı işaretçi mutlaka None'a ulaşır; koşulu hizli ve hizli.next diye yaz.",
+      "code": [
+        {
+          "kod": "def dongu_var(bas):\n    yavas = hizli = bas",
+          "md": "**Aynı başlangıç:** Yavaş ve hızlı işaretçi baştan çıkar."
+        },
+        {
+          "kod": "    while hizli and hizli.next:\n        yavas = yavas.next\n        hizli = hizli.next.next",
+          "md": "**Hız farkı:** Yavaş bir, hızlı iki adım atar; `hizli.next` kontrolü liste bitince hatayı önler."
+        },
+        {
+          "kod": "        if yavas is hizli:\n            return True",
+          "md": "**Yetişti mi:** Döngü varsa hızlı sonunda yavaşa yetişir; aynı düğümde buluşma döngünün kanıtıdır."
+        },
+        {
+          "kod": "    return False",
+          "md": "**Döngü yok:** Hızlı işaretçi sona ulaştıysa liste sonludur."
+        }
+      ],
+      "devam": "dongu-basi"
+    },
+    {
+      "key": "dongu-basi",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Az önce Mustafa'nın hattında iki işaretçi bir vagonda buluştu ve döngü olduğu anlaşıldı. Şimdi Sabit döngünün tam hangi vagonda başladığını bulmak istiyor. İşaretçiler buluştuğu vagondayken sıradaki adım ne olmalı?",
+      "vurgu": [
+        "buluştuğu vagondayken"
+      ],
+      "choices": [
+        "Bir işaretçiyi başa alıp ikisini birer adım ilerletirim; buluştukları vagon döngü başıdır",
+        "Buluşma vagonunu, hızlı işaretçi ilk orada yakaladığı için doğrudan döngü başı sayarım",
+        "Hızlı işaretçiyi üçer adım ilerletip yeniden buluşturur ve yeni buluşma vagonundan sayarım",
+        "Listeyi ters çevirip tek bir geçişte ulaşılan son vagonu, döngünün başlayacağı vagon sayarım"
+      ],
+      "why": [
+        "Buluşma noktası döngünün herhangi bir yerinde olabilir.",
+        "Hızı değiştirmek başka bir buluşma noktası verir; başlangıç hakkında bilgi sağlamaz.",
+        "Döngülü listeyi ters çevirmek sonlanmaz ya da yapıyı bozar."
+      ],
+      "steps": [
+        "Hızlı ve yavaş işaretçiyle buluşmayı bul",
+        "Yavaş işaretçiyi başa al",
+        "İkisini birer adım ilerlet",
+        "Buluştukları düğüm döngü başıdır"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "hint": "Baştan döngü başına uzaklık, buluşmadan döngü başına kalan uzaklığa denktir.",
+      "code": [
+        {
+          "kod": "def dongu_basi(bas):\n    yavas = hizli = bas",
+          "md": "**Aynı başlangıç:** Yavaş ve hızlı işaretçi baştan çıkar."
+        },
+        {
+          "kod": "    while hizli and hizli.next:\n        yavas = yavas.next\n        hizli = hizli.next.next",
+          "md": "**Buluşmayı bul:** Yavaş bir, hızlı iki adım atar ve döngü varsa bir yerde karşılaşırlar."
+        },
+        {
+          "kod": "        if yavas is hizli:\n            yavas = bas\n            while yavas is not hizli:\n                yavas = yavas.next\n                hizli = hizli.next\n            return yavas",
+          "md": "**Girişi bul:** Yavaş başa alınır, ikisi birer adım ilerletilir; bu mesafe matematiği nedeniyle döngünün başlangıcında buluşurlar."
+        },
+        {
+          "kod": "    return None",
+          "md": "**Döngü yok:** Hızlı işaretçi sona ulaştıysa döngü yoktur, `None` döner."
+        }
+      ]
+    },
+    {
+      "key": "birlestir",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal'in artan sıralı iki vagon dizisi var. Tek bir artan sıralı dizi elde etmek için vagonları yeniden bağlayacak; veri taşıyan yeni vagon üretmeden ama ilk vagon için ayrı bir koşul yazmaktan kaçınarak. Kodu sade tutan hile nedir?",
+      "vurgu": [
+        "ilk vagon için ayrı bir koşul"
+      ],
+      "choices": [
+        "Sahte bir baş düğüm kurup kuyruk işaretçisini oradan ilerletirim; sonuç sahtenin sonrasıdır",
+        "İki listenin değerlerini bir diziye döker, diziyi sıralar ve vagonları o sırayla yeniden bağlarım",
+        "İkinci listenin her vagonunu, birinci listeyi her seferinde baştan gezerek uygun yere yerleştiririm",
+        "Kısa listeyi baştan sona gezip bitirdikten sonra uzun listeyi doğrudan onun sonuna yapıştırırım"
+      ],
+      "why": [
+        "Fazladan O(n) bellek ve O(n log n) sıralama gerekir; girişler zaten sıralı.",
+        "Her yerleştirme baştan yürüyüş demektir; toplam O(n·m) olur.",
+        "Araya girmesi gereken vagonlar kaçırılır; sıralama bozulur."
+      ],
+      "steps": [
+        "Sahte baş düğüm kur, kuyruğu ona bağla",
+        "İki listenin başındaki küçük değeri kuyruğa ekle",
+        "Biri bitene kadar sürdür",
+        "Kalan listeyi sonuna bağla ve sahte düğümün sonrasını döndür"
+      ],
+      "complexity": "O(n + m) zaman, O(1) alan",
+      "hint": "Döngü koşulu 'ikisi de dolu'; artakalan liste tek hamlede eklenir.",
+      "code": [
+        {
+          "kod": "class Dugum:\n    def __init__(self, val=0, next=None):\n        self.val = val\n        self.next = next",
+          "md": "**Düğüm tanımı:** Her düğüm değer ve bir sonraki işaretini taşır."
+        },
+        {
+          "kod": "\ndef birlestir(a, b):\n    sahte = kuyruk = Dugum()",
+          "md": "**Sahte baş:** Sonuç listesinin başı bilinmediği için sahte bir düğümle başlanır; `kuyruk` sonuca eklenen son düğümdür."
+        },
+        {
+          "kod": "    while a and b:\n        if a.val <= b.val:\n            kuyruk.next, a = a, a.next\n        else:\n            kuyruk.next, b = b, b.next\n        kuyruk = kuyruk.next",
+          "md": "**Küçüğü ekle:** İki listenin başındaki değerlerden küçük olanı sonuca bağlanır ve o liste bir adım ilerler; `<=` eşitlikte sırayı korur."
+        },
+        {
+          "kod": "    kuyruk.next = a or b\n    return sahte.next",
+          "md": "**Kalanı bağla:** Birinin kalanı olduğu gibi eklenir; sahte başın sonrası birleşik listedir."
+        }
+      ]
+    },
+    {
+      "key": "sondan-sil-hata",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan sondan k. vagonu çıkaran kodu yazdı ama bazı hatlarda çöküyor:\n\n```python\ndef sondan_sil(bas, k):\n    hizli = yavas = bas\n    for _ in range(k):\n        hizli = hizli.next\n    while hizli.next:\n        hizli = hizli.next\n        yavas = yavas.next\n    yavas.next = yavas.next.next\n    return bas\n```\n\nHat tam k vagondan oluşuyorsa program neden çöker ve doğru düzeltme nedir?",
+      "vurgu": [
+        "tam k vagondan"
+      ],
+      "choices": [
+        "İleri işaretçi k adımda None'a düşer; silinecek vagon baştır, bas.next döndürülmeli",
+        "Yavaş işaretçi ilk adımda None olur; onu bas.next ile başlatıp döngüyü aynen sürdürmek yeter",
+        "Silme satırı yanlış; yavas.next = yavas.next.next yerine yavas.next = None olmalı",
+        "Tek geçişle bu iş yapılamaz; önce uzunluğu sayıp ikinci geçişe geçmek şarttır"
+      ],
+      "why": [
+        "Sorun yavaş işaretçinin başlangıcı değil, ileri işaretçinin sona taşmasıdır.",
+        "Bu, çıkarılacak vagondan sonrakileri de koparır; sorun silme biçimi değil taşmadır.",
+        "Tek geçişle yapılır; sorun ileri işaretçinin başlangıçtaki taşmasıdır."
+      ],
+      "steps": [
+        "İleri işaretçiyi k adım ilerlet",
+        "None'a düştüyse baştaki vagonu atla ve bas.next döndür",
+        "Değilse ikisini birlikte ilerlet",
+        "Yavaş işaretçinin sonrasını atla"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "hint": "Silinecek düğümün bir öncesinde durmak için aralığı k seç; baş düğüm silinirse ayrı durum ya da sahte baş gerekir.",
+      "code": [
+        {
+          "kod": "def sondan_sil(bas, k):\n    hizli = yavas = bas",
+          "md": "**İki işaretçi:** Hızlı ve yavaş işaretçi baştan çıkar."
+        },
+        {
+          "kod": "    for _ in range(k):\n        hizli = hizli.next",
+          "md": "**Aralığı aç:** Hızlı işaretçi `k` adım ilerler; yavaşla aralarında sabit bir mesafe oluşur."
+        },
+        {
+          "kod": "    if hizli is None:\n        return bas.next",
+          "md": "**Baş silinecekse:** Hızlı işaretçi listeden çıktıysa silinecek düğüm başın kendisidir, o yüzden başın sonrası döner."
+        },
+        {
+          "kod": "    while hizli.next:\n        hizli = hizli.next\n        yavas = yavas.next",
+          "md": "**Birlikte yürü:** Hızlı son düğüme varana kadar ikisi ilerler; yavaş silinecek düğümün hemen önünde kalır."
+        },
+        {
+          "kod": "    yavas.next = yavas.next.next\n    return bas",
+          "md": "**Bağlantıyı atla:** Silinecek düğüm atlanır ve baş döner."
+        }
+      ]
+    },
+    {
+      "key": "kesisim",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa'nın ve Sabit'in iki ayrı tren hattı belli bir istasyondan sonra aynı raya birleşiyor ve sona kadar ortak vagonlar paylaşıyor. İki hattın uzunlukları farklı ve bilinmiyor. Ek bellek kullanmadan ilk ortak vagonu nasıl bulursun?",
+      "vurgu": [
+        "Ek bellek kullanmadan"
+      ],
+      "choices": [
+        "İki işaretçiden biri hattının sonunda diğer hattın başına geçer; ortak vagonda buluşurlar",
+        "Birinci hattın vagonlarını bir kümeye atar, ikinci hattı gezerek kümede bulunan ilk vagonu kesişim seçerim",
+        "İki hattı da ters çevirir, yeni başlarından yürüyerek hâlâ aynı kalan son ortak vagonu kesişim sayarım",
+        "İki hatta aynı hızla başlarından ilerleyip değerleri eşit olan ilk vagon çiftini kesişim seçerim"
+      ],
+      "why": [
+        "Doğru sonuç verir ama O(n) ek bellek harcar; soru bunu yasaklıyor.",
+        "Ters çevirme ortak kuyruğun bağlantılarını bozar ve diğer hattın yapısını çökertir.",
+        "Uzunluklar farklı olduğu için aynı adımda aynı vagonda olmazlar; değer eşitliği de aynı düğüm demek değildir."
+      ],
+      "steps": [
+        "İki işaretçiyi iki hattın başına koy",
+        "Biri bitince diğer hattın başına geç",
+        "İkisi aynı düğümde buluşana kadar ilerlet",
+        "Buluştukları düğüm ortak vagondur; kesişim yoksa ikisi de None'da buluşur"
+      ],
+      "complexity": "O(n + m) zaman, O(1) alan",
+      "hint": "Her işaretçi toplam a + b adım yürür; böylece farklı uzunluklar eşitlenir.",
+      "code": [
+        {
+          "kod": "def kesisim(a, b):\n    p, q = a, b",
+          "md": "**İki gezgin:** Her liste için bir işaretçi baştan çıkar."
+        },
+        {
+          "kod": "    while p is not q:\n        p = p.next if p else b\n        q = q.next if q else a",
+          "md": "**Listeleri değiştir:** İşaretçi kendi listesini bitirince diğerinin başına geçer; böylece ikisi de aynı toplam adımı atar ve uzunluk farkı kapanır."
+        },
+        {
+          "kod": "    return p",
+          "md": "**Sonuç:** İkisi kesişim düğümünde buluşur; kesişim yoksa ikisi aynı anda `None` olur ve döngü biter."
+        }
+      ]
+    },
+    {
+      "key": "palindrom",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Serkan'ın tek yönlü vagon dizisinde her vagonun üzerinde bir harf var. Dizinin baştan ve sondan okununca aynı olup olmadığını, ek dizi kullanmadan, O(1) ek bellekle nasıl anlarsın? Ana hattı anlat.",
+      "vurgu": [
+        "O(1) ek bellekle"
+      ],
+      "beklenen": "Yavaş-hızlı işaretçiyle ortayı bul, ikinci yarıyı yerinde ters çevir, iki yarıyı baştan karşılaştır. İstenirse sonda ikinci yarı eski haline getirilir.",
+      "steps": [
+        "Ortayı iki işaretçiyle bul",
+        "İkinci yarıyı yerinde ters çevir",
+        "Baştan ve ters yarıdan birlikte yürüyüp değerleri karşılaştır",
+        "Tüm değerler eşitse palindromdur"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "code": [
+        {
+          "kod": "def palindrom(bas):\n    yavas = hizli = bas\n    while hizli and hizli.next:\n        yavas = yavas.next\n        hizli = hizli.next.next",
+          "md": "**Ortayı bul:** Yavaş ve hızlı işaretçilerle listenin ortası bulunur."
+        },
+        {
+          "kod": "    onceki = None\n    while yavas:\n        sonraki = yavas.next\n        yavas.next = onceki\n        onceki = yavas\n        yavas = sonraki",
+          "md": "**İkinci yarıyı ters çevir:** Ortadan sonrası yerinde ters çevrilir; ek liste kullanılmaz, bellek O(1) kalır."
+        },
+        {
+          "kod": "    sol, sag = bas, onceki\n    while sag:\n        if sol.val != sag.val:\n            return False\n        sol, sag = sol.next, sag.next",
+          "md": "**Yarıları karşılaştır:** Baş ile ters çevrilmiş yarı karşılaştırılır; ilk fark listenin palindrom olmadığını gösterir."
+        },
+        {
+          "kod": "    return True",
+          "md": "**Sonuç:** Hiç fark çıkmadıysa liste palindromdur."
+        }
+      ]
+    },
+    {
+      "key": "lru",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Furkan'ın uygulaması en son kullanılan n kitabı hatırlıyor. Bir kitap açılınca en yeni olur; kapasite aşılınca en eski kullanılan atılır. Hem kitabı bulmak hem sıralamayı güncellemek O(1) olmalı. Hangi veri yapılarını birleştirirsin ve neden?",
+      "vurgu": [
+        "O(1) olmalı"
+      ],
+      "beklenen": "Sözlük ile çift yönlü bağlı liste: sözlük anahtardan düğüme O(1) erişim sağlar, çift yönlü liste düğümü bulunduğu yerden O(1) çıkarıp başa taşır; en eski düğüm hep kuyrukta durur.",
+      "steps": [
+        "Sözlük anahtardan düğümü verir",
+        "Çift yönlü liste kullanım sırasını tutar",
+        "Erişilen düğümü çıkarıp başa ekle",
+        "Kapasite aşılınca kuyruktaki düğümü sil ve sözlükten kaldır"
+      ],
+      "complexity": "al ve koy işlemleri O(1) zaman, O(n) alan",
+      "code": [
+        {
+          "kod": "class Dugum:\n    def __init__(self, anahtar=None, deger=None):\n        self.anahtar = anahtar\n        self.deger = deger\n        self.onceki = None\n        self.sonraki = None",
+          "md": "**Çift bağlı düğüm:** Her düğüm anahtar, değer ve iki yönlü bağlantı taşır; çıkarma O(1) olsun diye hem önceki hem sonraki bilinir."
+        },
+        {
+          "kod": "\nclass Onbellek:\n    def __init__(self, kapasite):\n        self.kapasite = kapasite\n        self.harita = {}\n        self.bas = Dugum()\n        self.son = Dugum()\n        self.bas.sonraki = self.son\n        self.son.onceki = self.bas",
+          "md": "**Önbellek kurulumu:** Sözlük anahtardan düğüme anında erişim verir. Başta ve sonda iki sahte düğüm kenar durumları kaldırır; liste başı en yeni, sonu en eski kullanımdır."
+        },
+        {
+          "kod": "\n    def _cikar(self, d):\n        d.onceki.sonraki = d.sonraki\n        d.sonraki.onceki = d.onceki",
+          "md": "**Düğümü çıkar:** Komşular birbirine bağlanır, düğüm listeden sökülür."
+        },
+        {
+          "kod": "\n    def _basa_ekle(self, d):\n        d.sonraki = self.bas.sonraki\n        d.onceki = self.bas\n        self.bas.sonraki.onceki = d\n        self.bas.sonraki = d",
+          "md": "**Başa ekle:** Düğüm, en yeni kullanım olarak sahte başın hemen arkasına dört bağlantı güncellenerek takılır."
+        },
+        {
+          "kod": "\n    def al(self, anahtar):\n        if anahtar not in self.harita:\n            return -1\n        d = self.harita[anahtar]\n        self._cikar(d)\n        self._basa_ekle(d)\n        return d.deger",
+          "md": "**Al:** Anahtar yoksa `-1`; varsa düğüm yerinden çıkarılıp başa taşınır, çünkü okumak onu en yeni yapar."
+        },
+        {
+          "kod": "\n    def koy(self, anahtar, deger):\n        if anahtar in self.harita:\n            self._cikar(self.harita[anahtar])\n        d = Dugum(anahtar, deger)\n        self.harita[anahtar] = d\n        self._basa_ekle(d)\n        if len(self.harita) > self.kapasite:\n            eski = self.son.onceki\n            self._cikar(eski)\n            del self.harita[eski.anahtar]",
+          "md": "**Koy:** Var olan anahtar önce çıkarılır, yeni düğüm başa eklenir. Kapasite aşılırsa sondaki sahte düğümün öncesi, yani en eski kullanılan, listeden ve sözlükten silinir; her işlem O(1)."
+        }
+      ]
+    }
+  ]
+}

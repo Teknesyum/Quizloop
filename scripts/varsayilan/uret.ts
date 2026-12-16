@@ -43,7 +43,7 @@ function writeModule(meta: ModuleMeta, blocks: { file: string; text: string }[])
   writeFileSync(join(dir, 'module.json'), JSON.stringify(ModuleMeta.parse(meta), null, 2) + '\n')
 }
 
-const ARAPCA_SURUM: Record<string, string> = { '0.1.4': '0.1.5' }
+const ARAPCA_SURUM: Record<string, string> = { '0.2.0': '0.2.0' }
 
 function arapca(): string {
   const { meta, blocks } = readModule('arapca')
@@ -135,7 +135,8 @@ function ingilizceLite(): string {
       schemaVersion: 1,
       id: 'ingilizce-lite',
       name: 'İngilizce Lite',
-      version: '0.1.0',
+      version: '0.2.0',
+      standart: '1.3.0',
       language: 'tr',
       description: `Açık lisanslı kaynaklardan ${say.kelime} C1-C2 kelime kartı ve ${say.kural.size} kuraldan ${say.dilbilgisi} dil bilgisi sorusu. Kelime düzeyleri Octanove Vocabulary Profile'dan gelir. Lisans: CC BY-SA 4.0.`,
       tags: ['ingilizce'],
@@ -160,8 +161,9 @@ function ingilizceLite(): string {
     },
     outBlocks
   )
-  return `ingilizce-lite 0.1.0: ${kept.length} soru (kelime ${say.kelime}, dil bilgisi ${say.dilbilgisi}, kural ${say.kural.size}), elenen ${say.elenen}, ${outBlocks.length} blok`
+  return `ingilizce-lite 0.2.0: ${kept.length} soru (kelime ${say.kelime}, dil bilgisi ${say.dilbilgisi}, kural ${say.kural.size}), elenen ${say.elenen}, ${outBlocks.length} blok`
 }
 
-console.log(arapca())
-console.log(ingilizceLite())
+const hedef = process.argv[2]
+if (!hedef || hedef === 'arapca') console.log(arapca())
+if (!hedef || hedef === 'ingilizce-lite') console.log(ingilizceLite())

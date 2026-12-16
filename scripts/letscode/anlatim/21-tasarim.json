@@ -1,0 +1,250 @@
+[
+  {
+    "type": "text",
+    "md": "Veri yapısı tasarımı sorularında senden tek bir fonksiyon değil, birkaç işlemi **istenen sürede** yapan bir **sınıf** istenir. Cevap çoğu zaman tek bir yapı değil, **aynı veriyi gösteren iki yapının** birlikte tutulmasıdır."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 1: Ne Zaman Aklına Gelmeli\n\nProblem metni bir sınıf ve onun metotlarını tarif ediyorsa bu bölümdesin. Şu sinyallere bak:\n\n- **\"Bir sınıf tasarla\"**, `get` / `put` / `push` / `pop` gibi metot adları ve bir çağrı dizisi örneği.\n- **\"Her işlem O(1)\"** ya da \"ortalama O(1)\" şartı: tek bir liste yetmez, yanına **sözlük** gerekir.\n- **\"En son kullanılan / en uzun süredir kullanılmayan\"**, \"kapasite dolunca at\": kullanım **sırası** tutulacak.\n- **\"Anlık en küçük / en büyük\"** ile yığın işlemleri bir arada: her elemanın yanında **ek bilgi** taşı.\n- **\"Zaman damgası\", \"t anındaki değer\"**: zamana göre sıralı liste ve **ikili arama**.\n- **\"Son 60 saniyede en fazla k istek\"**: **kayan pencere** ya da **jeton kovası**.\n- **\"Rastgele bir eleman döndür\"** ile ekle/sil birlikte: **dizi + indeks sözlüğü**."
+  },
+  {
+    "type": "table",
+    "header": [
+      "Metindeki sinyal",
+      "Akla gelecek eşleşme"
+    ],
+    "rows": [
+      [
+        "get/put O(1) + en eski kullanılanı at",
+        "Sözlük + çift bağlı liste (LRU)"
+      ],
+      [
+        "push/pop/top + anlık en küçük O(1)",
+        "Her eleman yanında o ana kadarki en küçük"
+      ],
+      [
+        "anahtar + zaman damgası, t anındaki değer",
+        "Sözlük + sıralı zaman listesi + ikili arama"
+      ],
+      [
+        "pencere içinde en fazla k istek",
+        "Kuyrukta zaman damgaları (kayan pencere)"
+      ],
+      [
+        "ekle/sil/rastgele hepsi O(1)",
+        "Dizi + değerden indekse sözlük"
+      ]
+    ],
+    "caption": "Sinyal ve yapı eşleşmesi"
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 2: Temel Fikir\n\nHer metodun süre hedefini yan yana yaz; her hedef için **onu tek başına karşılayan** bir yapı seç, sonra bu yapıları birbirine bağla.\n\n- Serkan'ın kütüphanesini düşün: **kayıt defteri** \"bu kitap nerede?\" sorusuna anında cevap verir (sözlük), **raftaki sıra** \"en uzun süredir kimse almadı?\" sorusuna cevap verir (bağlı liste).\n- Defter, rafın içindeki kitabı doğrudan **gösterir**; bu sayede kitabı raftan çekip en öne koymak O(1) olur.\n- İki yapı aynı veriyi tuttuğu için bir **değişmez** (invariant) vardır: \"defterdeki her kayıt rafta da var ve tersi\". Her metot bu kuralı bozmadan bitmelidir.\n- Sözlük **aramayı**, liste/yığın/kuyruk **sırayı**, sıralı dizi + ikili arama **\"en yakın küçük\"** sorusunu çözer.\n- Önce sade sürümü yaz, sonra hangi işlemin yavaş kaldığını bul ve yalnızca onu hızlandıracak yapıyı ekle."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 3: Adım Adım İz\n\nKapasitesi **2** olan bir LRU (en az yakın zamanda kullanılan) önbelleği alalım. Sıra sütunu en eskiden en yeniye doğru yazıldı; taşma olunca **en soldaki** atılır."
+  },
+  {
+    "type": "table",
+    "header": [
+      "Adım",
+      "İşlem",
+      "Sıra (eski → yeni)",
+      "Karar"
+    ],
+    "rows": [
+      [
+        "1",
+        "put(1, A)",
+        "1",
+        "Yeni anahtar, yer var, sona eklendi"
+      ],
+      [
+        "2",
+        "put(2, B)",
+        "1, 2",
+        "Yeni anahtar, yer var, sona eklendi"
+      ],
+      [
+        "3",
+        "get(1)",
+        "2, 1",
+        "Bulundu, A döner; 1 en yeniye taşındı"
+      ],
+      [
+        "4",
+        "put(3, C)",
+        "2, 1, 3 → 1, 3",
+        "Kapasite aşıldı; en eski olan 2 atıldı"
+      ],
+      [
+        "5",
+        "get(2)",
+        "1, 3",
+        "Yok, -1 döner; sıra değişmez"
+      ],
+      [
+        "6",
+        "put(1, A2)",
+        "3, 1",
+        "Var olan anahtar: değer güncellendi, en yeniye taşındı, atma yok"
+      ],
+      [
+        "7",
+        "put(4, D)",
+        "3, 1, 4 → 1, 4",
+        "Kapasite aşıldı; en eski olan 3 atıldı"
+      ]
+    ],
+    "caption": "LRU önbelleği, kapasite 2"
+  },
+  {
+    "type": "hint",
+    "md": "Dikkat: **`get` de sırayı değiştirir.** Okunan anahtar \"kullanılmış\" sayılır; 3. adımda bunu unutursan 4. adımda yanlış anahtar atılır."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 4: Şablon Kod\n\nPython'da `OrderedDict` hem sözlük hem sıra tutar; LRU için en kısa doğru şablon budur.\n\n```python\nfrom collections import OrderedDict\n\nclass LRUCache:\n    def __init__(self, kapasite):\n        self.kapasite = kapasite\n        self.veri = OrderedDict()\n\n    def get(self, anahtar):\n        if anahtar not in self.veri:\n            return -1\n        self.veri.move_to_end(anahtar)\n        return self.veri[anahtar]\n\n    def put(self, anahtar, deger):\n        if anahtar in self.veri:\n            self.veri.move_to_end(anahtar)\n        self.veri[anahtar] = deger\n        if len(self.veri) > self.kapasite:\n            self.veri.popitem(last=False)\n```\n\n- `OrderedDict()` → anahtarlar **eklenme sırasını** korur; baştaki en eski, sondaki en yeni.\n- `get` içinde `if anahtar not in self.veri` → yoksa sırayı ellemeden `-1` dön.\n- `move_to_end(anahtar)` → okunan anahtarı **en yeniye** taşır, O(1).\n- `put` içinde önce `move_to_end` → var olan anahtar güncellenirken de \"kullanıldı\" sayılır.\n- `len(self.veri) > self.kapasite` → taşma yalnızca **yeni** anahtar eklenince olur; güncelleme boyutu değiştirmez.\n- `popitem(last=False)` → **baştaki**, yani en uzun süredir kullanılmayan kaydı atar."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 5: İki Yapıyı Elle Bağlamak\n\nMülakatçı \"hazır sıralı sözlük kullanma\" diyebilir. O zaman yapıyı kendin kurarsın; aynı fikir **dizi + indeks sözlüğü** sorularında da çalışır.\n\n**Elle LRU: sözlük + çift bağlı liste**\n\n- Sinyal: O(1) şartı var ve hazır yapı yasak.\n- Fark: sözlük anahtardan **düğüme** gider; düğüm listeden O(1) sökülür, çünkü önceki ve sonrakini bilir.\n- İki **bekçi düğüm** (`bas`, `son`) boş liste ve uç durumlarını ortadan kaldırır.\n\n```python\nclass Dugum:\n    def __init__(self, k=0, v=0):\n        self.k, self.v = k, v\n        self.onceki = self.sonraki = None\n\nclass LRUElle:\n    def __init__(self, kapasite):\n        self.kap = kapasite\n        self.harita = {}\n        self.bas, self.son = Dugum(), Dugum()\n        self.bas.sonraki, self.son.onceki = self.son, self.bas\n\n    def _cikar(self, d):\n        d.onceki.sonraki, d.sonraki.onceki = d.sonraki, d.onceki\n\n    def _sona_ekle(self, d):\n        d.onceki, d.sonraki = self.son.onceki, self.son\n        self.son.onceki.sonraki = d\n        self.son.onceki = d\n\n    def get(self, k):\n        if k not in self.harita:\n            return -1\n        d = self.harita[k]\n        self._cikar(d)\n        self._sona_ekle(d)\n        return d.v\n\n    def put(self, k, v):\n        if k in self.harita:\n            self._cikar(self.harita[k])\n        d = Dugum(k, v)\n        self.harita[k] = d\n        self._sona_ekle(d)\n        if len(self.harita) > self.kap:\n            eski = self.bas.sonraki\n            self._cikar(eski)\n            del self.harita[eski.k]\n```\n\n- `_cikar` ve `_sona_ekle` bütün işin yapıldığı iki küçük yardımcıdır; `get` ve `put` yalnızca bunları çağırır.\n- Atılacak düğüm her zaman `bas.sonraki`; düğüm anahtarını taşıdığı için sözlükten de silinebilir.\n- Aynı iskelet **LFU** (en az kullanılanı at) için genişler: her **kullanım sayısı** için ayrı bir liste ve \"şu anki en küçük sayı\" değişkeni tutulur.\n\n**Ekle / sil / rastgele, hepsi O(1)**\n\n- Sinyal: \"rastgele eleman, her eleman eşit olasılıkla\" ve silme birlikte.\n- Fark: rastgele seçim için **dizi**, silme için \"eleman dizinin neresinde\" bilgisini veren **sözlük** gerekir.\n- Hile: silinecek elemanın yerine **son elemanı** koy, sonra sondan çıkar; dizinin ortası hiç kaydırılmaz.\n\n```python\nimport random\n\nclass RastgeleKume:\n    def __init__(self):\n        self.dizi, self.yer = [], {}\n\n    def ekle(self, x):\n        if x in self.yer:\n            return False\n        self.yer[x] = len(self.dizi)\n        self.dizi.append(x)\n        return True\n\n    def sil(self, x):\n        if x not in self.yer:\n            return False\n        i, son = self.yer[x], self.dizi[-1]\n        self.dizi[i], self.yer[son] = son, i\n        self.dizi.pop()\n        del self.yer[x]\n        return True\n\n    def rastgele(self):\n        return random.choice(self.dizi)\n```"
+  },
+  {
+    "type": "text",
+    "md": "**Yığın, kuyruk ve halka tampon dönüşümleri** (sinyal: \"yalnızca yığın işlemleri var, kuyruk yap\", sabit kapasiteli kuyruk, deque):\n\n```python\nclass IkiYigindanKuyruk:\n    def __init__(self):\n        self.giris, self.cikis = [], []\n\n    def ekle(self, x):\n        self.giris.append(x)\n\n    def cikar(self):\n        if not self.cikis:\n            while self.giris:\n                self.cikis.append(self.giris.pop())\n        return self.cikis.pop()\n```\n\n- **İki yığınla kuyruk:** ekleme giriş yığınına gider; çıkış yığını boşken giriş tamamen çıkışa **boşaltılır** ve sıra tersine döner. Her eleman en çok iki kez taşındığı için işlemler **amorti O(1)** olur.\n- **Kuyrukla yığın:** yeni eleman sona eklenir, ondan önceki `n - 1` eleman baştan çıkarılıp sona eklenir; yeni eleman başa gelir. Ekleme O(n), çıkarma O(1).\n- **Halka tampon (dairesel dizi):** sabit `k` uzunluklu dizide `bas` ve `sayi` tut. Ekleme `(bas + sayi) % k` konumuna yazar; çıkarma `bas`'ı `(bas + 1) % k` yapar. **Boş / dolu** ayrımı `sayi == 0` ve `sayi == k` ile yapılır; yalnızca baş ve son işaretçisi tutulursa iki durum karışır.\n- **Deque:** öne ekleme `bas`'ı `(bas - 1) % k` ile geri alır, sona ekleme aynı kalır; ek bellek yoktur.\n- **Kuyrukta anlık en küçük:** asıl kuyruğun yanında **monoton yardımcı deque** tut. Ekleme: yardımcının sonundan yeni elemandan büyükleri at, yeni elemanı ekle. Çıkarma: çıkan eleman yardımcının önüne eşitse oradan da çıkar. En küçük, yardımcının önündedir.\n- **Hareketli ortalama:** pencere için kuyruk ve **çalışan toplam**; yeni değeri ekle, boyut aşılırsa en eskiyi toplamdan düş."
+  },
+  {
+    "type": "text",
+    "md": "**Yineleyici tasarımı** (sinyal: `next()` ve `hasNext()`, \"tembel dolaş\", \"bütün listeyi önceden düzleştirme\"): durumu **bir sonraki elemanı hazır tutacak** şekilde sakla.\n\n```python\nclass GozatYineleyici:\n    def __init__(self, it):\n        self.it = it\n        self.onden = None\n        self.dolu = False\n\n    def _doldur(self):\n        if not self.dolu:\n            self.onden = next(self.it, None)\n            self.dolu = self.onden is not None\n\n    def peek(self):\n        self._doldur()\n        return self.onden\n\n    def next(self):\n        self._doldur()\n        v, self.dolu = self.onden, False\n        return v\n\n    def hasNext(self):\n        self._doldur()\n        return self.dolu\n```\n\n- **peek:** \"önden okunmuş\" bir alan tut; `next` önce alanı doldurur, sonra boşaltarak değeri verir.\n- **İç içe liste:** yığına en dıştaki listenin yineleyicisini koy; `hasNext` yığın tepesinden eleman çeker, liste ise yineleyicisini yığına atar, tamsayıysa saklar.\n- **Çok listeyi sırayla dolaşma (zikzak):** boş olmayan listeleri `(liste, indeks)` çifti olarak kuyruğa koy; `next` baştakini çıkarır, eleman kaldıysa indeksi artırıp sona ekler.\n- **İki boyutlu liste:** `hasNext` içinde sütun satır sonuna geldiyse satırı ilerlet ve **boş satırları** atlayana kadar döngüde kal.\n- **İkili arama ağacı:** yığına kökten en sola kadar düğümleri it; `next` tepeyi çıkarır, sağ çocuğun sol zincirini yığına ekler. Bellek O(yükseklik), `next` amorti O(1).\n- **Sıkıştırılmış dizgi** (`a2b3`): mevcut harf, kalan sayı ve dizgi konumunu tut; kalan sıfırsa sıradaki harf-sayı çiftini yükle.\n- **Kombinasyon:** `k` indeksi `[0..k-1]` ile başlat; sonraki için sağdan sola en büyük değerine ulaşmamış indeksi artır ve sağındakileri ardışık yap."
+  },
+  {
+    "type": "text",
+    "md": "**Trie (önek ağacı) tabanlı tasarımlar** (sinyal: önek, otomatik tamamlama, joker, \"bu önekle başlayan\"): her düğüm bir **harf yolunu** temsil eder; düğüm `cocuk` sözlüğü ve `son` bayrağı taşır.\n\n```python\nclass TrieDugum:\n    def __init__(self):\n        self.cocuk = {}\n        self.son = False\n\nclass Trie:\n    def __init__(self):\n        self.kok = TrieDugum()\n\n    def ekle(self, kelime):\n        d = self.kok\n        for h in kelime:\n            d = d.cocuk.setdefault(h, TrieDugum())\n        d.son = True\n\n    def ara(self, desen, d=None, i=0):\n        d = d or self.kok\n        if i == len(desen):\n            return d.son\n        if desen[i] == '.':\n            return any(self.ara(desen, c, i + 1) for c in d.cocuk.values())\n        return desen[i] in d.cocuk and self.ara(desen, d.cocuk[desen[i]], i + 1)\n```\n\n- `search` yolu izler ve sonda `son` bayrağına bakar; `startsWith` yalnızca yolun var olmasına bakar.\n- **Joker (`.`):** harf gelirse tek çocuğa in, `.` gelirse **tüm çocuklara** sırayla dallan.\n- **Otomatik tamamlama:** her düğümde `cümle -> sayı` sözlüğü tut; sıralamayı `(-sayı, cümle)` ile yap ve ilk üçü al.\n- **Önek toplamı:** `insert` yeni değerle eskisinin **farkını** anahtarın her önekine ekler (ya da düğümde toplam tutulur); `sum` o önekin toplamını okur.\n- **Önek ve sonek birlikte:** her kelimenin tüm `sonek + '#' + önek` anahtarlarını sözlüğe yaz; değer en büyük indekstir."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 6: Yanında Bilgi Taşıyan Yapılar\n\nBazı tasarımlarda ikinci bir yapı yerine her kaydın **yanına özet bilgi** eklemek ya da kaydı **zamana göre sıralı** tutmak yeter.\n\n**Min-yığın: anlık en küçük O(1)**\n\n- Sinyal: `push`, `pop`, `top` yanında `get_min` de O(1) isteniyor.\n- Fark: her eleman, **eklendiği andaki en küçük değeri** de taşır; `pop` sonrası en küçük kendiliğinden bir alttaki kayıttadır.\n\n```python\nclass MinYigin:\n    def __init__(self):\n        self.y = []\n\n    def push(self, x):\n        en_kucuk = min(x, self.y[-1][1]) if self.y else x\n        self.y.append((x, en_kucuk))\n\n    def pop(self):\n        self.y.pop()\n\n    def top(self):\n        return self.y[-1][0]\n\n    def get_min(self):\n        return self.y[-1][1]\n```\n\n- En büyük için aynı fikir `max` ile; kuyrukta en küçük için iki yığınla kurulan kuyruk kullanılır.\n\n**Zaman damgalı depo: t anındaki değer**\n\n- Sinyal: `set(anahtar, değer, t)` ve `get(anahtar, t)`; zaman damgaları **artan sırayla** geliyor.\n- Fark: her anahtar için zamanlar zaten sıralı birikir; `get`, **t'den büyük olmayan en son** zamanı ikili aramayla bulur.\n\n```python\nfrom bisect import bisect_right\nfrom collections import defaultdict\n\nclass ZamanDepo:\n    def __init__(self):\n        self.zaman = defaultdict(list)\n        self.deger = defaultdict(list)\n\n    def set(self, k, v, t):\n        self.zaman[k].append(t)\n        self.deger[k].append(v)\n\n    def get(self, k, t):\n        i = bisect_right(self.zaman[k], t) - 1\n        return self.deger[k][i] if i >= 0 else \"\"\n```\n\n- `bisect_right(..., t) - 1` → t'ye eşit ya da küçük son konum; sonuç `-1` ise o anda henüz değer yoktur.\n\n**Hız sınırlayıcı: pencerede en fazla k istek**\n\n- Sinyal: \"son W saniyede en fazla k istek\", \"istek kabul mü, ret mi\".\n- **Kayan pencere günlüğü:** kabul edilen isteklerin zamanlarını kuyrukta tut, pencereden düşenleri baştan at.\n\n```python\nfrom collections import deque\n\nclass HizSiniri:\n    def __init__(self, limit, pencere):\n        self.limit, self.pencere = limit, pencere\n        self.kayit = deque()\n\n    def izin(self, t):\n        while self.kayit and self.kayit[0] <= t - self.pencere:\n            self.kayit.popleft()\n        if len(self.kayit) < self.limit:\n            self.kayit.append(t)\n            return True\n        return False\n```\n\n- **Jeton kovası:** kova saniyede `hiz` jeton dolar, en fazla `kapasite` kadar tutar; her istek bir jeton harcar. Ani patlamalara izin verir, ortalamayı sınırlar.\n\n```python\nclass JetonKovasi:\n    def __init__(self, kapasite, hiz):\n        self.kap, self.hiz = kapasite, hiz\n        self.jeton, self.son = kapasite, 0\n\n    def izin(self, t):\n        self.jeton = min(self.kap, self.jeton + (t - self.son) * self.hiz)\n        self.son = t\n        if self.jeton >= 1:\n            self.jeton -= 1\n            return True\n        return False\n```\n\n- **Sabit pencere sayacı** en ucuzudur (her pencere için tek sayı) ama pencere sınırında iki katı isteğe izin verebilir.\n- Kullanıcı başına sınır için yapıyı bir sözlükte tut: `kullanici → kuyruk`."
+  },
+  {
+    "type": "text",
+    "md": "**Gecikmeli silme (lazy deletion)** (sinyal: yığında `popMax`, \"puanı değişen yemeğin en yükseği\", \"sayının en küçük indeksi\", süresi dolan kayıt): yığından ortadan eleman silmek zordur; eski kaydı **yerinde bırak**, tepeye gelince at.\n\n```python\nimport heapq\n\nclass YemekPuani:\n    def __init__(self):\n        self.puan = {}\n        self.yigin = {}\n\n    def ekle(self, yemek, mutfak, puan):\n        self.puan[yemek] = (mutfak, puan)\n        heapq.heappush(self.yigin.setdefault(mutfak, []), (-puan, yemek))\n\n    def degistir(self, yemek, yeni):\n        mutfak = self.puan[yemek][0]\n        self.puan[yemek] = (mutfak, yeni)\n        heapq.heappush(self.yigin[mutfak], (-yeni, yemek))\n\n    def en_yuksek(self, mutfak):\n        y = self.yigin[mutfak]\n        while -y[0][0] != self.puan[y[0][1]][1]:\n            heapq.heappop(y)\n        return y[0][1]\n```\n\n- Sözlük **güncel gerçeği** tutar, yığın eski kayıtlar da dahil adayları tutar; tepedeki kayıt sözlükle uyuşmuyorsa atılır.\n- **Maksimum yığın:** her `push` bir numara alır, yığın `(değer, numara)` taşır; `pop` ve `popMax` numarayı \"silindi\" kümesine ekler, `top` ve `peekMax` tepedeki silinmişleri atar.\n- **Süreli önbellek:** `(bitiş zamanı, anahtar)` yığını tut; her çağrıda bitişi şimdiye eşit ya da küçük olanları çıkar, ama yığındaki bitişi tablodaki güncel bitişle de karşılaştır.\n- **Frekans yığını:** değerin frekansını ve her **frekans düzeyi** için ayrı bir yığın tut; eleman her düzeye bir kez girer, `pop` en yüksek düzeyin tepesini çıkarır, yığın boşalırsa en yüksek düzeyi azaltır."
+  },
+  {
+    "type": "text",
+    "md": "**Sıralı liste ve ikili arama ile aralık tasarımları** (sinyal: takvim, çakışma, \"ayrık aralıklar\", \"en uzak oturma yeri\"):\n\n```python\nfrom bisect import bisect_right\n\nclass Takvim:\n    def __init__(self):\n        self.basla, self.bitis = [], []\n\n    def ayir(self, b, e):\n        i = bisect_right(self.basla, b)\n        if i > 0 and self.bitis[i - 1] > b:\n            return False\n        if i < len(self.basla) and self.basla[i] < e:\n            return False\n        self.basla.insert(i, b)\n        self.bitis.insert(i, e)\n        return True\n```\n\n- Aralıklar yarı açık `[b, e)` ise önceki aralığın bitişi `> b` ya da sonrakinin başı `< e` olduğunda çakışma vardır; yalnızca **iki komşuya** bakmak yeter.\n- **Reddetmeden en kalabalık an:** başlangıca `+1`, bitişe `-1` yazan bir **fark sözlüğü** tut, anahtarları sıralı gez ve birikimli toplamın en büyüğünü al.\n- **Ayrık aralık akışı:** sayıyı ekleyince sol komşuyu ikili aramayla bul; içindeyse yoksay, sol ya da sağ komşuya bitişikse **birleştir**, değilse tek elemanlı yeni aralık aç.\n- **En uzak sıra:** oturanları sıralı tut; boş yerler sol uç, iki öğrenci arası (**orta**) ve sağ uçtur. Uzaklıkları soldan sağa kıyasla ve yalnızca kesin büyüğü sakla; beraberlikte en küçük numara korunur.\n- **Anlık görüntü:** her indeks için `(numara, değer)` listesi tut; `snap` numarayı verip sayacı artırır, `get` numarayı aşmayan en büyük kaydı ikili aramayla bulur. Bütün diziyi kopyalama.\n- **Seçim lideri:** oyları sırayla işleyip her an önde olanı bir listeye yaz; sorguda zamanı geçmeyen son indeksi ikili aramayla bul.\n- Ekleme-silme-k'ıncı gibi işlemlerde düz liste kaydırma yüzünden yavaşlarsa **sınırlı boyutlu sıralı kovalar** listesi kur; kova büyüyünce ikiye böl."
+  },
+  {
+    "type": "text",
+    "md": "**Önek toplamı, fark ve sayaç kalıpları** (sinyal: \"son k elemanın çarpımı\", \"matriste dikdörtgen toplamı\", \"her n'inci müşteri\", \"oyun tahtasında kazanan\"):\n\n- **İki boyutlu önek:** `p[i+1][j+1]` sol üst köşeden `(i, j)`'ye kadar toplamdır; sorgu `p[r2+1][c2+1] - p[r1][c2+1] - p[r2+1][c1] + p[r1][c1]` olur (çakışan köşe geri eklenir).\n- **Son k çarpım:** önek çarpım listesini `[1]` ile başlat; sıfır gelirse listeyi `[1]`'e **sıfırla**, sorguda `k` listenin uzunluğuna eşit ya da büyükse sıfır aralıktadır, `0` dön; değilse son önek çarpımını sondan `k`'ıncıya böl.\n- **Güncellemeli aralık toplamı:** önek dizisi yerine **Fenwick** kur; `update` farkı (`yeni - eski`) ekler.\n- **Çok kez hit sayma:** son 300 saniye için `saniye % 300` göz tablosu kullan; gözdeki damga eskiyse sayacı sıfırla, sorguda yalnız damgası pencerede kalan gözleri topla.\n- **Oyun tahtası:** her satır, sütun ve iki köşegen için **tek sayaç** tut; birinci oyuncu `+1`, ikinci `-1` ekler; herhangi bir sayacın mutlak değeri `n`'e ulaşınca hamleyi yapan kazanır.\n- **Yılan:** gövdeyi deque, hücreleri küme olarak tut; yem yenmediyse kuyruk **önce** çıkarılır (yeni baş eski kuyruğa girebilir), sonra çarpma denetlenir.\n- **Sabit sayıda kaynak:** otopark gibi türe göre kalan yer sayısı dizisi yeter."
+  },
+  {
+    "type": "text",
+    "md": "**Rastgelelik ve eşleme hileleri** (sinyal: \"eşit olasılıkla\", \"ağırlıklı seç\", \"karıştır\", \"yasaklıları seçme\"):\n\n- **Ağırlıklı seçim:** birikimli toplam dizisini bir kez kur, `1 <= r <= toplam` rastgele seç, `r`'ye eşit ya da büyük ilk birikimi `bisect_left` ile bul; indeksi cevaptır.\n- **Karıştırma (Fisher-Yates):** kopya üzerinde `i`'yi sondan başa indir, her adımda `0..i` arasından `j` seç ve `a[i]` ile `a[j]`'yi takas et; her permütasyon eşit olasılıklıdır. `reset` için ilk diziyi ayrı sakla.\n- **Akıştan eşit seçim (rezervuar):** hedefi her gördüğünde sayacı `c`'yi artır ve `1/c` olasılıkla seçili indeksi bu indeks yap; ek bellek O(1).\n- **Tekrarlı rastgele küme:** dizi tüm kopyaları içerir, her değerin indeksleri bir **kümede** tutulur; silmede değerin bir indeksini çıkar, son elemanla takas et ve son elemanın indeks kümesini güncelle.\n- **Yasaklıları atlayarak seç:** `m = n - yasaklı sayısı`; `[0, m)` içindeki her yasaklı sayıyı `[m, n)` içindeki yasaklı olmayan bir sayıyla eşle, `[0, m)`'den seçtiğinde eşleme varsa onu döndür."
+  },
+  {
+    "type": "text",
+    "md": "**Boş numara yönetimi ve sayaç yapıları** (sinyal: \"boştaki en küçük numarayı ver\", \"geri bırak\", kısa bağlantı, sonsuz küme):\n\n```python\nimport heapq\n\nclass YerAyirma:\n    def __init__(self):\n        self.sayac = 1\n        self.bos = []\n\n    def ayir(self):\n        if self.bos:\n            return heapq.heappop(self.bos)\n        self.sayac += 1\n        return self.sayac - 1\n\n    def birak(self, no):\n        heapq.heappush(self.bos, no)\n```\n\n- **Sayaç + min-yığın:** hiç verilmemiş en küçük numarayı bir sayaç gösterir, geri bırakılanlar min-yığında bekler; `ayır` önce yığına bakar. Sonsuz kümede `addBack` yalnızca **sayaçtan küçük** ve kümede olmayan sayıyı yığına ve kümeye ekler.\n- **Sınırlı numara havuzu:** boş numaralar için kuyruk, kullanımdakiler için küme tut; `release` yalnızca kümede varsa kuyruğa ekler.\n- **Çift yönlü kodlama:** `adres -> kod` ve `kod -> adres` sözlüğü birlikte tutulur; aynı adres aynı kodu alır, kod sayaçtan 62'lik tabanda üretilir.\n- **Hepsi O(1):** sayıya göre sıralı **çift yönlü liste** kur, her düğüm o sayıdaki anahtar kümesini tutsun; `inc` ve `dec` anahtarı komşu düğüme taşır, boşalan düğüm listeden çıkar, uçlar en küçük ve en büyüğü verir.\n- **Dinamik dizi:** dolunca kapasiteyi iki katına çıkar, sayı kapasitenin **dörtte birine** inince yarıya indir; iki eşik arasındaki açıklık, ekle-sil dalgalanmasında sürekli kopyalamayı önler.\n- **Bit kümesi ve toplu çevirme:** `flip` her bitle uğraşmasın; bir **ters bayrak** tut, gerçek bit = dizideki bit XOR (özel veya) bayrak, sayaç da `flip`'te `boyut - sayaç` olur."
+  },
+  {
+    "type": "text",
+    "md": "**Daha ileri tasarım yapıları:**\n\n- **Açık adresleme + silme:** doğrusal yoklamada bir anahtarı silince hücreyi boşaltma, **silindi işareti** koy; aksi halde zincirde ondan sonra gelen anahtarlar bulunamaz. Aramada silindi hücresi atlanır, eklemede ilk silindi hücresi hatırlanır ve anahtarın zincirde olmadığı doğrulanınca orası kullanılır. Silindiler de doluluğa sayılır, oran aşılınca tablo büyütülüp yeniden dağıtılır.\n- **Zincirleme kovalı küme:** anahtarı kova sayısına göre mod al, kovadaki kısa listeyi tara, yük çoksa kova sayısını büyütüp yeniden dağıt.\n- **İkili yığın + azalt:** dizide ebeveyn `(i - 1) // 2`; `push` sonda ekleyip yukarı, `pop` sonu köke taşıyıp aşağı iter. `azalt` için `ad -> konum` sözlüğünü her takasta güncelle.\n- **Birleşim-bulma:** ebeveyn ve boyut dizileri; `find` yolu köke yaklaştırır, `union` küçük kökü büyüğe bağlar.\n- **k'ıncı ata (ikili yükseltme):** `up[j][v]`, `v`'nin `2^j` basamak yukarıdaki atası; `up[j][v] = up[j-1][up[j-1][v]]`. Sorguda `k`'nın her açık biti için düğümü `up[j][düğüm]`'e taşı.\n- **Tutarlı karma:** karma uzayını halka yap, her sunucuyu birçok **sanal noktayla** halkaya koy, noktaları sıralı tut; anahtar, saat yönündeki ilk noktanın sunucusuna gider. Sunucu eklemek yalnız komşu aralıkları etkiler.\n- **Bloom filtresi:** `m` bitlik dizi ve `k` karma işlevi; ekleme bitleri açar, sorguda bir bit bile kapalıysa **kesin yok**, hepsi açıksa **muhtemelen var** (yanlış pozitif olabilir, yanlış negatif olamaz).\n- **Atlama listesi:** katmanlı bağlı listeler; düğüm yüksekliği yazı-turayla seçilir, aramada üstten başlayıp küçük olduğu sürece sağa gidilir, sonra aşağı inilir.\n- **Ağaç serileştirme:** ön sıra dolaşımla değerleri yaz, eksik çocuğa `#` koy; geri kurarken parçalar üzerinde yineleyiciyle önce sol sonra sağ özyinelemeli okunur."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 7: Karmaşıklık ve Karşılaştırma\n\nTasarım sorusunda cevabın değeri, her metodun süresini **tek tek** söyleyebilmendir."
+  },
+  {
+    "type": "table",
+    "header": [
+      "Yaklaşım",
+      "Zaman",
+      "Alan",
+      "Ne zaman"
+    ],
+    "rows": [
+      [
+        "LRU: düz liste + arama",
+        "get/put O(n)",
+        "O(kapasite)",
+        "Yalnızca çok küçük kapasitede"
+      ],
+      [
+        "LRU: sözlük + çift bağlı liste",
+        "get/put O(1)",
+        "O(kapasite)",
+        "Standart cevap"
+      ],
+      [
+        "LFU: sözlük + sayı başına liste",
+        "get/put O(1)",
+        "O(kapasite)",
+        "En az kullanılanı atmak gerekince"
+      ],
+      [
+        "Min-yığın (çift değerli kayıt)",
+        "Hepsi O(1)",
+        "O(n)",
+        "Yığın + anlık en küçük"
+      ],
+      [
+        "Zaman damgalı depo",
+        "set O(1), get O(log n)",
+        "O(n)",
+        "Zaman artarak geliyorsa"
+      ],
+      [
+        "Kayan pencere günlüğü",
+        "Ortalama O(1)",
+        "O(k)",
+        "Kesin sınır gerekince"
+      ],
+      [
+        "Jeton kovası",
+        "O(1)",
+        "O(1)",
+        "Patlamaya izin, ortalama sınırı"
+      ],
+      [
+        "Dizi + indeks sözlüğü",
+        "Ekle/sil/rastgele O(1)",
+        "O(n)",
+        "Rastgele seçim + silme"
+      ]
+    ],
+    "caption": "Tasarım yapılarının metot maliyetleri"
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 8: Sık Hatalar\n\nTasarım sorularındaki hataların çoğu, iki yapıdan **birini güncelleyip ötekini unutmaktır**."
+  },
+  {
+    "type": "hint",
+    "md": "**`get` sırayı değiştirmeli.** LRU'da okunan anahtar en yeniye taşınmazsa yanlış kayıt atılır."
+  },
+  {
+    "type": "hint",
+    "md": "**Güncelleme atma sebebi değildir.** Var olan anahtara `put` yapınca boyut artmaz; önce boyut kontrolü yapıp sonra eklemek, dolu önbellekte gereksiz atma yapar."
+  },
+  {
+    "type": "hint",
+    "md": "**Sözlükten silmeyi unutma.** Listeden atılan düğüm sözlükte kalırsa sonraki `get` ölü bir düğümü bulur; bu yüzden düğüm kendi anahtarını taşır."
+  },
+  {
+    "type": "hint",
+    "md": "**Rastgele kümede son eleman.** Silinen eleman zaten sondaysa yer değiştirme kendisiyle olur; indeks güncellemesini silmeden **önce** yapınca bu durum da doğru çalışır."
+  },
+  {
+    "type": "hint",
+    "md": "**Pencere sınırı.** \"Son W saniye\" ifadesinde t - W anındaki isteğin içeride mi dışarıda mı olduğuna örnekten bak; `<=` ile `<` farkı tek bir testi düşürür."
+  },
+  {
+    "type": "hint",
+    "md": "**Boş yapı.** `top`, `get_min` ya da `pop` boş yığında çağrılırsa ne olacağını sor; zaman deposunda henüz değeri olmayan anahtar için boş dönüş gerekir."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 9: Mülakatta Nasıl Anlatırsın\n\nOtuz saniyelik kalıp: **metotlar → süre hedefleri → yapılar → değişmez → maliyet**.\n\n- \"İstenen metotlar şunlar, her birinin hedefi O(1) / O(log n).\"\n- \"Aramayı sözlük, sırayı bağlı liste karşılıyor; sözlük doğrudan düğümü gösteriyor.\"\n- \"Değişmezim: iki yapı her an aynı anahtar kümesini tutuyor; her metot bunu koruyor.\"\n- \"Uç durumlar: boş yapı, var olan anahtarın güncellenmesi, kapasitenin 1 olması.\"\n- \"Sonuç: her metot O(1), toplam alan kapasiteyle orantılı.\""
+  }
+]

@@ -1,0 +1,407 @@
+{
+  "chapter": "Dinamik Programlama: Tek Boyut",
+  "concept": "dp-tek-boyut",
+  "tell": "Dinamik programlama, bir problemi üst üste binen küçük alt problemlere bölüp her alt problemi bir kez çözerek ilerleyen tekniktir. Tek boyutlu hâlinde durum bir indeksle tanımlanır ve geçiş genellikle yakın geçmişe bakar.\n\n- Önce **durum tanımı**: dp[i] tam olarak neyi temsil ediyor?\n- **Geçiş**: dp[i], hangi önceki durumlardan ve hangi seçimle bulunur?\n- **Taban değerleri** ve sonsuz gibi 'ulaşılamaz' işaretçiler kenar durumları kapatır.\n- Geçiş yalnızca sabit sayıda önceki duruma bakıyorsa tabloyu birkaç değişkene indirgeyebilirsin.\n- Aynı alt problem tekrar tekrar çözülüyorsa **bellekleme** ya da alttan yukarı tablo doldurma kullan.",
+  "questions": [
+    {
+      "key": "mustafa-merdiven",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa'nın apartmanında n basamaklı bir merdiven var ve her adımda bir ya da iki basamak çıkabiliyor. Zemin kattan en üst kata kaç farklı adım dizisiyle çıkabileceğini hesaplamak istiyor. Hangi yaklaşımı kullanırsın?",
+      "vurgu": [
+        "bir ya da iki basamak"
+      ],
+      "choices": [
+        "dp[i] = dp[i-1] + dp[i-2]; dp[0] = dp[1] = 1 ile soldan sağa doldurulur",
+        "Her basamak için ikili arama yapıp, aranan yol sayısını aralığı yarılayarak bul",
+        "Tüm adım dizilerini özyinelemeyle üret ve say, hiçbir ara sonucu saklama",
+        "Basamak sayısını ikiye böl, iki yarının yol sayılarını hesaplayıp çarp"
+      ],
+      "why": [
+        "Burada sıralı bir arama uzayı yok, ikili aramanın uygulanacağı bir koşul bulunmuyor",
+        "Üretim üstel sürer; aynı alt problemler defalarca yeniden çözülür",
+        "Yarılar arasındaki geçişler bağımsız değildir, çarpım sayıyı yanlış verir"
+      ],
+      "steps": [
+        "Durumu tanımla: i. basamağa varış sayısı",
+        "Son adım ya 1 ya 2 basamaktı, iki önceki durumu topla",
+        "Taban değerleri yerleştir ve soldan sağa doldur"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "hint": "Taban değerlerini yanlış koymak tüm tabloyu kaydırır.",
+      "code": [
+        {
+          "kod": "def yollar(n):\n    a, b = 1, 1",
+          "md": "**Başlangıç:** `a` ve `b` 0 ve 1 basamaklı merdivenin yol sayısını tutar; ikisi de 1'dir çünkü tek yol vardır."
+        },
+        {
+          "kod": "    for _ in range(n - 1):\n        a, b = b, a + b",
+          "md": "**Kayan Fibonacci çifti:** her adımda `n` basamağa son adımın 1 ya da 2 olmasıyla ulaşılır, yani önceki iki değerin toplamı; tüm tabloyu tutmak yerine yalnızca iki değişkeni kaydırmak belleği O(1) yapar."
+        },
+        {
+          "kod": "    return b",
+          "md": "**Sonuç:** döngü n-1 kez döndüğü için `b` tam n basamağın yol sayısında kalır."
+        }
+      ]
+    },
+    {
+      "key": "serkan-bitisik-dukkan",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan'ın sokağında sıra sıra dükkânlar var; her dükkândan alışveriş yapınca x liralık bir kupon veriyor. Ama yan yana iki dükkândan kupon alınamıyor. Serkan toplam kuponu en yüksek yapmak istiyor. Durum tanımı olarak hangisini seçersin?",
+      "vurgu": [
+        "yan yana iki dükkândan"
+      ],
+      "choices": [
+        "dp[i] = ilk i dükkân arasından alınabilecek en yüksek toplam kupon",
+        "dp[i] = yalnızca i. dükkânın kuponu, önceki sonuçlar tabloda tutulmadan",
+        "dp[i] = i. dükkâna kadar ziyaret edilen dükkânların sayısı, kupon değerinden bağımsız",
+        "dp[i] = i'den önceki dükkânlar içindeki en büyük tek kupon değeri"
+      ],
+      "why": [
+        "Bu değer girdinin kendisidir, önceki sonuçları biriktirmediği için geçiş kurulamaz",
+        "Sayı kuponun değerini taşımıyor, hedefle ilgisi yok",
+        "Tek bir kupon toplamı temsil etmez; iki dükkân birlikte alınabilir"
+      ],
+      "steps": [
+        "Önek üzerinde en iyi toplamı tanımla",
+        "Dükkânı almak: dp[i-2] + x, almamak: dp[i-1]",
+        "İkisinin büyüğünü seç"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "hint": "Önce durumu tanımla, geçiş kendiliğinden gelir.",
+      "code": [
+        {
+          "kod": "def en_cok(a):\n    onceki, simdiki = 0, 0",
+          "md": "**İki durum değişkeni:** `onceki` iki dükkân öncesine, `simdiki` bir dükkân öncesine kadar elde edilen en iyi toplamdır; dp tablosuna gerek kalmaz çünkü geçiş yalnızca son iki değere bakar."
+        },
+        {
+          "kod": "    for x in a:\n        onceki, simdiki = simdiki, max(simdiki, onceki + x)",
+          "md": "**Al ya da alma:** dükkânı alırsan bir önceki alınamaz, bu yüzden `onceki + x`; almazsan `simdiki` aynen kalır. `max` ikisinin iyisini seçer."
+        },
+        {
+          "kod": "    return simdiki",
+          "md": "**Cevap:** tüm dükkânlar işlendiğinde `simdiki` en yüksek toplamı verir."
+        }
+      ],
+      "devam": "yuvarlak-meydan"
+    },
+    {
+      "key": "yuvarlak-meydan",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Önceki soruda dp[i] = ilk i dükkân arasından alınabilecek en yüksek toplam kupon durumunu seçmiştik. Şimdi Serkan yuvarlak bir meydanın çevresindeki dükkânlara geldi: son dükkân da ilk dükkânın komşusu, yani yan yana iki dükkândan kupon alma yasağı bu çift için de geçerli. Çözümü nasıl uyarlarsın?",
+      "vurgu": [
+        "yuvarlak bir meydanın"
+      ],
+      "beklenen": "İlk ve son dükkân birlikte alınamaz. Doğrusal çözümü iki kez çalıştır: ilk dükkân hariç ve son dükkân hariç. İkisinin büyüğü cevaptır. Tek dükkân varsa o dükkânın değeri.",
+      "steps": [
+        "Doğrusal çözümü bir fonksiyona ayır",
+        "Dizinin sonunu at, bir kez çalıştır",
+        "Dizinin başını at, bir kez daha çalıştır",
+        "İkisinin büyüğünü döndür"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "hint": "Tek elemanlı diziyi ayrıca ele almayı unutma.",
+      "code": [
+        {
+          "kod": "def dogrusal(a):\n    onceki, simdiki = 0, 0\n    for x in a:\n        onceki, simdiki = simdiki, max(simdiki, onceki + x)",
+          "md": "**Doğrusal çözüm:** önceki sorudaki komşu dükkânı almama kuralı aynen yeniden kullanılır; çemberi çözmek için ayrı bir fonksiyon olarak saklanır."
+        },
+        {
+          "kod": "    return simdiki\n\ndef cember(a):\n    if len(a) == 1:\n        return a[0]",
+          "md": "**Çember kuralı:** ilk ve son dükkân artık komşudur, ikisi birlikte alınamaz. Yalnızca tek dükkân varsa dilimler boşalacağı için o durum doğrudan cevaplanır."
+        },
+        {
+          "kod": "    return max(dogrusal(a[:-1]), dogrusal(a[1:]))",
+          "md": "**İki doğrusal parçaya böl:** son dükkânı hariç tutan ve ilk dükkânı hariç tutan iki durumun en iyisi alınır; böylece ilk ile son hiçbir zaman birlikte seçilmez ve çember doğrusal probleme iner."
+        }
+      ]
+    },
+    {
+      "key": "alan-indirme",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan, n. Fibonacci sayısını dp[i] = dp[i-1] + dp[i-2] kuralıyla tabloda hesaplıyor (dp[0] = 0, dp[1] = 1) ve n çok büyük. Bellek kullanımını azaltmak istiyor. En iyi seçenek hangisi?",
+      "vurgu": [
+        "dp[i-1] + dp[i-2]"
+      ],
+      "choices": [
+        "Yalnızca son iki değeri iki değişkende tutup kaydır; alan O(1) olur",
+        "Tabloyu sıkıştırmak imkânsızdır, her değer korunmalıdır ve O(n) alan şarttır",
+        "Özyinelemeli yaz ve bellekleme kullan; alan O(log n) olur çünkü yığın kısadır",
+        "Değerleri dengeli bir ikili ağaçta sakla, böylece alan O(sqrt n) olur"
+      ],
+      "why": [
+        "Her değer sonraki iki adımda hâlâ gerekebilir; bunu yok sayan bir iddia",
+        "Özyineleme yığını ve bellekleme tablosu bu kuralda log n sınırına inemez",
+        "Ağaç yapısı erişimi yavaşlatır ve alanı bu kadar azaltmaz"
+      ],
+      "steps": [
+        "Her adımda yalnızca hangi önceki değerlerin okunduğuna bak",
+        "Okunmayan değerleri saklama",
+        "Değişkenleri kaydırarak ilerle"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "hint": "Geçiş yalnızca sabit sayıda önceki duruma bakıyorsa tabloyu daralt.",
+      "code": [
+        {
+          "kod": "def fib(n):\n    a, b = 0, 1",
+          "md": "**Taban değerler:** `a` fib(0) = 0 ve `b` fib(1) = 1 olarak başlar; iki taban değer ikinci adımın girdisidir."
+        },
+        {
+          "kod": "    for _ in range(n):\n        a, b = b, a + b",
+          "md": "**Kaydırma:** `dp[i] = dp[i-1] + dp[i-2]` kuralı iki değişkenle uygulanır, her turda pencere bir adım ilerler. Tuple ataması eski `a`'yı ezmeden hesaplama yapar."
+        },
+        {
+          "kod": "    return a",
+          "md": "**Dönüş:** n tur sonunda `a` fib(n)'dir, bu yüzden `b` değil `a` döndürülür."
+        }
+      ]
+    },
+    {
+      "key": "bozuk-para-az",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes'in kasasında 1, 5 ve 6 liralık bozuk paralar var ve her birinden sınırsız adet bulunuyor. Müşteriye 10 lirayı en az sayıda parayla vermek istiyor. Hangi yaklaşım her para kümesinde doğru sonuç verir?",
+      "vurgu": [
+        "en az",
+        "sınırsız"
+      ],
+      "choices": [
+        "dp[x] = min(dp[x-p]) + 1; x = 0 için 0, ulaşılamayan x sonsuz sayılır",
+        "Her adımda sığan en büyük parayı al, kalan tutarla aynı işlemi tekrarla",
+        "Paraları sıralayıp hedefe en yakın parayı ikili aramayla bul, kalanı tekrar ara",
+        "Tüm paraları eşit sayıda kullanarak hedefi bölüp kalanı en küçük paraya yükle"
+      ],
+      "why": [
+        "Bazı para kümelerinde bu seçim sonucu kaçırır; deneyip karşı örnek bulunabilir",
+        "Hedefe yakın tek bir paranın bulunması toplamı tamamlamayı garanti etmez",
+        "Eşit adet kısıtı problemde yok ve çoğu hedefi sağlamaz"
+      ],
+      "steps": [
+        "dp[0] = 0, diğerleri sonsuz",
+        "Her x için her parayı dene",
+        "Sonsuz kalan hedef için -1 döndür"
+      ],
+      "complexity": "O(hedef * para sayısı) zaman, O(hedef) alan",
+      "hint": "Ulaşılamayan durumu sonsuzla işaretle, sonda kontrol et.",
+      "code": [
+        {
+          "kod": "def az_para(paralar, hedef):\n    sonsuz = hedef + 1\n    dp = [0] + [sonsuz] * hedef",
+          "md": "**Sonsuz ve taban:** `sonsuz = hedef + 1` hiçbir cevabın ulaşamayacağı bir değerdir; `dp[0] = 0` sıfır liraya sıfır para ile ulaşıldığını söyler."
+        },
+        {
+          "kod": "    for x in range(1, hedef + 1):\n        for p in paralar:",
+          "md": "**Her tutar için dene:** `x` lira için her para birimini deneriz; bu, açgözlü seçimin 1-5-6 gibi birimlerde yanlış kalmasını önleyen kapsamlı arama adımıdır."
+        },
+        {
+          "kod": "            if p <= x:\n                dp[x] = min(dp[x], dp[x - p] + 1)",
+          "md": "**Geçiş:** `p` kadar kalan tutarın en iyisine bir para eklemek `dp[x-p] + 1` verir, `min` en azını tutar. `p <= x` kontrolü negatif indekse düşmeyi engeller."
+        },
+        {
+          "kod": "    return dp[hedef] if dp[hedef] <= hedef else -1",
+          "md": "**Ulaşılamama:** hâlâ `sonsuz` ise hiçbir birleşim hedefi vermemiştir, bu durumda -1 döner."
+        }
+      ]
+    },
+    {
+      "key": "artan-dizi-uzunluk",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan 100000 günlük sıcaklık ölçümünden kesinlikle artan en uzun alt dizinin uzunluğunu bulmak istiyor; elemanlar dizide sırasıyla ama bitişik olmadan seçilebilir. Zaman sınırı sıkı. Hangi çözümü seçersin?",
+      "vurgu": [
+        "100000",
+        "kesinlikle artan"
+      ],
+      "choices": [
+        "Uç değer listesi tut; sayıyı ikili aramayla yerleştir ya da sona ekle",
+        "dp[i] = i'de biten en uzun dizi; her i için tüm j < i değerlerini tara",
+        "Tüm alt dizileri üret, artan olanları ayıklayıp en uzununu seç",
+        "Diziyi sırala, sıralı halin uzunluğunu sonuç olarak döndür"
+      ],
+      "why": [
+        "Bu yaklaşım doğrudur ama 100000 için yaklaşık 10^10 işlem yapar, süre aşılır",
+        "Üstel sayıda alt dizi var, makul sürede bitmez",
+        "Sıralama özgün sıra bilgisini bozar, tekrarlar da yanlış sayılır"
+      ],
+      "steps": [
+        "Her uzunluk için ulaşılabilen en küçük son değeri tut",
+        "Yeni sayı için ilk büyük-eşit yeri ikili ara",
+        "Liste uzunluğu cevaptır"
+      ],
+      "complexity": "O(n log n) zaman, O(n) alan",
+      "hint": "Liste gerçek alt diziyi değil yalnızca uzunluğu doğru taşır.",
+      "code": [
+        {
+          "kod": "from bisect import bisect_left\n\ndef uzunluk(a):",
+          "md": "**Hazırlık:** `bisect_left` sıralı listede ikili arama yapar; O(n log n) için gereklidir, çünkü n 100000'e kadar çıkar."
+        },
+        {
+          "kod": "    uclar = []\n    for x in a:",
+          "md": "**Uç listesi:** `uclar[k]` uzunluğu k+1 olan artan alt dizilerin en küçük son elemanıdır; liste hep sıralı kalır, bu yüzden ikili aramaya izin verir."
+        },
+        {
+          "kod": "        i = bisect_left(uclar, x)\n        if i == len(uclar):\n            uclar.append(x)\n        else:\n            uclar[i] = x",
+          "md": "**Yerleştir:** `bisect_left` kesin artan şartını korur (eşit değer üzerine yazılır); `x` en büyükse liste uzar, değilse bir ucu daha küçük bir değerle değiştirir ki gelecekte daha çok eleman eklenebilsin."
+        },
+        {
+          "kod": "    return len(uclar)",
+          "md": "**Cevap:** liste uzunluğu en uzun alt dizinin uzunluğudur; liste kendisi alt dizi olmak zorunda değildir."
+        }
+      ]
+    },
+    {
+      "key": "kadane-hata",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan günlük kâr-zarar listesindeki en yüksek bitişik toplamı bulan şu kodu yazdı:\n\ndef en_iyi(a):\n    en, simdi = 0, 0\n    for x in a:\n        simdi = max(0, simdi + x)\n        en = max(en, simdi)\n    return en\n\nKod hangi girdide yanlış sonuç verir ve nasıl düzeltilir?",
+      "vurgu": [
+        "max(0, simdi + x)"
+      ],
+      "choices": [
+        "Hepsi negatifse 0 döner; ilk elemanla başlatıp simdi = max(x, simdi + x) yap",
+        "Dizi sıralı değilse bozulur; sonuçtan önce diziyi artan sırada sıralamak gerekir",
+        "Alt küme yerine alt dizi hesaplar; elemanların atlanmasına izin eklenmeli",
+        "Yalnızca ilk eleman pozitifse çalışır; döngü diziyi sondan başa gezmeli"
+      ],
+      "why": [
+        "Sıralamak bitişiklik bilgisini yok eder ve problemi değiştirir",
+        "Kod zaten bitişik alt dizi hesaplar; sorun bu değil",
+        "Döngü yönü sonucu etkilemez, hata başka bir girdide ortaya çıkar"
+      ],
+      "steps": [
+        "Başlangıç değerinin girdiyle uyumuna bak",
+        "En az bir eleman seçilmesi gerektiğini düşün",
+        "Her adımda 'devam mı, yeniden başla mı' kararı ver"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "hint": "0 ile başlatmak boş alt diziyi geçerli saymaktır.",
+      "code": [
+        {
+          "kod": "def en_iyi(a):\n    en = simdi = a[0]",
+          "md": "**Başlangıç:** `en` ve `simdi` ilk elemanla başlar; 0 ile başlamak tüm değerler negatifken yanlış sonuç verirdi."
+        },
+        {
+          "kod": "    for x in a[1:]:\n        simdi = max(x, simdi + x)",
+          "md": "**Devam ya da yeniden başla:** `max(x, simdi + x)` önceki toplam negatifse onu bırakıp `x`ten yeni bir dilim başlatır; negatif öneki taşımak sonucu yalnızca kötüleştirir."
+        },
+        {
+          "kod": "        en = max(en, simdi)\n    return en",
+          "md": "**En iyiyi sakla:** `simdi` her adımda bir dilimin sonu olduğundan, tüm adımlar boyunca görülen en büyüğü `en` tutar."
+        }
+      ]
+    },
+    {
+      "key": "kelime-bolme",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Sabit bir cümleyi boşluksuz yazdı, örneğin 'kitapkalemevde'. Elinde sözlükteki kelimelerin bir listesi var. Metnin, sözlükteki kelimelerin art arda eklenmesiyle elde edilip edilemediğini nasıl bulursun? Durum, geçiş ve karmaşıklığı söyle.",
+      "vurgu": [
+        "boşluksuz",
+        "sözlükteki"
+      ],
+      "beklenen": "dp[i] = ilk i harf sözlük kelimelerine bölünebilir mi; dp[0] doğru. Her i için j < i denenir: dp[j] doğruysa ve s[j:i] sözlükteyse dp[i] doğru. Sözlük küme olarak tutulur. Zaman yaklaşık O(n²) (alt dize karşılaştırması dahil daha çok), alan O(n).",
+      "steps": [
+        "Sözlüğü kümeye çevir",
+        "dp[0] = doğru, diğerleri yanlış",
+        "Her i için kesim noktası j'leri dene",
+        "dp[n] cevaptır"
+      ],
+      "complexity": "O(n²) zaman, O(n) alan",
+      "hint": "Kesim noktası olarak yalnızca önceki bölünebilir konumlar işe yarar.",
+      "code": [
+        {
+          "kod": "def bolunur(s, sozluk):\n    kume = set(sozluk)\n    dp = [True] + [False] * len(s)",
+          "md": "**Taban:** `dp[i]` ilk i harfin sözlük kelimelerine bölünüp bölünemediğidir; boş önek doğal olarak bölünebilir, bu yüzden `dp[0] = True`. Sözlük `set`e çevrilerek arama O(1) olur."
+        },
+        {
+          "kod": "    for i in range(1, len(s) + 1):\n        for j in range(i):\n            if dp[j] and s[j:i] in kume:",
+          "md": "**Son kelimeyi dene:** `i` uzunluğundaki önek, `j` noktasına kadar bölünebiliyorsa ve `s[j:i]` bir kelimeyse bölünebilir."
+        },
+        {
+          "kod": "                dp[i] = True\n                break\n    return dp[-1]",
+          "md": "**Erken çıkış:** tek bir bölünme yeter, bulunca `break` ile kalan `j` denemeleri atlanır. Cevap tüm dizgi için `dp[-1]`dir."
+        }
+      ]
+    },
+    {
+      "key": "kahve-bekleme",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan ikinci el kahve makinelerini günlük fiyat listesine göre alıp satıyor. Aynı anda en fazla bir makine taşıyabiliyor ve bir makineyi sattığı günün ertesi günü yeni alım yapamıyor. Toplam kârı en yükseğe çıkarmak için durum ve geçiş tasarımı hangisi olmalı?",
+      "vurgu": [
+        "ertesi günü"
+      ],
+      "choices": [
+        "Üç durum: makine elde / boşta ve serbest / yeni satıldı ve bekliyor",
+        "Tek durum: dp[i] = i. gün ile önceki gün fiyat farkı toplamı, negatifler atılır",
+        "Her gün şimdiye kadarki en düşük fiyatı tutup en büyük tek farkı ara",
+        "Fiyat listesinde ikili arama yaparak en yüksek fiyatlı günü bul ve orada sat"
+      ],
+      "why": [
+        "Fark toplamı bekleme kuralını hiç modellemez, geçersiz işlem dizilerine izin verir",
+        "Bu yaklaşım yalnızca tek alım-satımı kapsar, birden çok işlemi hesaba katmaz",
+        "Fiyat listesi sıralı olmadığından ikili aramanın dayanağı yok"
+      ],
+      "steps": [
+        "Gün sonundaki olası durumları say",
+        "Her duruma hangi önceki durumdan gelinebileceğini yaz",
+        "Sonda elde makine olmayan durumların büyüğünü al"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "hint": "Bekleme günü ayrı bir durum olmalı, yoksa kural atlanır.",
+      "code": [
+        {
+          "kod": "def kar(f):\n    elde, serbest, bekleme = float('-inf'), 0, 0",
+          "md": "**Üç durum:** `elde` elinde makine var, `serbest` elinde yok ve bekleme yok, `bekleme` yeni satmış ve bir gün dinleniyor. `elde` için eksi sonsuz, çünkü henüz alınmış bir makine yok."
+        },
+        {
+          "kod": "    for x in f:\n        elde, bekleme, serbest = max(elde, serbest - x), elde + x, max(serbest, bekleme)",
+          "md": "**Eş zamanlı geçiş:** üç değer tek tuple atamasıyla aynı anda güncellenir ki hepsi dünkü değerlere baksın; sıralı yazılsa yeni değer eskiyi bozardı."
+        },
+        {
+          "kod": "    return max(serbest, bekleme)",
+          "md": "**Cevap:** son günde elde makine tutmak kâr getirmez, bu yüzden yalnızca `serbest` ve `bekleme`nin en iyisi alınır."
+        }
+      ]
+    },
+    {
+      "key": "sifre-cozum",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Ali Kemal'in gizli mesajında 1 harfi A, 2 harfi B, ... 26 harfi Z olarak kodlanmış ve mesaj yalnızca rakam dizisinden oluşuyor. Örneğin '226' hem BZ, hem VF, hem BBF diye okunabilir. Rakam dizisi kaç farklı şekilde okunabilir? Durum, geçiş ve kenar durumları anlat.",
+      "vurgu": [
+        "26 harfi Z",
+        "farklı şekilde okunabilir"
+      ],
+      "beklenen": "dp[i] = ilk i rakamın okunuş sayısı, dp[0] = 1. Son rakam '0' değilse dp[i-1] eklenir (tek başına bir harf). Son iki rakam 10 ile 26 arasındaysa dp[i-2] eklenir. '0' tek başına geçersizdir, önünde 1 ya da 2 yoksa sonuç 0 olur.",
+      "steps": [
+        "dp[0] = 1 ve ilk rakama göre dp[1]",
+        "Tek rakam geçerliyse dp[i-1] ekle",
+        "İki rakam 10-26 arasındaysa dp[i-2] ekle",
+        "'0' ile ilgili kenar durumu kontrol et"
+      ],
+      "complexity": "O(n) zaman, O(n) alan (O(1)'e indirilebilir)",
+      "hint": "'06' gibi sıfırla başlayan ikili geçersizdir.",
+      "code": [
+        {
+          "kod": "def cozum(s):\n    n = len(s)\n    dp = [0] * (n + 1)\n    dp[0] = 1\n    dp[1] = 0 if s[0] == '0' else 1",
+          "md": "**Taban değerler:** `dp[i]` ilk i karakterin çözülme sayısıdır; boş önek tek yoldur. İlk karakter '0' ise hiçbir harfe karşılık gelmediği için 0 olur."
+        },
+        {
+          "kod": "    for i in range(2, n + 1):\n        if s[i - 1] != '0':\n            dp[i] += dp[i - 1]",
+          "md": "**Tek hane:** son karakter '0' değilse ona tek başına bir harf karşılık gelir ve yol sayısı `dp[i-1]`den aktarılır."
+        },
+        {
+          "kod": "        if 10 <= int(s[i - 2:i]) <= 26:\n            dp[i] += dp[i - 2]",
+          "md": "**İki hane:** son iki karakter 10 ile 26 arasındaysa birlikte bir harf olur ve `dp[i-2]` eklenir; alt sınır 10 olduğu için '06' gibi başı sıfırlı çiftler geçersizdir."
+        },
+        {
+          "kod": "    return dp[n]",
+          "md": "**Sonuç:** tüm dizgi için yol sayısı `dp[n]`dir."
+        }
+      ]
+    }
+  ]
+}

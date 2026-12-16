@@ -1,0 +1,204 @@
+[
+  {
+    "type": "text",
+    "md": "Açgözlü algoritma her adımda **o an en iyi görünen** seçimi yapar ve bir daha geri dönmez. Aralık problemlerinde işin çoğu **doğru ölçütle sıralamaktır**; sonrası tek geçişlik bir taramadır."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 1: Ne Zaman Aklına Gelmeli\n\nŞu sinyalleri görürsen açgözlü ya da aralık taraması düşün:\n\n- Girdide **başlangıç ve bitiş** çiftleri var: toplantılar, etkinlikler, rezervasyonlar, vardiyalar.\n- Soru **\"en çok kaç tane seçilir\"**, **\"en az kaç kaynak\"**, **\"çakışanları birleştir\"**, **\"aynı anda en fazla kaç\"**.\n- Bir dizide **ilerleme** var ve her konum bir menzil veriyor: \"son konuma varılır mı\", \"en az kaç hamlede\".\n- Bir **birikim** tutuluyor (yakıt, bakiye) ve negatife düşmesi bir şey anlatıyor.\n- n büyük (10⁵ ve üstü) ve DP (dinamik programlama) tablosu fazla pahalı; **sıralama + tek geçiş** yetiyor gibi."
+  },
+  {
+    "type": "hint",
+    "md": "Açgözlü cazip ama her zaman doğru değildir. Seçtiğin kuralı **kısa, uzun ve iç içe** aralıklardan oluşan küçük bir karşı örnekle mutlaka sına; bozuluyorsa DP'ye dön."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 2: Temel Fikir\n\nSabit'i bir festivalde düşün: olabildiğince çok konsere girmek istiyor. Akıllıca kural, **en erken biten** konseri seçmektir; çünkü erken biten konser geriye **en çok zamanı** bırakır.\n\n- **Değişim savı**: en iyi çözümde ilk seçilen aralık başka biriyse, onu en erken bitenle değiştirmek hiçbir şeyi bozmaz. Bu yüzden açgözlü seçim güvenlidir.\n- **Ölçüt seçimi**: aynı veri farklı sorularda farklı sıralanır; soru hangi bilgiyi **ileriye taşımanı** istiyor, ona göre sırala.\n- **Tek değişkenli hafıza**: tarama sırasında çoğu zaman tek bir sayı yeter (son seçilenin bitişi, ulaşılan en uzak konum, depodaki yakıt).\n- **Karar anı**: her yeni öğe için yalnızca \"bununla ne yapıyorum: seç, birleştir, atla\" diye sorulur."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 3: Adım Adım İz\n\nÖrnek: duvarda yatay çizgiler var; her biri **[başlangıç, bitiş]** aralığı. Dikey bir okla bir noktaya ateş edince o noktayı içeren bütün çizgiler patlıyor. En az kaç ok gerekir?\n\n- Girdi: **[1, 6], [2, 8], [7, 12], [10, 16]**.\n- Kural: **bitişe göre sırala**; mevcut ok bir sonrakine yetmiyorsa yeni oku onun **bitişine** at."
+  },
+  {
+    "type": "table",
+    "header": [
+      "Adım",
+      "Durum",
+      "Karar"
+    ],
+    "rows": [
+      [
+        "Sırala",
+        "[1,6], [2,8], [7,12], [10,16]",
+        "Bitişe göre sıra zaten bu"
+      ],
+      [
+        "[1, 6]",
+        "son = -∞, 1 > -∞",
+        "Yeni ok, x = 6; sayı = 1"
+      ],
+      [
+        "[2, 8]",
+        "2 ≤ 6",
+        "Aynı ok yeter, geç"
+      ],
+      [
+        "[7, 12]",
+        "7 > 6",
+        "Yeni ok, x = 12; sayı = 2"
+      ],
+      [
+        "[10, 16]",
+        "10 ≤ 12",
+        "Aynı ok yeter, geç"
+      ],
+      [
+        "Bitiş",
+        "sayı = 2",
+        "Cevap 2"
+      ]
+    ],
+    "caption": "Oku bitişe atmak, sonraki aralıklara en çok şansı bırakır."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 4: Şablon Kod\n\nSırala ve tek geçişte karar ver:\n\n```python\ndef en_az_nokta(araliklar):\n    araliklar = sorted(araliklar, key=lambda x: x[1])\n    sayi, son = 0, float('-inf')\n    for b, e in araliklar:\n        if b > son:\n            sayi += 1\n            son = e\n    return sayi\n```\n\n- `sorted(..., key=lambda x: x[1])` → **ölçüt** satırı; doğru ölçüt sorunun yarısıdır.\n- `son = float('-inf')` → henüz hiçbir şey seçilmedi; ilk aralık her zaman açılır.\n- `if b > son` → yeni aralık mevcut seçimin **dışında kalıyor mu**? Değme durumu (`b == son`) soruya göre `>` ya da `>=` olur.\n- `son = e` → ileriye taşınan **tek bilgi**: son seçimin bitişi.\n- Toplam maliyet **sıralamadır**: O(n log n); döngü O(n)."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 5: Aralık Ailesi\n\nHangi ölçütle sıralayacağın sorunun türüne bağlıdır:"
+  },
+  {
+    "type": "table",
+    "header": [
+      "Soru türü",
+      "Sırala",
+      "Taşınan bilgi"
+    ],
+    "rows": [
+      [
+        "Çakışmayan en çok aralık",
+        "Bitişe göre",
+        "Son seçilenin bitişi"
+      ],
+      [
+        "En az nokta ile hepsine dokun",
+        "Bitişe göre",
+        "Son noktanın konumu"
+      ],
+      [
+        "Çakışanları birleştir",
+        "Başlangıca göre",
+        "Son birleşik aralığın bitişi"
+      ],
+      [
+        "Aynı anda en fazla kaç",
+        "Olayları zamana göre",
+        "Açık aralık sayacı"
+      ]
+    ],
+    "caption": "Başlangıca göre sıralayıp en çok aralık seçmeye çalışmak, erken başlayan uzun bir aralığın kısa olanları yutmasına yol açar."
+  },
+  {
+    "type": "text",
+    "md": "**A. Birleştirme**: sinyal \"değen ya da üst üste binen aralıkları tek aralık yap\". Başlangıca göre sırala; yeni aralık sonuncuyla çakışıyorsa **bitişi uzat**, değilse yeni aralık aç.\n\n```python\ndef birlestir(araliklar):\n    sonuc = []\n    for b, e in sorted(araliklar):\n        if sonuc and b <= sonuc[-1][1]:\n            sonuc[-1][1] = max(sonuc[-1][1], e)\n        else:\n            sonuc.append([b, e])\n    return sonuc\n```\n\n- `max(sonuc[-1][1], e)` → iç içe aralıkta bitiş **kısalmamalı**.\n\n**B. Eşzamanlılık (olay taraması)**: sinyal \"aynı anda en fazla kaç\", \"en az kaç kaynak\". Her aralığı iki olaya böl: başlangıç **+1**, bitiş **-1**. Olayları sırala, sayacın en yüksek değeri cevaptır.\n\n```python\ndef en_yogun_an(araliklar):\n    olaylar = []\n    for b, e in araliklar:\n        olaylar.append((b, 1))\n        olaylar.append((e, -1))\n    olaylar.sort()\n    acik = en = 0\n    for _, d in olaylar:\n        acik += d\n        en = max(en, acik)\n    return en\n```\n\n- Aynı anda biten ve başlayan olayda `(e, -1)` önce gelir; yani bir toplantı biterken diğeri aynı kaynağı **kullanabilir**.\n- Aynı sonuç, başlangıçları ve bitişleri **ayrı ayrı sıralayıp** iki işaretçiyle gezerek ya da bitişleri bir **min-heap**'te tutarak da bulunur."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 6: Tarama ve Birikim Desenleri\n\n**C. Ulaşılabilir sınır**: sinyal \"her konum en fazla şu kadar ileri götürür\". Tek değişkende **ulaşılan en uzak konumu** tut.\n\n```python\ndef erisim(adim):\n    uzak = 0\n    for i, a in enumerate(adim):\n        if i > uzak:\n            return False\n        uzak = max(uzak, i + a)\n    return True\n```\n\n- `i > uzak` → bu konuma hiç ulaşılamadı; ötesi de imkânsız.\n- **En az hamle** istenirse aynı tarama **katmanlara** bölünür: mevcut hamle sayısıyla ulaşılabilen son konum bir katmanın sınırıdır; o sınıra gelince hamle sayısı artar ve yeni sınır, o ana kadar görülen en uzak konum olur. Bu, genişlik öncelikli aramanın tek değişkenli hâlidir.\n\n**D. Negatif birikim**: sinyal \"dairesel tur\", \"bakiye sıfırın altına düşmemeli\". Önce **toplam** kontrol edilir: toplam kazanç toplam giderden azsa hiçbir başlangıç işe yaramaz. Tarama sırasında birikim negatife düşerse, o ana kadar denenen başlangıçların hiçbiri iyi değildir; **sayacı sıfırla** ve adayı bir sonraki konuma taşı."
+  },
+  {
+    "type": "text",
+    "md": "**E. En sık eleman iskeleti**: sinyal \"aynı türden iki iş arasında en az n boşluk\". Önce **en sık görünen** türe bak: onun kopyaları arasına zorunlu boşluklar bir iskelet çizer, diğer işler bu boşluklara yerleşir. İskelet yetmiyorsa süre zaten iş sayısıdır. Sonuç bir **sayım ve formül** ile bulunur, simülasyona gerek kalmaz.\n\n**F. Son görülme konumu**: sinyal \"her harf/eleman yalnızca bir parçada görünsün\". Her elemanın **son konumunu** önceden çıkar; tarama sırasında mevcut parçanın zorunlu bitişini, gördüğün elemanların son konumlarının **en büyüğüne** genişlet. İndeks bu bitişe değdiğinde parça kapanabilir.\n\n```python\ndef son_konumlar(s):\n    return {h: i for i, h in enumerate(s)}\n```\n\n- Sözlük kurmak O(n); asıl tarama da O(n) sürer."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 7: Karmaşıklık ve Karşılaştırma\n\nAçgözlü çözümlerin maliyeti çoğu zaman **sıralama** ile sınırlıdır:"
+  },
+  {
+    "type": "table",
+    "header": [
+      "Yaklaşım",
+      "Zaman",
+      "Alan",
+      "Ne zaman"
+    ],
+    "rows": [
+      [
+        "Sırala + tek geçiş",
+        "O(n log n)",
+        "O(1) ya da O(n)",
+        "Seçim, birleştirme, nokta atma"
+      ],
+      [
+        "Olay taraması",
+        "O(n log n)",
+        "O(n)",
+        "Aynı anda en fazla kaç"
+      ],
+      [
+        "Bitiş min-heap'i",
+        "O(n log n)",
+        "O(n)",
+        "Kaynakları tek tek atamak gerekiyorsa"
+      ],
+      [
+        "Ulaşılabilir sınır / katman",
+        "O(n)",
+        "O(1)",
+        "Menzilli ilerleme, en az hamle"
+      ],
+      [
+        "Negatif birikim",
+        "O(n)",
+        "O(1)",
+        "Dairesel tur, bakiye kontrolü"
+      ],
+      [
+        "Sayım + formül",
+        "O(n)",
+        "O(alfabe)",
+        "En sık eleman iskeleti"
+      ],
+      [
+        "DP ile tüm seçenekler",
+        "O(n²) ve üstü",
+        "O(n)",
+        "Açgözlü kuralın karşı örneği varsa"
+      ]
+    ],
+    "caption": "Sıralama baskındır: döngü O(n) olsa da toplam O(n log n) olur."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 8: Sık Hatalar\n\nAçgözlü kod kısa ama hatası sessizdir:"
+  },
+  {
+    "type": "hint",
+    "md": "**Yanlış ölçüt**: en çok aralık seçerken **başlangıca** göre sıralamak yanlıştır; erken başlayan uzun aralık kısaları engeller. Bitişe göre sırala."
+  },
+  {
+    "type": "hint",
+    "md": "**Değme durumu**: [1, 3] ve [3, 5] çakışıyor mu? Soru metnine göre `<` ya da `<=` seç; olay taramasında aynı anda biten ve başlayanın **sırasını** bilinçli ver."
+  },
+  {
+    "type": "hint",
+    "md": "**İç içe aralık**: birleştirirken bitişi doğrudan yeni aralığın bitişi yapma; `max` al, yoksa [1, 10] ile [2, 3] birleşince bitiş 3'e düşer."
+  },
+  {
+    "type": "hint",
+    "md": "**Boş girdi**: aralık listesi boşsa `sonuc[-1]` taşar; ilk kontrolü `if sonuc and ...` biçiminde koy."
+  },
+  {
+    "type": "hint",
+    "md": "**Kanıtsız açgözlü**: \"en büyüğü al\" gibi kurallar bazı girdilerde yanılır. Kuralı küçük bir karşı örnekle sına; bozuluyorsa DP gerekir."
+  },
+  {
+    "type": "hint",
+    "md": "**Karmaşıklığı yanlış söylemek**: tek döngü görünce O(n) deme; önce yapılan **sıralama** O(n log n) ile toplamı belirler."
+  },
+  {
+    "type": "text",
+    "md": "### Aşama 9: Mülakatta Nasıl Anlatırsın\n\n30 saniyelik ana hat kalıbı:\n\n- \"Bu bir aralık/açgözlü problemi; **ölçütüm** şu: ... göre sıralıyorum.\"\n- \"**Neden doğru**: en iyi çözümdeki ilk seçimi benimkiyle değiştirsem hiçbir şey bozulmaz (değişim savı).\"\n- \"**Tarama**: tek değişkende ... tutuyorum; her öğede seç, birleştir ya da atla.\"\n- \"**Kenar durumlar**: boş girdi, değen aralıklar, iç içe aralıklar.\"\n- \"**Karmaşıklık**: sıralama O(n log n), tarama O(n), ek alan O(1).\""
+  }
+]

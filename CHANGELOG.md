@@ -6,6 +6,23 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.8.3] - 2026-12-16
+
+### Added
+
+- Daily goal reminders: pick one or more times of day and get a notification to solve that
+  day's questions; tapping it opens the module's session.
+- HyperReview mode: the answer is shown right away, "Got it" moves straight to the next
+  question and "Lost" brings it back later in the session. Start it from the Library or
+  from any chapter.
+
+### Changed
+
+- Self-grading has two options, Lost and Got it; the Partly option, its counters and the
+  Solve Partly Known button are gone. Questions graded partly before keep their schedule.
+- Built-in English Lite, Arabic and General Knowledge modules are updated to module
+  standard 1.3.0.
+
 ## [0.8.2] - 2026-11-02
 
 ### Added

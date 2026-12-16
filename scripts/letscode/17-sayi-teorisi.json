@@ -1,0 +1,410 @@
+{
+  "chapter": "Matematik ve Sayı Teorisi",
+  "concept": "sayi-teorisi",
+  "tell": "Sayı teorisi soruları çoğunlukla \"büyük sayıyı doğrudan işleme\" tuzağı üzerine kuruludur. Çözüm, sayıyı küçük parçalara ayıran bir özelliği (bölünebilirlik, kalan aritmetiği, asal yapısı) kullanmaktır.\n\n- **EBOB**: Öklid algoritması, kalanla küçülen iki sayı.\n- **Elek**: bir aralıktaki bütün asalları, katlarını eleyerek bulmak.\n- **Modüler üs**: üssü ikili basamaklara bölüp her adımda kalan almak.\n- **Modüler ters**: asal modülde Fermat, genel modülde genişletilmiş Öklid.\n- **Asal çarpanlar**: karekökün ötesinde en fazla bir asal çarpan kalabilir.\n- **Kombinasyon mod p**: faktöriyel ve ters faktöriyel tabloları önceden hazırlanır.",
+  "questions": [
+    {
+      "key": "ebob-karo",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal dikdörtgen bir zemini aynı boyda kare karolarla, kesmeden ve boşluk bırakmadan kaplamak istiyor. Zeminin kenarları 10^18'e kadar çıkabilen iki tam sayı. Kullanılabilecek en büyük karo kenarını nasıl bulursun?",
+      "vurgu": [
+        "en büyük karo kenarını"
+      ],
+      "choices": [
+        "Öklid algoritmasıyla iki kenarın EBOB'unu bulup karo kenarı yapmak",
+        "Küçük kenardan 1'e doğru inip iki kenarı da bölen ilk sayıyı karo kenarı yapmak",
+        "İki kenarın EKOK'unu bulup karo kenarı olarak almak",
+        "İki kenarın çarpımının karekökünü alıp tam sayıya yuvarlamak"
+      ],
+      "why": [
+        "Kenarlar 10^18'e kadar çıktığı için bu iniş süre içinde bitmez.",
+        "EKOK ortak kat verir; karo kenarı iki kenarı da bölmek zorundadır.",
+        "Çarpımın karekökü çoğunlukla tam sayı bile çıkmaz ve bölünebilirlik garantisi vermez."
+      ],
+      "steps": [
+        "Büyük sayıyı küçüğe böl, kalanı al",
+        "Küçük olanı ve kalanı yeni çift yap",
+        "Kalan sıfır olunca kalan öncesindeki sayı sonuçtur"
+      ],
+      "complexity": "O(log min(a, b)) zaman, O(1) alan",
+      "hint": "Öklid'de kalan her iki adımda en az yarıya iner.",
+      "code": [
+        {
+          "kod": "def ebob(a, b):\n    while b:",
+          "md": "**Öklid algoritması:** iki sayının EBOB'u, küçük sayı ile büyüğün kalanının EBOB'una eşittir; döngü `b` sıfır olana kadar sürer."
+        },
+        {
+          "kod": "        a, b = b, a % b",
+          "md": "**Kalanla küçült:** `a, b = b, a % b` her turda sayıları hızla küçültür (logaritmik adım) ve ortak bölenleri korur."
+        },
+        {
+          "kod": "    return a",
+          "md": "**Sonuç:** `b` sıfırlanınca `a` en büyük ortak bölendir; en büyük kare karonun kenarı budur."
+        }
+      ]
+    },
+    {
+      "key": "asal-listesi",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit, 1 ile 10 milyon arasındaki bütün asal sayıları listelemek istiyor. Her sayıya ayrı ayrı asallık testi uygulamak çok yavaş kalıyor. Hangi yaklaşım uygundur?",
+      "vurgu": [
+        "10 milyon"
+      ],
+      "choices": [
+        "Eratosthenes eleği: bulduğun her asalın katlarını işaretleyip elemek",
+        "Her sayıyı 2'den kendisine kadar bölmeyi deneyerek test etmek",
+        "Her sayıyı karekökünün altındaki her sayıyla bölmeyi deneyerek test etmek",
+        "Her sayının bölenlerini sayıp tam iki bölenli olanları seçmek"
+      ],
+      "why": [
+        "Her sayı için doğrusal deneme çok büyük bir toplam işlem demektir.",
+        "Karekök sınırı işi azaltır ama bu aralıkta hâlâ onlarca milyar işlem eder.",
+        "Bölen sayma zaten her sayı için yukarıdaki denemelerden birini gerektirir."
+      ],
+      "steps": [
+        "Boolean dizisini doğru olarak doldur",
+        "Sıradaki işaretsiz sayı asaldır, katlarını yanlış yap",
+        "Kareden başlayarak katları ele, karekökte dur"
+      ],
+      "complexity": "O(n log log n) zaman, O(n) alan",
+      "hint": "Katları p·p'den başlatmak, daha küçük katların zaten elendiğini kullanır.",
+      "code": [
+        {
+          "kod": "def elek(n):\n    asal = [True] * (n + 1)\n    asal[0:2] = [False, False][:n + 1]",
+          "md": "**Eleğin hazırlığı:** her sayı asal kabul edilir, 0 ve 1 asal değildir; `[:n + 1]` küçük n'de dilimin taşmasını önler."
+        },
+        {
+          "kod": "    i = 2\n    while i * i <= n:",
+          "md": "**Karekökte dur:** bileşik bir sayının en küçük asal böleni en çok karekökü kadardır, bu yüzden `i * i <= n` yeterlidir."
+        },
+        {
+          "kod": "        if asal[i]:\n            for j in range(i * i, n + 1, i):\n                asal[j] = False",
+          "md": "**Katları ele:** asal `i`nin katları `i * i`den başlayarak çizilir, çünkü daha küçük katlar zaten daha küçük asallar tarafından elenmiştir. Bu, O(n log log n) süre verir."
+        },
+        {
+          "kod": "        i += 1\n    return [k for k in range(n + 1) if asal[k]]",
+          "md": "**Kalanları topla:** elenmeden kalan sayılar asaldır."
+        }
+      ]
+    },
+    {
+      "key": "buyuk-us",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa t üzeri e değerini 10^9+7 modülünde hesaplamak istiyor. Üs e, 10^18'e kadar çıkabilen bir sayı. Hangi yaklaşım hem hızlı hem doğrudur?",
+      "vurgu": [
+        "10^18"
+      ],
+      "choices": [
+        "Hızlı üs alma: üssün ikili basamaklarında kare alıp gerektikçe çarpmak, her adımda mod",
+        "Üs kadar döngü kurup her seferinde tabanla çarpıp mod almak, ara sonucu hep küçük tutmak, böylece taşma olmaz",
+        "Önce tam kuvveti büyük sayı olarak hesaplayıp sonda tek bir mod işlemiyle sonucu almak",
+        "Kayan noktalı üs fonksiyonuyla hesaplayıp sonucu en yakın tam sayıya yuvarlayıp mod almak"
+      ],
+      "why": [
+        "Üs 10^18 olunca bu döngü yüz yıllarca sürer.",
+        "Ara sonuç üssün büyüklüğü kadar basamağa ulaşır, bellek ve zaman yetmez.",
+        "Kayan nokta bu büyüklükte basamakları kaybeder ve sonuç yanlış çıkar."
+      ],
+      "steps": [
+        "Sonucu 1, tabanı mod ile küçültülmüş başlat",
+        "Üssün son biti 1 ise sonucu tabanla çarp ve mod al",
+        "Tabanın karesini al, mod al, üssü bir bit kaydır"
+      ],
+      "complexity": "O(log e) zaman, O(1) alan",
+      "hint": "Hem sonuç hem taban her adımda mod alınmalı.",
+      "code": [
+        {
+          "kod": "def us_mod(t, e, p):\n    s = 1\n    t %= p",
+          "md": "**Hazırlık:** `s` sonucu tutar, `t` mod içinde tabandır; `t %= p` taban büyükse sayıların taşmasını önler."
+        },
+        {
+          "kod": "    while e:\n        if e & 1:\n            s = s * t % p",
+          "md": "**Üs bitine bak:** `e` tekse (`e & 1`) şu anki taban sonuca katılır."
+        },
+        {
+          "kod": "        t = t * t % p\n        e >>= 1",
+          "md": "**Kare al, üssü yarıla:** `t` karesi alınır ve `e` bir bit kaydırılır; üs ikilik basamak sayısı kadar adımda biter (O(log e)). Her çarpımdan sonra mod alınır, böylece sayılar hiç büyümez."
+        },
+        {
+          "kod": "    return s",
+          "md": "**Sonuç:** `t^e mod p`."
+        }
+      ]
+    },
+    {
+      "key": "bolme-mod",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan a bölü b değerini asal bir p modülünde bulmak istiyor; b sayısı p'ye bölünmüyor. Kesirli bölmenin modda doğrudan anlamı yok. p asal olduğuna göre nasıl hesaplarsın?",
+      "vurgu": [
+        "p asal"
+      ],
+      "choices": [
+        "b'nin tersini b üzeri (p-2) mod p ile bulup a ile çarpmak",
+        "a mod p değerini b mod p değerine tam bölme ile bölüp sonucu p ile mod almak",
+        "a bölü b'yi kayan noktayla bölüp sonucu yuvarlayarak p ile mod almak",
+        "a bölü b'nin tam bölümünü bulup sonucu p'den çıkarmak"
+      ],
+      "why": [
+        "Kalanlar arasında bölme, gerçek bölümü korumaz; sonuç çoğunlukla yanlış çıkar.",
+        "Kayan nokta büyük sayılarda hassasiyeti kaybeder ve mod anlamını taşımaz.",
+        "p'den çıkarmanın bölme ile bir ilgisi yoktur."
+      ],
+      "steps": [
+        "b için çarpımsal ters ara: b·x ≡ 1 (mod p)",
+        "Fermat teoremini kullanarak tersi hızlı üs alma ile hesapla",
+        "a mod p ile ters değerini çarp ve mod al"
+      ],
+      "complexity": "O(log p) zaman, O(1) alan",
+      "hint": "Ters yalnızca b ile p aralarında asal olduğunda vardır.",
+      "code": [
+        {
+          "kod": "def bol_mod(a, b, p):",
+          "md": "**Fermat'nın küçük teoremi:** `p` asal ve `b` ona bölünmüyorsa `b^(p-1) ≡ 1`; yani `b^(p-2)` modül `p`de `b`nin tersidir. Bu yüzden `pow(b, p - 2, p)` hızlı üs alma ile tersi bulur."
+        },
+        {
+          "kod": "    return a % p * pow(b, p - 2, p) % p",
+          "md": "**Çarp:** `a`nın modülü alınır, tersiyle çarpılır ve sonuç yeniden modlanır; modüler bölme tersiyle çarpmadır."
+        }
+      ],
+      "devam": "kombinasyon"
+    },
+    {
+      "key": "kombinasyon",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal'e yüz bin sorgu geliyor; her sorguda n en fazla 10^6 olmak üzere C(n, r) değerinin 10^9+7 modülündeki karşılığı isteniyor. Hangi hazırlık ve sorgu düzeni uygundur?",
+      "vurgu": [
+        "yüz bin sorgu"
+      ],
+      "choices": [
+        "Faktöriyel ve ters faktöriyel dizilerini hazırlayıp her sorguyu çarpmalarla cevaplamak",
+        "Pascal üçgenini iki boyutlu tabloya doldurup sorgularda tablodan okumak, satırları n'e kadar hesaplamak",
+        "Her sorguda n! değerini tam sayı olarak hesaplayıp r! ve (n-r)! ile bölmek",
+        "Faktöriyelleri hazırlayıp bölmeyi sıradan tam sayı bölmesiyle yapıp sonda mod almak"
+      ],
+      "why": [
+        "Tablonun hücre sayısı n'nin karesi kadar olur, bellek yetmez.",
+        "Her sorguda doğrusal çarpma ve çok büyük sayılar gerekir; sorgu sayısı ile birlikte süre çok büyür.",
+        "Mod altında bölme kalanları bozar; bölme yerine çarpımsal ters gerekir."
+      ],
+      "steps": [
+        "f[i] = i! mod p dizisini doldur",
+        "Son faktöriyelin tersini al, geriye doğru ters faktöriyelleri üret",
+        "Sorguda f[n] · tf[r] · tf[n-r] değerini mod al"
+      ],
+      "complexity": "O(n) hazırlık, O(1) sorgu; O(n) alan",
+      "hint": "r, n'den büyükse cevap sıfırdır; bu kenar durumu atlama.",
+      "code": [
+        {
+          "kod": "def hazirla(n, p):\n    f = [1] * (n + 1)\n    for i in range(1, n + 1):\n        f[i] = f[i - 1] * i % p",
+          "md": "**Faktöriyel tablosu:** `f[i] = i!` modülde bir kez hesaplanır; yüz bin sorgu için tabloyu baştan kurmak şarttır."
+        },
+        {
+          "kod": "    tf = [1] * (n + 1)\n    tf[n] = pow(f[n], p - 2, p)",
+          "md": "**Tek ters:** en büyük faktöriyelin tersi yalnızca bir kez üs alma ile bulunur (Fermat)."
+        },
+        {
+          "kod": "    for i in range(n, 0, -1):\n        tf[i - 1] = tf[i] * i % p\n    return f, tf",
+          "md": "**Geriye doğru türet:** `(i-1)!` tersi, `i!` tersinin `i` ile çarpımıdır; böylece her ters O(1)'de gelir, her biri için ayrı üs almaya gerek kalmaz."
+        },
+        {
+          "kod": "def kombinasyon(n, r, f, tf, p):\n    if r < 0 or r > n:\n        return 0\n    return f[n] * tf[r] % p * tf[n - r] % p",
+          "md": "**Sorgu O(1):** `r` aralık dışındaysa 0 döner; yoksa `n! / (r! (n-r)!)` iki ters çarpımla hesaplanır. Her çarpımdan sonra mod alınır."
+        }
+      ]
+    },
+    {
+      "key": "asal-carpanlar",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit, 10^12'ye kadar bir sayının asal çarpanlarını bulacak. Ön bellek ayıramıyor, her sayı tek başına geliyor. Hangi yaklaşım ve hangi kenar durum doğrudur?",
+      "vurgu": [
+        "10^12"
+      ],
+      "choices": [
+        "Karekökün altındaki bölenleri deneyip sayıyı küçültmek; sonda 1'den büyük kalan da asal çarpandır",
+        "2'den sayının kendisine kadar bütün bölenleri tek tek denemek ve bulunan her böleni asal çarpan olarak listelemek",
+        "Sayıya kadar bir elek kurup bütün asalları tarayarak sayıyı bölenleri bulmak",
+        "Yalnızca tek sayılarla bölmeyi deneyip karekökte durmak, kalan büyük çarpanı da eklemek"
+      ],
+      "why": [
+        "Sayı 10^12 olabildiği için milyar mertebesinde adım çok yavaş kalır.",
+        "Bu büyüklükte elek için gereken bellek yoktur.",
+        "2 gibi çift bir çarpan atlanır ve sonuç eksik çıkar."
+      ],
+      "steps": [
+        "d = 2'den başla, d·d sayıdan büyük olunca dur",
+        "d bölüyorsa çarpanı kaydet ve sayıyı d'ye böl",
+        "Döngü bitince sayı 1'den büyükse onu da ekle"
+      ],
+      "complexity": "O(√n) zaman, O(log n) alan",
+      "hint": "Döngü sonunda geriye kalan sayı tek bir büyük asal olabilir.",
+      "code": [
+        {
+          "kod": "def carpanlar(n):\n    r = []\n    d = 2",
+          "md": "**Hazırlık:** çarpanlar listesi ve en küçük aday bölen 2."
+        },
+        {
+          "kod": "    while d * d <= n:\n        while n % d == 0:\n            r.append(d)\n            n //= d\n        d += 1",
+          "md": "**Bölen kalmayana dek böl:** `d` kareköke kadar denenir; bölen her seferinde tekrar tekrar bölünür. Bu sıra ile `d` hep asal olur çünkü küçük bölenler zaten yok edilmiştir."
+        },
+        {
+          "kod": "    if n > 1:\n        r.append(n)",
+          "md": "**Kalan büyük asal:** döngü bitince `n` 1'den büyükse kalan değer kareköklü sınırın ötesinde tek bir asaldır ve çarpanlara eklenmelidir."
+        },
+        {
+          "kod": "    return r",
+          "md": "**Sonuç:** asal çarpanlar sıralı verilir; en kötü durum 10^6 adım olduğundan 10^12 için yeterlidir."
+        }
+      ]
+    },
+    {
+      "key": "us-hata",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan'ın modüler üs fonksiyonu, üs büyüdükçe çok yavaşlıyor. Döngüde sonucu mod alıyor ama tabanın karesini hiç mod almadan sürdürüyor. Sorun nedir ve düzeltme nedir?",
+      "vurgu": [
+        "tabanın karesini"
+      ],
+      "choices": [
+        "Taban da her karesinden sonra mod alınmalı; yoksa sayı katlanarak büyür",
+        "Üssü ikiye bölmek yerine her adımda bir azaltmak gerekir, böylece döngü kısalır",
+        "Sonucun modunu her adımda değil, yalnızca döngü bittikten sonra bir kez almak gerekir",
+        "Tabanı kayan noktalı sayıya çevirip karesini almak ve sonda tam sayıya dönmek gerekir"
+      ],
+      "why": [
+        "Bir azaltmak döngüyü üs kadar uzatır, sorun daha da büyür.",
+        "Sonda mod almak ara değerleri büyütür; sorunu ağırlaştırır.",
+        "Kayan nokta hem yavaşlığı gidermez hem hassasiyeti bozar."
+      ],
+      "steps": [
+        "Hata, tabanın kare alınırken küçültülmemesi",
+        "Her kare alma adımına mod ekle",
+        "Üssü bit kaydırarak ikiye böl"
+      ],
+      "complexity": "O(log e) çarpma",
+      "hint": "Büyük sayıyla çarpma sabit maliyetli sayılmaz.",
+      "code": [
+        {
+          "kod": "def us(t, e, p):\n    if e == 0:\n        return 1 % p",
+          "md": "**Taban durum:** üs 0 iken sonuç 1'dir; `1 % p` modül 1 olduğunda da doğru sonucu (0) verir."
+        },
+        {
+          "kod": "    y = us(t * t % p, e // 2, p)",
+          "md": "**Yarı üs:** özyineleme üssü yarıya indirir ve tabanın karesiyle çağrılır; derinlik log e olur. Hız için kritik olan yarılamadır, tek tek azaltmak O(e) olurdu."
+        },
+        {
+          "kod": "    return y * t % p if e & 1 else y",
+          "md": "**Tek üsde bir çarpan:** üs tekse yarılamadan kalan bir `t` çarpımı gerekir, çift üste ise sonuç doğrudan döner."
+        }
+      ]
+    },
+    {
+      "key": "en-kucuk-bolen",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Mustafa Enes'e bir milyon sorgu geliyor; her sorguda 10^7'den küçük bir sayının asal çarpanları isteniyor. Her sorguyu karekök sınırına kadar bölenlerle çözmek yetmiyor. Nasıl bir hazırlık yaparsın?",
+      "beklenen": "Beklenen cevap: En küçük asal bölen elek dizisi (spf) bir kez hazırlanır; her sorguda sayı, kendi en küçük asal böleniyle tekrar tekrar bölünerek çarpanlara ayrılır (sorgu başına O(log n)).",
+      "steps": [
+        "Elek sırasında her sayının en küçük asal bölenini dizide sakla",
+        "Sorguda sayıyı bu bölenle böl ve çarpanı kaydet",
+        "Sayı 1 olana kadar tekrarla"
+      ],
+      "complexity": "O(n log log n) hazırlık, sorgu başına O(log n)",
+      "code": [
+        {
+          "kod": "def spf_hazirla(n):\n    spf = list(range(n + 1))",
+          "md": "**Her sayı kendi bölenidir:** `spf[x]` başta x'in kendisidir; asal sayılarda böyle kalır."
+        },
+        {
+          "kod": "    i = 2\n    while i * i <= n:\n        if spf[i] == i:\n            for j in range(i * i, n + 1, i):\n                if spf[j] == j:\n                    spf[j] = i\n        i += 1",
+          "md": "**Eleği çalıştır:** asal `i` için katlar işaretlenir, yalnızca henüz işaretlenmemişlerin en küçük böleni `i` yapılır. Bu sıra gerçek en küçük asal böleni garanti eder."
+        },
+        {
+          "kod": "    return spf\ndef ayir(x, spf):\n    r = []",
+          "md": "**Tablo hazır, sorgu başlar:** tablo bir kez kurulur; her sorgu yalnızca tablodan okur."
+        },
+        {
+          "kod": "    while x > 1:\n        r.append(spf[x])\n        x //= spf[x]\n    return r",
+          "md": "**Çarpanlara ayır:** `x` 1'e inene kadar `spf[x]` çarpan olarak yazılır ve `x` ona bölünür; adım sayısı çarpan sayısı kadardır (en çok log x), bu yüzden bir milyon sorgu yetişir."
+        }
+      ]
+    },
+    {
+      "key": "aralikli-elek",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit'in aralığı 10^12 civarında başlıyor ve uzunluğu bir milyonu geçmiyor: [L, R]. Bu aralıktaki bütün asalları istiyor. 1'den R'ye kadar bir elek kurmak mümkün değil. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "bir milyonu geçmiyor"
+      ],
+      "choices": [
+        "Aralıklı elek: karekök altındaki asalların [L, R] içindeki katlarını işaretlemek",
+        "1'den R'ye kadar tam bir elek kurup yalnızca [L, R] kısmını okumak, gerisini atmak",
+        "Aralıktaki her sayıya karekök sınırına kadar bölen deneyip bölünmeyenleri asal saymak",
+        "Aralıkta sırayla ilerleyip her sayının EBOB'unu bir öncekiyle alarak asallığa bakmak"
+      ],
+      "why": [
+        "R bu büyüklükte olduğu için bellek yetmez.",
+        "Aralık uzunluğu çarpı karekök, bir milyon çarpı milyon mertebesinde işlem demektir.",
+        "Ardışık sayıların EBOB'u asallık hakkında bilgi vermez."
+      ],
+      "steps": [
+        "Karekök sınırına kadar normal elekle küçük asalları bul",
+        "Her asalın aralıktaki ilk katını hesapla, p·p'den küçükse p·p'ye çek",
+        "Aralık dizisinde katları ele; 1'i atla"
+      ],
+      "complexity": "O((R-L) log log R + √R) zaman, O(R-L + √R) alan",
+      "hint": "L'nin 1'den küçük ya da 1 olduğu durumda 1 asal sayılmaz.",
+      "code": [
+        {
+          "kod": "def aralikli_elek(l, r):\n    kok = int(r ** 0.5) + 1\n    kucuk = [True] * (kok + 1)\n    asallar = []",
+          "md": "**Küçük asallar:** `r`nin kareköküne kadar olan asallar bulunur; aralıktaki bileşiklerin böleni bunlardan biridir."
+        },
+        {
+          "kod": "    for i in range(2, kok + 1):\n        if kucuk[i]:\n            asallar.append(i)\n            for j in range(i * i, kok + 1, i):\n                kucuk[j] = False",
+          "md": "**Küçük elek:** karekök aralığı klasik eleme ile elenir, asal listesi `asallar` dolar."
+        },
+        {
+          "kod": "    var = [True] * (r - l + 1)\n    for p in asallar:\n        for j in range(max(p * p, (l + p - 1) // p * p), r + 1, p):\n            var[j - l] = False",
+          "md": "**Aralığı çiz:** her asal için `l`den küçük olmayan ilk katı bulunur (`(l + p - 1) // p * p`) ve aralığın ofseti ile işaretlenir. `p * p`den başlamak asalın kendisini silmez."
+        },
+        {
+          "kod": "    return [l + i for i, v in enumerate(var) if v and l + i > 1]",
+          "md": "**Asalları topla:** elenmeden kalanlar döner; 1'in asal sayılmaması için `l + i > 1` şartı vardır."
+        }
+      ]
+    },
+    {
+      "key": "ters-bulunur",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Ali Kemal modülü asal olmayan bir sistemde, mesela 35 modülünde, a·x ≡ 1 olan x değerini arıyor. Ne zaman böyle bir x vardır ve nasıl bulursun?",
+      "beklenen": "Beklenen cevap: x yalnızca a ile modül aralarında asal ise (EBOB 1) vardır. Genişletilmiş Öklid algoritmasıyla a·x + m·y = EBOB eşitliğinin katsayıları bulunur; x değeri modüle göre kalan alınarak pozitif yapılır.",
+      "steps": [
+        "Önce EBOB'a bak, 1 değilse ters yoktur",
+        "Genişletilmiş Öklid ile a·x + m·y = 1 eşitliğinin x katsayısını bul",
+        "x'i modüle göre kalan alarak pozitif yap"
+      ],
+      "complexity": "O(log m) zaman",
+      "code": [
+        {
+          "kod": "def gen_ebob(a, b):\n    if b == 0:\n        return a, 1, 0",
+          "md": "**Genişletilmiş Öklid:** `ebob(a, b)` ile birlikte `a·x + b·y = ebob` olan `x` ve `y`yi de verir. Taban durumda `ebob = a`, katsayılar (1, 0)'dır."
+        },
+        {
+          "kod": "    g, x, y = gen_ebob(b, a % b)\n    return g, y, x - (a // b) * y\ndef ters(a, m):",
+          "md": "**Katsayıları geri taşı:** özyinelemeden dönerken `x` ve `y` bir üst seviyenin katsayılarına çevrilir; bu iki satır Öklid adımını tersine çevirir."
+        },
+        {
+          "kod": "    g, x, _ = gen_ebob(a, m)\n    return x % m if g == 1 else None",
+          "md": "**Ters varsa dön:** `ebob(a, m) = 1` ise `a·x ≡ 1 (mod m)` ve `x`in modülü tersidir; ebob 1 değilse ters yoktur, `None` döner. Modül asal olmak zorunda değildir, bu Fermat'tan farkıdır."
+        }
+      ]
+    }
+  ]
+}

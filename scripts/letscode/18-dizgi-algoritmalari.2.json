@@ -1,0 +1,990 @@
+{
+  "questions": [
+    {
+      "key": "e2-en-kisa-palindrom",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa, verilen bir dizginin yalnızca BAŞINA harf ekleyerek onu palindroma çevirmek istiyor ve eklenen harf sayısının en az olmasını istiyor. Dizgi yüz bin harfe kadar uzayabiliyor. Hangi yaklaşım hem doğru hem yeterince hızlıdır?",
+      "vurgu": [
+        "yalnızca BAŞINA"
+      ],
+      "choices": [
+        "Dizgi, ayraç ve tersini birleştirip önek tablosunu çıkarmak; son değer palindrom önek boyudur, kalan sonu ters çevirip başa eklemek",
+        "Dizginin tamamını ters çevirip olduğu gibi başa eklemek; sonuç her zaman palindromdur ve eklenen harf sayısı bunun için yeterince azdır",
+        "Her önek için baştan sona tersiyle karşılaştırıp en uzun palindrom öneği bulmak, sonra kalan sonu ters çevirip başa eklemek",
+        "En uzun palindrom alt dizgiyi bulup solunda kalan kısmı ters çevirerek başa eklemek, çünkü sonuçta palindrom oluşur"
+      ],
+      "why": [
+        "Bu sonuç palindromdur ama en kısa olmak zorunda değildir; dizginin başı zaten simetrikse gereksiz harf eklenmiş olur.",
+        "Her önek için doğrusal karşılaştırma yapmak toplamda kare zaman demektir ve bu boyutta sınırı aşar.",
+        "En uzun palindrom alt dizgi ortada kalabilir; başa eklemeyle ancak baştan başlayan bir palindrom değerlendirilebilir."
+      ],
+      "steps": [
+        "Dizgiyi, bir ayraç ve tersiyle birleştir",
+        "Birleşik dizginin önek tablosunu çıkar",
+        "Son değer en uzun palindrom önek uzunluğudur",
+        "Kalan sonu ters çevirip başa ekle"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "Ayraç unutulursa 'aaaa' gibi girdilerde değer dizginin boyunu aşar.",
+      "code": [
+        {
+          "kod": "def onek(t):\n    pi = [0] * len(t)\n    for i in range(1, len(t)):\n        k = pi[i - 1]\n        while k and t[i] != t[k]:\n            k = pi[k - 1]\n        if t[i] == t[k]:\n            k += 1\n        pi[i] = k\n    return pi",
+          "md": "**Önek tablosu:** her konumda önek-sonek eşleşmesinin uzunluğunu verir; palindrom öneği bulmak bu tabloya indirgenir."
+        },
+        {
+          "kod": "def kisa_palindrom(s):\n    t = s + '#' + s[::-1]\n    k = onek(t)[-1]",
+          "md": "**Birleştirme:** ayraç, öneğin tersin içine taşmasını engeller; son değer s'nin hem öneki hem tersinin soneki olan en uzun parçadır, yani en uzun palindrom önektir."
+        },
+        {
+          "kod": "    return s[k:][::-1] + s",
+          "md": "**Ekleme:** palindrom öneğin dışında kalan son kısım ters çevrilip başa konur; böylece en az harf eklenir."
+        }
+      ]
+    },
+    {
+      "key": "e2-mutlu-onek",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan, bir dizginin hem baştan hem sondan okunduğunda aynı çıkan, kendisinden kısa en uzun parçasını arıyor; örneğin \"ababab\" için \"abab\", \"level\" için \"l\". Dizgi çok uzun. Hangisi uygundur?",
+      "vurgu": [
+        "hem baştan hem sondan"
+      ],
+      "choices": [
+        "Önek tablosunun son elemanını okumak; bu, hem önek hem sonek olan en uzun kısa parçanın uzunluğudur",
+        "Uzunluktan başlayıp her denemede önek ve sonek parçasını kesip karşılaştırmak, ilk eşleşmede durmak",
+        "Dizginin en uzun palindrom öneğini bulmak ve onu cevap saymak, çünkü iki ucu aynı okunur",
+        "Harf sayımı çıkarıp baştaki ve sondaki harflerin sayılarını karşılaştırmak ve sonucu bunlardan türetmek"
+      ],
+      "why": [
+        "Doğru sonuç verir ama her denemede doğrusal karşılaştırma yapıldığından toplam kare zamana çıkar.",
+        "Palindrom olmak ile önek-sonek olmak farklı özelliklerdir; \"abxab\" palindrom önek barındırmaz ama ortak parçası vardır.",
+        "Sayımlar yalnızca harf miktarını verir, sıralı eşleşmeyi göstermez."
+      ],
+      "steps": [
+        "Önek tablosunu hesapla",
+        "Son elemanı oku",
+        "Dizginin o uzunluktaki önekini döndür"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "Dizginin kendisi sayılmaz; tablo zaten bunu garanti eder.",
+      "code": [
+        {
+          "kod": "def onek(t):\n    pi = [0] * len(t)\n    for i in range(1, len(t)):\n        k = pi[i - 1]\n        while k and t[i] != t[k]:\n            k = pi[k - 1]\n        if t[i] == t[k]:\n            k += 1\n        pi[i] = k\n    return pi",
+          "md": "**Önek tablosu:** pi[i], s[:i + 1] parçasında hem önek hem sonek olan en uzun kısa parçanın uzunluğudur."
+        },
+        {
+          "kod": "def mutlu(s):\n    if not s:\n        return ''",
+          "md": "**Boş dizgi:** tablonun son elemanı olmadığından önce boş durum ayrılır."
+        },
+        {
+          "kod": "    return s[:onek(s)[-1]]",
+          "md": "**Son değer:** tablonun son hücresi, tüm dizgi için aynı anda önek ve sonek olan en uzun kısa parçanın uzunluğunu verir."
+        }
+      ],
+      "devam": "e2-sinir-zinciri"
+    },
+    {
+      "key": "e2-sinir-zinciri",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan, aynı anda hem önek hem sonek olan (kendisi hariç) BÜTÜN parçaların uzunluklarını listelemek istiyor; örneğin \"abcabcab\" için 5 ve 2. Önek tablosunu zaten çıkardı. Listeyi nasıl okur?",
+      "vurgu": [
+        "BÜTÜN parçaların"
+      ],
+      "choices": [
+        "Tablonun son değerinden başlayıp k = pi[k - 1] ile atlayarak sıfıra varana dek her k'yı yazmak",
+        "Tablodaki sıfırdan büyük bütün değerleri tekrarsız toplayıp küçükten büyüğe sıralamak ve sonra hepsini sonuç olarak yazmak",
+        "Yalnızca son değeri yazmak, çünkü ondan kısa bir ortak parça kalmaz ve liste tek elemanlıdır",
+        "Tablonun her hücresini kendi konumunun uzunluğuyla eşleştirip eşit olanları seçmek"
+      ],
+      "why": [
+        "Tablonun ortasındaki değerler dizginin kendi sonuyla değil, kısa öneklerin sonuyla ilgilidir; sonuca yanlış uzunluklar karışır.",
+        "Daha kısa ortak parçalar olabilir; \"aaaa\" için üç uzunluk da geçerlidir.",
+        "Önek ve sonek uzunlukları kendiliğinden eşit olacağından bu koşul neredeyse hiçbir şey seçmez."
+      ],
+      "steps": [
+        "Önek tablosunu çıkar",
+        "k = son değer",
+        "k sıfırdan büyükken yaz ve k = pi[k - 1] yap"
+      ],
+      "complexity": "O(n) zaman",
+      "code": [
+        {
+          "kod": "def onek(t):\n    pi = [0] * len(t)\n    for i in range(1, len(t)):\n        k = pi[i - 1]\n        while k and t[i] != t[k]:\n            k = pi[k - 1]\n        if t[i] == t[k]:\n            k += 1\n        pi[i] = k\n    return pi",
+          "md": "**Önek tablosu:** pi[i], s[:i + 1] parçasının en uzun sınırını verir."
+        },
+        {
+          "kod": "def sinirlar(s):\n    pi = onek(s)\n    k = pi[-1] if s else 0\n    cikti = []",
+          "md": "**Başlangıç:** en uzun sınır tablonun son hücresidir; daha kısaları ondan türer."
+        },
+        {
+          "kod": "    while k:\n        cikti.append(k)\n        k = pi[k - 1]\n    return cikti",
+          "md": "**Zincir:** bir sınırın kendi sınırı da dizginin sınırıdır; pi[k - 1] bir sonraki kısa sınıra atlar."
+        }
+      ]
+    },
+    {
+      "key": "e2-onek-skorlari",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Sabit, uzunluğu bir milyona varan bir s dizgisi için her soneğin (s[i:]) s ile en uzun ortak önek uzunluğunu hesaplayıp hepsinin toplamını istiyor. Her soneği s ile karşılaştırmak çok yavaş kalıyor. Nasıl çözersin?",
+      "vurgu": [
+        "her soneğin"
+      ],
+      "beklenen": "Beklenen cevap: Z algoritması. Z dizisi tam olarak her konumdaki soneğin dizginin önekiyle ortak uzunluğunu verir; [l, r) kutusu içindeki konumlar daha önce hesaplanan değerlerden başlatılır, böylece doğrusal zamanda çıkar. Cevap, z[0] = n alınarak dizinin toplamıdır.",
+      "steps": [
+        "Z dizisini kutu [l, r) tutarak hesapla",
+        "Kutunun içindeki konumda değeri aynadan kopyala ama kutuyu aşmasın",
+        "Kutunun dışına çıkan kısmı karakter karakter genişlet",
+        "z[0] = n kabul edip bütün değerleri topla"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "Büyük girdide toplam 64 bit sınırını aşabilir; Python dışında geniş tam sayı kullan.",
+      "code": [
+        {
+          "kod": "def z_dizi(s):\n    n = len(s)\n    z = [0] * n\n    z[0] = n\n    l = r = 0",
+          "md": "**Hazırlık:** z[0] soneğin kendisi olduğundan n alınır; l ve r en sağa uzanan eşleşme kutusunu tutar."
+        },
+        {
+          "kod": "    for i in range(1, n):\n        if i < r:\n            z[i] = min(r - i, z[i - l])",
+          "md": "**Aynadan kopya:** kutunun içindeki konum, kutunun başındaki karşılığıyla aynı başlar; ama kutunun sağını aşamayacağı için r - i ile sınırlanır."
+        },
+        {
+          "kod": "        while i + z[i] < n and s[z[i]] == s[i + z[i]]:\n            z[i] += 1\n        if i + z[i] > r:\n            l, r = i, i + z[i]\n    return z",
+          "md": "**Genişlet:** yalnızca kutunun sağını aşan karşılaştırmalar yapılır, r hiç geri gitmediği için toplam iş doğrusaldır."
+        },
+        {
+          "kod": "def skor_toplami(s):\n    return sum(z_dizi(s))",
+          "md": "**Toplam:** her değer bir soneğin skorudur; toplamları cevaptır."
+        }
+      ]
+    },
+    {
+      "key": "e2-tekrar-eslesme",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes elindeki a dizgisini art arda yazarak oluşan uzun dizginin içinde b dizgisini bitişik bir parça olarak arıyor. a'yı en az kaç kez yazması gerektiğini bilmek istiyor; hiçbir sayıda yetmiyorsa -1. Hangi yaklaşım eksiksizdir?",
+      "vurgu": [
+        "en az kaç kez"
+      ],
+      "choices": [
+        "a'yı, b'nin uzunluğunu a'nınkine bölüp yukarı yuvarlayarak bulunan sayıda yazıp aramak; yoksa bir kez daha ekleyip yine yoksa -1 dönmek",
+        "a'yı yalnızca yukarı yuvarlanan sayıda yazıp b'yi aramak; bulunmazsa doğrudan -1 dönmek, çünkü başka bir sayıyı denemeye gerek kalmaz ve sonuç değişmez",
+        "b'nin bütün harflerinin a'da bulunduğunu doğrulayıp uzunluk oranının tam kısmını döndürmek, bulunmazsa -1",
+        "a ile b'yi eşit uzunlukta kesip karşılaştırmak; fark yoksa 1, varsa 2 dönmek ve başka bir değer denememek"
+      ],
+      "why": [
+        "b, a'nın ortasından başlayabileceği için bu sayıda yazmak son parçayı kesebilir ve eşleşme kaçar.",
+        "Harflerin varlığı sıralı eşleşmeyi göstermez; sıra yanlışsa b hiçbir sayıda oluşmaz.",
+        "Eşleşme için gereken sayı b'nin uzunluğuna göre değişir; yalnızca iki sabit değerden birini döndürmek yetmez."
+      ],
+      "steps": [
+        "Alt sınır: b'yi örtebilecek en az tekrar sayısı",
+        "Bu kadar yazılmış dizgide b'yi ara",
+        "Bulunmazsa bir tekrar daha ekleyip ara",
+        "Yine yoksa -1"
+      ],
+      "complexity": "O(|a| · |b|) en kötü, ortalamada doğrusal",
+      "hint": "Üçüncü bir ekleme yalnızca aynı başlangıçları tekrarlar.",
+      "code": [
+        {
+          "kod": "def tekrar(a, b):\n    n = -(-len(b) // len(a))",
+          "md": "**Alt sınır:** b'yi örtmek için en az bu kadar a gerekir; yukarı yuvarlama tavan bölmesiyle yapılır."
+        },
+        {
+          "kod": "    for ek in range(2):\n        if b in a * (n + ek):\n            return n + ek",
+          "md": "**İki deneme:** b, a'nın ortasından başlayabildiğinden bir tekrar daha bile gerekebilir; daha fazlası yeni bir başlangıç vermez."
+        },
+        {
+          "kod": "    return -1",
+          "md": "**Yok:** iki deneme de başarısızsa hiçbir tekrar sayısı eşleşme üretemez."
+        }
+      ]
+    },
+    {
+      "key": "e2-her-onek-sayisi",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Ali Kemal'in elinde yüz bin harfe kadar bir s dizgisi var. Her k için s'nin ilk k harflik önekinin s'nin içinde (çakışan yerler dahil) kaç kez geçtiğini istiyor. Her önek için ayrı arama yapmak çok yavaş. Nasıl çözersin?",
+      "vurgu": [
+        "Her k için"
+      ],
+      "beklenen": "Beklenen cevap: Önek tablosuyla sayma. Önce her konumdaki tablo değeri için sayacı bir artır (o uzunluklu önek bir konumda biter). Sonra uzunluğu büyükten küçüğe gezip her uzunluğun sayacını tablo zinciriyle bir kısa sınıra aktar, çünkü uzun önek geçtiği yerde onun sınırı da geçer. Son olarak her önek en az bir kez kendi başında geçtiğinden hepsine bir ekle.",
+      "steps": [
+        "Önek tablosunu çıkar",
+        "Tablodaki her değer için sayaç artır",
+        "Uzunlukları büyükten küçüğe gezip sayacı pi[k - 1] uzunluğuna aktar",
+        "Her sonuca kendi konumu için 1 ekle"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "Aktarımı küçükten büyüğe yaparsan sayaçlar eksik taşınır.",
+      "code": [
+        {
+          "kod": "def onek(t):\n    pi = [0] * len(t)\n    for i in range(1, len(t)):\n        k = pi[i - 1]\n        while k and t[i] != t[k]:\n            k = pi[k - 1]\n        if t[i] == t[k]:\n            k += 1\n        pi[i] = k\n    return pi\ndef onek_sayilari(s):\n    n = len(s)\n    pi = onek(s)\n    cnt = [0] * (n + 1)\n    for v in pi:\n        cnt[v] += 1",
+          "md": "**İlk sayım:** bir konumda biten en uzun öneğin uzunluğu tablo değeridir; sayaç o uzunluğa yazılır."
+        },
+        {
+          "kod": "    for k in range(n, 0, -1):\n        cnt[pi[k - 1]] += cnt[k]",
+          "md": "**Zincirle aktarım:** k uzunluklu önek bir yerde bitiyorsa, onun sınırı olan daha kısa önek de orada biter; büyükten küçüğe gitmek her aktarımın tamamlanmış sayaçla yapılmasını sağlar."
+        },
+        {
+          "kod": "    return [cnt[k] + 1 for k in range(1, n + 1)]",
+          "md": "**Kendi geçişi:** önek kendi başlangıcında da bulunur ama bu sayaçta yer almadığı için bir eklenir."
+        }
+      ]
+    },
+    {
+      "key": "e2-periyodik-onekler",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit, bir s dizgisinin her önek uzunluğu i için o öneğin bir parçanın en az iki kez art arda yazılmasıyla oluşup oluşmadığını ve oluşuyorsa kaç kez yazıldığını bilmek istiyor. Önek tablosu elinde. Her i için ne yapar?",
+      "vurgu": [
+        "en az iki kez"
+      ],
+      "choices": [
+        "p = i - pi[i - 1] alır; p, i'yi tam bölüyor ve p < i ise önek, i / p kez tekrarlanan p uzunluklu parçadır",
+        "p = pi[i - 1] alır; i, p'ye tam bölünüyorsa önek, i / p kez tekrarlanan parçadır ve başka kontrole gerek yoktur",
+        "Her önek için olası bölenleri deneyip parçayı kesmek, tekrar yazıp öneğe eşitliğine bakmak",
+        "İlk harfin ilk tekrar ettiği konumu periyot sayıp uzunluğun buna bölünüp bölünmediğine bakmak"
+      ],
+      "why": [
+        "Tablo değeri periyodu değil, sınırın uzunluğunu verir; periyot uzunluğu bundan türetilir.",
+        "Doğru sonuç verir ama her önek için bölenleri ve karşılaştırmaları denemek toplamda gereksiz pahalıdır.",
+        "İlk harf bir sonraki kez geçince kalıp onun arasına eşit olmak zorunda değildir; \"abaaba\" bunun karşı örneğidir."
+      ],
+      "steps": [
+        "Önek tablosunu çıkar",
+        "Her i için p = i - pi[i - 1] hesapla",
+        "p, i'yi bölüyorsa ve p < i ise i / p kez tekrar yaz"
+      ],
+      "complexity": "O(n) zaman",
+      "hint": "Sınırı olmayan önekte p = i çıkar, tekrar sayılmaz.",
+      "code": [
+        {
+          "kod": "def onek(t):\n    pi = [0] * len(t)\n    for i in range(1, len(t)):\n        k = pi[i - 1]\n        while k and t[i] != t[k]:\n            k = pi[k - 1]\n        if t[i] == t[k]:\n            k += 1\n        pi[i] = k\n    return pi\ndef periyotlu(s):\n    pi = onek(s)\n    cikti = []",
+          "md": "**Tablo:** tüm öneklerin sınır bilgisi tek geçişte çıkar."
+        },
+        {
+          "kod": "    for i in range(2, len(s) + 1):\n        p = i - pi[i - 1]",
+          "md": "**Aday periyot:** uzunluktan en uzun sınırı çıkarmak, öneğin kendini kaç harf kaydırınca üst üste bindiğini verir."
+        },
+        {
+          "kod": "        if p < i and i % p == 0:\n            cikti.append((i, i // p))\n    return cikti",
+          "md": "**Tam bölünme:** parça uzunluğu öneği tam bölmüyorsa periyodik değildir; bölüyorsa tekrar sayısı bölümdür."
+        }
+      ]
+    },
+    {
+      "key": "e2-gecersiz-onek",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan'ın elinde dört aday dizi var; her biri bir dizginin önek tablosu olduğunu iddia ediyor. Hangisi hiçbir dizgi için doğru önek tablosu OLAMAZ?",
+      "vurgu": [
+        "OLAMAZ"
+      ],
+      "choices": [
+        "[0, 0, 2, 1, 0]",
+        "[0, 1, 2, 3, 4, 5]",
+        "[0, 0, 1, 2, 0]",
+        "[0, 1, 0, 1, 2]"
+      ],
+      "why": [
+        "\"aaaaaa\" dizgisinin tablosudur.",
+        "\"ababc\" dizgisinin tablosudur.",
+        "\"aabaa\" dizgisinin tablosudur."
+      ],
+      "steps": [
+        "Bir hücre öncekinden en fazla bir büyük olabilir",
+        "Her hücrede değeri bir azaltıp önceki sınır zincirinde aranır",
+        "Zincirde yoksa dizi geçersizdir"
+      ],
+      "complexity": "O(n) zaman",
+      "hint": "Bir hücre öncekinden en fazla bir büyük olabilir, ama bu tek başına yeterli değildir.",
+      "code": [
+        {
+          "kod": "def gecerli(pi):\n    if pi and pi[0] != 0:\n        return False",
+          "md": "**İlk hücre:** tek harflik önekin kendisinden başka sınırı olamaz, değeri sıfırdır."
+        },
+        {
+          "kod": "    for i in range(1, len(pi)):\n        v = pi[i]\n        if v == 0:\n            continue",
+          "md": "**Sıfır serbest:** yeni bir harf kullanan hücrenin hiçbir sınırı olmaz; dizgi alfabesi serbest olduğundan sıfır her zaman kurulabilir."
+        },
+        {
+          "kod": "        k = pi[i - 1]\n        while k != v - 1:\n            if k == 0:\n                return False\n            k = pi[k - 1]\n    return True",
+          "md": "**Zincir kontrolü:** v uzunluklu sınır, bir önceki sınırın bir harf uzatılmasıdır; yani v - 1 önceki hücrenin sınır zincirinde bulunmalıdır."
+        }
+      ]
+    },
+    {
+      "key": "e2-igne-saman",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan, bir metinde desenin ilk geçtiği konumu bulan basit bir karşılaştırma yazdı. Hata ayıklarken kodunun pencere sınırlarında patladığını ve boş desende ne dönmesi gerektiğini bilmediğini fark etti. Hangi düzeltme doğrudur?",
+      "vurgu": [
+        "pencere sınırlarında"
+      ],
+      "choices": [
+        "Başlangıçları 0'dan len(metin) - len(desen) dahil taramak; desen uzunsa -1, boşsa 0 dönmek",
+        "Başlangıçları len(metin) - 1'e kadar taramak ve taşan karşılaştırmaları eşleşme saymamak için hatayı yutmak",
+        "Başlangıçları len(metin) - len(desen) hariç taramak; en son pencere zaten desenle bitmez",
+        "Boş desende -1 dönmek, çünkü boş dizgi metinde hiçbir yerde bulunmuş sayılmaz"
+      ],
+      "why": [
+        "Pencere metinden taşar; karşılaştırma ya hata verir ya da eksik parçayı yanlış değerlendirir.",
+        "Son pencere de geçerli bir başlangıçtır; onu dışarıda bırakmak metnin sonundaki eşleşmeleri kaçırır.",
+        "Boş dizgi her konumda geçer sayılır, bu yüzden bulunamadı sonucu tutarsız olur."
+      ],
+      "steps": [
+        "Pencere sayısı n - m + 1",
+        "Her başlangıçta m harflik dilimi karşılaştır",
+        "İlk eşleşmeyi döndür, yoksa -1"
+      ],
+      "complexity": "O(n · m) zaman",
+      "code": [
+        {
+          "kod": "def ara(metin, desen):\n    n, m = len(metin), len(desen)",
+          "md": "**Uzunluklar:** pencere sayısı bu iki uzunluktan hesaplanır."
+        },
+        {
+          "kod": "    for i in range(n - m + 1):",
+          "md": "**Sınır:** son geçerli başlangıç n - m'dir; aralığın üst ucu açık olduğundan +1 gerekir. Desen uzunsa aralık boş kalır."
+        },
+        {
+          "kod": "        if metin[i:i + m] == desen:\n            return i\n    return -1",
+          "md": "**Karşılaştırma:** dilim eşitliği harf harf yapılır; boş desen ilk konumda eşleşir."
+        }
+      ]
+    },
+    {
+      "key": "e2-uzun-tekrar-ikili",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Mustafa Enes yüz bin harfe kadar bir dizgide, en az iki farklı konumdan başlayan (çakışmaya izin var) en uzun alt dizginin uzunluğunu arıyor. Bütün alt dizgileri üretmek imkânsız. Nasıl çözersin?",
+      "vurgu": [
+        "en az iki farklı konumdan"
+      ],
+      "beklenen": "Beklenen cevap: Uzunluğa göre ikili arama ve kayan karma. Bir uzunluk L tekrarlanıyorsa L - 1 de tekrarlanır, yani koşul tek yönlüdür. Verilen L için bütün L uzunluklu pencerelerin karmasını kayan karmayla çıkarıp kümede ararım; aynı karma ikinci kez görülürse L mümkündür. Karma çakışmasına karşı büyük modül kullanır ya da eşleşmeyi doğrularım.",
+      "steps": [
+        "Uzunluğun mümkünlüğü küçükten büyüğe tek yönlü, ikili arama kur",
+        "Verilen L için pencere karmalarını kayan karmayla çıkar",
+        "Karma ikinci kez görülürse L mümkün",
+        "Çakışma için büyük modül ya da doğrulama"
+      ],
+      "complexity": "O(n log n) zaman, O(n) alan",
+      "hint": "Alt orta kullanırsan lo = mid adımında döngü takılabilir.",
+      "code": [
+        {
+          "kod": "def var_mi(s, L):\n    B, M = 131, (1 << 61) - 1\n    h = 0\n    for c in s[:L]:\n        h = (h * B + ord(c)) % M\n    us = pow(B, L - 1, M)\n    gorulen = {h}",
+          "md": "**İlk pencere:** ilk L harfin karması hesaplanır ve kümeye girer; üs, çıkan harfin ağırlığıdır."
+        },
+        {
+          "kod": "    for i in range(L, len(s)):\n        h = ((h - ord(s[i - L]) * us) * B + ord(s[i])) % M\n        if h in gorulen:\n            return True\n        gorulen.add(h)\n    return False",
+          "md": "**Kayma:** eski harfi çıkarıp yeni harfi eklemek O(1)'dir; karma daha önce görüldüyse iki konumda aynı parça vardır."
+        },
+        {
+          "kod": "def en_uzun_tekrar(s):\n    lo, hi = 0, len(s) - 1",
+          "md": "**Aralık:** tekrar edebilen parça dizginin kendisinden en az bir kısa olur."
+        },
+        {
+          "kod": "    while lo < hi:\n        mid = (lo + hi + 1) // 2\n        if var_mi(s, mid):\n            lo = mid\n        else:\n            hi = mid - 1\n    return lo",
+          "md": "**İkili arama:** mümkünse alt sınırı yükseltir, değilse üst sınırı indirir; üst orta kullanıldığından döngü sonsuza gitmez."
+        }
+      ]
+    },
+    {
+      "key": "e2-merkez-genislet",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa, en çok üç bin harflik bir dizgideki en uzun palindrom alt dizgiyi (bitişik parça) bulacak. Hangi yaklaşım doğru ve yeterince hızlıdır?",
+      "vurgu": [
+        "en uzun palindrom alt dizgiyi"
+      ],
+      "choices": [
+        "Her harfi ve her komşu harf aralığını merkez alıp eşit kaldığı sürece iki yana genişletmek",
+        "Dizginin tersiyle ortak en uzun alt dizgiyi bulup doğrudan palindrom saymak",
+        "Bütün alt dizgileri üretip her birini ayrı ayrı baştan sona kontrol etmek",
+        "Harflerin sayımını çıkarıp çift sayıda geçen harfleri yan yana dizmek, tek olanı ortaya koymak"
+      ],
+      "why": [
+        "Ters ile ortak kısım başka konumdaki bir parça olabilir ve palindrom olmayabilir; \"abacdfgdcaba\" karşı örnektir.",
+        "Alt dizgi sayısı kare, her kontrol doğrusal olduğundan bu boyutta sınır aşılır.",
+        "Dizilen harfler özgün dizginde bitişik bulunmak zorunda değildir; sıra kaybolur."
+      ],
+      "steps": [
+        "Tek ve çift uzunluk için 2n - 1 merkez gez",
+        "Her merkezden iki yana eşitken genişlet",
+        "En uzun aralığı sakla"
+      ],
+      "complexity": "O(n²) zaman, O(1) alan",
+      "hint": "Çift uzunluklu palindromu atlamak sık yapılan hatadır.",
+      "code": [
+        {
+          "kod": "def en_uzun_pal(s):\n    en = (0, 0)",
+          "md": "**Kayıt:** en uzun palindromun başlangıç ve bitiş konumunu tutar."
+        },
+        {
+          "kod": "    for m in range(2 * len(s) - 1):\n        l = m // 2\n        r = l + m % 2",
+          "md": "**Merkezler:** çift m tek uzunluklu merkez, tek m iki harf arası boşluktur."
+        },
+        {
+          "kod": "        while l >= 0 and r < len(s) and s[l] == s[r]:\n            l -= 1\n            r += 1\n        if r - l - 1 > en[1] - en[0]:\n            en = (l + 1, r)\n    return s[en[0]:en[1]]",
+          "md": "**Genişletme:** eşitlik bozulduğunda l ve r bir adım dışa taşmış olur; gerçek aralık (l + 1, r) olur."
+        }
+      ],
+      "devam": "e2-manacher-yaricap"
+    },
+    {
+      "key": "e2-manacher-yaricap",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Aynı soru bu kez bir milyon harfe kadar büyüdü ve Mustafa merkezden genişletmenin kare zaman tuttuğunu gördü. Her merkezin yarıçapını daha önce bulunmuş palindromun aynasındaki yarıçaptan başlatan Manacher yöntemini kullanıyor. Bu yöntemin toplamda doğrusal olmasının nedeni nedir?",
+      "vurgu": [
+        "aynasındaki yarıçaptan"
+      ],
+      "choices": [
+        "Yalnızca en sağa uzanan palindromun sağ sınırını aşan karşılaştırmalar yapılır, sınır hiç geri gitmez; toplam genişleme sayısı sınırlıdır",
+        "Aynadaki yarıçap her zaman kesin sonuçtur, hiçbir merkezde ek karşılaştırma yapılmaz ve bu yüzden her merkez tek adımda tamamlanır",
+        "Dizgi önceden sıralandığı için aynı harfler yan yana toplanır, palindromlar kısa kalır ve genişletmeler hızla biter ve işlem doğrusal olur",
+        "Her merkezin yarıçapı bir önceki merkezin yarıçapının en çok iki katı olabildiğinden genişleme sayısı doğrusal kalır ve işlem biter"
+      ],
+      "why": [
+        "Aynadaki değer sağ sınırı aşabilir; o durumda sınırın ötesi ayrıca karşılaştırılmak zorundadır.",
+        "Manacher dizgiyi sıralamaz; sıralansa palindrom yapısı bozulur.",
+        "Yarıçaplar çok büyük olabilir, örneğin tek harften oluşan dizgide merkezdeki yarıçap neredeyse dizgi kadardır."
+      ],
+      "steps": [
+        "Araya ayraç koyarak tek ve çift palindromları birleştir",
+        "Sağa en çok uzanan palindromun merkezini ve sınırını tut",
+        "Sınır içindeki merkezde yarıçapı aynadan kopyala",
+        "Sınırı aşıyorsa karakter karakter genişlet"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "Sağ sınır her adımda ya sabit kalır ya ilerler; geri hiç gitmez.",
+      "code": [
+        {
+          "kod": "def manacher(s):\n    t = '^#' + '#'.join(s) + '#$'\n    p = [0] * len(t)\n    c = r = 0",
+          "md": "**Dönüşüm:** ayraçlar tek ve çift uzunluklu palindromları aynı biçime sokar; baş ve son bekçiler sınır kontrolünü gereksiz kılar."
+        },
+        {
+          "kod": "    for i in range(1, len(t) - 1):\n        if i < r:\n            p[i] = min(r - i, p[2 * c - i])",
+          "md": "**Ayna:** merkezi c olan palindrom içinde i'nin aynası 2c - i'dir; yarıçap sağ sınırı aşmayacak kadarıyla başlatılır."
+        },
+        {
+          "kod": "        while t[i + p[i] + 1] == t[i - p[i] - 1]:\n            p[i] += 1\n        if i + p[i] > r:\n            c, r = i, i + p[i]",
+          "md": "**Genişlet ve güncelle:** karşılaştırma yalnızca sınırın ötesinde devam eder; sınır ilerlediğinde en yeni palindrom merkez olur."
+        },
+        {
+          "kod": "    m = max(p)\n    i = p.index(m)\n    return s[(i - m) // 2:(i - m) // 2 + m]",
+          "md": "**Sonuç:** dönüştürülmüş dizgideki yarıçap, orijinal palindromun uzunluğuna eşittir; başlangıç konumu da (i - m) // 2'dir."
+        }
+      ]
+    },
+    {
+      "key": "e2-manacher-say",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Serkan bir milyon harfe kadar bir dizginin içindeki palindrom alt dizgilerin (farklı konumlar ayrı sayılır) toplam sayısını doğrusal zamanda bulmak istiyor. Her merkezden genişletmek kare zaman tutuyor. Nasıl çözersin?",
+      "vurgu": [
+        "doğrusal zamanda"
+      ],
+      "beklenen": "Beklenen cevap: Manacher. Ayraçlı dizgide her merkez için yarıçap hesaplanır; bir merkezde yarıçapı p olan palindromdan orijinal dizgide (p + 1) // 2 tane palindrom çıkar, çünkü her yarıçap kesintisi bir palindromdur ve yalnızca ayraçla bitmeyenler sayılır. Hepsinin toplamı cevaptır.",
+      "steps": [
+        "Ayraç ekleyip Manacher yarıçaplarını çıkar",
+        "Her merkez için (p + 1) // 2 hesapla",
+        "Toplamı döndür"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "hint": "Yarıçapın kendisi değil, ayraçlı dizgideki yarıçaptan türeyen sayı toplanır.",
+      "code": [
+        {
+          "kod": "def palindrom_say(s):\n    t = '^#' + '#'.join(s) + '#$'\n    p = [0] * len(t)\n    c = r = 0",
+          "md": "**Dönüşüm:** ayraçlar çift uzunluklu palindromları da bir merkeze bağlar."
+        },
+        {
+          "kod": "    for i in range(1, len(t) - 1):\n        if i < r:\n            p[i] = min(r - i, p[2 * c - i])\n        while t[i + p[i] + 1] == t[i - p[i] - 1]:\n            p[i] += 1\n        if i + p[i] > r:\n            c, r = i, i + p[i]",
+          "md": "**Yarıçaplar:** ayna ve sınır mantığıyla her merkezin yarıçapı doğrusal toplam işte bulunur."
+        },
+        {
+          "kod": "    return sum((v + 1) // 2 for v in p)",
+          "md": "**Sayım:** bir yarıçap v, orijinal dizgide (v + 1) // 2 farklı uzunlukta palindrom verir."
+        }
+      ]
+    },
+    {
+      "key": "e2-gecerli-palindrom",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit bir cümlenin palindrom olup olmadığını kontrol edecek; ama yalnızca harf ve rakamlara bakılacak, büyük-küçük harf farkı yok sayılacak. Cümle \"Ey edip adanada pide ye\" gibi boşluklu ve noktalamalı olabilir. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "yalnızca harf ve rakamlara"
+      ],
+      "choices": [
+        "İki imleçle uçlardan içe ilerlemek; alfasayısal olmayanları atlayıp kalanları küçük harfle kıyaslamak",
+        "Cümleyi ters çevirip özgün hâliyle doğrudan karşılaştırmak, boşluk ve noktalamayı olduğu gibi bırakmak",
+        "Boşluk ve noktalamayı silmeden, yalnızca büyük-küçük farkını yok sayarak iki imleçle karşılaştırmak",
+        "Harflerin sayısını çıkarıp en fazla bir harfin tek sayıda geçtiğini doğrulamak ve sonucu bununla vermek, sıraya bakmamak"
+      ],
+      "why": [
+        "Boşluk ve noktalama iki tarafta aynı yerde olmadığı sürece eşitlik bozulur; ters çevirmek yanlış olumsuz verir.",
+        "Atlanması gereken karakterler karşılaştırmaya girer ve uyuşmazlık yanlış yere çıkar.",
+        "Bu koşul harfleri yeniden dizerek palindrom yapılabilirliğini söyler, cümlenin kendisinin palindrom olduğunu değil."
+      ],
+      "steps": [
+        "Sol ve sağ imleci uçlara koy",
+        "Alfasayısal olmayanı atla",
+        "Küçük harfe çevirip karşılaştır",
+        "İmleçler kesişince doğru dön"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "code": [
+        {
+          "kod": "def gecerli(s):\n    i, j = 0, len(s) - 1\n    while i < j:",
+          "md": "**İmleçler:** biri baştan biri sondan başlar ve ortada buluşana kadar ilerler."
+        },
+        {
+          "kod": "        if not s[i].isalnum():\n            i += 1\n        elif not s[j].isalnum():\n            j -= 1",
+          "md": "**Atlama:** harf ya da rakam olmayan karakter karşılaştırmaya girmez; yalnızca o taraftaki imleç ilerler."
+        },
+        {
+          "kod": "        elif s[i].lower() != s[j].lower():\n            return False\n        else:\n            i += 1\n            j -= 1\n    return True",
+          "md": "**Karşılaştırma:** küçük harfe çevrilmiş karakterler farklıysa palindrom değildir; eşitse iki imleç birlikte içe ilerler."
+        }
+      ]
+    },
+    {
+      "key": "e2-bir-silme-palindrom",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal'in elindeki dizgi, en fazla bir harf silinerek palindroma dönüştürülebiliyor mu bilmek istiyor. Dizgi yüz bin harfe kadar uzun. Hangi yaklaşım doğru ve hızlıdır?",
+      "vurgu": [
+        "en fazla bir harf"
+      ],
+      "choices": [
+        "İki imleçle ilerlemek; ilk uyuşmazlıkta sol ya da sağ harfi atıp kalan aralığın palindrom olup olmadığına bakmak",
+        "İki imleçle ilerlemek; ilk uyuşmazlıkta yalnızca soldaki harfi atıp kalan aralığı kontrol etmek, olmazsa yanlış dönmek",
+        "İlk uyuşmazlıkta iki harfi birden atıp kalan aralıkta kontrole devam etmek, ikinci uyuşmazlıkta yanlış dönmek",
+        "Her harfi sırayla silip kalan dizgiyi baştan palindrom kontrolünden geçirmek ve bunu tüm harfler için yapmak"
+      ],
+      "why": [
+        "Silinecek harf sağdaki olabilir; yalnızca soldakini denemek geçerli durumları kaçırır.",
+        "İki harfi birden atmak, bir silme sınırını aşar ve olmaması gereken dizgileri kabul eder.",
+        "Doğru sonuç verir ama her silmede doğrusal kontrol toplamda kare zaman tutar."
+      ],
+      "steps": [
+        "İki imleçle uçlardan ilerle",
+        "İlk uyuşmazlıkta iki seçenek: sol ya da sağı at",
+        "Kalan aralığın palindrom olup olmadığına bak",
+        "İkisi de başarısızsa yanlış dön"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "hint": "Silme hakkı yalnızca bir kez, ilk uyuşmazlıkta kullanılır.",
+      "code": [
+        {
+          "kod": "def pal(s, i, j):\n    while i < j:\n        if s[i] != s[j]:\n            return False\n        i += 1\n        j -= 1\n    return True",
+          "md": "**Yardımcı:** verilen aralığın palindrom olup olmadığını iki imleçle bakar."
+        },
+        {
+          "kod": "def neredeyse(s):\n    i, j = 0, len(s) - 1\n    while i < j:",
+          "md": "**Ana tarama:** uçlardan içe doğru uyuşmazlık aranır."
+        },
+        {
+          "kod": "        if s[i] != s[j]:\n            return pal(s, i + 1, j) or pal(s, i, j - 1)\n        i += 1\n        j -= 1\n    return True",
+          "md": "**Tek hak:** uyuşmazlıkta soldaki ya da sağdaki harf silinmiş sayılır; ikisi de dener, çünkü hangisinin silineceği baştan bilinmez."
+        }
+      ]
+    },
+    {
+      "key": "e2-palindrom-bolme-kes",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Furkan bir dizgiyi, her parçası palindrom olacak biçimde en az kaç kesimle bölebileceğini soruyor. Dizgi iki bin harfe kadar. Bütün bölünmeleri denemek çok pahalı. Nasıl çözersin?",
+      "vurgu": [
+        "en az kaç kesimle"
+      ],
+      "beklenen": "Beklenen cevap: Dinamik programlama ve merkezden genişletme. kes[j], ilk j harf için en az kesim sayısı olsun (kes[0] = -1). Her merkezden iki yana genişlerken [l, r] bir palindromsa kes[r + 1] = min(kes[r + 1], kes[l] + 1). Merkezler soldan sağa gezildiği için kes[l] kullanıldığında son değerini almıştır. O(n²).",
+      "steps": [
+        "Önek için en az kesim dizisini kur, kes[0] = -1",
+        "Her merkezden palindrom olduğu sürece genişlet",
+        "Her palindrom [l, r] için kes[r + 1] değerini kes[l] + 1 ile güncelle",
+        "Son hücre cevaptır"
+      ],
+      "complexity": "O(n²) zaman, O(n) alan",
+      "hint": "Merkezleri soldan sağa gezmek kes[l] değerinin güncel kalmasını sağlar.",
+      "code": [
+        {
+          "kod": "def en_az_kes(s):\n    n = len(s)\n    kes = list(range(-1, n))",
+          "md": "**Başlangıç:** j harflik önek en kötü j - 1 kesimle tek harflere bölünür; kes[0] = -1 ilk parçanın kesim sayılmamasını sağlar."
+        },
+        {
+          "kod": "    for c in range(n):\n        for l, r in ((c, c), (c, c + 1)):",
+          "md": "**Merkezler:** her harf tek, her komşu çifti çift uzunluklu palindromların merkezidir."
+        },
+        {
+          "kod": "            while l >= 0 and r < n and s[l] == s[r]:\n                kes[r + 1] = min(kes[r + 1], kes[l] + 1)\n                l -= 1\n                r += 1\n    return kes[n]",
+          "md": "**Güncelleme:** [l, r] palindromsa son parça olarak kullanılabilir; öncesindeki en iyi kesime bir eklenir."
+        }
+      ]
+    },
+    {
+      "key": "e2-palindrom-cift",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Ali Kemal'in elinde birbirinden farklı kelimelerden oluşan bir liste var; toplam harf sayısı yüz bini geçmiyor. kelime[i] + kelime[j] birleşimi palindrom olan bütün (i, j) sıralı çiftlerini istiyor. Her çifti denemek çok yavaş. Nasıl çözersin?",
+      "vurgu": [
+        "sıralı çiftlerini"
+      ],
+      "beklenen": "Beklenen cevap: Sözlük ve bölme. Her kelimeyi bütün noktalarda sol ve sağ olarak ikiye bölerim. Sol kısım palindromsa, sağ kısmın tersi listede varsa o kelime başa gelir; sağ kısım palindromsa, sol kısmın tersi varsa o kelime sona gelir. Boş bölmeler iki kez saymayı önlemek için dikkat ister. Toplam maliyet harf sayısı çarpı kelime uzunluğu.",
+      "steps": [
+        "Kelime -> indeks sözlüğü kur",
+        "Her kelimeyi her noktada sol ve sağa böl",
+        "Sol palindromsa sağın tersini ara, sağ palindromsa solun tersini ara",
+        "Boş sağ parçayı ikinci kontrolde dışarıda bırak ve kendi kendine eşleşmeyi ele"
+      ],
+      "complexity": "O(toplam harf · en uzun kelime) zaman",
+      "hint": "Boş kelime listede varsa palindrom kelimelerin her iki yanında eşleşir.",
+      "code": [
+        {
+          "kod": "def pal_ciftler(k):\n    idx = {w: i for i, w in enumerate(k)}\n    sonuc = []",
+          "md": "**Sözlük:** bir kelimenin listede olup olmadığı tek aramayla öğrenilir."
+        },
+        {
+          "kod": "    for i, w in enumerate(k):\n        for c in range(len(w) + 1):\n            sol, sag = w[:c], w[c:]",
+          "md": "**Bölme noktaları:** c = 0 ve c = len(w) uç bölmeler dahil, boş parçaları da kapsar."
+        },
+        {
+          "kod": "            if sol == sol[::-1]:\n                j = idx.get(sag[::-1])\n                if j is not None and j != i:\n                    sonuc.append((j, i))",
+          "md": "**Sol palindrom:** eşi öne gelir; ters(sağ) + sol + sağ biçiminde birleşim palindromdur."
+        },
+        {
+          "kod": "            if sag and sag == sag[::-1]:\n                j = idx.get(sol[::-1])\n                if j is not None and j != i:\n                    sonuc.append((i, j))\n    return sonuc",
+          "md": "**Sağ palindrom:** eşi sona gelir; boş sağ parça ilk kontrolle zaten sayıldığından `sag and` ile ikinci kez sayılması engellenir."
+        }
+      ]
+    },
+    {
+      "key": "e2-palindrom-alt-dizi",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan bir dizgeden harf silerek (kalan harflerin sırası korunur, bitişik olmaları gerekmez) elde edilebilecek en uzun palindromun uzunluğunu soruyor. Dizgi iki bin harfe kadar. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "bitişik olmaları gerekmez"
+      ],
+      "choices": [
+        "Aralık tablosu: uçlar eşitse içteki aralığa iki eklemek, değilse bir harf kısaltılmış iki aralıktan büyüğünü almak",
+        "Her merkezden iki yana eşit kaldığı sürece genişleterek en uzun bitişik palindromu bulmak ve onu cevap olarak döndürmek",
+        "Dizginin tersiyle ortak en uzun bitişik alt dizgiyi bulup uzunluğunu doğrudan cevap olarak döndürmek",
+        "Çift sayıda geçen harflerin sayısını toplayıp bir tek harf varsa bire eklemek ve sonucu bununla vermek"
+      ],
+      "why": [
+        "Bitişiklik şartı yoktur; merkezden genişletme araya girmiş harfleri atlayamaz, bu yüzden eksik kalır.",
+        "Ters ile ortak bitişik parça bu sorunun sonucundan küçük çıkabilir ve palindrom olması da garanti değildir.",
+        "Harf sayımı sırayı hiç hesaba katmaz; harfler uygun sırada olmayabilir."
+      ],
+      "steps": [
+        "d[i][j] = s[i..j] içinde en uzun palindrom alt dizi",
+        "Uçlar eşitse d[i + 1][j - 1] + 2",
+        "Değilse max(d[i + 1][j], d[i][j - 1])",
+        "Cevap d[0][n - 1]"
+      ],
+      "complexity": "O(n²) zaman, O(n²) alan",
+      "hint": "Alt dizi ile alt dizgi arasındaki fark bitişik olup olmamaktır.",
+      "code": [
+        {
+          "kod": "def lps(s):\n    n = len(s)\n    d = [[0] * n for _ in range(n)]",
+          "md": "**Tablo:** d[i][j] aralığın içindeki en uzun palindrom alt dizinin uzunluğudur."
+        },
+        {
+          "kod": "    for i in range(n - 1, -1, -1):\n        d[i][i] = 1",
+          "md": "**Alt aralıklar önce:** i sondan başa gidildiği için d[i + 1][...] hazırdır; tek harf kendi başına palindromdur."
+        },
+        {
+          "kod": "        for j in range(i + 1, n):\n            if s[i] == s[j]:\n                d[i][j] = d[i + 1][j - 1] + 2\n            else:\n                d[i][j] = max(d[i + 1][j], d[i][j - 1])\n    return d[0][n - 1] if n else 0",
+          "md": "**Geçiş:** uçlar eşitse ikisi de palindromun uçları olur; değilse bir ucu atmak gerekir ve iyi olan seçilir."
+        }
+      ]
+    },
+    {
+      "key": "e2-anagram-bul",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes, yüz bin harflik bir s metninin içinde p kelimesinin her harf düzenlemesinin başladığı bütün konumları istiyor (p kısa, en çok yirmi harf). Hangi yaklaşım uygundur?",
+      "vurgu": [
+        "her harf düzenlemesinin"
+      ],
+      "choices": [
+        "p uzunluğunda kayan pencerede harf sayımlarını tutup her kaymada bir harfi çıkarıp biri ekleyerek p'nin sayımıyla karşılaştırmak",
+        "Her pencereyi ayrı ayrı sıralayıp p'nin sıralı hâliyle karşılaştırmak, bu işi pencerenin her başlangıç konumu için baştan tekrarlamak",
+        "p'nin bütün harf düzenlemelerini üretip her birini metinde ayrı ayrı aramak, böylece hiçbir konum kaçmaz",
+        "Metnin tamamındaki harf sayımının p'dekine eşit olup olmadığına bakıp cevabı yalnızca ona göre vermek"
+      ],
+      "why": [
+        "Doğru sonuç verir ama her pencerede sıralama maliyeti vardır; sayım güncellemesi bundan ucuzdur.",
+        "Düzenleme sayısı uzunlukla çok hızlı büyür ve yirmi harfte bile aranamaz hâle gelir.",
+        "Toplam sayım metnin tamamı için tek bir cevap verir, hangi konumda eşleşme olduğunu söylemez."
+      ],
+      "steps": [
+        "p'nin harf sayımını çıkar",
+        "Pencereyi p uzunluğunda kaydır",
+        "Giren harfi ekle, çıkan harfi sil",
+        "Sayımlar eşitse başlangıcı kaydet"
+      ],
+      "complexity": "O(n · alfabe) zaman, O(alfabe) alan",
+      "hint": "Sıfır sayılı anahtarı silmeyi unutursan sayaç eşitliği yanlış çıkar.",
+      "code": [
+        {
+          "kod": "def anagram_bul(s, p):\n    from collections import Counter\n    m = len(p)\n    hedef = Counter(p)\n    pen = Counter()\n    sonuc = []",
+          "md": "**Sayımlar:** hedef sabit kalır, pencere sayımı her adımda güncellenir."
+        },
+        {
+          "kod": "    for i, c in enumerate(s):\n        pen[c] += 1\n        if i >= m:\n            o = s[i - m]\n            pen[o] -= 1\n            if pen[o] == 0:\n                del pen[o]",
+          "md": "**Kayma:** yeni harf eklenir; pencere büyüdüyse en soldaki harf düşer. Sıfır olan anahtar silinir ki eşitlik doğru çalışsın."
+        },
+        {
+          "kod": "        if pen == hedef:\n            sonuc.append(i - m + 1)\n    return sonuc",
+          "md": "**Karşılaştırma:** iki sayaç eşitse pencere p'nin bir düzenlemesidir; başlangıç konumu i - m + 1'dir."
+        }
+      ],
+      "devam": "e2-permutasyon-var"
+    },
+    {
+      "key": "e2-permutasyon-var",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan, yalnızca küçük harflerden oluşan b metninin içinde a kelimesinin bir harf düzenlemesinin bulunup bulunmadığını soruyor. Pencere kayarken yirmi altı sayacı baştan karşılaştırmak yerine, kayma başına sabit işle çalışan bir yöntem istiyor. Ne yapar?",
+      "vurgu": [
+        "kayma başına sabit"
+      ],
+      "choices": [
+        "Sayısı a'dakine eşit harf türü adedini tutmak; kaymada yalnızca etkilenen iki harfi güncelleyip adet 26 olunca doğru dönmek",
+        "Her kaymada yirmi altı sayacı baştan karşılaştırmak; alfabe sabit olduğundan bu zaten sabit işlemdir ve ek iyileştirme gerekmez",
+        "Pencerenin karmasını harflerin kod toplamı olarak tutup, a'nın kod toplamına eşit olduğunda doğru döndürmek; kaymada çıkanın kodunu çıkarıp gireninkini eklemek",
+        "Yalnızca pencereye giren harfin sayısını a'dakiyle karşılaştırıp eşitse doğru dönmek, çıkan harfe bakmamak"
+      ],
+      "why": [
+        "Soru kayma başına sabit işle çalışmayı istiyor; her kaymada alfabeyi taramak yirmi altı katı fazla iş demektir.",
+        "Farklı harflerden oluşan pencereler aynı toplamı verebilir; yanlış eşleşme çıkar.",
+        "Çıkan harfin etkisi hesaba katılmadığında pencerenin sayımı gerçeği yansıtmaz."
+      ],
+      "steps": [
+        "Fark dizisi: a'nın sayımı eksi pencere sayımı",
+        "Sıfır olan hücrelerin adedini tut",
+        "Kaymada iki hücre değişir, adedi güncelle",
+        "Adet 26 olduğunda doğru dön"
+      ],
+      "complexity": "O(|a| + |b|) zaman, O(1) alan",
+      "hint": "Giren ve çıkan harf aynıysa iki güncelleme birbirini götürür; kod bunu kendiliğinden doğru yapar.",
+      "code": [
+        {
+          "kod": "def permutasyon(a, b):\n    m = len(a)\n    if m > len(b):\n        return False\n    f = [0] * 26",
+          "md": "**Fark dizisi:** her hücre, a'daki sayı eksi penceredeki sayıdır; hepsi sıfırsa pencere bir düzenlemedir."
+        },
+        {
+          "kod": "    for c in a:\n        f[ord(c) - 97] += 1\n    for c in b[:m]:\n        f[ord(c) - 97] -= 1\n    es = sum(1 for x in f if x == 0)\n    if es == 26:\n        return True",
+          "md": "**İlk pencere:** sıfır olan hücre adedi bir kez sayılır; zaten 26 ise bulunmuştur."
+        },
+        {
+          "kod": "    for i in range(m, len(b)):\n        for c, d in ((b[i], -1), (b[i - m], 1)):\n            k = ord(c) - 97\n            if f[k] == 0:\n                es -= 1\n            f[k] += d\n            if f[k] == 0:\n                es += 1",
+          "md": "**Kayma:** giren ve çıkan harfin hücresi değişir; değişmeden önce sıfırsa adet düşer, sonra sıfırsa adet artar."
+        },
+        {
+          "kod": "        if es == 26:\n            return True\n    return False",
+          "md": "**Karar:** bütün hücreler sıfırsa fark yoktur ve pencere a'nın bir düzenlemesidir."
+        }
+      ]
+    },
+    {
+      "key": "e2-anagram-adim",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit aynı uzunlukta s ve t dizgilerini veriyor. t'de en az kaç harfi değiştirirse t, s'nin bir harf düzenlemesi olur? Harf sırası önemsiz. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "en az kaç harfi"
+      ],
+      "choices": [
+        "İki dizginin harf sayımlarını çıkarıp s'de t'den fazla olan harf miktarlarının toplamını almak",
+        "Aynı konumda farklı olan harf çiftlerinin sayısını bulmak ve bunu cevap vermek",
+        "İki dizgiyi ayrı ayrı sıralayıp aynı konumda farklı kalan harfleri saymak ve sonucu bununla vermek",
+        "Bir dizginin sahip olup ötekinin hiç sahip olmadığı harf türlerinin sayısını almak"
+      ],
+      "why": [
+        "Konum eşitliği düzenleme için gerekmez; sırayı değiştirmek serbesttir ve bu sayı fazla çıkar.",
+        "Sıralı dizgilerde konum farkı sayısı, gerçekte gereken değişiklikten büyük olabilir.",
+        "Aynı harf türü iki dizgide farklı miktarda olabilir ve fark yine de değiştirme gerektirir."
+      ],
+      "steps": [
+        "İki dizginin harf sayımlarını çıkar",
+        "Fazla olan miktarları topla",
+        "Toplam gereken değişiklik sayısıdır"
+      ],
+      "complexity": "O(n) zaman, O(alfabe) alan",
+      "code": [
+        {
+          "kod": "def adim(s, t):\n    from collections import Counter",
+          "md": "**Hazırlık:** sayaç iki dizginin harf miktarını tutar."
+        },
+        {
+          "kod": "    fark = Counter(s) - Counter(t)",
+          "md": "**Fark:** Counter çıkarması yalnızca pozitif farkları bırakır; yani s'de fazla olan harfler."
+        },
+        {
+          "kod": "    return sum(fark.values())",
+          "md": "**Toplam:** her fazla harf, t'de bir başka harfin yerini alacaktır; toplam gereken değişiklik sayısıdır."
+        }
+      ]
+    },
+    {
+      "key": "e2-sherlock-anagram",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes, yüz harfe kadar bir dizginin içinde birbirinin harf düzenlemesi olan ve farklı konumlardan başlayan alt dizgi ÇİFTLERİNİN sayısını soruyor. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "alt dizgi ÇİFTLERİNİN"
+      ],
+      "choices": [
+        "Her alt dizginin harflerini sıralayıp imzayı sözlükte saymak; her imza için c · (c - 1) / 2 değerlerini toplamak",
+        "Her imzayı sıralayıp sözlükte saymak; her imza için yalnızca ardışık eşleri, yani c - 1 değerlerini toplamak ve sonucu bununla vermek",
+        "Alt dizgileri sıralamadan olduğu gibi sözlükte saymak ve her aynı alt dizgi grubu için c · (c - 1) / 2 toplamak",
+        "Her alt dizgiyi bütün öteki alt dizgilerle harf harf karşılaştırıp eşleşenleri saymak"
+      ],
+      "why": [
+        "Bir grupta c elemanın bütün çiftleri bulunur, yalnızca ardışık eşler sonucu eksik bırakır.",
+        "Düzenlemesi olan ama kendisi farklı yazılan alt dizgiler ayrı gruba düşer ve eşleşme kaçar.",
+        "Doğru sayıyı verir ama alt dizgi sayısının karesi kadar karşılaştırma gerektirir."
+      ],
+      "steps": [
+        "Her alt dizgi için sıralı imza üret",
+        "İmzaları sözlükte say",
+        "Her imza için c · (c - 1) / 2 hesapla",
+        "Toplamı döndür"
+      ],
+      "complexity": "O(n³ log n) zaman (n küçük)",
+      "hint": "Harf sayısı sabitse sayım vektörünü anahtar yapmak sıralamadan hızlıdır.",
+      "code": [
+        {
+          "kod": "def anagram_cift(s):\n    from collections import Counter\n    sy = Counter()",
+          "md": "**Sayaç:** imza başına kaç alt dizgi olduğu tutulur."
+        },
+        {
+          "kod": "    for i in range(len(s)):\n        for j in range(i + 1, len(s) + 1):\n            sy[''.join(sorted(s[i:j]))] += 1",
+          "md": "**İmza:** sıralı harfler, birbirinin düzenlemesi olan dizgilere ortak anahtar verir."
+        },
+        {
+          "kod": "    return sum(c * (c - 1) // 2 for c in sy.values())",
+          "md": "**Çiftler:** c elemanlı gruptan c · (c - 1) / 2 farklı çift seçilir."
+        }
+      ]
+    },
+    {
+      "key": "e2-ters-kelime-yerinde",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Ali Kemal'in elinde, tek boşlukla ayrılmış kelimelerden oluşan ve harf harf bir listede tutulan bir cümle var. Kelimelerin sırasını, ek bir liste ya da dizgi oluşturmadan, aynı listenin içinde ters çevirmesi gerekiyor. Nasıl yapar?",
+      "vurgu": [
+        "aynı listenin içinde"
+      ],
+      "beklenen": "Beklenen cevap: İki aşamalı ters çevirme. Önce bütün listeyi baştan sona ters çeviririm; kelime sırası döner ama kelimelerin harfleri de tersine gelir. Sonra boşluklara göre her kelimeyi kendi içinde bir daha ters çeviririm. Ek alan sabit, süre doğrusal.",
+      "steps": [
+        "Listeyi baştan sona ters çevir",
+        "Boşluk ya da son görülünce kelimenin aralığını bul",
+        "Her kelimeyi kendi içinde yeniden ters çevir"
+      ],
+      "complexity": "O(n) zaman, O(1) ek alan",
+      "hint": "Son kelimeyi çevirmeyi unutmamak için döngü len(c)'ye kadar gider.",
+      "code": [
+        {
+          "kod": "def ters_kelime(c):\n    def ters(i, j):\n        while i < j:\n            c[i], c[j] = c[j], c[i]\n            i += 1\n            j -= 1",
+          "md": "**Yardımcı:** verilen aralığı yerinde ters çevirir; ek bellek gerekmez."
+        },
+        {
+          "kod": "    ters(0, len(c) - 1)",
+          "md": "**Bütün liste:** kelime sırası döner, kelimelerin içi de tersine gelir; sonraki adım bunu düzeltir."
+        },
+        {
+          "kod": "    b = 0\n    for i in range(len(c) + 1):\n        if i == len(c) or c[i] == ' ':\n            ters(b, i - 1)\n            b = i + 1",
+          "md": "**Kelime kelime:** boşluk ya da dizinin sonu bir kelimeyi bitirir; o aralık yeniden çevrilerek harf sırası düzelir."
+        }
+      ]
+    },
+    {
+      "key": "e2-ters-kelime-bosluk",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit, bir cümledeki kelimeleri ters sırada yazdıracak. Cümlenin başında ve sonunda boşluk, kelimeler arasında ise birden fazla ardışık boşluk olabilir; çıktıda kelimeler tek boşlukla ayrılmalı. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "birden fazla ardışık boşluk"
+      ],
+      "choices": [
+        "Cümleyi argümansız bölmek (ardışık boşlukları tek sayar), listeyi ters çevirip tek boşlukla birleştirmek",
+        "Cümleyi tek bir boşluk karakterine göre bölüp listeyi ters çevirmek ve birleştirmek; boş parçalar olduğu gibi kalır",
+        "Cümlenin bütün harflerini sondan başa yazmak; kelimelerin kendi içi de çevrilmiş olur",
+        "Her kelimeyi kendi içinde ters çevirip sırayı korumak ve boşlukları aynen bırakmak"
+      ],
+      "why": [
+        "Ardışık boşluklar boş parçalar üretir ve çıktıda fazladan boşluk kalır.",
+        "Kelimeler sırayla değil harf harf ters gelir; istenen sıra tersi değildir.",
+        "Sıra hiç değişmez; istenen şey kelimelerin yerleridir."
+      ],
+      "steps": [
+        "Fazla boşlukları yok sayarak kelimeleri ayır",
+        "Listeyi ters çevir",
+        "Tek boşlukla birleştir"
+      ],
+      "complexity": "O(n) zaman, O(n) alan",
+      "code": [
+        {
+          "kod": "def ters(s):\n    k = s.split()",
+          "md": "**Ayırma:** argümansız split, baştaki, sondaki ve ardışık boşlukları tek ayraç sayar; boş parça üretmez."
+        },
+        {
+          "kod": "    k.reverse()",
+          "md": "**Ters:** kelime sırası çevrilir, kelimelerin içi bozulmaz."
+        },
+        {
+          "kod": "    return ' '.join(k)",
+          "md": "**Birleştirme:** kelimeler arasında tam bir boşluk bırakır."
+        }
+      ]
+    },
+    {
+      "key": "e2-ters-sesli",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan bir dizgideki yalnızca sesli harflerin yerlerini, sondan başa doğru okunmuş sırayla yeniden yerleştirmek istiyor; ünsüzler yerinde kalacak. Büyük ve küçük sesli harfler de sesli sayılır. Hangi yaklaşım doğrudur?",
+      "vurgu": [
+        "yalnızca sesli harflerin"
+      ],
+      "choices": [
+        "İki imleçle içe ilerlemek; ünsüze gelen imleci geçirmek, ikisi de sesliye gelince yer değiştirmek",
+        "Sesli harfleri ayrı listeye alıp ters çevirmek ve sonra dizginin bütün harflerine sırayla yazmak",
+        "Dizginin tamamını ters çevirmek; ünsüzler de yer değiştirir ama sonuç yeterince yakındır",
+        "Yalnızca küçük sesli harfleri kümeye koyup büyük harfleri ünsüz saymak ve yine iki imleçle çalışmak"
+      ],
+      "why": [
+        "Ünsüzlerin üzerine de yazıldığı için yerinde kalmaları gereken harfler bozulur.",
+        "Ünsüzler yerinde kalmalıdır; tamamını çevirmek onları da taşır.",
+        "Büyük sesli harfler atlanır ve yer değiştirmeleri gereken çiftler kaçar."
+      ],
+      "steps": [
+        "Sol ve sağ imleci uçlara koy",
+        "Ünsüze gelen imleci ilerlet",
+        "İkisi de sesliyse değiştir ve ikisini de ilerlet"
+      ],
+      "complexity": "O(n) zaman, O(n) alan (liste kopyası)",
+      "code": [
+        {
+          "kod": "def ters_sesli(s):\n    v = set('aeiouAEIOU')\n    c = list(s)\n    i, j = 0, len(c) - 1",
+          "md": "**Hazırlık:** sesli kümesi büyük harfleri de içerir; dizgi değiştirilemez olduğundan liste kopyası alınır."
+        },
+        {
+          "kod": "    while i < j:\n        if c[i] not in v:\n            i += 1\n        elif c[j] not in v:\n            j -= 1",
+          "md": "**Atlama:** ünsüze gelen imleç kendi tarafında ilerler; seslileri bekler."
+        },
+        {
+          "kod": "        else:\n            c[i], c[j] = c[j], c[i]\n            i += 1\n            j -= 1\n    return ''.join(c)",
+          "md": "**Değişim:** iki ucun ikisi de sesliyse yerleri değişir; ünsüzler hiç dokunulmadan kalır."
+        }
+      ]
+    }
+  ]
+}

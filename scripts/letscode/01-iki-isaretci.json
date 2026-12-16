@@ -1,0 +1,455 @@
+{
+  "chapter": "İki İşaretçi",
+  "concept": "iki-isaretci",
+  "tell": "İki işaretçi tekniğinde dizi üzerinde aynı anda iki konum gezdirilir; her adımda en az biri kesin ilerlediği için iç içe döngü yerine tek geçiş yeter.\n\n- **Zıt uçlar**: biri başta, biri sonda; kararı toplam ya da karşılaştırma verir, ortada buluşunca biter.\n- **Yazma ve okuma**: yavaş işaretçi sonucu yazar, hızlı işaretçi girdiyi okur.\n- **Yavaş ve hızlı**: farklı adım büyüklükleri döngüyü ya da orta noktayı ortaya çıkarır.\n- Her adımda hangi işaretçiyi ilerletmenin güvenli olduğunu gerekçelendir.\n- Döngü koşuluna ve eşit değerlerin davranışına baştan karar ver.",
+  "questions": [
+    {
+      "key": "fiyat-cifti",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa'nın tezgâhında ürünler fiyatı artan sırayla dizilmiş. Bir müşteri, fiyatları toplamı tam olarak bütçesine eşit olan iki ürünün yerini istiyor. Liste çok uzun. En verimli yaklaşımı seçersin?",
+      "vurgu": [
+        "artan sırayla"
+      ],
+      "choices": [
+        "Baştan ve sondan iki işaretçi; toplam küçükse sol, büyükse sağ ilerler",
+        "Tüm ürün çiftlerini iç içe iki döngüyle tek tek toplayıp bütçeyle karşılaştır",
+        "Her ürün için tamamlayıcı fiyatı listenin başından sonuna doğrusal ara",
+        "Fiyatların önek toplamını çıkarıp bütçeyi bu toplamlar içinde ara"
+      ],
+      "why": [
+        "Sıralılığı hiç kullanmaz; çift sayısı kadar iş yapar ve liste uzadıkça yavaşlar.",
+        "Her ürün için ayrı bir tarama gerekir; yine çift sayısıyla orantılı iş çıkar.",
+        "Önek toplamı ardışık parçaların toplamını verir, ayrık iki ürünün toplamını değil."
+      ],
+      "steps": [
+        "Sol işaretçi en ucuz, sağ işaretçi en pahalı üründe başlar",
+        "Toplam bütçeden küçükse sol bir sağa kayar",
+        "Toplam büyükse sağ bir sola kayar",
+        "Eşitlikte ya da işaretçiler buluşunca durulur"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "hint": "Sıralı dizide toplam küçükse tek çare daha büyük bir sol değerdir.",
+      "code": [
+        {
+          "kod": "def iki_urun(f, hedef):\n    l, r = 0, len(f) - 1",
+          "md": "**Uçları kur:** `l` en ucuz, `r` en pahalı ürünü gösterir. Liste artan sıralı olduğu için en küçük ve en büyük fiyat iki uçta durur."
+        },
+        {
+          "kod": "    while l < r:\n        s = f[l] + f[r]\n        if s == hedef:\n            return (l, r)",
+          "md": "**Toplamı sına:** İki ucun toplamı hesaplanır; hedefe eşitse çiftin yeri hemen döner, çünkü soru tam eşleşmeyi arıyor."
+        },
+        {
+          "kod": "        if s < hedef:\n            l += 1\n        else:\n            r -= 1",
+          "md": "**Hangi ucu oynat:** Toplam küçükse `l` artar, büyükse `r` azalır. Sıralılık sayesinde atılan uç hiçbir çözümde yer alamayacağı için tek geçişte biter."
+        },
+        {
+          "kod": "    return None",
+          "md": "**Bulunamadı:** İşaretçiler karşılaşırsa hiçbir çift tutmamıştır, bu yüzden `None` döner."
+        }
+      ]
+    },
+    {
+      "key": "cift-sayma-maliyet",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Serkan, artan sıralı n sayı içinde toplamı bir sınırı aşmayan çiftleri sayıyor. Sol işaretçi baştan, sağ işaretçi sondan başlıyor; her adımda yalnızca biri ilerliyor ve hiçbiri geri gitmiyor. Zaman ve ek alan karmaşıklığı nedir?",
+      "vurgu": [
+        "hiçbiri geri gitmiyor"
+      ],
+      "choices": [
+        "O(n) zaman, O(1) alan; işaretçiler toplamda n adım atar",
+        "O(n²) zaman, O(1) alan; her sol için sağ baştan taranır",
+        "O(n log n) zaman, O(n) alan; sıralama ve yardımcı dizi gerekir",
+        "O(log n) zaman, O(1) alan; her adımda aralık yarıya iner"
+      ],
+      "why": [
+        "İşaretçiler geri dönmediği için toplam adım sayısı n ile sınırlıdır; iç içe döngü oluşmaz.",
+        "Ek dizi ya da sıralama gerekmediği için ne n log n zaman ne de doğrusal alan harcanır.",
+        "Her elemanın en az bir kez okunması gerekir; logaritmik süre mümkün olamaz."
+      ],
+      "steps": [
+        "Her turda işaretçilerden biri ilerler",
+        "İkisinin kat edebileceği toplam yol n ile sınırlı",
+        "Ek veri yapısı kullanılmaz"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "hint": "Adım sayısını işaretçilerin kat ettiği toplam mesafeyle say.",
+      "code": [
+        {
+          "kod": "def cift_say(a, limit):\n    l, r, say = 0, len(a) - 1, 0",
+          "md": "**Başlangıç:** İki uç ve sayaç hazırlanır; dizi sıralı olduğu için çiftler uçlardan sayılabilir."
+        },
+        {
+          "kod": "    while l < r:\n        if a[l] + a[r] <= limit:",
+          "md": "**Sınır kontrolü:** Döngü işaretçiler karşılaşana kadar sürer; her turda uçların toplamı sınırla karşılaştırılır."
+        },
+        {
+          "kod": "            say += r - l\n            l += 1",
+          "md": "**Toplu sayım:** Toplam sınırı aşmıyorsa `l` ile `l+1..r` arasındaki her eleman da uyar; bu yüzden `r - l` çift tek hamlede eklenir ve `l` ilerler."
+        },
+        {
+          "kod": "        else:\n            r -= 1",
+          "md": "**Büyük ucu at:** Toplam aşıyorsa `r` bu `l` ile ve daha büyük hiçbir elemanla çift kuramaz, `r` geri çekilir."
+        },
+        {
+          "kod": "    return say",
+          "md": "**Sonuç:** Toplam çift sayısı tek geçişte, çiftleri tek tek saymadan döner."
+        }
+      ]
+    },
+    {
+      "key": "ayna-kelime",
+      "difficulty": "kolay",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan bir kelimenin tersiyle aynı okunup okunmadığını iki işaretçiyle kontrol ediyor: biri baştan, biri sondan, her turda ikisi de bir adım içeri. Kelime uzunluğu tek de olabilir çift de. Döngü hangi koşulla sürmeli?",
+      "vurgu": [
+        "tek de olabilir çift de"
+      ],
+      "choices": [
+        "l < r; işaretçiler buluşunca ya da geçince döngü durur",
+        "l != r; işaretçiler eşitlenene kadar döngü sürer",
+        "l < len(s); sol işaretçi dizgenin sonuna varana kadar döngü sürer",
+        "l + r < len(s); işaretçilerin toplamı uzunluğu aşana dek döngü sürer"
+      ],
+      "why": [
+        "Çift uzunlukta işaretçiler eşitlenmeden birbirini geçer, koşul hiç bozulmaz ve sınır dışına taşılır.",
+        "Sağ işaretçi geride kalan yarıya geçer; her çift ters ve yanlış karşılaştırılır.",
+        "İki işaretçinin toplamı her turda aynı kalır; koşul sürekli doğru olduğundan döngü bitmez."
+      ],
+      "steps": [
+        "l = 0, r = son indeks",
+        "Harfler farklıysa hemen yanlış",
+        "Eşitse l artar, r azalır",
+        "İşaretçiler buluşunca ya da geçince doğru"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "hint": "Ortadaki tek harf kendisiyle zaten eşittir; bakmaya gerek yok.",
+      "code": [
+        {
+          "kod": "def ayna_mi(s):\n    l, r = 0, len(s) - 1\n    while l < r:",
+          "md": "**Uçlardan kur:** Biri baştan, biri sondan iki işaretçi başlar; palindrom kontrolü karşılıklı harfleri eşleştirmektir."
+        },
+        {
+          "kod": "        if s[l] != s[r]:\n            return False",
+          "md": "**Uyuşmazlık:** Karşılıklı harfler farklıysa kelime ters okununca aynı olamaz, hemen `False` döner."
+        },
+        {
+          "kod": "        l += 1\n        r -= 1",
+          "md": "**Ortaya yürü:** Eşleşen çift atlanır ve işaretçiler birbirine yaklaşır; her harfe bir kez bakıldığı için O(n) kalır."
+        },
+        {
+          "kod": "    return True",
+          "md": "**Hepsi tuttu:** Döngü kesilmeden bittiyse tüm çiftler eşleşmiştir."
+        }
+      ]
+    },
+    {
+      "key": "havuz-hatasi",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Sabit duvar yüksekliklerinden iki duvar seçip arasına su dolduruyor; kapasite, aradaki mesafe ile kısa duvarın yüksekliğinin çarpımı. En büyük kapasiteyi arıyor. Serkan'ın yazdığı kod bazen küçük sonuç veriyor:\n```\nl, r, en = 0, len(h) - 1, 0\nwhile l < r:\n    en = max(en, (r-l)*min(h[l],h[r]))\n    if h[l] > h[r]: l += 1\n    else: r -= 1\n```\nHata nerede?",
+      "vurgu": [
+        "(r-l)*min(h[l],h[r])"
+      ],
+      "choices": [
+        "Karşılaştırma ters: kısa olan duvarın işaretçisi ilerletilmeli",
+        "Kapasite formülünde min yerine max kullanılmalı; uzun duvar belirleyicidir",
+        "Döngü koşulu l <= r olmalı; buluşan işaretçiler de bir aday üretir",
+        "Önce yükseklikler sıralanmalı, sonra uçlardan işaretçiler yürütülmeli"
+      ],
+      "why": [
+        "Kapasite tanımı gereği kısa duvara göre hesaplanır; max kullanmak suyun taşmasına izin verir.",
+        "İşaretçiler aynı duvarda buluşunca mesafe sıfır olur; fazladan bir tur yararsızdır.",
+        "Sıralama duvarların konumlarını yok eder; mesafe hesabı anlamsızlaşır."
+      ],
+      "steps": [
+        "Her adımda mevcut kapasiteyi hesapla",
+        "Kısa duvarı daha iyi bir duvarla değiştirmeyi dene",
+        "Uzun duvar kalır, kısa taraf ilerler",
+        "İşaretçiler buluşunca bitir"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "hint": "Kısa duvarı sabit tutup genişliği küçültmek hiçbir zaman kazandırmaz.",
+      "code": [
+        {
+          "kod": "def en_buyuk_alan(h):\n    l, r, en = 0, len(h) - 1, 0\n    while l < r:",
+          "md": "**Uçlardan başla:** En geniş tabanla başlanır; genişlik ancak işaretçiler yaklaştıkça küçülebilir."
+        },
+        {
+          "kod": "        en = max(en, (r - l) * min(h[l], h[r]))",
+          "md": "**Alanı ölç:** Su seviyesini kısa duvar belirlediği için kapasite `genişlik * min(h[l], h[r])` olur ve en iyisi tutulur."
+        },
+        {
+          "kod": "        if h[l] < h[r]:\n            l += 1\n        else:\n            r -= 1",
+          "md": "**Kısa duvarı bırak:** Kısa duvar kalırsa genişlik azalırken seviye artamaz; bu yüzden hep kısa olan taraf ilerletilir. Uzun duvarı atmak ise çözümü kaçırabilir."
+        },
+        {
+          "kod": "    return en",
+          "md": "**Sonuç:** En büyük kapasite döner."
+        }
+      ]
+    },
+    {
+      "key": "uclu-sifir-hat",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Ali Kemal'in defterinde pozitif ve negatif bakiyeler var. Toplamı tam sıfır eden, farklı konumlardaki üç bakiyeyi bulmak istiyor. Tüm üçlüleri denemek çok yavaş. Ana hat nedir?",
+      "vurgu": [
+        "tam sıfır"
+      ],
+      "choices": [
+        "Diziyi sırala; her sabit eleman için kalanda iki uçtan işaretçi yürüt",
+        "Tek geçişte sözlükle sayarak O(n)'de çöz; terimleri sabitlemeye gerek yok",
+        "Diziyi sırala, tüm diziye tek bir ikili aramayla üçlüyü bul",
+        "Üç iç içe döngü yaz ve toplam sıfırı aştığında erken çıkış ekle"
+      ],
+      "why": [
+        "Üç terim için tek geçiş yetmez; bir terim sabitlenmeden sayım iki terimlik probleme inmez.",
+        "İkili arama tek bir değeri bulur; üç değerin birlikte toplamını yönetemez.",
+        "Erken çıkış en kötü durumu düzeltmez; hâlâ kübik iş yapılır."
+      ],
+      "steps": [
+        "Diziyi sırala",
+        "Her i için l = i + 1, r = son",
+        "Toplam sıfırdan küçükse l, büyükse r kayar",
+        "Eşitse üçlüyü kaydet"
+      ],
+      "complexity": "O(n²) zaman, O(1) ek alan (sıralama hariç)",
+      "hint": "Bir terimi sabitlemek üç terimlik problemi iki terimliğe indirir.",
+      "devam": "uclu-sifir-tekrar",
+      "code": [
+        {
+          "kod": "def uclu_say(a):\n    a = sorted(a)\n    say = 0",
+          "md": "**Sırala ve hazırla:** Sıralama iki işaretçi yöntemini mümkün kılar; sayaç tutulur."
+        },
+        {
+          "kod": "    for i in range(len(a) - 2):\n        l, r = i + 1, len(a) - 1",
+          "md": "**Sabit eleman:** Her `i` için sağındaki aralığın iki ucu işaretçi olur; sonda iki eleman kalması gerektiği için döngü `n-2`'ye kadar gider."
+        },
+        {
+          "kod": "        while l < r:\n            s = a[i] + a[l] + a[r]",
+          "md": "**Toplamı hesapla:** Üç sayı toplanır; sıfırla kıyas bundan sonra yönü belirler."
+        },
+        {
+          "kod": "            if s < 0:\n                l += 1\n            elif s > 0:\n                r -= 1\n            else:\n                say += 1\n                l += 1\n                r -= 1",
+          "md": "**Yönü seç ve say:** Toplam sıfırdan küçükse küçük uç büyütülür, büyükse büyük uç küçültülür; sıfırsa üçlü sayılır ve iki uç birlikte oynar. Böylece her `i` için tarama doğrusal kalır."
+        },
+        {
+          "kod": "    return say",
+          "md": "**Sonuç:** Toplam üçlü sayısı döner."
+        }
+      ]
+    },
+    {
+      "key": "uclu-sifir-tekrar",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Önceki soruda diziyi sıralayıp her sabit eleman için iki uçtan işaretçi yürüttün. Şimdi dizide tekrar eden değerler var ve aynı değerli üçlü sonuçta yalnızca bir kez yer almalı. Ek küme kullanmadan bunu nasıl sağlarsın?",
+      "vurgu": [
+        "Ek küme kullanmadan"
+      ],
+      "choices": [
+        "Sabit eleman öncekiyle aynıysa atla; üçlüde iki ucu ilerlet, eşitleri geç",
+        "Bulunan her üçlüyü sonda bir kümeye atıp tekrarları kümeyle ayıkla",
+        "Üçlü bulununca yalnızca sol işaretçiyi ilerletip sağı sabit tut, döngüyü sürdür",
+        "Önce diziyi tekilleştir, sonra aynı iki işaretçili algoritmayı çalıştır"
+      ],
+      "why": [
+        "Ek küme gerektirir ve işaretçi disiplinini gevşetir; ayrıca yineleyen işi baştan engellemez.",
+        "Sağ sabit kalınca sol sonraki eşit değerle aynı toplamı yeniden üretir.",
+        "Tekilleştirme geçerli üçlüleri de yok eder; iki aynı değerin birlikte kullanıldığı sonuçlar kaybolur."
+      ],
+      "steps": [
+        "Sıralı dizide i'nin öncekiyle eşitliğini kontrol et",
+        "Eşitse bu i'yi atla",
+        "Üçlü bulununca l ve r'yi ilerlet",
+        "l yeniden eşit değere denk geliyorsa geçmeye devam et"
+      ],
+      "complexity": "O(n²) zaman, çıktı dışında O(1) alan",
+      "hint": "Eşit değerler sıralı dizide yan yana durur; atlamak yeterlidir.",
+      "code": [
+        {
+          "kod": "def uclu_sifir(a):\n    a = sorted(a)\n    sonuc = []",
+          "md": "**Sırala:** Sıralı dizi hem iki işaretçiyi hem de aynı değerlerin yan yana gelmesini sağlar."
+        },
+        {
+          "kod": "    for i in range(len(a) - 2):\n        if i and a[i] == a[i - 1]:\n            continue",
+          "md": "**Sabit tekrarını atla:** Aynı sabit değer ikinci kez seçilirse aynı üçlüler yeniden bulunur, bu yüzden `continue` ile geçilir."
+        },
+        {
+          "kod": "        l, r = i + 1, len(a) - 1\n        while l < r:\n            s = a[i] + a[l] + a[r]",
+          "md": "**Uçları kur ve topla:** Sabitin sağındaki aralığın iki ucu işaretçi olur ve üçlünün toplamı alınır."
+        },
+        {
+          "kod": "            if s < 0:\n                l += 1\n            elif s > 0:\n                r -= 1",
+          "md": "**Yönü seç:** Toplam sıfırdan küçükse `l`, büyükse `r` oynar; sıralılık hiçbir çözümü atlamaz."
+        },
+        {
+          "kod": "            else:\n                sonuc.append([a[i], a[l], a[r]])\n                l += 1\n                r -= 1\n                while l < r and a[l] == a[l - 1]:\n                    l += 1\n    return sonuc",
+          "md": "**Kaydet ve tekrarı geç:** Bulunan üçlü eklenir, iki uç ilerler ve sol uçtaki aynı değerler atlanır; bu sayede aynı üçlü iki kez yazılmaz."
+        }
+      ]
+    },
+    {
+      "key": "sirali-tekil",
+      "difficulty": "orta",
+      "kind": "coktan-secmeli",
+      "stem": "Furkan'ın artan sıralı sayı kutusunda aynı sayılar yan yana tekrar ediyor. Ek dizi açmadan, tekil değerleri dizinin başına sıkıştırıp kaç tane olduklarını söyleyecek. Okuma işaretçisi daha önce yazılmış son değerden farklı bir değere ulaştığında ne yapılır?",
+      "vurgu": [
+        "Ek dizi açmadan"
+      ],
+      "choices": [
+        "Değeri yazma konumuna kopyala, yazma konumunu bir ilerlet",
+        "Okuma işaretçisini başa sar ve tekil değerleri yeniden say",
+        "Değeri sil ve kuyruğun tamamını bir sola kaydır, okuma yerinde kalsın",
+        "Yazma konumunu sıfırla ve değeri dizinin ilk gözüne yaz"
+      ],
+      "why": [
+        "Okuma işaretçisi geri sarılırsa aynı elemanlar tekrar işlenir; ilerleme garantisi kalmaz.",
+        "Her silmede kuyruğu kaydırmak en kötü durumda kareli iş çıkarır.",
+        "Sıfırlama o ana dek biriken tekil değerleri ezer."
+      ],
+      "steps": [
+        "Yazma konumu 1'den başlar (ilk eleman zaten tekil)",
+        "Okuma işaretçisi diziyi tek geçişte gezer",
+        "Yeni değerde yaz ve yazma konumunu artır",
+        "Yazma konumu tekil sayıdır"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "hint": "Yavaş işaretçi sonucun ucunu, hızlı işaretçi girdiyi gösterir.",
+      "code": [
+        {
+          "kod": "def tekil_sikistir(a):\n    if not a:\n        return 0",
+          "md": "**Boş durum:** Boş dizide hiçbir eleman yok, doğrudan 0 döner."
+        },
+        {
+          "kod": "    w = 1",
+          "md": "**Yazma ucu:** `w` bir sonraki benzersiz elemanın yazılacağı yeri tutar; ilk eleman zaten benzersizdir, bu yüzden 1'den başlar."
+        },
+        {
+          "kod": "    for i in range(1, len(a)):\n        if a[i] != a[w - 1]:\n            a[w] = a[i]\n            w += 1",
+          "md": "**Yeni değer varsa yaz:** Sıralı dizide yinelenenler yan yana olduğundan son yazılanla farklı olan eleman yenidir; dizi yerinde sıkıştırılır ve ek bellek gerekmez."
+        },
+        {
+          "kod": "    return w",
+          "md": "**Yeni uzunluk:** `w` benzersiz eleman sayısıdır."
+        }
+      ]
+    },
+    {
+      "key": "yagmur-suyu",
+      "difficulty": "zor",
+      "kind": "coktan-secmeli",
+      "stem": "Mustafa Enes'in sokağında binaların yükseklikleri sıralı verilmiş. Yağmurdan sonra binaların arasında kalan su miktarını, ek dizi kullanmadan tek geçişte hesaplamak istiyor. İki uçtan işaretçilerle ilerlerken kritik adım hangisi?",
+      "vurgu": [
+        "ek dizi kullanmadan"
+      ],
+      "choices": [
+        "İki yanın en yüksek duvarını tut; alçak uçtaki hücrenin suyunu yazıp ilerlet",
+        "Her zaman soldan ilerle, sağ maksimumu ancak sonda hesaplayıp suyu düzelt",
+        "Daha yüksek uçtaki hücreyi işle, çünkü su yüksek duvarın seviyesine kadar dolar",
+        "Bütün binaları bir yığına at, sonda yığını boşaltırken her hücrenin suyunu topla"
+      ],
+      "why": [
+        "Sağ maksimum bilinmeden sol hücrenin suyu kesinleşemez; ek dizi ya da ikinci geçiş gerekir.",
+        "Su, iki tarafın alçak olanına göre dolar; yüksek ucu işlemek yanlış sınırı kullanır.",
+        "Yığın yaklaşımı çalışır ama doğrusal ek alan ister; soruda bu istenmiyor."
+      ],
+      "steps": [
+        "sol_max ve sag_max tut",
+        "Alçak uçtaki yüksekliği karşılaştır",
+        "O uçtaki hücrenin suyu max - yükseklik",
+        "Alçak ucu ilerlet"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "hint": "Alçak taraf bilinen max'ı aşmadıkça diğer taraftaki duvar yeterince yüksektir.",
+      "code": [
+        {
+          "kod": "def su_tut(h):\n    l, r = 0, len(h) - 1\n    sol = sag = top = 0",
+          "md": "**Uçlar ve maksimumlar:** İki uçtan yürünür; `sol` ve `sag` o ana kadar görülen en yüksek duvarları, `top` biriken suyu tutar."
+        },
+        {
+          "kod": "    while l < r:\n        if h[l] < h[r]:",
+          "md": "**Kısa tarafı seç:** Sol duvar sağdan kısaysa solun suyu yalnızca sol maksimumuna bağlıdır, çünkü sağda ondan yüksek bir duvar zaten var."
+        },
+        {
+          "kod": "            sol = max(sol, h[l])\n            top += sol - h[l]\n            l += 1",
+          "md": "**Sol tarafı işle:** Sol maksimum güncellenir ve duvarın altında tutulan su eklenir."
+        },
+        {
+          "kod": "        else:\n            sag = max(sag, h[r])\n            top += sag - h[r]\n            r -= 1",
+          "md": "**Sağ tarafı işle:** Aynı mantık aynadan uygulanır; her hücre bir kez işlendiği için süre doğrusal kalır."
+        },
+        {
+          "kod": "    return top",
+          "md": "**Toplam su:** Biriken su döner."
+        }
+      ]
+    },
+    {
+      "key": "hat-dongusu",
+      "difficulty": "zor",
+      "kind": "acik-uclu",
+      "stem": "Serkan'ın metro hattında her istasyon yalnızca bir sonraki istasyonu gösteriyor; hat bir yerde kendi içine dönmüş olabilir. Ek bellek tutmadan hattın döngüye girip girmediğini nasıl anlarsın? Döngü varsa döngünün başladığı istasyonu nasıl bulursun?",
+      "beklenen": "Yavaş ve hızlı işaretçi (biri bir, diğeri iki adım). Buluşurlarsa döngü vardır. Sonra yavaşı başa al, ikisini de birer adım ilerlet; buluştukları nokta döngü başıdır. Hızlı işaretçi sona ulaşırsa döngü yoktur.",
+      "steps": [
+        "Yavaş 1, hızlı 2 adım ilerler",
+        "Hızlı sona gelirse döngü yok",
+        "Buluşma olursa yavaşı başa al",
+        "İkisi de 1 adımla ilerleyip buluşunca o nokta başlangıçtır"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "code": [
+        {
+          "kod": "def dongu_basi(nxt, bas):\n    yavas = hizli = bas",
+          "md": "**Aynı başlangıç:** Yavaş ve hızlı işaretçi aynı istasyondan çıkar."
+        },
+        {
+          "kod": "    while hizli != -1 and nxt[hizli] != -1:\n        yavas = nxt[yavas]\n        hizli = nxt[nxt[hizli]]",
+          "md": "**Tavşan ve kaplumbağa:** Yavaş bir, hızlı iki adım atar; `-1` kontrolleri hattın bitebilmesine karşı koruma sağlar. Döngü varsa hızlı sonunda yavaşa yetişir."
+        },
+        {
+          "kod": "        if yavas == hizli:\n            yavas = bas\n            while yavas != hizli:\n                yavas = nxt[yavas]\n                hizli = nxt[hizli]\n            return yavas",
+          "md": "**Döngü başını bul:** Buluşunca yavaş başa alınır ve ikisi de birer adım ilerletilir; mesafe matematiği gereği döngünün giriş noktasında buluşurlar."
+        },
+        {
+          "kod": "    return -1",
+          "md": "**Döngü yok:** Hızlı işaretçi hattın sonuna ulaşırsa döngü yoktur, `-1` döner."
+        }
+      ]
+    },
+    {
+      "key": "uc-renk-sepeti",
+      "difficulty": "orta",
+      "kind": "acik-uclu",
+      "stem": "Furkan'ın sepetinde 0, 1 ve 2 etiketli toplar karışık duruyor. Bunları ek dizi kullanmadan ve tek geçişte 0'lar, 1'ler, 2'ler sırasına koymak istiyor. Yaklaşımını ve her durumda ne yapıldığını anlat.",
+      "beklenen": "Üç işaretçi: sıfırların bittiği yer (lo), gezen (i), ikilerin başladığı yer (hi). 0 görülürse lo ile takas edip ikisini ilerlet; 2 görülürse hi ile takas edip yalnızca hi'yi azalt; 1 ise i ilerler. i hi'yi geçince biter.",
+      "steps": [
+        "lo = 0, i = 0, hi = son",
+        "a[i] == 0: lo ile takas, lo ve i ilerler",
+        "a[i] == 2: hi ile takas, hi azalır (i sabit)",
+        "a[i] == 1: i ilerler"
+      ],
+      "complexity": "O(n) zaman, O(1) alan",
+      "code": [
+        {
+          "kod": "def renk_sirala(a):\n    lo, i, hi = 0, 0, len(a) - 1\n    while i <= hi:",
+          "md": "**Üç bölge:** `lo` 0'ların biteceği yeri, `hi` 2'lerin başlayacağı yeri, `i` bakılan elemanı gösterir; tek geçişle sıralama bu üç işaretçiye dayanır."
+        },
+        {
+          "kod": "        if a[i] == 0:\n            a[lo], a[i] = a[i], a[lo]\n            lo += 1\n            i += 1",
+          "md": "**0 gelirse:** Başa takas edilir. Başta yalnızca işlenmiş 1'ler olduğu için gelen eleman güvenle ilerletilir, bu yüzden `i` de artar."
+        },
+        {
+          "kod": "        elif a[i] == 2:\n            a[i], a[hi] = a[hi], a[i]\n            hi -= 1",
+          "md": "**2 gelirse:** Sona takas edilir ve `hi` küçülür; `i` artmaz çünkü sondan gelen değere henüz bakılmadı."
+        },
+        {
+          "kod": "        else:\n            i += 1\n    return a",
+          "md": "**1 gelirse:** Zaten ortada olduğu için geçilir; dizi tek geçişte sıralanmış döner."
+        }
+      ]
+    }
+  ]
+}

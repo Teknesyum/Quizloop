@@ -135,6 +135,7 @@ export function createCore(deps: CoreDeps): Core {
       },
       known: async (id: string) => machine.known(id),
       reveal: async (id: string) => machine.reveal(id),
+      solve: async (id: string) => machine.solve(id),
       answer: async (id, key) => machine.answer(id, key),
       grade: (id: string, self: Parameters<SessionMachine['grade']>[1], ms: number) =>
         machine.grade(id, self, ms),

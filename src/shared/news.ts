@@ -6,6 +6,21 @@ export interface NewsEntry {
 
 export const NEWS: NewsEntry[] = [
   {
+    version: '0.8.3',
+    tr: [
+      'Günlük hedef için bir ya da birkaç saat seçebilirsin; o saatte bildirim gelir, dokununca modülün oturumu açılır.',
+      'HiperTekrar modu: cevap hemen gösterilir, Anladım’a basınca sıradaki soruya geçilir, Anlamadım dersen soru oturumda yeniden gelir. Kütüphane’den ya da her bölümden başlatılır.',
+      'Puanlama iki seçeneğe indi: Anlamadım ve Anladım. Kısmen seçeneği, sayacı ve Kısmenleri Çöz düğmesi kaldırıldı.',
+      'Gömülü İngilizce Lite, Arapça ve Genel Kültür modülleri modül standardı 1.3.0’a güncellendi.'
+    ],
+    en: [
+      'Pick one or more times of day for your daily goal; a notification arrives then and opens the module’s session.',
+      'HyperReview mode: the answer shows right away, Got it moves to the next question and Lost brings it back later in the session. Start it from the Library or any chapter.',
+      'Self-grading has two options, Lost and Got it. The Partly option, its counter and the Solve Partly Known button are gone.',
+      'Built-in English Lite, Arabic and General Knowledge modules follow module standard 1.3.0.'
+    ]
+  },
+  {
     version: '0.8.2',
     tr: [
       'Oturumda Bölümler düğmesi modülün bölümlerini listeliyor; yalnızca birini seçersen sorudan çıkarsın.',
