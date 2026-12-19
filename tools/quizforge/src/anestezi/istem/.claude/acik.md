@@ -1,0 +1,4 @@
+- [ ] ajan: Kör çözücü zor havayolu 01 — 2026-10-21 13:56 — sonucu aktarılacak
+- [ ] ajan: Kör çözücü zor havayolu 02 — 2026-10-21 13:56 — sonucu aktarılacak
+- [ ] ajan: Çıkarım denetçisi zor havayolu 01 — 2026-10-21 13:57 — sonucu aktarılacak
+- [ ] ajan: Çıkarım denetçisi zor havayolu 02 — 2026-10-21 13:57 — sonucu aktarılacak

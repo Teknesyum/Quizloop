@@ -10,7 +10,12 @@ import { PRICES, run } from './generate.ts'
 import { loadCheckpoint } from './checkpoint.ts'
 import { verify } from './verify.ts'
 import { pack } from './pack.ts'
+import { anestezi } from './anestezi/komut.ts'
+import { antimikrobiyal } from './antimikrobiyal/komut.ts'
+import { yogunbakim } from './yogunbakim/komut.ts'
 import { hafizlik } from './hafizlik/komut.ts'
+import { arapca } from './arapca/komut.ts'
+import { ingilizce } from './ingilizce/komut.ts'
 import { paket, qpdfYolu } from './paket.ts'
 import { hasMaterial, writeBriefs } from './brief.ts'
 import { ingest } from './ingest.ts'
@@ -40,6 +45,11 @@ import {
 const HELP = `quizforge <komut> --rules <rules.yaml> [seçenekler]
 
   hafizlik  Kur'an hafızlık modülünü üret (--rules istemez, ayrıntı: hafizlik --help)
+  ingilizce İngilizce modülünün kaynak hattı (--rules istemez, ayrıntı: ingilizce --help)
+  arapca    Arapça modülünün kaynak hattı (--rules istemez, ayrıntı: arapca --help)
+  anestezi  Anestezi bitirme sınavı modülünün hattı (--rules istemez, ayrıntı: anestezi --help)
+  antimikrobiyal  Antimikrobiyal modülün kaynak ve denetim hattı (--rules istemez, ayrıntı: antimikrobiyal --help)
+  yogunbakim  Yoğun bakım temel ve vaka modüllerinin hattı (--rules istemez, ayrıntı: yogunbakim --help)
   init      PDF metin katmanını çıkar: sources/<id>/pages.jsonl + chapters.json
   plan      bölüm haritasından üretim birimlerini çıkar: build/plan.json
   run       birimleri modele gönder   --max-usd <n> zorunlu, --model, --limit, --chapter, --dry-run
@@ -316,6 +326,37 @@ if (argv[0] === 'hafizlik') {
       process.exitCode = code
     })
     .catch(fail)
+} else if (argv[0] === 'anestezi') {
+  anestezi(argv.slice(1), path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..'))
+    .then((code) => {
+      process.exitCode = code
+    })
+    .catch(fail)
+} else if (argv[0] === 'yogunbakim') {
+  yogunbakim(argv.slice(1), path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..'))
+    .then((code) => {
+      process.exitCode = code
+    })
+    .catch(fail)
+} else if (argv[0] === 'antimikrobiyal') {
+  antimikrobiyal(
+    argv.slice(1),
+    path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..')
+  )
+    .then((code) => {
+      process.exitCode = code
+    })
+    .catch(fail)
+} else if (argv[0] === 'ingilizce') {
+  ingilizce(
+    argv.slice(1),
+    path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..')
+  ).catch(fail)
+} else if (argv[0] === 'arapca') {
+  arapca(
+    argv.slice(1),
+    path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..')
+  ).catch(fail)
 } else {
   try {
     process.exitCode = main(argv)

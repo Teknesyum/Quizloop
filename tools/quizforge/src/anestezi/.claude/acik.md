@@ -1,0 +1,1 @@
+- [ ] ajan: Eski kimlik eşlemesi zor havayolu — 2026-10-21 14:07 — sonucu aktarılacak

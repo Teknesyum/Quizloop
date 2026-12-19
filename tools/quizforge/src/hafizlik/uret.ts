@@ -202,8 +202,14 @@ export function celdiriciler(p: Parca[], d: Dizinler, i: number): Aday[] {
   return secilen
 }
 
+const VARLIK: Record<string, string> = { '&quot;': '"', '&amp;': '&', '&lt;': '<', '&gt;': '>', '&#39;': "'" }
+
+function varlikAc(metin: string): string {
+  return metin.replace(/&(?:quot|amp|lt|gt|#39);/g, (x) => VARLIK[x]!)
+}
+
 function kacis(metin: string): string {
-  return metin.replace(/([\\*_`<>[\]|~])/g, '\\$1')
+  return varlikAc(metin).replace(/([\\*_`<>[\]|~])/g, '\\$1')
 }
 
 export function yer(sureler: Sure[], x: Parca): string {
@@ -247,6 +253,49 @@ function cozum(
       caption: esit ? 'Kelime Kelime Meal: Cevap Parçası' : 'Kelime Kelime Meal: Ayetin Tamamı'
     })
   }
+  return blok
+}
+
+function anlatim(
+  sureler: Sure[],
+  meal: Meal | null,
+  soru: Parca,
+  satirlar: Satir[] | undefined,
+  benzer: boolean
+): NonNullable<QuestionT['anlatim']> {
+  const blok: NonNullable<QuestionT['anlatim']> = [
+    {
+      type: 'text',
+      md: `**Secavend durağı**, mushafta okuyuşun durulabileceği yerdir. Bu parça **${yer(sureler, soru)}** konumundadır; devamı ezberden okunur.`
+    }
+  ]
+  if (meal) {
+    const w: KelimeMeal | undefined = meal.kelime[`${soru.sure}:${soru.ayet}`]
+    const esit = w !== undefined && w.length === soru.ayetKelime
+    const satir = (esit ? w.slice(soru.bas, soru.son) : []).filter((x) => x[0] && x[1])
+    if (satir.length)
+      blok.push({
+        type: 'table',
+        header: ['Kelime', 'Anlamı'],
+        rows: satir.map((x) => [x[0], x[1]]),
+        caption: 'Kelime Kelime Meal: Gösterilen Parça'
+      })
+  }
+  if (benzer)
+    blok.push({
+      type: 'hint',
+      md: "Bu parçaya benzeyen sözler Kur'an'da başka yerlerde **farklı devam eder** (müteşâbih). Sure, ayet ve sayfa numarasına bak."
+    })
+  const isaretler = isaretle(satirlar, soru)
+  const sayfa = isaretler[0]?.pdfSayfa ?? soru.sayfa
+  blok.push({
+    type: 'sayfa',
+    pdfSayfa: sayfa,
+    alinti: soru.metin,
+    ...(isaretler.length
+      ? { isaretler: isaretler.filter((x) => x.pdfSayfa === sayfa).map((x) => ({ bbox: x.bbox })) }
+      : {})
+  })
   return blok
 }
 
@@ -349,8 +398,14 @@ export function uret(sureler: Sure[], meal: Meal | null, sec: Secenekler = {}): 
       tags: etiket
     }
     const c = sec.sikli === false ? [] : celdiriciler(p, d, i)
+    const benzerParca = devam.get(sade(govde(p, i, k[i]!)))!.size > 1
+    const ayetSatirlari = sec.satirlar?.[`${soru.sure}:${soru.ayet}`]
     if (c.length < SIK_ADEDI - 1) {
-      sorular.push({ ...acikSoru, contentHash: ozet(acikSoru) })
+      const acikTam = {
+        ...acikSoru,
+        anlatim: anlatim(sureler, meal, soru, ayetSatirlari, benzerParca)
+      }
+      sorular.push({ ...acikTam, contentHash: ozet(acikTam) })
       acik += 1
       continue
     }
@@ -381,7 +436,8 @@ export function uret(sureler: Sure[], meal: Meal | null, sec: Secenekler = {}): 
       correct: dogru,
       distractors,
       difficulty: benzer ? ('zor' as const) : ('orta' as const),
-      tags: benzer ? [...etiket, 'mutesabih'] : etiket
+      tags: benzer ? [...etiket, 'mutesabih'] : etiket,
+      anlatim: anlatim(sureler, meal, soru, ayetSatirlari, benzer || benzerParca)
     }
     sorular.push({ ...sikliSoru, contentHash: ozet(sikliSoru) })
     sikli += 1

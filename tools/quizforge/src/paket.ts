@@ -94,18 +94,29 @@ function bol(qpdf: string, kitap: string, harita: Harita, dir: string, akis: boo
 export function bolumle(l: Loaded): Bolumleme {
   const kitap = kitapYolu(l)
   if (!kitap) throw new Error(`kitap PDF'i yok: ${l.rules.kaynak.yol}`)
+  return kitapBolumle(
+    kitap,
+    path.resolve(l.root, l.rules.kaynak.bolumHaritasi),
+    path.join(l.buildDir, 'bolum'),
+    l.rules.kaynak.atlanacakBolumler
+  )
+}
+
+export function kitapBolumle(
+  kitap: string,
+  haritaDosya: string,
+  dir: string,
+  atlanacak: number[] = []
+): Bolumleme {
   const qpdf = qpdfYolu()
   if (!qpdf) {
     throw new Error(
       'qpdf yok. Windows: winget install --id QPDF.QPDF -e · macOS: brew install qpdf · Linux: apt install qpdf · ya da QPDF=<yol>'
     )
   }
-  const harita = JSON.parse(
-    fs.readFileSync(path.resolve(l.root, l.rules.kaynak.bolumHaritasi), 'utf8')
-  ) as Harita
-  const atla = new Set(l.rules.kaynak.atlanacakBolumler)
+  const harita = JSON.parse(fs.readFileSync(haritaDosya, 'utf8')) as Harita
+  const atla = new Set(atlanacak)
   const secili = { chapters: harita.chapters.filter((c) => !atla.has(c.chapter)) }
-  const dir = path.join(l.buildDir, 'bolum')
   const ilk = bol(qpdf, kitap, secili, dir, false)
   if (ilk.toplam <= ilk.kitap * ESIK) return ilk
   const ikinci = bol(qpdf, kitap, secili, dir, true)

@@ -19,7 +19,8 @@ import {
 import { uret, type Satir } from './uret.ts'
 
 const MODUL = 'kuran-hafizlik'
-const SURUM = '1.7.4'
+const SURUM = '1.8.0'
+const STANDART = '1.3.0'
 const DONUS_NOTU =
   'Dönüş, her cüzün son sayfasından başa doğru sayılır: 1. Dönüş son sayfadır, 20. Dönüş ilk sayfadır. 30. Cüz 24 sayfadır; son beş sayfası (600-604) 1. Dönüş sayılır.'
 const BLOK = 50
@@ -156,6 +157,7 @@ export async function hafizlik(argv: string[], root: string): Promise<number> {
     id: MODUL,
     name: "Kur'an-ı Kerim Hafızlık Sağlama",
     version: SURUM,
+    standart: STANDART,
     language: 'tr',
     description: `Bir parça gösterilir, devamı ezberden okunur. Parçalar Diyanet mushafının secavend duraklarına göre bölünmüştür. Bölümler cüz sırasıyladır. ${DONUS_NOTU}`,
     tags: ['kuran', 'hafizlik'],
